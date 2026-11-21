@@ -535,3 +535,15 @@ README改为统一入口优先，专项验证保留各自独立故障覆盖职�
 直接运行verify-skeleton.bat成功自行创建runs，证据为解压目录内runs/steering-integrated-20261121-192647-507818/result.json。完成5→5.5mm半径恢复、分段圆弧相切桥接、未变环境/辐板/辐条保留、干净构建对照、STEP单实体、4.5mm间隙、发布引用及移交重开；最终体积103463.31262451467mm³，移交9文件全部哈希一致，模型保持打开。未使用开发Agent或模型API。
 
 汇总证据runs/package-v4.1-validation-20261121.json及同内容delivery/steering wheel dev 20261121 v4.1.verification.json记录包哈希、源码提交和CAD结果哈希。验证后清单文件保持，未回写冻结ZIP。v4初始化失败记录保留，推荐使用v4.1；它仍是development_partial，未关闭真实CAS、业务DS、HUB/附件、CAE、R34/V6/VDI及正式本地模型验收缺口。
+
+## 2026-11-21 矩形实际端部绑定桥接
+
+将矩形端面实验转入sections.rectangle_end_sections：按实际平面端面中心/面积定位，去重主Body直边，以四角重构核对宽厚与方向。公共输入只在rectangle增加可选end_thickness_direction，表示实际末端厚度轴的方向参照，不强制改变扫掠几何。正方形轴选择等距或参照垂直实际厚度轴时拒绝；没有此字段时保持原矩形扫掠行为，不输出桥接端部。起止法平面读回由圆/矩形共用内部_guide_end_frames，未新增类型或状态层。
+
+rim_bridge.from_endpoints接受同种圆/矩形数据；圆形仍统一闭合点，矩形保留测得的厚度轴和宽度轴，尺寸来自上游且不可覆盖。矩形tangent_ends仍未支持，不能由位置闭合推断相切。此为可选输入及测量数据扩展，CLI不变，执行器代码版本边界继续生效。
+
+实机证据runs/steering-rectangle-guide-20261121-193755-420969/result.json：12mm宽矩形厚度8.4→10mm，原扫掠5040→6000mm³恢复保持；空间样条实际末端厚度方向约[0.22224,0.20121,0.95400]，与起点约[-0.13207,-0.27201,0.95319]不同。正方形12×12mm加等角度末端参照被明确拒绝。
+
+同脚本的端部绑定桥接初始未达2200～2300mm³固定夹具条件，单侧厚度改10mm后桥接2208.000000015384mm³通过，仅执行rim/bridge/union/domains，另一侧/基准/原件哈希保留，组合STEP为1实体，干净构建一致。同目录rectangle-bridge-reopen.json独立核验保存后原生B45_Bridge仍存在、体积保持且文件哈希未变；该重开检查也已加入验证脚本供后续复跑。
+
+圆截面回归runs/steering-endpoint-bridge-20261121-194354-936988/result.json通过原生相切、恢复、干净构建、STEP及8点法向检查；66项逻辑测试通过，新增矩形轴保留和混合截面拒绝测试。删除dev/probe_rectangle_endpoints.py的重复实现，保留此前实验记录与Git历史，实际能力及负例归入原矩形验证脚本。冻结v4.1包未改写，本轮源码扩展不代表真实CAS矩形桥接或接缝连续性已验收。

@@ -5,20 +5,24 @@ from .datum import vector,dot,unit
 
 
 def from_endpoints(basis,records,ends):
-    """将显式选定的上游全局圆截面转为桥接使用的基准局部坐标。"""
+    """将显式选定的上游全局截面转为桥接使用的基准局部坐标。"""
     if set(records)!={'first','second'} or set(ends)!={'first','second'}:
         raise ValueError('Endpoint bridge requires first and second inputs and selectors')
-    specs=[]
+    specs=[];kinds=[]
     for role in ('first','second'):
         data=records[role]['measurements'].get('end_sections')
-        if not data or data['coordinate_system']!='design_global' or data['section_kind']!='circle':
-            raise ValueError('Source has no supported global circular endpoint sections: '+role)
+        if not data or data['coordinate_system']!='design_global' or data['section_kind'] not in ('circle','rectangle'):
+            raise ValueError('Source has no supported global endpoint sections: '+role)
         if ends[role] not in ('start','end'):raise ValueError('Endpoint selector must be start or end')
+        kinds.append(data['section_kind'])
         spec=data['sections'][ends[role]]
         origin=[a-b for a,b in zip(vector(spec['center_mm']),basis['origin_mm'])]
-        local={'center_mm':[dot(origin,basis[key]) for key in ('x','y','z')],'radius_mm':spec['radius_mm']}
+        local={'center_mm':[dot(origin,basis[key]) for key in ('x','y','z')]}
+        for name in (['radius_mm'] if data['section_kind']=='circle' else ['width_mm','thickness_mm']):local[name]=spec[name]
         for axis in ('x','y'):local[axis]=[dot(vector(spec[axis]),basis[key]) for key in ('x','y','z')]
         specs.append(local)
+    if kinds[0]!=kinds[1]:raise ValueError('Bridge endpoint section kinds must match')
+    if kinds[0]=='rectangle':return {'section_kind':'rectangle','sections':specs}
     # 圆截面没有材料绕轴方向；统一闭合点，避免CATIA平面坐标轴翻转造成Loft扭转。
     normals=[]
     for spec in specs:

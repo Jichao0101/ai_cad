@@ -44,6 +44,18 @@ class BridgeInputTests(unittest.TestCase):
         self.assertEqual([s['x'] for s in expected['sections']],[[0,0,1],[0,0,1]])
         self.assertEqual([s['center_mm'] for s in expected['sections']],[[0,0,0],[20,0,0]])
 
+    def test_rectangle_endpoint_orientation_is_preserved_and_mixed_kinds_rejected(self):
+        basis={'origin_mm':[10,20,30],'x':[1,0,0],'y':[0,1,0],'z':[0,0,1]}
+        spec={'center_mm':[10,20,50],'x':[0,-1,0],'y':[1,0,0],'width_mm':12,'thickness_mm':8.4}
+        record={'measurements':{'end_sections':{'coordinate_system':'design_global','section_kind':'rectangle','sections':{'start':spec,'end':spec}}}}
+        records={'first':record,'second':copy.deepcopy(record)};ends={'first':'end','second':'start'}
+        result=rim_bridge.from_endpoints(basis,records,ends)
+        self.assertEqual(result['section_kind'],'rectangle')
+        self.assertEqual(result['sections'][0],{**spec,'center_mm':[0,0,20]})
+        records['second']['measurements']['end_sections']['section_kind']='circle'
+        records['second']['measurements']['end_sections']['sections']['start']['radius_mm']=2
+        with self.assertRaisesRegex(ValueError,'kinds must match'):rim_bridge.from_endpoints(basis,records,ends)
+
     def test_endpoint_coordinates_use_basis_and_reject_missing_evidence(self):
         basis={'origin_mm':[10,20,30],'x':[0,1,0],'y':[-1,0,0],'z':[0,0,1]}
         spec={'center_mm':[10,25,40],'x':[0,1,0],'y':[-1,0,0],'radius_mm':2}

@@ -97,8 +97,8 @@ def bridge(doc, body, profiles, closing_points, name, guides=(), tangent_support
     return feature
 
 
-def circle_end_sections(doc,reference,support,radius):
-    """读回引导线两端的法向截面；圆截面不依赖扫掠中的绕轴转角。"""
+def _guide_end_frames(doc,reference,support):
+    """读取沿引导线前进的端部法平面，不推断截面绕轴转角。"""
     import pythoncom,win32com.client
     part=doc.Part;factory=part.HybridShapeFactory;spa=doc.GetWorkbench('SPAWorkbench');result={}
     # 过近的样条百分比点可能被内核吸附到端点；短弦只定正负，不作为法向或DS容差。
@@ -123,7 +123,12 @@ def circle_end_sections(doc,reference,support,radius):
         alignment=dot(normal,travel)
         if abs(alignment)<1e-8:raise ValueError('Endpoint plane cannot determine guide orientation')
         if alignment<0:x=[-v for v in x]
-        result[label]={'center_mm':coordinates[0],'x':x,'y':y,'radius_mm':radius}
+        result[label]={'center_mm':coordinates[0],'x':x,'y':y}
+    return result
+
+
+def circle_end_sections(doc,reference,support,radius):
+    result={label:{**frame,'radius_mm':radius} for label,frame in _guide_end_frames(doc,reference,support).items()}
     _verify_circle_end_faces(doc,result)
     return {'coordinate_system':'design_global','section_kind':'circle','sections':result}
 
@@ -159,3 +164,59 @@ def _verify_circle_end_faces(doc,end_sections):
         if len(candidates)!=1 or candidates[0] in matched:
             raise ValueError('Sweep endpoint does not match one distinct planar circular cap: '+label)
         matched.append(candidates[0])
+
+
+def rectangle_end_sections(doc,reference,support,width,thickness,start_direction,end_direction):
+    """从实际矩形端面读回方向；显式参照只消除轴正负/正方形歧义，不改造实体。"""
+    import pythoncom,win32com.client
+    frames=_guide_end_frames(doc,reference,support)
+    hints={'start':unit(start_direction),'end':unit(end_direction)}
+    spa=doc.GetWorkbench('SPAWorkbench');selection=doc.Selection;references={}
+    try:
+        for kind in ('CGMFace','CGMEdge'):
+            selection.Clear();selection.Add(doc.Part.MainBody);selection.Search('Topology.'+kind+',sel')
+            references[kind]=[selection.Item2(i).Reference for i in range(1,selection.Count2+1)]
+    finally:selection.Clear()
+    def read(measured,method,count):
+        values=win32com.client.VARIANT(pythoncom.VT_BYREF|pythoncom.VT_ARRAY|pythoncom.VT_VARIANT,[0.0]*count)
+        measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames(method),0,1,0,values)
+        return list(values.value)
+    edges=[]
+    for ref in references['CGMEdge']:
+        measured=spa.GetMeasurable(ref)
+        if measured.GeometryName!=10:continue
+        points=read(measured,'GetPointsOnCurve',9);ends=[points[:3],points[6:]]
+        if abs(math.dist(*ends)-measured.Length)>1e-6:raise ValueError('Endpoint edge is not a straight segment')
+        if not any(min(max(math.dist(a,b) for a,b in zip(ends,order)) for order in [other,other[::-1]])<=1e-6 for other in edges):edges.append(ends)
+    faces=[]
+    for ref in references['CGMFace']:
+        measured=spa.GetMeasurable(ref)
+        if measured.GeometryName==7 and abs(measured.Area*1e6-width*thickness)<=1e-6:
+            faces.append(read(measured,'GetCOG',3))
+    result={};matched=[]
+    for label,frame in frames.items():
+        center=frame['center_mm'];x,y=frame['x'],frame['y']
+        normal=unit([x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]])
+        candidates=[i for i,c in enumerate(faces) if math.dist(c,center)<=1e-6]
+        if len(candidates)!=1 or candidates[0] in matched:raise ValueError('Rectangle endpoint requires one distinct planar cap: '+label)
+        matched.append(candidates[0])
+        boundary=[edge for edge in edges if all(abs(dot([a-b for a,b in zip(point,center)],normal))<=1e-6 for point in edge)]
+        if len(boundary)!=4:raise ValueError('Rectangle endpoint requires four distinct straight edges: '+label)
+        axes=[];corners=[]
+        for edge in boundary:
+            for point in edge:
+                if not any(math.dist(point,c)<=1e-6 for c in corners):corners.append(point)
+            if abs(math.dist(*edge)-thickness)<=1e-6:
+                axis=unit([b-a for a,b in zip(*edge)])
+                if not any(abs(dot(axis,a))>1-1e-8 for a in axes):axes.append(axis)
+        ranked=sorted([(abs(dot(axis,hints[label])),axis) for axis in axes],key=lambda item:item[0],reverse=True)
+        if not ranked or ranked[0][0]<1e-8 or (len(ranked)>1 and ranked[0][0]-ranked[1][0]<1e-8):
+            raise ValueError('Thickness direction does not uniquely orient actual endpoint: '+label)
+        y=ranked[0][1]
+        if dot(y,hints[label])<0:y=[-v for v in y]
+        x=[y[1]*normal[2]-y[2]*normal[1],y[2]*normal[0]-y[0]*normal[2],y[0]*normal[1]-y[1]*normal[0]]
+        predicted=[[center[i]+sx*width/2*x[i]+sy*thickness/2*y[i] for i in range(3)] for sx,sy in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+        if len(corners)!=4 or max(min(math.dist(point,c) for c in corners) for point in predicted)>1e-6:
+            raise ValueError('Measured endpoint is not the declared rectangle: '+label)
+        result[label]={'center_mm':center,'x':x,'y':y,'width_mm':width,'thickness_mm':thickness}
+    return {'coordinate_system':'design_global','section_kind':'rectangle','sections':result}

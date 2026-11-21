@@ -16,6 +16,7 @@ def create(doc,object_path,radius=None,start_fraction=0,end_fraction=1,rectangle
         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<=0 for v in [width,thickness]):
             raise ValueError('Rectangle dimensions must be positive finite millimetres')
         up=unit(rectangle['thickness_direction'])
+        end_up=unit(rectangle['end_thickness_direction']) if 'end_thickness_direction' in rectangle else None
     if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in [start_fraction,end_fraction]) or not 0<=start_fraction<end_fraction<=1:
         raise ValueError('Guide interval must satisfy 0 <= start_fraction < end_fraction <= 1')
     part=doc.Part;guide=resolve_object(part,object_path)
@@ -80,6 +81,8 @@ def create(doc,object_path,radius=None,start_fraction=0,end_fraction=1,rectangle
                               'half_thickness_mm':thickness/2,'section_area_mm2':width*thickness}
     feature=sections.sweep(doc,body,profile,guide,'B40_NativeSweep')
     endpoints={'end_sections':sections.circle_end_sections(doc,reference,support,radius)} if rectangle is None else {}
+    if rectangle is not None and end_up is not None:
+        endpoints={'end_sections':sections.rectangle_end_sections(doc,reference,support,width,thickness,up,end_up)}
     measured=spa.GetMeasurable(part.CreateReferenceFromObject(feature))
     return {'volume_mm3':measured.Volume*1e9,'area_mm2':measured.Area*1e6,
             'guide_length_mm':length,'section_frame':section_frame,**section_measurements,**endpoints,
