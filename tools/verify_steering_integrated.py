@@ -28,7 +28,7 @@ def main():
     first=command('start','start',{'flow':str(definition),'runs_root':str(output/'builds'),'parameters':{'section_radius_mm':5.0}})
     assert first['status']=='check_failed' and first['check']['step']=='union',first.get('error')
     assert 'published_skeleton' not in first['outputs']
-    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part','environment_blank_part','environment_part','platform_part']}
+    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part','environment_blank_part','environment_part','platform_part','uncut_half_spoke','spoke_slot_tool_part']}
     state=command('resume','resume',{'run_directory':first['run_directory'],'expected_revision':first['revision'],'parameter_changes':{'section_radius_mm':5.5}})
     assert state['status']=='completed',state.get('error')
     assert state['run_id']==first['run_id'] and state['attempts']==[first['parameters'],state['parameters']]
@@ -37,6 +37,9 @@ def main():
     assert all(state['outputs'][key]==record and runtime.digest(folder/record['file'])==record['sha256'] for key,record in retained.items())
     assert state['flow']==first['flow'] and state['flow_signature']==first['flow_signature']
     assert state['outputs']['step_evidence']['measurements']['step_solid_count']==1
+    slot_removed=state['outputs']['half_spoke']['measurements']['removed_volume_mm3']
+    assert abs(slot_removed-4*10*state['parameters']['thickness_mm']/2)<1e-6
+    assert abs(state['outputs']['spoke_part']['measurements']['volume_mm3']-2*state['outputs']['half_spoke']['measurements']['volume_mm3'])<1e-6
     volume=state['outputs']['skeleton_part']['measurements']['volume_mm3']
     gap=state['outputs']['clearance_report']['measurements']['minimum_distance_mm']
     assert gap>=4
@@ -75,6 +78,8 @@ def main():
         measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(pubs.Item('SkeletonSolid').Valuation).Volume*1e9
         assert abs(measured-volume)<1e-6
         assert pubs.Item('DesignAxis').Valuation.DisplayName
+        assert part.FindObjectByName('Stage_spoke').Shapes.Item('Subtract_tool').Name=='Subtract_tool'
+        assert part.FindObjectByName('Stage_spoke').Shapes.Item('B60_StageMirror').Name=='B60_StageMirror'
         platform=part.FindObjectByName('Stage_platform')
         assert platform.Shapes.Count==1
         platform_measure=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(platform))
@@ -101,6 +106,7 @@ def main():
         'updated_volume_mm3':volume,'reopened_volume_mm3':measured,'recovery':state['recovery'],
         'retained_assets_unchanged':True,'clean_build_matches':True,'rules_unchanged':True,
         'obsolete_publication_export_rejected':True,'negative_run_directory':str(rejected_folder),
+        'single_spoke_removed_volume_mm3':slot_removed,'slot_mirrored_with_spoke':True,
         'asymmetric_platform_center_mm':platform_center,'platform_volume_mm3':288,'platform_not_mirrored':True,
         'step_solid_count':1,'minimum_clearance_mm':gap,'handover':delivery,'model_kept_open':True,'ds_status':'not_evaluated'}
     (output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')

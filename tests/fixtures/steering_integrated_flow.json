@@ -286,7 +286,7 @@
       "inputs": {
         "basis": "basis"
       },
-      "output": "half_spoke",
+      "output": "uncut_half_spoke",
       "parameters": {
         "thickness_mm": {
           "parameter": "thickness_mm"
@@ -348,6 +348,45 @@
           }
         ]
       }
+    },
+    {
+      "id": "spoke_slot_tool",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "spoke_slot_tool_part",
+      "parameters": {
+        "outline": [
+          [
+            -2,
+            40
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            2,
+            50
+          ],
+          [
+            -2,
+            50
+          ]
+        ],
+        "thickness_mm": 20
+      }
+    },
+    {
+      "id": "spoke_slot",
+      "operation": "subtract",
+      "inputs": {
+        "stock": "uncut_half_spoke",
+        "tool": "spoke_slot_tool_part"
+      },
+      "output": "half_spoke",
+      "parameters": {}
     },
     {
       "id": "spoke_mirror",
