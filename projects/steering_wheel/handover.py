@@ -24,8 +24,8 @@ def export(folder,expected_revision,asset_id,destination):
             if step['operation']=='solid_domains':
                 record=state['outputs'][step['output']]
                 expected_files[record['file']]=record['sha256']
-            elif step['operation']=='clearance':
-                # 距离结论必须能在移交目录独立复算，携带测量记录及两个实际输入实体。
+            elif step['operation'] in {'clearance','coverage'}:
+                # 距离/覆盖结论需能独立复算，携带测量记录及实际输入实体。
                 for object_id in [step['output'],*step['inputs'].values()]:
                     record=state['outputs'][object_id]
                     expected_files[record['file']]=record['sha256']
