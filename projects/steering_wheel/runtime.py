@@ -7,6 +7,7 @@ from . import solid_domains
 from . import edge_fillet
 from . import surface_guide
 from . import coverage
+from . import surface_spoke
 
 
 def read(path):
@@ -226,6 +227,14 @@ def drive(folder,state):
                 measured=clearance.measure(app,folder/inputs['first']['file'],folder/inputs['second']['file'],object_paths)
                 path=path.with_suffix('.json')
                 path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')
+            elif step['operation']=='surface_spoke':
+                if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+                path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+                doc=app.Documents.Open(str(path))
+                try:
+                    measured=surface_spoke.create(doc,parameters)
+                    doc.Save()
+                finally:doc.Close()
             elif step['operation']=='edge_fillet':
                 if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
                 path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
@@ -322,7 +331,7 @@ def start(definition,parameters,root):
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
-        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place'}:raise ValueError('Operation not implemented: '+step['operation'])
+        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place'}:raise ValueError('Operation not implemented: '+step['operation'])
         if type(step.get('requires_confirmation',False)) is not bool:raise ValueError('requires_confirmation must be boolean')
         checks.rules_for(step)
     if type(definition['max_attempts']) is not int or definition['max_attempts']<1:raise ValueError('Invalid attempt budget')

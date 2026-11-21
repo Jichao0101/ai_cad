@@ -28,3 +28,12 @@ Git中的spoke.py自0403802首次收录即是三截面Loft原型。IMPLEMENTATIO
 4. 以曲面路线作为主使用入口。原steering_integrated_flow.json及其验证程序保留为平直辐条执行器回归；不修改旧检查阈值来接纳不同几何。曲面业务检查另需有依据的规则。
 
 验证仅覆盖实际变更：原生曲面特征树与封闭实体、保存重开、一次有依据的参数更新、减料及局部恢复。不得以新增任意弯曲量、放宽容差或堆积探针代替这些要求。目前本轮完成依据核对与入口纠偏，曲面实现及上述集成尚未完成。
+
+
+## 已实现的核心操作（尚非完整辐条）
+
+surface_spoke操作在source阶段CATPart副本中读取明确的原生边界，按区域创建Fill、按连接创建Join，然后CloseSurface生成实体。输入parameters只包含connections与join_tolerance_mm；connections以"4"或"5"标识连接体，每个值为填充区域列表，每个区域为具名对象路径列表（路径格式沿用inputs.resolve_object）。每个区域必须提供完整边界环，合并容差必须明确给出，不从截图或CAD默认值推断业务精度。
+
+示意层级为connections["4"][区域序号][边界序号]=[{"collection":"HybridBodies","name":"输入几何集"},{"collection":"HybridShapes","name":"原生边界名"}]。source可含样条曲线，当前操作只消费已有边界，不自行生成切向或张力。输出主Body为B60_SurfaceSpoke，原生Fill/Join/CloseSurface保留；原输入定位体未自动组合入输出，仍需显式后续组合，不能把仅连接体的输出当成完整辐条。
+
+一次核心联调见runs/surface-spoke-core-20261121-223634/result.json：沿用辐板回归尺寸的六个平面边界区域，创建6个Fill、1个Join及1个CloseSurface，体积20160mm³，保存重开一致，源哈希不变。该证据只证明操作链和阶段资产保存，不证明曲面形状、连续性或布局减料集成已完成。业务样条生成、实际定位体输入、曲面主流程及恢复验证仍待接入。
