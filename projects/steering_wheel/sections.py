@@ -76,10 +76,12 @@ def sweep(doc, body, profile, guide, name):
     return feature
 
 
-def bridge(doc, body, profiles, closing_points, name, guides=()):
+def bridge(doc, body, profiles, closing_points, name, guides=(), tangent_supports=()):
     """按明确的截面顺序连接；调用者保证端部匹配，保留可编辑Loft。"""
     if len(profiles)<2 or len(profiles)!=len(closing_points):
         raise ValueError('Bridge requires paired sections and closing points')
+    if tangent_supports and len(tangent_supports)!=2:
+        raise ValueError('Loft requires both start and end tangent supports')
     part=doc.Part
     part.InWorkObject=body
     feature=part.ShapeFactory.AddNewLoft()
@@ -88,5 +90,8 @@ def bridge(doc, body, profiles, closing_points, name, guides=()):
         feature.HybridShape.AddSectionToLoft(part.CreateReferenceFromObject(profile),1,part.CreateReferenceFromObject(point))
     for guide in guides:
         feature.HybridShape.AddGuide(part.CreateReferenceFromObject(guide))
+    if tangent_supports:
+        feature.HybridShape.SetStartSectionTangent(part.CreateReferenceFromObject(tangent_supports[0]))
+        feature.HybridShape.SetEndSectionTangent(part.CreateReferenceFromObject(tangent_supports[1]))
     part.Update()
     return feature

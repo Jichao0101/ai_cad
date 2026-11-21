@@ -24,6 +24,9 @@ def from_endpoints(basis,records,ends):
 
 def create(doc,basis,parameters):
     specs=parameters['sections'];kind=parameters['section_kind']
+    tangent_ends=parameters.get('tangent_ends',False)
+    if not isinstance(tangent_ends,bool):raise ValueError('tangent_ends must be a boolean')
+    if tangent_ends and kind!='circle':raise ValueError('Tangent end supports currently require circular sections')
     if kind not in {'circle','rectangle'} or len(specs)!=2:
         raise ValueError('Bridge requires two sections of one explicit circle/rectangle kind')
     frames=[]
@@ -46,7 +49,7 @@ def create(doc,basis,parameters):
         return [sum(v[j]*basis[key][i] for j,key in enumerate(('x','y','z'))) for i in range(3)]
     part=doc.Part;body=part.MainBody;body.Name='B45_RimBridge'
     support=part.HybridBodies.Add();support.Name='B45_BridgeGuides'
-    factory=part.HybridShapeFactory;profiles=[];corners=[]
+    factory=part.HybridShapeFactory;profiles=[];corners=[];tangent_supports=[]
     for index,(spec,(center,x,y)) in enumerate(zip(specs,frames)):
         origin=[a+b for a,b in zip(basis['origin_mm'],rotate(center))]
         frame=origin+rotate(x)+rotate(y);name='B45_EndSection_'+str(index+1)
@@ -56,13 +59,20 @@ def create(doc,basis,parameters):
             profile=sections.circle(doc,body,name,frame,spec['radius_mm'])
             point=factory.AddNewPointCoord(*[a+spec['radius_mm']*b for a,b in zip(origin,frame[3:6])])
             point.Name=name+'_ClosingPoint';support.AppendHybridShape(point);points=[point]
+        if tangent_ends:
+            # 圆柱支撑面只约束圆截面的法向相切，不引入直线引导造成锥形切向冲突。
+            gx,gy=frame[3:6],frame[6:9]
+            normal=[gx[1]*gy[2]-gx[2]*gy[1],gx[2]*gy[0]-gx[0]*gy[2],gx[0]*gy[1]-gx[1]*gy[0]]
+            surface=factory.AddNewExtrude(part.CreateReferenceFromObject(profile),1.0,1.0,factory.AddNewDirectionByCoord(*normal))
+            surface.Name=name+'_TangentSupport';support.AppendHybridShape(surface);tangent_supports.append(surface)
         profiles.append(profile);corners.append(points)
     part.Update();guides=[]
-    for index,(first,last) in enumerate(zip(*corners)):
-        guide=factory.AddNewLinePtPt(part.CreateReferenceFromObject(first),part.CreateReferenceFromObject(last))
-        guide.Name='B45_EdgeGuide_'+str(index+1);support.AppendHybridShape(guide);guides.append(guide)
+    if not tangent_ends:
+        for index,(first,last) in enumerate(zip(*corners)):
+            guide=factory.AddNewLinePtPt(part.CreateReferenceFromObject(first),part.CreateReferenceFromObject(last))
+            guide.Name='B45_EdgeGuide_'+str(index+1);support.AppendHybridShape(guide);guides.append(guide)
     part.Update()
-    feature=sections.bridge(doc,body,profiles,[points[0] for points in corners],'B45_Bridge',guides)
+    feature=sections.bridge(doc,body,profiles,[points[0] for points in corners],'B45_Bridge',guides,tangent_supports)
     measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(feature))
     return {'volume_mm3':measured.Volume*1e9,'area_mm2':measured.Area*1e6,
-            'section_count':2,'center_distance_mm':length,'section_kind':kind,'guide_count':len(guides)}
+            'section_count':2,'center_distance_mm':length,'section_kind':kind,'guide_count':len(guides),'end_tangent_constrained':tangent_ends}

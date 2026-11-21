@@ -12,6 +12,13 @@ class BridgeInputTests(unittest.TestCase):
             p=copy.deepcopy(self.parameters);p['sections'][1]['y']=y
             with self.assertRaisesRegex(ValueError,'travel direction'):rim_bridge.create(None,None,p)
 
+    def test_tangent_option_rejects_unimplemented_section_and_non_boolean(self):
+        self.parameters['tangent_ends']=True
+        with self.assertRaisesRegex(ValueError,'circular'):rim_bridge.create(None,None,self.parameters)
+        for value in (1,'true',None):
+            self.parameters['tangent_ends']=value
+            with self.assertRaisesRegex(ValueError,'boolean'):rim_bridge.create(None,None,self.parameters)
+
     def test_degenerate_pair_rejected_before_cad(self):
         self.parameters['sections'][1]['center_mm']=[0,0,0]
         with self.assertRaisesRegex(ValueError,'distinct'):rim_bridge.create(None,None,self.parameters)

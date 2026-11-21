@@ -189,7 +189,9 @@ clearance步骤的inputs指定first、second两个阶段对象。默认测量各
 
 圆截面`native_guide`现在另输出`end_sections`：从裁剪后原生引导线读回起止点和法向平面，以邻近点判定沿线方向，半径沿用已建立的恒定圆截面。输出前逐一匹配扫掠主Body的实际平面端面，核对面积重心、法向及圆面积，每端须对应一个不同端面；不匹配则停止。它仍描述经实体端面交叉校验的构造截面，不是完整轮廓反求或连接连续性证明。矩形扫掠暂不输出这一数据，避免把起点厚度方向错误当成沿任意空间曲线的实际末端转角。
 
-桥接消费这些端部时，`inputs`同时指定`basis`、`first`和`second`，后两者为相应`native_guide`输出；`parameters`只写`{"endpoints":{"first":"end","second":"start"}}`。执行器将选中端部的全局坐标转入基准局部坐标，并采用各自上游半径；不能同时覆盖截面或尺寸。上游参数变化经依赖图使桥接失效。`tools/verify_steering_endpoint_bridge.py`验证单侧半径改参后重建该侧扫掠、桥接及下游组合检查，另一侧与输入文件保持。
+桥接消费这些端部时，`inputs`同时指定`basis`、`first`和`second`，后两者为相应`native_guide`输出；`parameters`只写`{"endpoints":{"first":"end","second":"start"}}`。执行器将选中端部的全局坐标转入基准局部坐标，并采用各自上游半径；不能同时覆盖截面或尺寸。上游参数变化经依赖图使桥接失效。圆截面可在同一parameters中增加`"tangent_ends": true`，模块为两端创建与截面法向一致的圆柱相切支撑面，并使用Loft原生起止相切约束；此时不添加直线引导。默认false保留原有桥接。该选项暂不支持矩形，不能将它解释为任意输入侧面的自动连续性匹配。`tools/verify_steering_endpoint_bridge.py`验证单侧半径改参后重建该侧扫掠、桥接及下游组合检查，另一侧与输入文件保持。
+
+圆截面相切分支的同运行恢复验证可执行`python -X utf8 tools/verify_steering_endpoint_bridge.py --tangent-ends`；省略选项运行原直线引导分支。脚本同时检查保存重开、未变分支和STEP实体数量，并在两端各四个点读取实际侧面法向。相切分支要求采样法向满足圆柱方向，默认分支作为非相切对照；8点采样不等于完整接缝或曲率连续性验收。
 
 组合后可添加`solid_domains`步骤：`inputs`使用`{"source":"组合输出ID"}`，`parameters`为空对象，输出为受执行器哈希跟踪的`.stp`证据文件。操作将最终主Body无链接复制到临时Part，先核对复制前后体积，再导出STEP；源CATPart不保存，辅助Body不参与。可对`step_solid_count`设置来源明确的数量检查，例如夹具要求minimum=maximum=1、unit=`count`。`step_closed_shell_count`另行报告：一个带空腔实体可以有两个封闭壳，不能用壳数量替代实体数量。
 

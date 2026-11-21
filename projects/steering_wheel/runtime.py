@@ -184,9 +184,10 @@ def drive(folder,state):
                 if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
                 basis=read(folder/inputs['basis']['file'])
                 if step['operation']=='rim_bridge' and 'endpoints' in parameters:
-                    if set(parameters)!={'endpoints'}:
+                    if set(parameters)-{'endpoints','tangent_ends'}:
                         raise ValueError('Choose upstream endpoint bindings or explicit bridge sections, not both')
-                    parameters=rim_bridge.from_endpoints(basis,{key:value for key,value in inputs.items() if key!='basis'},parameters['endpoints'])
+                    parameters={**rim_bridge.from_endpoints(basis,{key:value for key,value in inputs.items() if key!='basis'},parameters['endpoints']),
+                                'tangent_ends':parameters.get('tangent_ends',False)}
                 doc=app.Documents.Add('Part')
                 path=path.with_suffix('.CATPart')
                 try:

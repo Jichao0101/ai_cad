@@ -33,3 +33,5 @@
 统一集成入口tools/verify_steering_integrated.py已通过本机实测：基准/辐板/轮圈/辐条组合在体积检查失败后同运行恢复，保留未变分支，继续STEP单实体检查、发布引用和显隐整理，并与干净构建对照后移交、重开及保持显示。结果见runs/steering-integrated-20261121-182810-625604/result.json。此入口将已验证工序集中验收，仍为合成夹具，未扩大上表业务完成范围。
 
 同一集成骨架流程已通过Skill/qwen-plus实测：get_workflow→start_build→resume_build三次工具调用完成5→5.5mm半径恢复和STEP/Publication后续步骤，保存结果及中文报告核验一致，模型保持打开；证据runs/qwen-steering-20261121-183301-711948/audit.json。模型入口不逐步调度CAD，DS仍未评估。
+
+圆截面B45现可选tangent_ends，使用原生Loft两端圆柱支撑相切约束；已在不同半径的直线扫掠夹具验证恢复、重开及两端8点侧面法向，并以默认直线引导为非相切对照。该功能已进入rim_bridge执行路径，不是独立探针。任意空间CAS接缝、矩形及全接缝/曲率连续性仍未验收。
