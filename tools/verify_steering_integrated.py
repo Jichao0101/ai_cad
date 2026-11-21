@@ -12,11 +12,15 @@ def main():
     output=root/'runs'/datetime.now().strftime('steering-integrated-%Y%m%d-%H%M%S-%f');output.mkdir(parents=True)
     definition=root/'tests/fixtures/steering_integrated_flow.json'
     # 所有建模/恢复/移交均经过交付CLI；JSON请求保留，方便检查和复跑。
-    def command(name,label,request):
+    def command(name,label,request,expected_error=None):
         path=output/(label+'.json');path.write_text(json.dumps(request,ensure_ascii=False,indent=2),encoding='utf-8')
         process=subprocess.run([sys.executable,'-X','utf8',str(root/'tools/steering_cli.py'),name,str(path)],capture_output=True,text=True,encoding='utf-8')
-        if process.returncode:raise RuntimeError(process.stderr)
-        state=json.loads(process.stdout)
+        if expected_error is not None:
+            assert process.returncode!=0 and expected_error in process.stderr,process.stderr
+            state={'status':'rejected','returncode':process.returncode,'error':process.stderr}
+        else:
+            if process.returncode:raise RuntimeError(process.stderr)
+            state=json.loads(process.stdout)
         (output/(label+'-result.json')).write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding='utf-8')
         print(label+': '+state.get('status',state.get('release_status','described')),flush=True)
         return state
@@ -40,6 +44,22 @@ def main():
     assert clean['status']=='completed',clean.get('error')
     assert abs(clean['outputs']['skeleton_part']['measurements']['volume_mm3']-volume)<1e-6
     assert abs(clean['outputs']['clearance_report']['measurements']['minimum_distance_mm']-gap)<1e-6
+    # 在独立的干净构建运行上测试“成功后再次失败”，原成功运行保持可移交。
+    old_publication=clean['outputs']['published_skeleton']
+    rejected=command('resume','reject-after-success',{'run_directory':clean['run_directory'],
+        'expected_revision':clean['revision'],'parameter_changes':{'section_radius_mm':6.0}})
+    assert rejected['status']=='check_failed' and rejected['check']['step']=='union',rejected.get('error')
+    assert rejected['check']['actual']>rejected['check']['maximum']
+    assert rejected['flow_signature']==clean['flow_signature']
+    assert not {'published_skeleton','step_evidence','clearance_report'} & set(rejected['outputs'])
+    assert not {'clearance','domains','publications'} & set(rejected.get('check_reports',{}))
+    rejected_folder=Path(rejected['run_directory']);rejected_hash=runtime.digest(rejected_folder/'state.json')
+    # 历史模型仍在磁盘，但不得作为当前结果通过handover导出。
+    assert runtime.digest(rejected_folder/old_publication['file'])==old_publication['sha256']
+    blocked_destination=output/'rejected-handover'
+    command('handover','reject-handover',{'run_directory':str(rejected_folder),'expected_revision':rejected['revision'],
+        'asset_id':'published_skeleton','destination':str(blocked_destination)},expected_error='completed configured flow')
+    assert not blocked_destination.exists() and runtime.digest(rejected_folder/'state.json')==rejected_hash
     before=runtime.digest(folder/'state.json')
     delivery=command('handover','handover',{'run_directory':str(folder),'expected_revision':state['revision'],'asset_id':'published_skeleton','destination':str(output/'handover')})
     assert runtime.digest(folder/'state.json')==before
@@ -69,6 +89,7 @@ def main():
         'initial_volume_mm3':first['outputs']['skeleton_part']['measurements']['volume_mm3'],
         'updated_volume_mm3':volume,'reopened_volume_mm3':measured,'recovery':state['recovery'],
         'retained_assets_unchanged':True,'clean_build_matches':True,'rules_unchanged':True,
+        'obsolete_publication_export_rejected':True,'negative_run_directory':str(rejected_folder),
         'step_solid_count':1,'minimum_clearance_mm':gap,'handover':delivery,'model_kept_open':True,'ds_status':'not_evaluated'}
     (output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False),flush=True)

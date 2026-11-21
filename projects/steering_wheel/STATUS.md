@@ -43,3 +43,5 @@
 当前推荐独立开发包为delivery/steering wheel dev 20261121 v4.1.zip，包含分段圆弧相切桥接、环境间隙和可复算移交的统一入口。新目录独立安装、95文件哈希、64项包内测试及完整CAD流程通过，证据runs/package-v4.1-validation-20261121.json。初始v4曾因runs父目录缺失失败，已修复并保留历史记录；v4.1仍不等同正式业务发布。
 
 矩形native_guide在显式end_thickness_direction下已能读回实际端面方向，并由rim_bridge直接消费；空间样条末端方向与起点不同的情况及正方形歧义拒绝已实测。厚度8.4→10mm的桥接失败恢复、另一侧保留、干净构建、STEP单实体及桥接重开通过，证据runs/steering-rectangle-guide-20261121-193755-420969/result.json及rectangle-bridge-reopen.json。旧矩形端面探针已删除，其能力由生产模块和原验证脚本覆盖；冻结v4.1包不含此后续扩展。
+
+B90新增真实CAD负例验收：独立成功运行再次改参到6mm后体积超限，旧发布输出与旧通过报告失效，最新revision的handover被拒绝，历史文件保留且主成功运行不受影响。证据runs/steering-integrated-20261121-195128-317417/result.json；生产执行器和移交逻辑未改动。

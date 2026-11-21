@@ -547,3 +547,11 @@ rim_bridge.from_endpoints接受同种圆/矩形数据；圆形仍统一闭合点
 同脚本的端部绑定桥接初始未达2200～2300mm³固定夹具条件，单侧厚度改10mm后桥接2208.000000015384mm³通过，仅执行rim/bridge/union/domains，另一侧/基准/原件哈希保留，组合STEP为1实体，干净构建一致。同目录rectangle-bridge-reopen.json独立核验保存后原生B45_Bridge仍存在、体积保持且文件哈希未变；该重开检查也已加入验证脚本供后续复跑。
 
 圆截面回归runs/steering-endpoint-bridge-20261121-194354-936988/result.json通过原生相切、恢复、干净构建、STEP及8点法向检查；66项逻辑测试通过，新增矩形轴保留和混合截面拒绝测试。删除dev/probe_rectangle_endpoints.py的重复实现，保留此前实验记录与Git历史，实际能力及负例归入原矩形验证脚本。冻结v4.1包未改写，本轮源码扩展不代表真实CAS矩形桥接或接缝连续性已验收。
+
+## 2026-11-21 成功后再失败的旧成果移交拒绝
+
+统一验收入口增加一条真实CAD负例：先完成独立干净构建对照，再在该独立运行内将半径从5.5改6mm，保持检查限值和流程指纹不变；原主成功运行继续用于最终移交。该负例验证完整资产失效与移交边界，不是只对手工构造的状态做单元测试。CLI调用辅助函数支持明确预期的拒绝错误并保存结果，未改动执行器或handover生产逻辑。
+
+证据runs/steering-integrated-20261121-195128-317417/result.json及reject-after-success-result.json：6mm对应体积114659.7694293242mm³，超过110000mm³原上限，状态check_failed。published_skeleton、step_evidence、clearance_report均不再是当前输出，当前check_reports只保留新union失败报告。先前成功发布文件仍在磁盘且哈希不变，但handover使用最新revision时仍拒绝，未创建目标目录，也未改写失败运行状态；拒绝记录见reject-handover-result.json。
+
+原主成功运行仍为completed：体积103463.31262451467mm³、间隙4.5mm、STEP单实体、9文件移交与重开均通过，模型保持打开。README说明clean目录最终为有意失败的负例运行，其成功时快照保存在clean-result.json，避免将负例状态误认为主流程失败。本次没有新增建模接口或独立探针，既有生产失效逻辑无需修复；冻结v4.1包未回写本次验收脚本扩展。
