@@ -37,3 +37,10 @@ surface_spoke操作在source阶段CATPart副本中读取明确的原生边界，
 示意层级为connections["4"][区域序号][边界序号]=[{"collection":"HybridBodies","name":"输入几何集"},{"collection":"HybridShapes","name":"原生边界名"}]。source可含样条曲线，当前操作只消费已有边界，不自行生成切向或张力。输出主Body为B60_SurfaceSpoke，原生Fill/Join/CloseSurface保留；原输入定位体未自动组合入输出，仍需显式后续组合，不能把仅连接体的输出当成完整辐条。
 
 一次核心联调见runs/surface-spoke-core-20261121-223634/result.json：沿用辐板回归尺寸的六个平面边界区域，创建6个Fill、1个Join及1个CloseSurface，体积20160mm³，保存重开一致，源哈希不变。该证据只证明操作链和阶段资产保存，不证明曲面形状、连续性或布局减料集成已完成。业务样条生成、实际定位体输入、曲面主流程及恢复验证仍待接入。
+
+
+## 曲面分支已接入布局依赖链
+
+spoke_layout现在接受construction=surface的分支：source是原生边界资产；locator_parts显式映射1/2/3三个定位体资产；parameters要求4/5两个连接壳，容差及区域边界沿用surface_spoke；可选cutting_tool。展开为surface_spoke→combine定位体和连接体→subtract（若配置）→mirror（按布局配置）。侧向及6点都可选择曲面路线，6点不镜像。源部件缺失由现有输入检查处理；配置缺定位体/连接壳不会回退为Loft。
+
+这一轮只验证了流程展开和失效范围：改变切削体参数仅重建工具体、减料和镜像，曲面连接与定位体组合保留；共16项相关布局、依赖和描述测试通过。没有重复进行CAD全量回归。原生样条边界的形成、实际定位体输入和曲面整件联调仍未完成，不能据此声明主展示模型已恢复。

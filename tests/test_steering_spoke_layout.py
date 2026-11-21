@@ -47,4 +47,26 @@ class SpokeLayoutTests(unittest.TestCase):
         for bad in variants:
             with self.assertRaises(ValueError):flow.expand_spoke_layouts(bad)
 
+    def test_surface_layout_assembles_locators_then_cuts_before_mirror(self):
+        f=self.definition('single',False,True)
+        f['external_objects']={name:{} for name in ['boundaries','locator1','locator2','locator3']}
+        f['steps'].insert(1,{'id':'tool','operation':'baffle','inputs':{'basis':'basis'},
+                            'output':'tool_part','parameters':{'thickness_mm':{'parameter':'second_thickness'}}})
+        f['steps'][-1]['parameters']['side_spokes']=[{
+            'construction':'surface','source':'boundaries',
+            'locator_parts':{'1':'locator1','2':'locator2','3':'locator3'},
+            'parameters':{'connections':{'4':[], '5':[]},'join_tolerance_mm':.001},
+            'cutting_tool':'tool_part'}]
+        expanded=flow.expand_spoke_layouts(f);ordered=flow.ordered_steps(expanded)
+        self.assertEqual([s['operation'] for s in ordered],
+                         ['datum','baffle','surface_spoke','combine','subtract','mirror'])
+        self.assertEqual(ordered[-1]['inputs']['source'],'layout_side_1_cut_part')
+        self.assertEqual(ordered[-3]['inputs']['locator_2'],'locator2')
+        plan=flow.rebuild_plan(expanded,['second_thickness'],[s['id'] for s in ordered])
+        self.assertEqual(plan['execute'],['tool','layout_side_1_cut','layout'])
+        self.assertIn('layout_side_1',plan['retained'])
+        self.assertIn('layout_side_1_assemble',plan['retained'])
+        del f['steps'][-1]['parameters']['side_spokes'][0]['locator_parts']['2']
+        with self.assertRaisesRegex(ValueError,'locator'):flow.expand_spoke_layouts(f)
+
 if __name__=='__main__':unittest.main()

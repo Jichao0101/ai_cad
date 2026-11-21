@@ -28,17 +28,10 @@ def expand_spoke_layouts(definition):
         if config['six_spoke_enabled']:specifications.append(('six',config['six_spoke']))
         generated=[];outputs={}
         for role,spec in specifications:
-            if not isinstance(spec,dict) or set(spec)-{'sections','thickness_mm','guide_bends_mm'}:
-                raise ValueError('Unsupported spoke geometry fields: '+role)
-            if spec.get('thickness_mm') is None or not isinstance(spec.get('sections'),list) or len(spec['sections'])!=3:
-                raise ValueError('Provide thickness_mm and three positioned sections: '+role)
-            for section in spec['sections']:
-                if not isinstance(section,dict) or set(section)!={'center_mm','x','y','width_mm'} or any(v is None for v in section.values()):
-                    raise ValueError('Each section requires center_mm, x, y and width_mm: '+role)
             name=prefix+'_'+role
-            generated.append({'id':name,'operation':'spoke','inputs':deepcopy(step['inputs']),
-                              'output':name+'_part','parameters':spec})
-            output=name+'_part'
+            branch=_spoke_geometry_steps(name,spec,step['inputs'])
+            generated.extend(branch)
+            output=branch[-1]['output']
             if role!='six' and config['mirror_side']:
                 generated.append({'id':name+'_mirror','operation':'mirror',
                                   'inputs':{'source':output,'basis':step['inputs']['basis']},
@@ -56,6 +49,48 @@ def expand_spoke_layouts(definition):
         expanded.extend(generated)
     result['steps']=expanded
     return result
+
+
+
+def _spoke_geometry_steps(name,spec,inputs):
+    """封装单根辐条的构造差异；返回普通阶段步骤，镜像与布局不需了解曲面细节。"""
+    if not isinstance(spec,dict):raise ValueError('Spoke geometry must be an object: '+name)
+    if spec.get('construction')=='surface':
+        required={'construction','source','locator_parts','parameters'}
+        if required-set(spec) or set(spec)-required-{'cutting_tool'}:
+            raise ValueError('Surface spoke requires source, locator_parts and parameters: '+name)
+        locators=spec['locator_parts']
+        if not isinstance(locators,dict) or set(locators)!={'1','2','3'}:
+            raise ValueError('Explicit locator part assets 1, 2 and 3 are required: '+name)
+        assets=[spec['source'],*locators.values()]
+        if 'cutting_tool' in spec:assets.append(spec['cutting_tool'])
+        if any(not isinstance(asset,str) or not asset for asset in assets):
+            raise ValueError('Surface spoke assets must be nonempty object IDs: '+name)
+        if (not isinstance(spec['parameters'],dict) or
+                not isinstance(spec['parameters'].get('connections'),dict) or
+                set(spec['parameters']['connections'])!={'4','5'}):
+            raise ValueError('Complete surface spoke layout requires connection shells 4 and 5: '+name)
+        steps=[{'id':name,'operation':'surface_spoke',
+                'inputs':{**deepcopy(inputs),'source':spec['source']},
+                'output':name+'_connections','parameters':spec['parameters']},
+               {'id':name+'_assemble','operation':'combine',
+                'inputs':{'connections':name+'_connections',
+                          **{'locator_'+key:value for key,value in locators.items()},'basis':inputs['basis']},
+                'output':name+'_part','parameters':{}}]
+        if 'cutting_tool' in spec:
+            steps.append({'id':name+'_cut','operation':'subtract',
+                          'inputs':{'stock':name+'_part','tool':spec['cutting_tool']},
+                          'output':name+'_cut_part','parameters':{}})
+        return steps
+    if set(spec)-{'sections','thickness_mm','guide_bends_mm'}:
+        raise ValueError('Unsupported spoke geometry fields: '+name)
+    if spec.get('thickness_mm') is None or not isinstance(spec.get('sections'),list) or len(spec['sections'])!=3:
+        raise ValueError('Provide thickness_mm and three positioned sections: '+name)
+    for section in spec['sections']:
+        if not isinstance(section,dict) or set(section)!={'center_mm','x','y','width_mm'} or any(v is None for v in section.values()):
+            raise ValueError('Each section requires center_mm, x, y and width_mm: '+name)
+    return [{'id':name,'operation':'spoke','inputs':deepcopy(inputs),
+             'output':name+'_part','parameters':spec}]
 
 
 def parameter_names(value):
