@@ -527,3 +527,11 @@ README改为统一入口优先，专项验证保留各自独立故障覆盖职�
 初始v4包delivery/steering wheel dev 20261121 v4.zip包含95个清单文件，SHA256为2f7eee33f34114406cea4c7ecc36da6d76ab77c135b11c3b2ccda4863c9909a3。在runs/package install v4 20261121全新解压目录独立安装pywin32 312，自检、64项包内逻辑测试及Skill格式检查通过；但直接运行verify-skeleton.bat失败：统一入口使用output.mkdir()，新目录尚无runs父目录。旧仓库已有runs，因此此前仓库验证未覆盖这个问题。该包不得记为完整安装验收通过。
 
 已将统一入口改为mkdir(parents=True)，让脚本自行创建运行根目录，不要求用户预建或运行其他验证脚本。原v4文件保留作为失败快照，修订包另命名后重新验证；不直接补建目录掩盖入口缺陷。
+
+## 2026-11-21 v4.1独立安装与全流程验收
+
+修订包delivery/steering wheel dev 20261121 v4.1.zip，95个清单文件，SHA256为48cb5adeab3d0fc4e13694d6d361cd0193ef67e80cefd25d5a26adfaf2da71e9，源码基于94e63fc200ca8548b94e7e948585f83e7fdef1b3。在另一全新带空格目录runs/package install v4.1 20261121解压，运行install.bat建立独立Python 3.13.3环境并安装pywin32 312；check.bat、95文件哈希、64项包内测试及Skill格式校验通过。ZIP白名单核对及密钥模式检查通过，不含dev宿主、密钥、原始运行目录或虚拟环境。
+
+直接运行verify-skeleton.bat成功自行创建runs，证据为解压目录内runs/steering-integrated-20261121-192647-507818/result.json。完成5→5.5mm半径恢复、分段圆弧相切桥接、未变环境/辐板/辐条保留、干净构建对照、STEP单实体、4.5mm间隙、发布引用及移交重开；最终体积103463.31262451467mm³，移交9文件全部哈希一致，模型保持打开。未使用开发Agent或模型API。
+
+汇总证据runs/package-v4.1-validation-20261121.json及同内容delivery/steering wheel dev 20261121 v4.1.verification.json记录包哈希、源码提交和CAD结果哈希。验证后清单文件保持，未回写冻结ZIP。v4初始化失败记录保留，推荐使用v4.1；它仍是development_partial，未关闭真实CAS、业务DS、HUB/附件、CAE、R34/V6/VDI及正式本地模型验收缺口。
