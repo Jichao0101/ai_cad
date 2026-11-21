@@ -1,5 +1,5 @@
 {
-  "id": "surface-spoke-capability-demo",
+  "id": "surface-spoke-taper-single-height-demo",
   "fixture_only": true,
   "max_attempts": 4,
   "parameters": {
@@ -322,13 +322,15 @@
                     0,
                     1
                   ],
-                  "width_mm": 20
+                  "width_mm": 16
                 },
                 {
                   "center_mm": [
                     0,
                     60,
-                    0
+                    {
+                      "parameter": "height_bulge_mm"
+                    }
                   ],
                   "x": [
                     1,
@@ -358,23 +360,19 @@
                     0,
                     1
                   ],
-                  "width_mm": 16
+                  "width_mm": 20
                 }
               ],
               "curve_offsets_mm": [
                 [
                   0,
                   0,
-                  {
-                    "parameter": "height_bulge_mm"
-                  }
+                  0
                 ],
                 [
                   0,
                   0,
-                  {
-                    "parameter": "height_bulge_mm"
-                  }
+                  0
                 ]
               ],
               "tangent_tension": 1.0,
@@ -385,10 +383,10 @@
               {
                 "id": "demo-curve-length",
                 "measurement": "guide_length_mm",
-                "maximum": 380,
+                "maximum": 355,
                 "unit": "mm",
-                "source": "fixed capability demo rule, not DS",
-                "version": "1"
+                "source": "single height crest and taper demo rule, fixed before run, not DS",
+                "version": "2"
               }
             ]
           }
@@ -516,5 +514,5 @@
       }
     }
   ],
-  "demo_note": "User-authorized simplest height-curved spoke: explicit design-frame Z offset; no in-plane bulge; not original business geometry."
+  "demo_note": "Synthetic capability demo: outer-to-inner width 20/18/16 mm; one center-height crest, endpoints at Z=0. No actual business dimensions."
 }
