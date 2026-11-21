@@ -4,11 +4,26 @@
 
 当前可演示基准、辐板、分段轮圈及相切桥接、辐条减料与镜像、组合骨架、检查失败后改参重跑，以及保存重开和开发移交。几何来自合成夹具，尚未完成真实方向盘验收。实际CAS取线与定位、HUB/附件规则、DS、CAE和冻结区仍有缺项，见STATUS.md；目标版本对比按用户安排待环境升级。
 
-若需体验旧平直回归流程，可使用下方Qwen入口；需要复现已保存结果时，可直接在CATIA打开 `runs/steering-integrated-20261121-201633-711743/handover/` 中的发布CATPart。完整集成和专项验证用于开发回归，不是每次使用前的必做步骤。
+## 主演示：高度方向的曲面辐条
 
-## 曲面辐条主线（恢复中）
+先打开CATIA，在D:\ai_cad终端执行：
 
-按原设计流程第19—24页恢复定位体①②③与样条边界、填充面、合并封闭的④⑤连接体。依据和待接入项见[SURFACE_SPOKE_RESTORATION.md](SURFACE_SPOKE_RESTORATION.md)。现有直线/样条引导Loft均是原型，不能视为该曲面路线已实现；当前没有可宣称恢复完成的曲面主入口。以下旧演示仅用于执行器回归。
+```powershell
+.\.venv\Scripts\python.exe -X utf8 tools/demo_steering_surface.py
+```
+
+该入口读取 `tests/fixtures/steering_surface_demo_flow.json`，以独立的演示尺寸构造原生样条边界→12个Fill→两个Join/CloseSurface，然后开槽、镜像并组合进骨架。高度偏移沿设计坐标系Z方向，XY中点偏移为零；成功模型以斜视角保持打开，便于观察高度起伏。它不调用模型API，也不运行旧的全量回归或重新打包。
+
+演示首次 `height_bulge_mm=12`，边界总长超过固定380mm示例上限后，同一运行改为6。执行器保留已完成的基准、辐板、平台及轮圈片段，重建曲面并继续尚未完成的开槽、镜像、组合和检查。上限与尺寸仅用于能力展示，不是DS或实际业务参数。运行目录的result.json记录原生特征、测量、恢复及最终模型路径。平直流程仍保留在下节，不再作为主展示。
+
+需要用模型读取Skill执行同一配置时，可运行：
+
+```powershell
+$requirement = "使用方向盘骨架Skill演示高度方向曲面辐条，首次height_bulge_mm必须为12。边界总长检查失败后改为6，继续同一运行，不修改检查条件。中文报告结果并保持模型打开。"
+.\.venv\Scripts\python.exe -X utf8 dev/qwen_steering_acceptance.py $requirement --flow tests/fixtures/steering_surface_demo_flow.json --allow-cloud --keep-open
+```
+
+本轮实测入口是独立演示脚本；新的曲面配置尚未重新执行Qwen联调。原始业务路线与演示参数的区别见[SURFACE_SPOKE_RESTORATION.md](SURFACE_SPOKE_RESTORATION.md)。取得真实Part后，应更换边界与定位体输入，不能将演示偏移当作业务设计依据。
 
 ## 平直辐条执行器回归演示
 

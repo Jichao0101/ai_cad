@@ -55,6 +55,17 @@ def expand_spoke_layouts(definition):
 def _spoke_geometry_steps(name,spec,inputs):
     """封装单根辐条的构造差异；返回普通阶段步骤，镜像与布局不需了解曲面细节。"""
     if not isinstance(spec,dict):raise ValueError('Spoke geometry must be an object: '+name)
+    if spec.get('construction')=='surface_demo':
+        if set(spec)-{'construction','parameters','cutting_tool','checks'} or not isinstance(spec.get('parameters'),dict):
+            raise ValueError('Surface demo requires explicit parameters: '+name)
+        steps=[{'id':name,'operation':'surface_spoke_demo','inputs':deepcopy(inputs),
+                'output':name+'_part','parameters':spec['parameters']}]
+        if 'checks' in spec:steps[0]['checks']=spec['checks']
+        if 'cutting_tool' in spec:
+            steps.append({'id':name+'_cut','operation':'subtract',
+                          'inputs':{'stock':name+'_part','tool':spec['cutting_tool']},
+                          'output':name+'_cut_part','parameters':{}})
+        return steps
     if spec.get('construction')=='surface':
         required={'construction','source','locator_parts','parameters'}
         if required-set(spec) or set(spec)-required-{'cutting_tool'}:

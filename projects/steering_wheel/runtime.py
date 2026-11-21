@@ -182,7 +182,7 @@ def drive(folder,state):
                 result['source_sha256']=source['sha256']
                 path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
                 measured={'radius_mm':result['radius_mm']}
-            elif step['operation'] in {'baffle','rim_segment','rim_bridge','spline_segment','spoke'}:
+            elif step['operation'] in {'baffle','rim_segment','rim_bridge','spline_segment','spoke','surface_spoke_demo'}:
                 if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
                 basis=read(folder/inputs['basis']['file'])
                 if step['operation']=='rim_bridge' and 'endpoints' in parameters:
@@ -207,6 +207,8 @@ def drive(folder,state):
                         measured=spline_segment.create(doc,basis,parameters)
                     elif step['operation']=='rim_bridge':
                         measured=rim_bridge.create(doc,basis,parameters)
+                    elif step['operation']=='surface_spoke_demo':
+                        measured=surface_spoke.create_demo(doc,basis,parameters)
                     else:
                         measured=spoke.create(doc,basis,parameters)
                     doc.SaveAs(str(path))
@@ -331,8 +333,10 @@ def start(definition,parameters,root):
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
-        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place'}:raise ValueError('Operation not implemented: '+step['operation'])
+        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place'}:raise ValueError('Operation not implemented: '+step['operation'])
         if type(step.get('requires_confirmation',False)) is not bool:raise ValueError('requires_confirmation must be boolean')
+        if step['operation']=='surface_spoke_demo' and definition.get('fixture_only') is not True:
+            raise ValueError('Surface spoke demo is restricted to fixture_only workflows')
         checks.rules_for(step)
     if type(definition['max_attempts']) is not int or definition['max_attempts']<1:raise ValueError('Invalid attempt budget')
     if not isinstance(definition.get('external_objects',{}),dict):raise ValueError('External objects must map logical IDs to manifests')

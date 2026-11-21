@@ -1,6 +1,8 @@
 # ai_cad
 
-方向盘骨架与发泡的参数化建模原型；当前以手套箱把手底座子流程验证自动执行和改参恢复，方向盘正式 SOR 待定。
+方向盘骨架与发泡的参数化建模原型。当前主演示为高度方向曲面辐条及检查失败后的局部恢复；正式SOR已收到，真实业务验收仍待完成。
+
+先启动CATIA，在仓库根目录运行 `.\.venv\Scripts\python.exe -X utf8 tools/demo_steering_surface.py`。详细使用方式和边界见[方向盘主入口](projects/steering_wheel/README.md)。下列手套箱资料保留为历史案例。
 
 - [历史案例与迁移说明](cases/glovebox/README.md)：原始脚本职责、调用关系与冻结约束。
 - [独立交付包说明](delivery/glovebox/README.md)：预定义 Pipeline、命令契约和运行环境。

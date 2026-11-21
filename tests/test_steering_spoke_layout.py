@@ -69,4 +69,15 @@ class SpokeLayoutTests(unittest.TestCase):
         del f['steps'][-1]['parameters']['side_spokes'][0]['locator_parts']['2']
         with self.assertRaisesRegex(ValueError,'locator'):flow.expand_spoke_layouts(f)
 
+    def test_surface_demo_cannot_be_used_as_business_workflow(self):
+        f=runtime.read(Path(__file__).parent/'fixtures/steering_surface_demo_flow.json')
+        expanded=flow.expand_spoke_layouts(f)
+        ordered=flow.ordered_steps(expanded)
+        operations=[s['operation'] for s in ordered]
+        self.assertIn('surface_spoke_demo',operations)
+        self.assertNotIn('spoke',operations)
+        f['fixture_only']=False
+        with self.assertRaisesRegex(ValueError,'fixture_only'):
+            runtime.start(f,{},'unused-fixture-guard')
+
 if __name__=='__main__':unittest.main()

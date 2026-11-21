@@ -1,0 +1,520 @@
+{
+  "id": "surface-spoke-capability-demo",
+  "fixture_only": true,
+  "max_attempts": 4,
+  "parameters": {
+    "thickness_mm": {
+      "default": 8.4,
+      "min": 8,
+      "max": 12,
+      "unit": "mm"
+    },
+    "section_radius_mm": {
+      "default": 5.5,
+      "min": 4,
+      "max": 6,
+      "unit": "mm"
+    },
+    "height_bulge_mm": {
+      "default": 6,
+      "min": 0,
+      "max": 12,
+      "unit": "mm",
+      "source": "capability demo only: design-frame Z height offset, not business dimensions"
+    }
+  },
+  "steps": [
+    {
+      "id": "datum",
+      "operation": "datum",
+      "inputs": {},
+      "output": "basis",
+      "parameters": {
+        "origin_rule": "sor_3_9",
+        "column_point": [
+          0,
+          0,
+          0
+        ],
+        "column_direction": [
+          0,
+          0,
+          1
+        ],
+        "symmetry_point": [
+          0,
+          0,
+          0
+        ],
+        "symmetry_normal": [
+          0,
+          1,
+          0
+        ],
+        "outer_3": [
+          0,
+          100,
+          40
+        ],
+        "outer_9": [
+          0,
+          -100,
+          40
+        ],
+        "bottom_point": [
+          0,
+          0,
+          0
+        ],
+        "bottom_normal": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "environment_blank",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "environment_blank_part",
+      "parameters": {
+        "outline": [
+          [
+            -120,
+            -120
+          ],
+          [
+            120,
+            -120
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            -120,
+            120
+          ]
+        ],
+        "thickness_mm": 5
+      }
+    },
+    {
+      "id": "environment",
+      "operation": "place",
+      "inputs": {
+        "source": "environment_blank_part"
+      },
+      "output": "environment_part",
+      "parameters": {
+        "source_frame": {
+          "origin_mm": [
+            0,
+            0,
+            0
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "target_frame": {
+          "origin_mm": [
+            0,
+            0,
+            -15
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "baffle",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "baffle_part",
+      "parameters": {
+        "outline": [
+          [
+            -30,
+            -20
+          ],
+          [
+            30,
+            -20
+          ],
+          [
+            30,
+            20
+          ],
+          [
+            -30,
+            20
+          ]
+        ],
+        "thickness_mm": {
+          "parameter": "thickness_mm"
+        }
+      }
+    },
+    {
+      "id": "platform_feature",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "platform_part",
+      "parameters": {
+        "outline": [
+          [
+            10,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "thickness_mm": 12
+      }
+    },
+    {
+      "id": "rim_first",
+      "operation": "rim_segment",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "rim_first_part",
+      "parameters": {
+        "guide_radius_mm": 100,
+        "section_radius_mm": {
+          "parameter": "section_radius_mm"
+        },
+        "start_angle_rad": 0,
+        "end_angle_rad": 1.413716694115407
+      }
+    },
+    {
+      "id": "rim_second",
+      "operation": "rim_segment",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "rim_second_part",
+      "parameters": {
+        "guide_radius_mm": 100,
+        "section_radius_mm": {
+          "parameter": "section_radius_mm"
+        },
+        "start_angle_rad": 1.7278759594743864,
+        "end_angle_rad": 3.141592653589793
+      }
+    },
+    {
+      "id": "rim_bridge",
+      "operation": "rim_bridge",
+      "inputs": {
+        "basis": "basis",
+        "first": "rim_first_part",
+        "second": "rim_second_part"
+      },
+      "output": "rim_bridge_part",
+      "parameters": {
+        "endpoints": {
+          "first": "end",
+          "second": "start"
+        },
+        "tangent_ends": true
+      }
+    },
+    {
+      "id": "rim",
+      "operation": "combine",
+      "inputs": {
+        "first": "rim_first_part",
+        "bridge": "rim_bridge_part",
+        "second": "rim_second_part",
+        "basis": "basis"
+      },
+      "output": "half_rim",
+      "parameters": {}
+    },
+    {
+      "id": "rim_mirror",
+      "operation": "mirror",
+      "inputs": {
+        "basis": "basis",
+        "source": "half_rim"
+      },
+      "output": "rim_part",
+      "parameters": {}
+    },
+    {
+      "id": "spoke_layout",
+      "operation": "spoke_layout",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "spoke_part",
+      "parameters": {
+        "side_mode": "single",
+        "mirror_side": true,
+        "six_spoke_enabled": false,
+        "side_spokes": [
+          {
+            "construction": "surface_demo",
+            "parameters": {
+              "thickness_mm": {
+                "parameter": "thickness_mm"
+              },
+              "sections": [
+                {
+                  "center_mm": [
+                    0,
+                    15,
+                    0
+                  ],
+                  "x": [
+                    1,
+                    0,
+                    0
+                  ],
+                  "y": [
+                    0,
+                    0,
+                    1
+                  ],
+                  "width_mm": 20
+                },
+                {
+                  "center_mm": [
+                    0,
+                    60,
+                    0
+                  ],
+                  "x": [
+                    1,
+                    0,
+                    0
+                  ],
+                  "y": [
+                    0,
+                    0,
+                    1
+                  ],
+                  "width_mm": 18
+                },
+                {
+                  "center_mm": [
+                    0,
+                    100,
+                    0
+                  ],
+                  "x": [
+                    1,
+                    0,
+                    0
+                  ],
+                  "y": [
+                    0,
+                    0,
+                    1
+                  ],
+                  "width_mm": 16
+                }
+              ],
+              "curve_offsets_mm": [
+                [
+                  0,
+                  0,
+                  {
+                    "parameter": "height_bulge_mm"
+                  }
+                ],
+                [
+                  0,
+                  0,
+                  {
+                    "parameter": "height_bulge_mm"
+                  }
+                ]
+              ],
+              "tangent_tension": 1.0,
+              "join_tolerance_mm": 0.001
+            },
+            "cutting_tool": "spoke_slot_tool_part",
+            "checks": [
+              {
+                "id": "demo-curve-length",
+                "measurement": "guide_length_mm",
+                "maximum": 380,
+                "unit": "mm",
+                "source": "fixed capability demo rule, not DS",
+                "version": "1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "spoke_slot_tool",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "spoke_slot_tool_part",
+      "parameters": {
+        "outline": [
+          [
+            -2,
+            40
+          ],
+          [
+            2,
+            40
+          ],
+          [
+            2,
+            50
+          ],
+          [
+            -2,
+            50
+          ]
+        ],
+        "thickness_mm": 20
+      }
+    },
+    {
+      "id": "union",
+      "operation": "combine",
+      "inputs": {
+        "baffle": "baffle_part",
+        "rim": "rim_part",
+        "spoke": "spoke_part",
+        "basis": "basis",
+        "platform": "platform_part"
+      },
+      "output": "skeleton_part",
+      "parameters": {},
+      "checks": [
+        {
+          "id": "fixture-skeleton-volume",
+          "measurement": "volume_mm3",
+          "minimum": 100000,
+          "maximum": 110000,
+          "unit": "mm3",
+          "source": "integration fixture, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "clearance",
+      "operation": "clearance",
+      "inputs": {
+        "first": "skeleton_part",
+        "second": "environment_part"
+      },
+      "output": "clearance_report",
+      "parameters": {},
+      "checks": [
+        {
+          "id": "fixture-environment-gap",
+          "measurement": "minimum_distance_mm",
+          "minimum": 4,
+          "unit": "mm",
+          "source": "synthetic envelope integration fixture, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "domains",
+      "operation": "solid_domains",
+      "inputs": {
+        "source": "skeleton_part"
+      },
+      "output": "step_evidence",
+      "parameters": {},
+      "checks": [
+        {
+          "id": "fixture-single-solid",
+          "measurement": "step_solid_count",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "count",
+          "source": "STEP integration fixture, not native topology or DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "publications",
+      "operation": "publish_references",
+      "inputs": {
+        "source": "skeleton_part",
+        "topology": "step_evidence",
+        "clearance": "clearance_report"
+      },
+      "output": "published_skeleton",
+      "parameters": {
+        "prepare_display": true,
+        "publications": {
+          "SkeletonSolid": [
+            {
+              "collection": "Bodies",
+              "name": "B90_Skeleton"
+            }
+          ],
+          "DesignAxis": [
+            {
+              "collection": "AxisSystems",
+              "name": "B10_DesignAxis"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "demo_note": "User-authorized simplest height-curved spoke: explicit design-frame Z offset; no in-plane bulge; not original business geometry."
+}
