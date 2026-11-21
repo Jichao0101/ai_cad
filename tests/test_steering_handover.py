@@ -1,5 +1,5 @@
 """移交只复制已核验资产，不改写状态，也不授予正式发布。"""
-import json,tempfile,unittest
+import hashlib,json,tempfile,unittest
 from pathlib import Path
 from projects.steering_wheel import runtime,handover
 
@@ -28,6 +28,18 @@ class HandoverTests(unittest.TestCase):
         self.assertTrue(all(runtime.digest(self.target/name)==value for name,value in manifest['files'].items()))
         self.assertEqual((self.folder/'state.json').read_bytes(),before)
         with self.assertRaises(FileExistsError):handover.export(self.folder,self.state['revision'],'model',self.target)
+
+    def test_clearance_handover_carries_inputs_and_measurement_for_replay(self):
+        for key,name in [('environment','environment.CATPart'),('gap','gap.json')]:
+            path=self.folder/name;path.write_bytes(b'copy protocol fixture only')
+            self.state['outputs'][key]={'file':name,'sha256':runtime.digest(path),'measurements':{}}
+        self.state['flow']['steps'].append({'id':'clearance','operation':'clearance','inputs':{'first':'model','second':'environment'},'output':'gap','parameters':{}})
+        self.state['flow_signature']=hashlib.sha256(json.dumps(self.state['flow'],sort_keys=True).encode()).hexdigest()
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        result=handover.export(self.folder,self.state['revision'],'model',self.target)
+        manifest=runtime.read(result['manifest'])
+        self.assertTrue({'synthetic.CATPart','environment.CATPart','gap.json'}<=set(manifest['files']))
+        self.assertTrue(all(runtime.digest(self.target/name)==value for name,value in manifest['files'].items()))
 
     def test_changed_asset_and_stale_revision_rejected_before_directory_creation(self):
         with self.assertRaisesRegex(ValueError,'revision'):

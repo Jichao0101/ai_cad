@@ -14,9 +14,9 @@
 
 该入口经独立CLI进程读取`tests/fixtures/steering_integrated_flow.json`，构建基准、辐板、两段圆弧及其相切桥接、镜像轮圈、辐条及组合骨架。首次轮圈半径为5mm，组合体积不满足夹具条件时，同一运行改为5.5mm；执行器重建两段圆弧、桥接、轮圈组合/镜像及后续检查，保留基准、辐板和辐条。固定体积条件为100000～110000mm³，用于验证恢复机制，并非客户DS。
 
-恢复通过后，流程执行STEP单实体检查、创建实体和基准轴系Publication并整理显隐。入口另做一次同参干净构建对照，导出开发移交包，再打开移交包中的CATPart核对体积、发布引用及显隐，最终保持该模型打开。整个演示不调用模型API；它验证Skill和模型宿主共用的CLI执行链。
+恢复通过后，流程对固定合成环境件测量最小间隙，再执行STEP单实体检查、创建实体和基准轴系Publication并整理显隐。环境件是Z=-15～-10mm的平板，夹具间隙下限4mm；这些值不代表真实周边件或业务DS。入口另做一次同参干净构建对照，导出开发移交包，再打开移交包中的CATPart核对体积、发布引用及显隐，最终保持该模型打开。整个演示不调用模型API；它验证Skill和模型宿主共用的CLI执行链。
 
-结果位于`runs/steering-integrated-时间戳/`：`result.json`记录汇总，`start.json`和`resume.json`保留实际请求，`handover/`包含最终CATPart、STEP、基准和检查报告。目录中的请求绑定当次运行及revision，查看请求可理解调用方式，不要直接重放已经过期的resume。
+结果位于`runs/steering-integrated-时间戳/`：`result.json`记录汇总，`start.json`和`resume.json`保留实际请求，`handover/`包含最终CATPart、STEP、基准和检查报告，以及复算间隙需要的骨架、环境件和距离记录。目录中的请求绑定当次运行及revision，查看请求可理解调用方式，不要直接重放已经过期的resume。
 
 模型参与时，使用已配置开发API的宿主执行同一份流程：
 

@@ -67,6 +67,89 @@
       }
     },
     {
+      "id": "environment_blank",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "environment_blank_part",
+      "parameters": {
+        "outline": [
+          [
+            -120,
+            -120
+          ],
+          [
+            120,
+            -120
+          ],
+          [
+            120,
+            120
+          ],
+          [
+            -120,
+            120
+          ]
+        ],
+        "thickness_mm": 5
+      }
+    },
+    {
+      "id": "environment",
+      "operation": "place",
+      "inputs": {
+        "source": "environment_blank_part"
+      },
+      "output": "environment_part",
+      "parameters": {
+        "source_frame": {
+          "origin_mm": [
+            0,
+            0,
+            0
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "target_frame": {
+          "origin_mm": [
+            0,
+            0,
+            -15
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
       "id": "baffle",
       "operation": "baffle",
       "inputs": {
@@ -271,6 +354,26 @@
       ]
     },
     {
+      "id": "clearance",
+      "operation": "clearance",
+      "inputs": {
+        "first": "skeleton_part",
+        "second": "environment_part"
+      },
+      "output": "clearance_report",
+      "parameters": {},
+      "checks": [
+        {
+          "id": "fixture-environment-gap",
+          "measurement": "minimum_distance_mm",
+          "minimum": 4,
+          "unit": "mm",
+          "source": "synthetic envelope integration fixture, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
       "id": "domains",
       "operation": "solid_domains",
       "inputs": {
@@ -295,7 +398,8 @@
       "operation": "publish_references",
       "inputs": {
         "source": "skeleton_part",
-        "topology": "step_evidence"
+        "topology": "step_evidence",
+        "clearance": "clearance_report"
       },
       "output": "published_skeleton",
       "parameters": {

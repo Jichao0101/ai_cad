@@ -24,26 +24,31 @@ def main():
     first=command('start','start',{'flow':str(definition),'runs_root':str(output/'builds'),'parameters':{'section_radius_mm':5.0}})
     assert first['status']=='check_failed' and first['check']['step']=='union',first.get('error')
     assert 'published_skeleton' not in first['outputs']
-    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part']}
+    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part','environment_blank_part','environment_part']}
     state=command('resume','resume',{'run_directory':first['run_directory'],'expected_revision':first['revision'],'parameter_changes':{'section_radius_mm':5.5}})
     assert state['status']=='completed',state.get('error')
     assert state['run_id']==first['run_id'] and state['attempts']==[first['parameters'],state['parameters']]
-    assert state['recovery']['execute']==['rim_first','rim_second','rim_bridge','rim','rim_mirror','union','domains','publications']
+    assert state['recovery']['execute']==['rim_first','rim_second','rim_bridge','rim','rim_mirror','union','clearance','domains','publications']
     folder=Path(state['run_directory'])
     assert all(state['outputs'][key]==record and runtime.digest(folder/record['file'])==record['sha256'] for key,record in retained.items())
     assert state['flow']==first['flow'] and state['flow_signature']==first['flow_signature']
     assert state['outputs']['step_evidence']['measurements']['step_solid_count']==1
     volume=state['outputs']['skeleton_part']['measurements']['volume_mm3']
+    gap=state['outputs']['clearance_report']['measurements']['minimum_distance_mm']
+    assert gap>=4
     clean=command('start','clean',{'flow':str(definition),'runs_root':str(output/'clean'),'parameters':state['parameters']})
     assert clean['status']=='completed',clean.get('error')
     assert abs(clean['outputs']['skeleton_part']['measurements']['volume_mm3']-volume)<1e-6
+    assert abs(clean['outputs']['clearance_report']['measurements']['minimum_distance_mm']-gap)<1e-6
     before=runtime.digest(folder/'state.json')
     delivery=command('handover','handover',{'run_directory':str(folder),'expected_revision':state['revision'],'asset_id':'published_skeleton','destination':str(output/'handover')})
     assert runtime.digest(folder/'state.json')==before
     manifest=runtime.read(delivery['manifest']);target=Path(delivery['directory'])
     assert all(runtime.digest(target/name)==digest for name,digest in manifest['files'].items())
     assert any(name.endswith('.stp') for name in manifest['files'])
-    assert len(manifest['check_reports'])==2 and manifest['ds_status']=='not_evaluated'
+    assert len(manifest['check_reports'])==3 and manifest['ds_status']=='not_evaluated'
+    for key in ['skeleton_part','environment_part','clearance_report']:
+        assert state['outputs'][key]['file'] in manifest['files']
     app=win32com.client.GetActiveObject('CATIA.Application');doc=app.Documents.Open(str(target/delivery['model_file']))
     try:
         part=doc.Part;pubs=doc.Product.Publications
@@ -64,7 +69,7 @@ def main():
         'initial_volume_mm3':first['outputs']['skeleton_part']['measurements']['volume_mm3'],
         'updated_volume_mm3':volume,'reopened_volume_mm3':measured,'recovery':state['recovery'],
         'retained_assets_unchanged':True,'clean_build_matches':True,'rules_unchanged':True,
-        'step_solid_count':1,'handover':delivery,'model_kept_open':True,'ds_status':'not_evaluated'}
+        'step_solid_count':1,'minimum_clearance_mm':gap,'handover':delivery,'model_kept_open':True,'ds_status':'not_evaluated'}
     (output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False),flush=True)
 
