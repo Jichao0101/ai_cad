@@ -521,3 +521,9 @@ README改为统一入口优先，专项验证保留各自独立故障覆盖职�
 原移交仅包含检查结论，缺少用于距离复算的输入文件。本次按已有solid_domains证据携带方式，在handover.export中额外复制clearance测量记录及两个实际输入实体，继续核对已有记录哈希，不改变状态或工程发布等级。接口签名及manifest字段不变，仅增加files的证据覆盖；无新增类、helper或独立探针。65项逻辑测试通过，新增复制协议测试明确不将模拟CATPart内容当作CAD证据。
 
 实际移交复验记录为同目录handover-clearance-validation.json：新handover-with-clearance包有9个哈希文件，全部核验通过；仅使用该目录的骨架和环境CATPart重新调用CATIA距离测量，得到相同4.5mm及最近点，原state哈希保持。原6文件移交保留为该次集成运行的历史结果，未覆盖其报告。后续统一入口已要求移交必须包含这三项间隙证据。正式CAS、DS、CAE及冻结区域验收仍未完成。
+
+## 2026-11-21 v4全新安装发现目录初始化缺陷
+
+初始v4包delivery/steering wheel dev 20261121 v4.zip包含95个清单文件，SHA256为2f7eee33f34114406cea4c7ecc36da6d76ab77c135b11c3b2ccda4863c9909a3。在runs/package install v4 20261121全新解压目录独立安装pywin32 312，自检、64项包内逻辑测试及Skill格式检查通过；但直接运行verify-skeleton.bat失败：统一入口使用output.mkdir()，新目录尚无runs父目录。旧仓库已有runs，因此此前仓库验证未覆盖这个问题。该包不得记为完整安装验收通过。
+
+已将统一入口改为mkdir(parents=True)，让脚本自行创建运行根目录，不要求用户预建或运行其他验证脚本。原v4文件保留作为失败快照，修订包另命名后重新验证；不直接补建目录掩盖入口缺陷。

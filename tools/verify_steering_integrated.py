@@ -9,7 +9,7 @@ from projects.steering_wheel import runtime
 def main():
     import win32com.client
     root=Path(__file__).resolve().parents[1]
-    output=root/'runs'/datetime.now().strftime('steering-integrated-%Y%m%d-%H%M%S-%f');output.mkdir()
+    output=root/'runs'/datetime.now().strftime('steering-integrated-%Y%m%d-%H%M%S-%f');output.mkdir(parents=True)
     definition=root/'tests/fixtures/steering_integrated_flow.json'
     # 所有建模/恢复/移交均经过交付CLI；JSON请求保留，方便检查和复跑。
     def command(name,label,request):
