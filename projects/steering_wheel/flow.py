@@ -2,6 +2,62 @@
 from copy import deepcopy
 
 
+def expand_spoke_layouts(definition):
+    """将明确配置的辐条布局展开为既有工序；不生成位置、尺寸或业务选型规则。"""
+    result=deepcopy(definition)
+    expanded=[]
+    for step in result['steps']:
+        if step['operation']!='spoke_layout':
+            expanded.append(step);continue
+        config=step['parameters'];prefix=step['id']
+        required={'side_mode','mirror_side','six_spoke_enabled','side_spokes'}
+        if required-set(config) or set(config)-required-{'six_spoke'}:
+            raise ValueError('Spoke layout requires side_mode, mirror_side, six_spoke_enabled and side_spokes')
+        if config['side_mode'] not in ('single','double'):
+            raise ValueError('side_mode must be single or double')
+        if type(config['mirror_side']) is not bool or type(config['six_spoke_enabled']) is not bool:
+            raise ValueError('Spoke layout switches must be explicit booleans, fixed before start')
+        count=1 if config['side_mode']=='single' else 2
+        if not isinstance(config['side_spokes'],list) or len(config['side_spokes'])!=count:
+            raise ValueError('Provide one positioned side spoke for single mode or two for double mode')
+        if config['six_spoke_enabled'] != ('six_spoke' in config):
+            raise ValueError('Provide six_spoke geometry exactly when six_spoke_enabled is true')
+        if 'basis' not in step['inputs']:
+            raise ValueError('Spoke layout requires an explicit basis input')
+        specifications=[('side_'+str(i+1),spec) for i,spec in enumerate(config['side_spokes'])]
+        if config['six_spoke_enabled']:specifications.append(('six',config['six_spoke']))
+        generated=[];outputs={}
+        for role,spec in specifications:
+            if not isinstance(spec,dict) or set(spec)-{'sections','thickness_mm','guide_bends_mm'}:
+                raise ValueError('Unsupported spoke geometry fields: '+role)
+            if spec.get('thickness_mm') is None or not isinstance(spec.get('sections'),list) or len(spec['sections'])!=3:
+                raise ValueError('Provide thickness_mm and three positioned sections: '+role)
+            for section in spec['sections']:
+                if not isinstance(section,dict) or set(section)!={'center_mm','x','y','width_mm'} or any(v is None for v in section.values()):
+                    raise ValueError('Each section requires center_mm, x, y and width_mm: '+role)
+            name=prefix+'_'+role
+            generated.append({'id':name,'operation':'spoke','inputs':deepcopy(step['inputs']),
+                              'output':name+'_part','parameters':spec})
+            output=name+'_part'
+            if role!='six' and config['mirror_side']:
+                generated.append({'id':name+'_mirror','operation':'mirror',
+                                  'inputs':{'source':output,'basis':step['inputs']['basis']},
+                                  'output':name+'_mirrored_part','parameters':{}})
+                output=name+'_mirrored_part'
+            outputs[role]=output
+        if len(outputs)>1:
+            generated.append({'id':prefix,'operation':'combine',
+                              'inputs':{**outputs,'basis':step['inputs']['basis']},
+                              'output':step['output'],'parameters':{}})
+        else:
+            generated[-1]['id']=prefix;generated[-1]['output']=step['output']
+        for key in ('check','checks','requires_confirmation'):
+            if key in step:generated[-1][key]=deepcopy(step[key])
+        expanded.extend(generated)
+    result['steps']=expanded
+    return result
+
+
 def parameter_names(value):
     if isinstance(value,dict):
         if set(value)=={'parameter'}:
@@ -102,6 +158,10 @@ def _binding_paths(value,path=''):
 
 def describe(definition):
     """给宿主的只读流程契约；影响范围复用执行器的同一个依赖算法。"""
+    layouts={step['id']:{key:deepcopy(step['parameters'].get(key))
+                        for key in ('side_mode','mirror_side','six_spoke_enabled')}
+             for step in definition['steps'] if step['operation']=='spoke_layout'}
+    definition=expand_spoke_layouts(definition)
     ordered=ordered_steps(definition);completed=[step['id'] for step in ordered]
     steps=[]
     for step in ordered:
@@ -115,5 +175,5 @@ def describe(definition):
         plan=rebuild_plan(definition,{name},completed)
         effects[name]={'direct_steps':[s['id'] for s in steps if name in s['parameter_bindings']],
                        'affected_steps':plan['invalidated'],'unaffected_steps':plan['retained']}
-    return {'fixture_only':definition.get('fixture_only',False),'parameters':deepcopy(definition['parameters']),
+    return {'fixture_only':definition.get('fixture_only',False),'spoke_layouts':layouts,'parameters':deepcopy(definition['parameters']),
             'max_attempts':definition['max_attempts'],'steps':steps,'parameter_effects':effects}

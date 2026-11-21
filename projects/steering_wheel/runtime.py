@@ -318,6 +318,7 @@ def drive(folder,state):
 
 
 def start(definition,parameters,root):
+    definition=flow.expand_spoke_layouts(definition)
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
