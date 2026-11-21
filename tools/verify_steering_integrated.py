@@ -7,7 +7,7 @@ from projects.steering_wheel import runtime
 
 
 def main():
-    import win32com.client
+    import pythoncom,win32com.client
     root=Path(__file__).resolve().parents[1]
     output=root/'runs'/datetime.now().strftime('steering-integrated-%Y%m%d-%H%M%S-%f');output.mkdir(parents=True)
     definition=root/'tests/fixtures/steering_integrated_flow.json'
@@ -28,7 +28,7 @@ def main():
     first=command('start','start',{'flow':str(definition),'runs_root':str(output/'builds'),'parameters':{'section_radius_mm':5.0}})
     assert first['status']=='check_failed' and first['check']['step']=='union',first.get('error')
     assert 'published_skeleton' not in first['outputs']
-    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part','environment_blank_part','environment_part']}
+    retained={key:first['outputs'][key] for key in ['basis','baffle_part','half_spoke','spoke_part','environment_blank_part','environment_part','platform_part']}
     state=command('resume','resume',{'run_directory':first['run_directory'],'expected_revision':first['revision'],'parameter_changes':{'section_radius_mm':5.5}})
     assert state['status']=='completed',state.get('error')
     assert state['run_id']==first['run_id'] and state['attempts']==[first['parameters'],state['parameters']]
@@ -75,6 +75,17 @@ def main():
         measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(pubs.Item('SkeletonSolid').Valuation).Volume*1e9
         assert abs(measured-volume)<1e-6
         assert pubs.Item('DesignAxis').Valuation.DisplayName
+        platform=part.FindObjectByName('Stage_platform')
+        assert platform.Shapes.Count==1
+        platform_measure=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(platform))
+        assert abs(platform_measure.Volume*1e9-288)<1e-6
+        values=win32com.client.VARIANT(pythoncom.VT_BYREF|pythoncom.VT_ARRAY|pythoncom.VT_VARIANT,[0.0]*3)
+        platform_measure._oleobj_.Invoke(platform_measure._oleobj_.GetIDsOfNames('GetCOG'),0,1,0,values)
+        platform_center=list(values.value)
+        assert max(abs(a-b) for a,b in zip(platform_center,[12,8,6]))<1e-6
+        assert [part.MainBody.Shapes.Item(i).Name for i in range(1,part.MainBody.Shapes.Count+1)]==[
+            'Combine_baffle','Combine_rim','Combine_spoke','Combine_platform']
+
         selection=doc.Selection
         for i in range(1,part.Bodies.Count+1):
             body=part.Bodies.Item(i);selection.Clear();selection.Add(body)
@@ -90,6 +101,7 @@ def main():
         'updated_volume_mm3':volume,'reopened_volume_mm3':measured,'recovery':state['recovery'],
         'retained_assets_unchanged':True,'clean_build_matches':True,'rules_unchanged':True,
         'obsolete_publication_export_rejected':True,'negative_run_directory':str(rejected_folder),
+        'asymmetric_platform_center_mm':platform_center,'platform_volume_mm3':288,'platform_not_mirrored':True,
         'step_solid_count':1,'minimum_clearance_mm':gap,'handover':delivery,'model_kept_open':True,'ds_status':'not_evaluated'}
     (output/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False),flush=True)

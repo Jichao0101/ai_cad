@@ -555,3 +555,11 @@ rim_bridge.from_endpoints接受同种圆/矩形数据；圆形仍统一闭合点
 证据runs/steering-integrated-20261121-195128-317417/result.json及reject-after-success-result.json：6mm对应体积114659.7694293242mm³，超过110000mm³原上限，状态check_failed。published_skeleton、step_evidence、clearance_report均不再是当前输出，当前check_reports只保留新union失败报告。先前成功发布文件仍在磁盘且哈希不变，但handover使用最新revision时仍拒绝，未创建目标目录，也未改写失败运行状态；拒绝记录见reject-handover-result.json。
 
 原主成功运行仍为completed：体积103463.31262451467mm³、间隙4.5mm、STEP单实体、9文件移交与重开均通过，模型保持打开。README说明clean目录最终为有意失败的负例运行，其成功时快照保存在clean-result.json，避免将负例状态误认为主流程失败。本次没有新增建模接口或独立探针，既有生产失效逻辑无需修复；冻结v4.1包未回写本次验收脚本扩展。
+
+## 2026-11-21 范围复核与非对称平台分支集成
+
+重新逐阶段核对知识库《方向盘骨架实施步骤》：现有主流程已覆盖通用B10/B20、分段轮圈/桥接、辐条、环境间隙及开发移交，但未验证B25/B60明确要求的非对称平台特征保护。本轮用既有Pad操作构造独立凸台，位置X=10～14、Y=5～11、Z=0～12mm，作为platform_part直接加入最终union，不流入rim_mirror或spoke_mirror。该几何只作为非对称分支夹具，不冒充客户HUB或平台库选型。
+
+实测runs/steering-integrated-20261121-200620-535076/result.json：半径5→5.5mm时platform_feature与基准/辐板/环境/辐条保留，文件哈希不变。最终移交CATPart中Stage_platform只有一个原生实体特征，体积288mm³、重心[12,8,6]mm；根Body仅有Combine_baffle/rim/spoke/platform四项，未整体镜像。总量93345.18197058416→103549.71253995234mm³通过原检查，间隙4.5mm、STEP单实体、干净构建、9文件移交与重开通过。独立负例的6mm失败及旧发布拒绝仍通过。
+
+修改仅涉及既有统一流程配置和实际CAD验收，未新增生产接口、建模模块或探针文件。STATUS表同步区分已验证的圆/矩形端部能力、局部相切与尚未验证的任意CAS接缝，避免旧表遗漏后续实现。真实平台库、CAS、DS、CAE及目标版本数据仍为业务出口缺项，完整目标未完成；冻结v4.1包未回写本次配置。

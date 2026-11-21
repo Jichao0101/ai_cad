@@ -181,6 +181,35 @@
       }
     },
     {
+      "id": "platform_feature",
+      "operation": "baffle",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "platform_part",
+      "parameters": {
+        "outline": [
+          [
+            10,
+            5
+          ],
+          [
+            14,
+            5
+          ],
+          [
+            14,
+            11
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "thickness_mm": 12
+      }
+    },
+    {
       "id": "rim_first",
       "operation": "rim_segment",
       "inputs": {
@@ -337,7 +366,8 @@
         "baffle": "baffle_part",
         "rim": "rim_part",
         "spoke": "spoke_part",
-        "basis": "basis"
+        "basis": "basis",
+        "platform": "platform_part"
       },
       "output": "skeleton_part",
       "parameters": {},
