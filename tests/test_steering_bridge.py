@@ -28,6 +28,22 @@ class BridgeInputTests(unittest.TestCase):
             self.parameters['sections'][1]['thickness_mm']=value
             with self.assertRaisesRegex(ValueError,'dimensions'):rim_bridge.create(None,None,self.parameters)
 
+    def test_circular_closing_points_ignore_equivalent_plane_axis_flips(self):
+        basis={'origin_mm':[0,0,0],'x':[1,0,0],'y':[0,1,0],'z':[0,0,1]}
+        records={}
+        for role,x,center in [('first',[.6,.8,0],[0,0,0]),('second',[-.6,.8,0],[20,0,0])]:
+            spec={'center_mm':center,'x':x,'y':[0,0,1],'radius_mm':2}
+            records[role]={'measurements':{'end_sections':{'coordinate_system':'design_global','section_kind':'circle',
+                'sections':{'start':spec,'end':spec}}}}
+        ends={'first':'end','second':'start'}
+        expected=rim_bridge.from_endpoints(basis,records,ends)
+        flipped=copy.deepcopy(records)
+        spec=flipped['second']['measurements']['end_sections']['sections']['start']
+        spec['x']=[-v for v in spec['x']];spec['y']=[-v for v in spec['y']]
+        self.assertEqual(rim_bridge.from_endpoints(basis,flipped,ends),expected)
+        self.assertEqual([s['x'] for s in expected['sections']],[[0,0,1],[0,0,1]])
+        self.assertEqual([s['center_mm'] for s in expected['sections']],[[0,0,0],[20,0,0]])
+
     def test_endpoint_coordinates_use_basis_and_reject_missing_evidence(self):
         basis={'origin_mm':[10,20,30],'x':[0,1,0],'y':[-1,0,0],'z':[0,0,1]}
         spec={'center_mm':[10,25,40],'x':[0,1,0],'y':[-1,0,0],'radius_mm':2}

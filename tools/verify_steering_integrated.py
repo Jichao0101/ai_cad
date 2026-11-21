@@ -28,7 +28,7 @@ def main():
     state=command('resume','resume',{'run_directory':first['run_directory'],'expected_revision':first['revision'],'parameter_changes':{'section_radius_mm':5.5}})
     assert state['status']=='completed',state.get('error')
     assert state['run_id']==first['run_id'] and state['attempts']==[first['parameters'],state['parameters']]
-    assert state['recovery']['execute']==['rim','rim_mirror','union','domains','publications']
+    assert state['recovery']['execute']==['rim_first','rim_second','rim_bridge','rim','rim_mirror','union','domains','publications']
     folder=Path(state['run_directory'])
     assert all(state['outputs'][key]==record and runtime.digest(folder/record['file'])==record['sha256'] for key,record in retained.items())
     assert state['flow']==first['flow'] and state['flow_signature']==first['flow_signature']

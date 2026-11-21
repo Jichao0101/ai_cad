@@ -1,7 +1,7 @@
 """B45显式端部截面的原生Loft；端部识别和业务配对由上游提供。"""
 import math
 from . import sections
-from .datum import vector,dot
+from .datum import vector,dot,unit
 
 
 def from_endpoints(basis,records,ends):
@@ -19,6 +19,16 @@ def from_endpoints(basis,records,ends):
         local={'center_mm':[dot(origin,basis[key]) for key in ('x','y','z')],'radius_mm':spec['radius_mm']}
         for axis in ('x','y'):local[axis]=[dot(vector(spec[axis]),basis[key]) for key in ('x','y','z')]
         specs.append(local)
+    # 圆截面没有材料绕轴方向；统一闭合点，避免CATIA平面坐标轴翻转造成Loft扭转。
+    normals=[]
+    for spec in specs:
+        x,y=spec['x'],spec['y']
+        normals.append(unit([x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]]))
+    axis=max(([1,0,0],[0,1,0],[0,0,1]),key=lambda candidate:min(1-dot(candidate,n)**2 for n in normals))
+    for spec,normal in zip(specs,normals):
+        x=unit([v-dot(axis,normal)*n for v,n in zip(axis,normal)])
+        spec['x']=x
+        spec['y']=[normal[1]*x[2]-normal[2]*x[1],normal[2]*x[0]-normal[0]*x[2],normal[0]*x[1]-normal[1]*x[0]]
     return {'section_kind':'circle','sections':specs}
 
 

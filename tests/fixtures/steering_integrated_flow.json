@@ -98,20 +98,65 @@
       }
     },
     {
-      "id": "rim",
+      "id": "rim_first",
       "operation": "rim_segment",
       "inputs": {
         "basis": "basis"
       },
-      "output": "half_rim",
+      "output": "rim_first_part",
       "parameters": {
         "guide_radius_mm": 100,
         "section_radius_mm": {
           "parameter": "section_radius_mm"
         },
         "start_angle_rad": 0,
+        "end_angle_rad": 1.413716694115407
+      }
+    },
+    {
+      "id": "rim_second",
+      "operation": "rim_segment",
+      "inputs": {
+        "basis": "basis"
+      },
+      "output": "rim_second_part",
+      "parameters": {
+        "guide_radius_mm": 100,
+        "section_radius_mm": {
+          "parameter": "section_radius_mm"
+        },
+        "start_angle_rad": 1.7278759594743864,
         "end_angle_rad": 3.141592653589793
       }
+    },
+    {
+      "id": "rim_bridge",
+      "operation": "rim_bridge",
+      "inputs": {
+        "basis": "basis",
+        "first": "rim_first_part",
+        "second": "rim_second_part"
+      },
+      "output": "rim_bridge_part",
+      "parameters": {
+        "endpoints": {
+          "first": "end",
+          "second": "start"
+        },
+        "tangent_ends": true
+      }
+    },
+    {
+      "id": "rim",
+      "operation": "combine",
+      "inputs": {
+        "first": "rim_first_part",
+        "bridge": "rim_bridge_part",
+        "second": "rim_second_part",
+        "basis": "basis"
+      },
+      "output": "half_rim",
+      "parameters": {}
     },
     {
       "id": "rim_mirror",

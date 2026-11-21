@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from datetime import datetime
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from projects.steering_wheel import runtime,native_guide
+from projects.steering_wheel import runtime,sections
 
 
 def main():
@@ -93,10 +93,10 @@ def main():
     rejected=[]
     try:
         actual=state['outputs']['first_part']['measurements']['end_sections']['sections']
-        native_guide._verify_circle_end_faces(doc,actual)
+        sections._verify_circle_end_faces(doc,actual)
         for field,value in [('radius_mm',2.6),('center_mm',[10,20,21]),('x',[0,0,1])]:
             wrong=deepcopy(actual);wrong['end'][field]=value
-            try:native_guide._verify_circle_end_faces(doc,wrong)
+            try:sections._verify_circle_end_faces(doc,wrong)
             except ValueError as error:
                 assert 'distinct planar circular cap' in str(error);rejected.append(field)
             else:raise AssertionError('Mismatched endpoint was accepted: '+field)

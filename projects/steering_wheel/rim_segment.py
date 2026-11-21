@@ -29,7 +29,8 @@ def create(doc,basis,parameters):
     finally:guide.CloseEdition()
     part.Update()
     feature=sections.sweep(doc,body,profile,guide,'B40_Sweep')
+    endpoints=sections.circle_end_sections(doc,part.CreateReferenceFromObject(guide),supports,section_radius)
     measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(feature))
     return {'volume_mm3':measured.Volume*1e9,'area_mm2':measured.Area*1e6,
-            'section_radius_mm':section_radius,'guide_radius_mm':radius,
+            'section_radius_mm':section_radius,'guide_radius_mm':radius,'end_sections':endpoints,
             'expected_volume_mm3':math.pi*section_radius**2*radius*(end-start)}
