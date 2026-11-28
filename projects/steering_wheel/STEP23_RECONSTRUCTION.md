@@ -59,3 +59,9 @@
 复现入口：`.venv\Scripts\python.exe -X utf8 tools\rebuild_reference_baffle.py "D:\ai_cad_requirements\streering_wheel\Armature-Safety-step2-create Rim-R19(quankejian).CATPart"`。入口保留技术失败报告和工作副本，passed始终为false，尚未接入完整组合、确认和恢复。模块已实机执行；CLI只做语法检查，避免为相同拔模故障重复CAD运行。当前已保存现场为`runs/steering-step23-source-20261128/solid-working.CATPart`。
 
 继续实体复现所需具体输入：该样件“辐板拔模”的CATIA录制宏（仅此操作即可），以核对AddNewDraft及其域设置的实际调用。业务参数表不再阻止用户已授权的手动改参流程试验，但仍不得宣称业务DS通过。
+
+## 手动宽度改参的约束验证
+
+按用户允许手动选值验证流程的授权，在独立草图副本中将宽度65→64mm。两端X均变为-64mm，Y分别从21.16364158/-43.62790853变为22.65569012/-45.55075685，说明左侧顶点随约束重新求解，而非固定初始化坐标。恢复65mm后最大顶点误差4.21235e-8mm，保存重开仍为65mm且顶点一致。证据为`runs/steering-step23-source-20261128/profile-width-validation.json`。
+
+这只验证关联草图的手动单参更新与恢复，尚未验证实体下游、执行器检查失败重跑或人工确认。64mm为流程测试值，不是客户批准的设计下限；未增加DS阈值。拔模宏仍是继续完整实体复现的直接缺项。
