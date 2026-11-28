@@ -118,5 +118,16 @@
     "outer_u_mm": 140.0,
     "edge_clearance_mm": 15.0,
     "pocket_depth_mm": 120.0
+  },
+  "draft": {
+    "angle_deg": 10.0,
+    "extrude_begin_mm": 100.0,
+    "extrude_end_mm": 100.0,
+    "pulling_direction": [
+      -0.999999999999044,
+      -1.1989946009988538e-14,
+      1.3827406749986784e-06
+    ],
+    "extrude_direction_reference": "REdge:(Edge:(Face:(Brp:(AxisSystem.2;1);None:();Cf11:());Face:(Brp:(AxisSystem.2;3);None:();Cf11:());None:(Limits1:();Limits2:());Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)"
   }
 }

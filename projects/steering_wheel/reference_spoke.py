@@ -1,4 +1,4 @@
-"""按真实step4构造重建辐条；当前先实现独立的中间段草图及薄壁凸台。"""
+"""按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
 from . import cad_frame
 
 
@@ -151,4 +151,72 @@ def create_middle_cut(doc, specification):
     intersection = part.ShapeFactory.AddNewIntersect(retained)
     intersection.Name = '中间段边界保留'
     part.Update()
+    return body
+
+
+def create_middle_draft(doc, specification):
+    """复现中间段中性拉伸面，以两个标准Draft实现原件双侧拔模。"""
+    import re
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    body = part.Bodies.Item('辐条中间段')
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+                if selection.Item2(i).Value.Name == '基准坐标系')
+    selection.Clear()
+    definition = specification['draft']
+    direction = part.HybridShapeFactory.AddNewDirection(
+        part.CreateReferenceFromBRepName(definition['extrude_direction_reference'], axis))
+    plane = part.HybridShapeFactory.AddNewExtrude(
+        part.CreateReferenceFromObject(support.HybridSketches.Item('中间段草绘图')),
+        definition['extrude_begin_mm'], definition['extrude_end_mm'], direction)
+    plane.Name = '辐条中间段中性面'
+    support.AppendHybridShape(plane)
+    part.UpdateObject(plane)
+    neutral = part.CreateReferenceFromObject(plane)
+    # 从实际中性面取平面轴系；按其法向半空间选择第一侧之后剩余的两张面。
+    measurable = doc.GetWorkbench('SPAWorkbench').GetMeasurable(neutral)
+    coordinates = win32com.client.VARIANT(
+        pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 9)
+    measurable._oleobj_.Invoke(measurable._oleobj_.GetIDsOfNames('GetPlane'), 0, 1, 0, coordinates)
+    origin, u, v = coordinates.value[:3], coordinates.value[3:6], coordinates.value[6:9]
+    normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
+    pulling = definition['pulling_direction']
+    if sum(normal[i] * pulling[i] for i in range(3)) > 0:
+        normal = [-value for value in normal]
+    empty = part.CreateReferenceFromName('')
+    for side in range(2):
+        selection.Add(body)
+        selection.Search('Topology.CGMFace,sel')
+        faces = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+        selection.Clear()
+        candidates = []
+        for face in faces:
+            if not re.search(r'Face:\(Brp:\(Pad\.\d+;0:\(Brp:\(Sketch\.\d+;[24]\)\)', face.DisplayName):
+                continue
+            if side:
+                center = win32com.client.VARIANT(
+                    pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
+                measured = doc.GetWorkbench('SPAWorkbench').GetMeasurable(face)
+                measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames('GetCOG'), 0, 1, 0, center)
+                if sum((center.value[i] - origin[i]) * normal[i] for i in range(3)) <= 0:
+                    continue
+            candidates.append(face)
+        if len(candidates) != 2:
+            raise ValueError(f'Expected two middle boundary faces for draft side {side + 1}')
+        part.InWorkObject = body
+        draft = part.ShapeFactory.AddNewDraft(
+            candidates[0], empty, 0, empty,
+            *[value * (-1 if side else 1) for value in pulling],
+            0, definition['angle_deg'], 0)
+        domain = draft.DraftDomains.Item(1)
+        domain.AddFaceToDraft(candidates[1])
+        domain.NeutralElement = neutral
+        draft.PartingElement = neutral
+        draft.Name = '辐条中间段拔模' + ('第二侧' if side else '')
+        part.Update()
     return body
