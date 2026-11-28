@@ -26,5 +26,97 @@
   "length_mm": 25.0,
   "pad_half_length_mm": 120.0,
   "wall_1_mm": 4.0,
-  "wall_2_mm": 4.0
+  "wall_2_mm": 4.0,
+  "boundary": {
+    "plane_reference": "RSur:(Face:(Brp:(AxisSystem.2;1);None:();Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)",
+    "frame": [
+      12.228700272012803,
+      0.0,
+      5.068704653234945,
+      -1.2042461250416828e-14,
+      1.0,
+      -3.797905338057152e-11,
+      1.3827406749986773e-06,
+      3.7979053397186814e-11,
+      0.999999999999044
+    ],
+    "source_face_pairs": [
+      [
+        632,
+        674
+      ],
+      [
+        16,
+        684
+      ]
+    ],
+    "anchor_uv_mm": [
+      [
+        -133.95680220087138,
+        22.91971419250117
+      ],
+      [
+        -130.07062059860104,
+        -36.863364235979724
+      ]
+    ],
+    "lines": [
+      {
+        "name": "直线.1",
+        "start": [
+          -140.0,
+          7.919714192501171
+        ],
+        "end": [
+          -95.0,
+          7.919714192501171
+        ],
+        "report": 4,
+        "construction": false
+      },
+      {
+        "name": "直线.2",
+        "start": [
+          -95.0,
+          7.919714192501171
+        ],
+        "end": [
+          -95.0,
+          -21.86336423597971
+        ],
+        "report": 3,
+        "construction": false
+      },
+      {
+        "name": "直线.3",
+        "start": [
+          -95.0,
+          -21.86336423597971
+        ],
+        "end": [
+          -140.0,
+          -21.863364235979706
+        ],
+        "report": 2,
+        "construction": false
+      },
+      {
+        "name": "直线.4",
+        "start": [
+          -140.0,
+          -21.863364235979706
+        ],
+        "end": [
+          -140.0,
+          7.919714192501171
+        ],
+        "report": 1,
+        "construction": false
+      }
+    ],
+    "inner_u_mm": 95.0,
+    "outer_u_mm": 140.0,
+    "edge_clearance_mm": 15.0,
+    "pocket_depth_mm": 120.0
+  }
 }
