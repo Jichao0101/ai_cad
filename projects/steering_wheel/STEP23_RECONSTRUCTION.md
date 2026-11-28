@@ -120,3 +120,16 @@ PowerCopy仍是候选方案：它保存可重绑定输入的原生特征，历�
 最新从干净step2重建入口为`runs/reference-baffle-20261128-145702-890115/result.json`。重开后主Body为Assemble.轮圈、Assemble.辐板、使用XOZ平面镜像轮圈实体，轮圈分支六个特征，与参考树一致。主实体体积205215.7232207122mm³，参考205215.72157899526mm³，差0.001641716954mm³；表面积差0.000057522586mm²。见同目录`assembly-comparison.json`。不以这些数值差异自行定义客户DS容限或宣称严格曲面等同。
 
 已使用既有publications.prepare_display隐藏辅助几何、显示主Body并Reframe，保存后保持模型打开，文件指纹及显隐状态见同目录`display.json`。目前完成从真实step2构造到完整组合/镜像及重开对照；入口仍passed=false，因为执行器中的参数失败恢复、业务检查与人工确认尚未完成。下一步只接入这些现有机制，不扩展step4/5。
+
+
+## 执行器局部恢复与人工确认完成
+
+真实流程已接入既有runtime的三个工序：reference_baffle_profile、reference_baffle_solid、reference_baffle_assembly。仅第二侧拔模角为本轮可变量，默认10°来自原件；未提供业务范围，配置不伪造min/max，执行器仍拒绝非有限值及非法类型，既有有界参数继续按原范围拒绝越界。流程检查包括12约束求解、实体更新及两个角度请求/读回一致性；最后仍需人工确认。
+
+实测发现重要缺口：该样件请求第二侧90°时，CATIA生成的是默认5°且报告更新成功。初始仅检查up-to-date的运行`steering-d7a5156d3d8745a993a45577cc0ea128`因此到达waiting_confirmation，未获人工签署，不能作为角度生效证据。现加入两侧角度读回检查，数值容差1e-9°只用于执行一致性，不是DS限值；旧流程报告不被新结论静默沿用。
+
+最终主运行`runs/steering-54fc22c29c8b404a8620bdc3f7868d15`：90°读回5°导致solid的check_failed，未执行assembly也无确认节点；独立CLI进程resume到9°，自动保留profile与step2资产及其哈希，仅重跑solid/assembly，固定检查未改变。与同参干净运行`steering-994818e1eaa74410a1cdfb0c4154700b`的实体及最终测量完全一致。旧确认指纹被拒且状态文件不变。证据为主运行failed-state.json、recovery-validation.json及reopen-validation.json。
+
+保存重开后，两侧角度10°/9°，总体积205282.0426273626mm³，面积91653.95959921394mm²；主模型已打开供用户查看。用户明确回复“已肉眼检查，确认本轮流程测试结果”，据此调用现有confirm，绑定revision 9及报告指纹b581af626d5fc66c15e00410f85c5a96b7d50a460ce1f3a803d709d2b71fbcf9，最终state为revision 11、completed，确认范围仅本轮流程测试，ds_status仍not_evaluated。
+
+相关16项单元测试通过，覆盖本流程依赖恢复、参数替换导致检查失败、无业务范围时有限数值校验、既有范围边界及已有版本约束。未全量测试、未打包。运行说明见REFERENCE_BAFFLE_USAGE.md。原目标中的业务范围等待被用户后续手动改参授权替代；本轮真实检查是请求参数必须生效及几何求解状态，不虚构业务阈值。后续业务尺寸范围与DS规则仍待输入，不属于已确认的流程测试结果。

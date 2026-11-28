@@ -8,6 +8,7 @@ from . import edge_fillet
 from . import surface_guide
 from . import coverage
 from . import surface_spoke
+from . import reference_baffle
 
 
 def read(path):
@@ -57,7 +58,9 @@ def values_for(specs,changes,previous=None):
     for name,spec in specs.items():
         value=changes.get(name,result.get(name,spec.get('default')))
         if value is None:raise ValueError('Missing parameter: '+name)
-        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not spec['min']<=value<=spec['max']:
+        if (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value)
+                or ('min' in spec and value < spec['min'])
+                or ('max' in spec and value > spec['max'])):
             raise ValueError('Parameter outside declared range: '+name)
         result[name]=float(value)
     return result
@@ -213,6 +216,40 @@ def drive(folder,state):
                         measured=spoke.create(doc,basis,parameters)
                     doc.SaveAs(str(path))
                 finally:doc.Close()
+            elif step['operation'] in {'reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:
+                if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+                path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+                doc=app.Documents.Open(str(path))
+                if Path(doc.FullName).resolve()!=path.resolve():
+                    raise ValueError('CATIA returned a different open document')
+                try:
+                    doc.Activate()
+                    part=doc.Part
+                    if step['operation']=='reference_baffle_profile':
+                        sketch=reference_baffle.create_profile(doc,parameters)
+                        measured={'unsatisfied_constraints':sum(sketch.Constraints.Item(i).Status!=0
+                                  for i in range(1,sketch.Constraints.Count+1))}
+                    else:
+                        if step['operation']=='reference_baffle_solid':
+                            sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+                            body=reference_baffle.create_solid(doc,sketch,parameters)
+                        else:
+                            reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'))
+                            publications.prepare_display(doc)
+                            body=part.MainBody
+                        measurable=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))
+                        measured={'volume_mm3':measurable.Volume*1e9,'area_mm2':measurable.Area*1e6,
+                                  'up_to_date':int(part.IsUpToDate(body))}
+                        if step['operation']=='reference_baffle_solid':
+                            # CATIA可能将不可用的创建角度替换为默认5°且仍报告更新成功。
+                            requested=[parameters['draft_angle_deg'],parameters['draft_second_angle_deg']]
+                            actual=[body.Shapes.Item(name).DraftDomains.Item(1).DraftAngle.Value
+                                    for name in ['辐板拔模','辐板拔模第二侧']]
+                            measured.update(draft_angle_deg=actual[0],draft_second_angle_deg=actual[1],
+                                            draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
+                                                                           for a,b in zip(actual,requested)))
+                    doc.Save()
+                finally:doc.Close()
             elif step['operation']=='solid_domains':
                 if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
                 path=path.with_suffix('.stp')
@@ -333,7 +370,7 @@ def start(definition,parameters,root):
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
-        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place'}:raise ValueError('Operation not implemented: '+step['operation'])
+        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place','reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:raise ValueError('Operation not implemented: '+step['operation'])
         if type(step.get('requires_confirmation',False)) is not bool:raise ValueError('requires_confirmation must be boolean')
         if step['operation']=='surface_spoke_demo' and definition.get('fixture_only') is not True:
             raise ValueError('Surface spoke demo is restricted to fixture_only workflows')

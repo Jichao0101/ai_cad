@@ -69,3 +69,6 @@ B80新增开发阶段可选coverage操作及可复算移交；简单实体覆盖
 
 
 主演示现同时验证外→内曲线收窄（宽20→18→16mm）和整段Z高度单次隆起（0→6→0mm），替代此前两段独立凸起展示。原生曲线采样、固定规则失败恢复及最终实体通过，证据runs/steering-surface-demo-20261121-232315/result.json。
+
+
+2026-11-28：真实step2→step3辐板本轮流程已完成默认重建对照、两侧原生拔模、组合镜像及保存重开。现有执行器接入三阶段，90°请求被CATIA替换为5°的实际参数检查失败，经同运行改为9°仅重跑实体/组合，草图与输入保留，结果与同参干净构建一致。用户已肉眼确认本轮流程测试，主运行runs/steering-54fc22c29c8b404a8620bdc3f7868d15为completed、revision 11，DS未评估。当前真实辐板入口及命令见[REFERENCE_BAFFLE_USAGE.md](REFERENCE_BAFFLE_USAGE.md)，构造差异/证据见[STEP23_RECONSTRUCTION.md](STEP23_RECONSTRUCTION.md)。本轮未生成新交付包，不扩展step4/5、发泡或CAE。
