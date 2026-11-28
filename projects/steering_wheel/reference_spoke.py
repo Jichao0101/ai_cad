@@ -2,6 +2,110 @@
 from . import cad_frame
 
 
+def create_rim_draft(doc, specification):
+    """沿源中性扫掠面，以两个标准Draft完成轮圈段两侧拔模。"""
+    import math
+    import re
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    body = part.Bodies.Item('辐条轮圈段')
+    surface = create_rim_neutral(doc, specification)
+    neutral = part.CreateReferenceFromObject(surface)
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    line = support.HybridShapes.Item('辐条轮圈段中性线')
+    def coordinates(obj, method, count):
+        values = win32com.client.VARIANT(
+            pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * count)
+        obj._oleobj_.Invoke(obj._oleobj_.GetIDsOfNames(method), 0, 1, 0, values)
+        return list(values.value)
+    origin = coordinates(line, 'GetOrigin', 3)
+    u = coordinates(line, 'GetDirection', 3)
+    guide = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '3.轮圈结构创建').HybridShapes.Item('9点位置引导线（分割后）')
+    spa = doc.GetWorkbench('SPAWorkbench')
+    samples = coordinates(spa.GetMeasurable(part.CreateReferenceFromObject(guide)), 'GetPointsOnCurve', 9)
+    v = [samples[i+6]-samples[i] for i in range(3)]
+    normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
+    length = math.sqrt(sum(value*value for value in normal))
+    normal = [value/length for value in normal]
+    pulling = specification['pulling_direction']
+    if sum(normal[i]*pulling[i] for i in range(3)) > 0:
+        normal = [-value for value in normal]
+    # 用引导线端点弦与中性线拟合选侧方向；不据此声称扫掠面严格为平面。
+    # 真正拔模支撑仍为扫掠面，输出必须独立与源件形状对照。
+    selection = doc.Selection
+    empty = part.CreateReferenceFromName('')
+    for side in range(2):
+        selection.Clear()
+        selection.Add(body)
+        selection.Search('Topology.CGMFace,sel')
+        references = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+        selection.Clear()
+        faces = []
+        for reference in references:
+            if not re.search(r'Face:\(Brp:\(Pad\.\d+;0:\(Brp:\(Sketch\.\d+;[24]\)\)', reference.DisplayName):
+                continue
+            if side:
+                center = coordinates(spa.GetMeasurable(reference), 'GetCOG', 3)
+                if sum((center[i]-origin[i])*normal[i] for i in range(3)) <= 0:
+                    continue
+            faces.append(reference)
+        if len(faces) != 2:
+            raise ValueError(f'Expected two rim locator draft faces on side {side + 1}')
+        part.InWorkObject = body
+        draft = part.ShapeFactory.AddNewDraft(faces[0], empty, 0, empty,
+            *[value*(-1 if side else 1) for value in pulling], 0, specification['angle_deg'], 0)
+        domain = draft.DraftDomains.Item(1)
+        domain.AddFaceToDraft(faces[1])
+        domain.NeutralElement = neutral
+        draft.PartingElement = neutral
+        draft.Name = '辐条轮圈段拔模' + ('第二侧' if side else '')
+        part.Update()
+    return body
+
+
+def create_rim_neutral(doc, specification):
+    """引用轮圈段外侧折点和草图横轴，沿原引导线重建中性扫掠面。"""
+    import re
+    part = doc.Part
+    work = part.HybridBodies.Item('工作界面')
+    support = work.HybridBodies.Item('4.辐条结构创建')
+    sketch = support.HybridSketches.Item('轮圈段草绘图')
+    selection = doc.Selection
+    selection.Clear()
+    selection.Add(part.Bodies.Item('辐条轮圈段'))
+    selection.Search('Topology.CGMFace,sel')
+    sketch_ids = set()
+    for i in range(1, selection.Count2 + 1):
+        name = selection.Item2(i).Reference.DisplayName
+        if 'Brp:(Rib.' in name:
+            sketch_ids.update(re.findall(r'Brp:\((Sketch\.\d+);', name))
+    selection.Clear()
+    if len(sketch_ids) != 1:
+        raise ValueError('Cannot identify unique native sketch support of rim Rib')
+    sketch_id = sketch_ids.pop()
+    # 重建轮廓的边2、3共点对应原件投影边的折点。
+    point = part.CreateReferenceFromBRepName(
+        f'WireFVertex:(Vertex:(Neighbours:(Face:(Brp:({sketch_id};2);None:();Cf11:());'
+        f'Face:(Brp:({sketch_id};3);None:();Cf11:()));Cf11:());WithPermanentBody;'
+        'WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)', sketch)
+    direction = part.HybridShapeFactory.AddNewDirection(
+        part.CreateReferenceFromObject(sketch.GeometricElements.Item(1).HorizontalReference))
+    line = part.HybridShapeFactory.AddNewLinePtDir(
+        point, direction, specification['begin_mm'], specification['end_mm'], False)
+    line.Name = '辐条轮圈段中性线'
+    support.AppendHybridShape(line)
+    part.UpdateObject(line)
+    guide = part.CreateReferenceFromObject(work.HybridBodies.Item(
+        '3.轮圈结构创建').HybridShapes.Item('9点位置引导线（分割后）'))
+    sweep = part.HybridShapeFactory.AddNewSweepExplicit(part.CreateReferenceFromObject(line), guide)
+    sweep.Name = '辐条轮圈段中性面'
+    support.AppendHybridShape(sweep)
+    part.UpdateObject(sweep)
+    return sweep
+
+
 def create_rim_cut(doc, specification):
     """重建原件±15°、R150/R200扇环边界，并以保留域求交切除Rib。"""
     part = doc.Part
