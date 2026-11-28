@@ -2,6 +2,65 @@
 from . import cad_frame
 
 
+def create_rim_blank(doc, specification):
+    """关联9点轮圈断面边，按源上下偏移闭合轮廓并沿既有引导线创建Rib。"""
+    part = doc.Part
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+                if selection.Item2(i).Value.Name == '基准坐标系')
+    selection.Clear()
+    work = part.HybridBodies.Item('工作界面')
+    rim_support = work.HybridBodies.Item('3.轮圈结构创建')
+    source = rim_support.HybridSketches.Item('9点轮圈断面草图')
+    source_lines = {}
+    for i in range(1, source.GeometricElements.Count + 1):
+        element = source.GeometricElements.Item(i)
+        if element._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Line2D' and not element.Construction:
+            source_lines[element.ReportName] = element
+    support = work.HybridBodies.Item('4.辐条结构创建')
+    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
+    sketch.Name = '轮圈段草绘图'
+    cad_frame.set_verified(sketch, specification['frame'])
+    drawing = sketch.OpenEdition()
+    ref = part.CreateReferenceFromObject
+    try:
+        projections = {}
+        for report in specification['source_profile_reports']:
+            projected = drawing.CreateProjection(ref(source_lines[report]))
+            projected.Construction = True
+            projections[report] = projected
+        vertices = [drawing.CreatePoint(*xy) for xy in specification['vertices_mm']]
+        lines = []
+        for i, xy in enumerate(specification['vertices_mm']):
+            line = drawing.CreateLine(*xy, *specification['vertices_mm'][(i + 1) % 5])
+            line.StartPoint, line.EndPoint = vertices[i], vertices[(i + 1) % 5]
+            line.ReportName = i + 1
+            lines.append(line)
+        constraints = sketch.Constraints
+        # 用关联端点表达原件三条裁剪/延伸后的投影边。
+        for index, report in [(1, 8), (2, 7), (4, 5)]:
+            for point in [lines[index].StartPoint, lines[index].EndPoint]:
+                constraints.AddBiEltCst(2, ref(point), ref(projections[report]))
+        horizontal = sketch.GeometricElements.Item(1).HorizontalReference
+        for index, report, value in [(0, 9, specification['top_offset_mm']),
+                                     (3, 6, specification['bottom_offset_mm'])]:
+            constraints.AddBiEltCst(8, ref(lines[index]), ref(horizontal))
+            constraints.AddBiEltCst(1, ref(projections[report]), ref(lines[index])).Dimension.Value = value
+    finally:
+        sketch.CloseEdition()
+    part.Update()
+    body = part.Bodies.Add()
+    body.Name = '辐条轮圈段'
+    part.InWorkObject = body
+    guide = rim_support.HybridShapes.Item(specification['guide'])
+    rib = part.ShapeFactory.AddNewRibFromRef(ref(sketch), ref(guide))
+    rib.Name = '肋.4'
+    part.Update()
+    return body
+
+
 def create_baffle_draft(doc, specification):
     """依据源线圆中性轮廓选取两侧四张面，生成两个标准拔模特征。"""
     import math
