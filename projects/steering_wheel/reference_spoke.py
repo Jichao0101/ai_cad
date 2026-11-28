@@ -2,6 +2,83 @@
 from . import cad_frame
 
 
+def create_baffle_blank(doc, specification):
+    """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
+    import math
+    part = doc.Part
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+                if selection.Item2(i).Value.Name == '基准坐标系')
+    selection.Clear()
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(
+        specification['plane_reference'], axis))
+    sketch.Name = '辐板段草绘图'
+    cad_frame.set_verified(sketch, specification['frame'])
+    drawing = sketch.OpenEdition()
+    try:
+        objects = {}
+        for element in specification['elements']:
+            if element['type'] == 'Point2D':
+                point = drawing.CreatePoint(*element['coordinates'])
+                point.Construction = True
+                objects[element['name']] = point
+        for element in specification['elements']:
+            if element['type'] == 'Line2D':
+                curve = drawing.CreateLine(*element['start'], *element['end'])
+            elif element['type'] == 'Circle2D':
+                center = element['center']
+                angles = [math.atan2(point[1]-center[1], point[0]-center[0])
+                          for point in [element['start'], element['end']]]
+                if angles[1] <= angles[0]:
+                    angles[1] += 2 * math.pi
+                curve = drawing.CreateCircle(*center, element['radius'], *angles)
+            else:
+                continue
+            curve.StartPoint = objects[element['start_name']]
+            curve.EndPoint = objects[element['end_name']]
+            curve.ReportName = element['ReportName']
+            objects[element['name']] = curve
+        axes = sketch.GeometricElements.Item(1)
+        objects.update({'横向': axes.HorizontalReference, '纵向': axes.VerticalReference})
+        ref = part.CreateReferenceFromObject
+        for record in specification['constraints']:
+            references = [ref(objects[name]) for name in record['refs']]
+            if len(references) == 1:
+                constraint = sketch.Constraints.AddMonoEltCst(record['type'], references[0])
+            else:
+                constraint = sketch.Constraints.AddBiEltCst(record['type'], *references)
+            constraint.Name = record['name']
+            constraint.Mode = record['mode']
+            for property_name in ['Orientation', 'Side', 'AngleSector']:
+                if property_name in record:
+                    setattr(constraint, property_name, record[property_name])
+            if 'Dimension' in record and record['mode'] == 0:
+                constraint.Dimension.Value = record['Dimension']
+    finally:
+        sketch.CloseEdition()
+    part.Update()
+    body = part.Bodies.Add()
+    body.Name = '辐条辐板段'
+    part.InWorkObject = body
+    pad = part.ShapeFactory.AddNewPad(sketch, specification['pad_half_length_mm'])
+    pad.Name = '凸台.3'
+    pad.IsThin = True
+    pad.IsSymmetric = True
+    parameters = part.Parameters.SubList(pad, True)
+    for suffix, value in [('厚薄 1', specification['wall_1_mm']),
+                          ('厚薄 2', specification['wall_2_mm'])]:
+        matches = [parameters.Item(i) for i in range(1, parameters.Count + 1)
+                   if parameters.Item(i).Name.endswith('\\' + suffix)]
+        if len(matches) != 1:
+            raise ValueError('Expected one baffle locator thickness: ' + suffix)
+        matches[0].Value = value
+    part.Update()
+    return body
+
+
 def create_middle_blank(doc, specification):
     """保留源轴系引用及五个草图约束，不将最终定位体复制为结果体。"""
     part = doc.Part

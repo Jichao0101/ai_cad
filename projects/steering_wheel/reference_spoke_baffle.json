@@ -1,0 +1,238 @@
+{
+  "frame": [
+    12.228700272012803,
+    0.0,
+    5.068704653234945,
+    -1.2042461250416636e-14,
+    1.0,
+    -3.7979053380432504e-11,
+    0.999999999999044,
+    1.1989946068498053e-14,
+    -1.3827406749986784e-06
+  ],
+  "elements": [
+    {
+      "name": "直线.1",
+      "type": "Line2D",
+      "ReportName": 1,
+      "Construction": false,
+      "start": [
+        -86.21320343559643,
+        28.413203435596433
+      ],
+      "end": [
+        -67.92893218813452,
+        10.12893218813455
+      ],
+      "start_name": "点.1",
+      "end_name": "点.21"
+    },
+    {
+      "name": "点.1",
+      "type": "Point2D",
+      "ReportName": 2,
+      "Construction": true,
+      "coordinates": [
+        -86.21320343559643,
+        28.413203435596433
+      ]
+    },
+    {
+      "name": "直线.2",
+      "type": "Line2D",
+      "ReportName": 3,
+      "Construction": false,
+      "start": [
+        -60.85786437626905,
+        7.200000000000018
+      ],
+      "end": [
+        -50.0,
+        7.2
+      ],
+      "start_name": "点.22",
+      "end_name": "点.4"
+    },
+    {
+      "name": "点.4",
+      "type": "Point2D",
+      "ReportName": 4,
+      "Construction": true,
+      "coordinates": [
+        -50.0,
+        7.2
+      ]
+    },
+    {
+      "name": "点.6",
+      "type": "Point2D",
+      "Construction": true,
+      "coordinates": [
+        -65.0,
+        7.2
+      ]
+    },
+    {
+      "name": "圆.1",
+      "type": "Circle2D",
+      "ReportName": 6,
+      "Construction": false,
+      "center": [
+        -60.85786437626905,
+        17.20000000000002
+      ],
+      "radius": 10.0,
+      "start": [
+        -67.92893218813452,
+        10.12893218813455
+      ],
+      "end": [
+        -60.85786437626905,
+        7.200000000000018
+      ],
+      "start_name": "点.21",
+      "end_name": "点.22"
+    },
+    {
+      "name": "点.21",
+      "type": "Point2D",
+      "Construction": true,
+      "coordinates": [
+        -67.92893218813452,
+        10.12893218813455
+      ]
+    },
+    {
+      "name": "点.22",
+      "type": "Point2D",
+      "Construction": true,
+      "coordinates": [
+        -60.85786437626905,
+        7.200000000000018
+      ]
+    },
+    {
+      "name": "点.23",
+      "type": "Point2D",
+      "Construction": true,
+      "coordinates": [
+        -60.85786437626905,
+        17.200000000000003
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "name": "相合.492",
+      "type": 2,
+      "mode": 0,
+      "refs": [
+        "直线.1",
+        "点.6"
+      ]
+    },
+    {
+      "name": "偏移.490",
+      "type": 1,
+      "mode": 0,
+      "refs": [
+        "点.1",
+        "点.6"
+      ],
+      "Dimension": 30.0
+    },
+    {
+      "name": "偏移.437",
+      "type": 1,
+      "mode": 0,
+      "refs": [
+        "直线.2",
+        "横向"
+      ],
+      "Dimension": 7.2
+    },
+    {
+      "name": "平行.435",
+      "type": 8,
+      "mode": 0,
+      "refs": [
+        "直线.2",
+        "横向"
+      ]
+    },
+    {
+      "name": "相切.494",
+      "type": 4,
+      "mode": 0,
+      "refs": [
+        "圆.1",
+        "直线.1"
+      ]
+    },
+    {
+      "name": "角度.505",
+      "type": 6,
+      "mode": 0,
+      "refs": [
+        "直线.2",
+        "直线.1"
+      ],
+      "Dimension": 45.0,
+      "Orientation": 0,
+      "Side": 1,
+      "AngleSector": 3
+    },
+    {
+      "name": "相切.495",
+      "type": 4,
+      "mode": 0,
+      "refs": [
+        "圆.1",
+        "直线.2"
+      ]
+    },
+    {
+      "name": "偏移.439",
+      "type": 1,
+      "mode": 0,
+      "refs": [
+        "点.6",
+        "纵向"
+      ],
+      "Dimension": 65.0
+    },
+    {
+      "name": "相合.493",
+      "type": 2,
+      "mode": 0,
+      "refs": [
+        "直线.2",
+        "点.6"
+      ]
+    },
+    {
+      "name": "偏移.491",
+      "type": 1,
+      "mode": 0,
+      "refs": [
+        "点.6",
+        "点.4"
+      ],
+      "Dimension": 15.0
+    },
+    {
+      "name": "半径.496",
+      "type": 14,
+      "mode": 0,
+      "refs": [
+        "圆.1"
+      ],
+      "Dimension": 10.0
+    }
+  ],
+  "source": "step4 辐板段草绘图 / 凸台.3",
+  "plane_reference": "RSur:(Face:(Brp:(AxisSystem.2;2);None:();Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)",
+  "pad_half_length_mm": 120.0,
+  "wall_1_mm": 4.2,
+  "wall_2_mm": 4.2
+}
