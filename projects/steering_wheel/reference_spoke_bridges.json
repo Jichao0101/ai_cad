@@ -370,7 +370,179 @@
             }
           ]
         }
-      ]
+      ],
+      "fills": [
+        {
+          "name": "填充.3",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.1"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.2"
+            }
+          ]
+        },
+        {
+          "name": "填充.4",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.3"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.2"
+            }
+          ]
+        },
+        {
+          "name": "填充.5",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": false,
+              "continuity": 0
+            },
+            {
+              "body": "辐条轮圈段",
+              "support": false,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.4"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.3"
+            }
+          ]
+        },
+        {
+          "name": "填充.6",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.4"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.5"
+            }
+          ]
+        },
+        {
+          "name": "填充.7",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.6"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.5"
+            }
+          ]
+        },
+        {
+          "name": "填充.8",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条轮圈段",
+              "support": false,
+              "continuity": 0
+            },
+            {
+              "body": "辐条轮圈段",
+              "support": false,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.6"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.1"
+            }
+          ]
+        }
+      ],
+      "join": {
+        "elements": [
+          "填充.3",
+          "填充.4",
+          "填充.5",
+          "填充.6",
+          "填充.7",
+          "填充.8",
+          "辐条轮圈段内侧面",
+          "辐条中间段上端面"
+        ],
+        "Deviation": 0.001,
+        "AngularToleranceMode": false,
+        "AngularTolerance": 0.5,
+        "Connex": true,
+        "Manifold": false,
+        "TangencyContinuity": false,
+        "Simplify": false,
+        "SuppressMode": false,
+        "FederationPropagation": 0,
+        "HealingMode": false
+      }
     },
     {
       "name": "辐条辐板段与中间段之间的桥接段",
@@ -741,7 +913,169 @@
             }
           ]
         }
-      ]
+      ],
+      "fills": [
+        {
+          "name": "填充.9",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.7"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.8"
+            }
+          ]
+        },
+        {
+          "name": "填充.10",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "spline": "样条线.8"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.9"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            }
+          ]
+        },
+        {
+          "name": "填充.11",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "spline": "样条线.9"
+            },
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.10"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            }
+          ]
+        },
+        {
+          "name": "填充.12",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.11"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.10"
+            }
+          ]
+        },
+        {
+          "name": "填充.13",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.11"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.12"
+            }
+          ]
+        },
+        {
+          "name": "填充.14",
+          "continuity": 1,
+          "tolerant_mode": 2,
+          "bounds": [
+            {
+              "body": "辐条中间段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.12"
+            },
+            {
+              "body": "辐条辐板段",
+              "support": true,
+              "continuity": 0
+            },
+            {
+              "spline": "样条线.7"
+            }
+          ]
+        }
+      ],
+      "join": {
+        "elements": [
+          "填充.9",
+          "填充.10",
+          "填充.11",
+          "填充.12",
+          "填充.13",
+          "填充.14",
+          "辐条中间段下端面",
+          "辐条辐板段上端面"
+        ],
+        "Deviation": 0.001,
+        "AngularToleranceMode": false,
+        "AngularTolerance": 0.5,
+        "Connex": true,
+        "Manifold": false,
+        "TangencyContinuity": false,
+        "Simplify": false,
+        "SuppressMode": false,
+        "FederationPropagation": 0,
+        "HealingMode": false
+      }
     }
   ]
 }

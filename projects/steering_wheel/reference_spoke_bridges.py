@@ -1,5 +1,204 @@
 """真实step4桥接：将源约束绑定到重建定位体，保留原生样条依赖。"""
 import math
+import heapq
+import re
+
+
+def _boundary_topology(doc, body_name):
+    """读取定位体实际端边及邻接面，避免源BRep的未修剪底层曲线误导边界。"""
+    import pythoncom
+    import win32com.client
+    selection = doc.Selection
+    body = doc.Part.Bodies.Item(body_name)
+    spa = doc.GetWorkbench('SPAWorkbench')
+    selection.Clear()
+    selection.Add(body)
+    selection.Search('Topology.CGMFace,sel')
+    faces = []
+    for i in range(1, selection.Count2 + 1):
+        reference = selection.Item2(i).Reference
+        name = reference.DisplayName
+        faces.append(reference)
+    selection.Clear()
+    selection.Add(body)
+    selection.Search('Topology.CGMEdge,sel')
+    vertices, edges = [], []
+    for i in range(1, selection.Count2 + 1):
+        reference = selection.Item2(i).Reference
+        measured = spa.GetMeasurable(reference)
+        values = win32com.client.VARIANT(
+            pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.] * 9)
+        measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames('GetPointsOnCurve'), 0, 1, 0, values)
+        endpoints = []
+        for position in (list(values.value[:3]), list(values.value[6:])):
+            matches = [j for j, vertex in enumerate(vertices) if math.dist(vertex, position) < 1e-6]
+            if not matches:
+                vertices.append(position)
+            endpoints.append(matches[0] if matches else len(vertices)-1)
+        # 精确截取Face括号块；后面的ResultOUT不属于拓扑身份。
+        adjacent = []
+        for face in faces:
+            name = face.DisplayName
+            start = name.index('Face:')
+            level, end = 0, start
+            for end in range(start + 5, len(name)):
+                level += (name[end] == '(') - (name[end] == ')')
+                if level == 0:
+                    break
+            if name[start:end+1] in reference.DisplayName:
+                adjacent.append(face)
+        edges.append((reference, endpoints, measured.Length, adjacent))
+    selection.Clear()
+    return vertices, edges
+
+
+def _end_boundary(topology, positions):
+    """在两个源样条端点之间找定位体端部的最短原生边链。"""
+    vertices, edges = topology
+    anchors = []
+    for position in positions:
+        index = min(range(len(vertices)), key=lambda i: math.dist(vertices[i], position))
+        if math.dist(vertices[index], position) > .001:
+            raise ValueError('Fill endpoint cannot bind to reconstructed locator')
+        anchors.append(index)
+    queue = [(0., anchors[0], [])]
+    visited = set()
+    while queue:
+        distance, vertex, path = heapq.heappop(queue)
+        if vertex in visited:
+            continue
+        if vertex == anchors[1]:
+            return [edges[i] for i in path]
+        visited.add(vertex)
+        for i, (_, endpoints, length, _) in enumerate(edges):
+            if vertex in endpoints:
+                other = endpoints[1] if endpoints[0] == vertex else endpoints[0]
+                heapq.heappush(queue, (distance + length, other, path + [i]))
+    raise ValueError('Locator end boundary is disconnected')
+
+
+def create_fills(doc, specification):
+    """按原件闭环边和切向支撑生成六张桥接面，不复制原件结果面。"""
+    part = doc.Part
+    factory = part.HybridShapeFactory
+    group = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建').HybridBodies.Item(specification['name'])
+    part.InWorkObject = group
+    splines = {s['name']: s for s in specification['splines']}
+    topology = {name: _boundary_topology(doc, name) for name in
+                {b['body'] for f in specification['fills'] for b in f['bounds'] if 'body' in b}}
+    result = []
+    for definition in specification['fills']:
+        fill = factory.AddNewFill()
+        fill.Continuity = definition['continuity']
+        fill.AdvancedTolerantMode = definition['tolerant_mode']
+        curve_names = [b['spline'] for b in definition['bounds'] if 'spline' in b]
+        completed = set()
+        for bound in definition['bounds']:
+            if 'spline' in bound:
+                fill.AddBound(part.CreateReferenceFromObject(group.HybridShapes.Item(bound['spline'])))
+                continue
+            body_name = bound['body']
+            if body_name in completed:
+                continue
+            completed.add(body_name)
+            positions = [next(p['position_mm'] for p in splines[name]['points'] if p['body'] == body_name)
+                         for name in curve_names]
+            # 多条连续体边必须按闭环顺序排列，末端接随后列出的第一条样条。
+            path = _end_boundary(topology[body_name], positions[::-1])
+            expected = sum(b.get('body') == body_name for b in definition['bounds'])
+            if len(path) != expected:
+                raise ValueError(f"{definition['name']}: expected {expected} native bounds, got {len(path)}")
+            for reference, _, _, adjacent in path:
+                extracted = factory.AddNewExtract(reference)
+                extracted.PropagationType = 1
+                group.AppendHybridShape(extracted)
+                part.UpdateObject(extracted)
+                boundary = part.CreateReferenceFromObject(extracted)
+                fill.AddBound(boundary)
+                if bound['support']:
+                    if body_name == '辐条轮圈段':
+                        candidates = [f for f in adjacent if 'Brp:(Rib.' in f.DisplayName]
+                    else:
+                        candidates = [f for f in adjacent if not re.search(r'Brp:\(Pad\.\d+;5:', f.DisplayName)]
+                    if len(candidates) != 1:
+                        raise ValueError(f"{definition['name']}: ambiguous tangent support ({len(candidates)})")
+                    surface = factory.AddNewExtract(candidates[0])
+                    # 原件ExtractMulti使用切向传播；局部单面会改变Fill求解的支撑域。
+                    surface.PropagationType = 2
+                    group.AppendHybridShape(surface)
+                    part.UpdateObject(surface)
+                    fill.AddSupportAtBound(boundary, part.CreateReferenceFromObject(surface))
+        fill.Name = definition['name']
+        group.AppendHybridShape(fill)
+        part.UpdateObject(fill)
+        result.append(fill)
+    return result
+
+
+def close_bridge(doc, specification):
+    """六张Fill加定位体端面形成闭合壳，再以原生CloseSurface实体化。"""
+    part = doc.Part
+    factory = part.HybridShapeFactory
+    group = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建').HybridBodies.Item(specification['name'])
+    part.InWorkObject = group
+    caps = []
+    for endpoint in range(2):
+        points = [s['points'][endpoint] for s in specification['splines']]
+        body_name = points[0]['body']
+        topology = _boundary_topology(doc, body_name)
+        if body_name == '辐条轮圈段':
+            # 原件内侧面从两侧Rib面起始，以切向传播得到封口面。
+            faces = []
+            for indices in [(0, 1), (1, 2)]:
+                edge = _end_boundary(topology, [points[i]['position_mm'] for i in indices])[0]
+                candidates = [f for f in edge[3] if 'Brp:(Rib.' in f.DisplayName]
+                if len(candidates) != 1:
+                    raise ValueError('Ambiguous rim closing surface')
+                faces.append(candidates[0])
+            extracted_faces = []
+            for face in faces:
+                extracted = factory.AddNewExtract(face)
+                extracted.PropagationType = 2
+                group.AppendHybridShape(extracted)
+                part.UpdateObject(extracted)
+                extracted_faces.append(part.CreateReferenceFromObject(extracted))
+            # 当前V5拒绝多重提取的约束添加，用两个原生提取再Join保留关联。
+            cap = factory.AddNewJoin(*extracted_faces)
+            cap.SetDeviation(specification['join']['Deviation'])
+            cap.SetConnex(True)
+        else:
+            common = None
+            references = {}
+            for i in range(len(points)):
+                path = _end_boundary(topology, [points[i]['position_mm'], points[(i+1) % len(points)]['position_mm']])
+                for edge in path:
+                    current = {f.DisplayName: f for f in edge[3]}
+                    references.update(current)
+                    common = set(current) if common is None else common.intersection(current)
+            if len(common) != 1:
+                raise ValueError(f'{body_name}: closing face cannot be uniquely identified')
+            cap = factory.AddNewExtract(references[next(iter(common))])
+            cap.PropagationType = 2
+        cap.Name = specification['join']['elements'][6+endpoint]
+        group.AppendHybridShape(cap)
+        part.UpdateObject(cap)
+        caps.append(cap)
+    surfaces = [group.HybridShapes.Item(f['name']) for f in specification['fills']] + caps
+    join = factory.AddNewJoin(part.CreateReferenceFromObject(surfaces[0]), part.CreateReferenceFromObject(surfaces[1]))
+    for surface in surfaces[2:]:
+        join.AddElement(part.CreateReferenceFromObject(surface))
+    for setting, value in specification['join'].items():
+        if setting != 'elements':
+            getattr(join, 'Set'+setting)(value)
+    join.Name = specification['name'] + '封闭面'
+    group.AppendHybridShape(join)
+    part.UpdateObject(join)
+    body = part.Bodies.Add()
+    body.Name = specification['name'].replace('桥接段', '桥接封闭段')
+    part.InWorkObject = body
+    solid = part.ShapeFactory.AddNewCloseSurface(part.CreateReferenceFromObject(join))
+    part.UpdateObject(solid)
+    return body
 
 
 def create_splines(doc, specification):
