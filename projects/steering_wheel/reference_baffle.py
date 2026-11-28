@@ -120,8 +120,12 @@ def create_solid(doc, sketch, specification):
     pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]),
                -(u[0]*v[1]-u[1]*v[0])]
     neutral = part.CreateReferenceFromObject(plane)
-    draft = part.ShapeFactory.AddNewDraft(bottom[0], neutral, 0, neutral,
+    # 历史create_draft已验证：独立中性平面需在创建后通过domain设置。
+    empty = part.CreateReferenceFromName('')
+    draft = part.ShapeFactory.AddNewDraft(bottom[0], empty, 0, empty,
                                          *pulling, 0, specification['draft_angle_deg'], 0)
+    draft.DraftDomains.Item(1).NeutralElement = neutral
+    draft.PartingElement = neutral
     draft.Name = '辐板拔模'
     part.Update()
     return body
