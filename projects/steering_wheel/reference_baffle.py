@@ -128,4 +128,32 @@ def create_solid(doc, sketch, specification):
     draft.PartingElement = neutral
     draft.Name = '辐板拔模'
     part.Update()
+    # 双侧定义未暴露于Automation：共享中性/分型面，以反向拉拔处理剩余半侧。
+    # 第一侧更新后，同一草图边分裂为两张面；按质心所在半空间选择第二侧。
+    import pythoncom
+    import win32com.client
+    selection.Add(body)
+    selection.Search('Topology.CGMFace,sel')
+    faces = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+    selection.Clear()
+    candidates = []
+    for face in faces:
+        if not re.search(r'Face:\(Brp:\(Pad\.\d+;0:\(Brp:\(Sketch\.\d+;5\)\)', face.DisplayName):
+            continue
+        measurable = doc.GetWorkbench('SPAWorkbench').GetMeasurable(face)
+        center = win32com.client.VARIANT(
+            pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
+        measurable._oleobj_.Invoke(measurable._oleobj_.GetIDsOfNames('GetCOG'), 0, 1, 0, center)
+        side = sum((center.value[i] - specification['frame'][i]) * -pulling[i] for i in range(3))
+        if side > 0:
+            candidates.append(face)
+    if len(candidates) != 1:
+        raise ValueError(f'Expected one remaining second-side face; found {len(candidates)}')
+    second = part.ShapeFactory.AddNewDraft(candidates[0], empty, 0, empty,
+                                          *[-value for value in pulling], 0,
+                                          specification['draft_second_angle_deg'], 0)
+    second.DraftDomains.Item(1).NeutralElement = neutral
+    second.PartingElement = neutral
+    second.Name = '辐板拔模第二侧'
+    part.Update()
     return body
