@@ -2,6 +2,76 @@
 from . import cad_frame
 
 
+def create_baffle_draft(doc, specification):
+    """依据源线圆中性轮廓选取两侧四张面，生成两个标准拔模特征。"""
+    import math
+    import re
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    body = part.Bodies.Item('辐条辐板段')
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    frame = specification['frame']
+    u, v = frame[3:6], frame[6:9]
+    normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
+    definition = specification['draft']
+    direction = part.HybridShapeFactory.AddNewDirectionByCoord(*normal)
+    surface = part.HybridShapeFactory.AddNewExtrude(
+        part.CreateReferenceFromObject(support.HybridSketches.Item('辐板段草绘图')),
+        definition['begin_mm'], definition['end_mm'], direction)
+    surface.Name = '辐条辐板段中性面'
+    support.AppendHybridShape(surface)
+    part.UpdateObject(surface)
+    neutral = part.CreateReferenceFromObject(surface)
+    records = {record['name']: record for record in specification['elements']}
+    slanted, arc, horizontal = records['直线.1'], records['圆.1'], records['直线.2']
+    selection = doc.Selection
+    empty = part.CreateReferenceFromName('')
+    for side in range(2):
+        selection.Clear()
+        selection.Add(body)
+        selection.Search('Topology.CGMFace,sel')
+        references = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+        selection.Clear()
+        faces = []
+        for reference in references:
+            if not re.search(r'Face:\(Brp:\(Pad\.\d+;0:\(Brp:\(Sketch\.\d+;(5|9|12|13)\)\)', reference.DisplayName):
+                continue
+            if side:
+                center = win32com.client.VARIANT(
+                    pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
+                measured = doc.GetWorkbench('SPAWorkbench').GetMeasurable(reference)
+                measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames('GetCOG'), 0, 1, 0, center)
+                coordinate = sum((center.value[i]-frame[i])*frame[i+3] for i in range(3))
+                height = sum((center.value[i]-frame[i])*frame[i+6] for i in range(3))
+                # 对源中性线分段求高度，避免将圆弧段误当成平面。
+                if coordinate < slanted['end'][0]:
+                    start, end = slanted['start'], slanted['end']
+                    neutral_height = start[1] + (coordinate-start[0])*(end[1]-start[1])/(end[0]-start[0])
+                elif coordinate > horizontal['start'][0]:
+                    neutral_height = horizontal['start'][1]
+                else:
+                    neutral_height = arc['center'][1] - math.sqrt(
+                        max(0., arc['radius']**2-(coordinate-arc['center'][0])**2))
+                if height <= neutral_height:
+                    continue
+            faces.append(reference)
+        if len(faces) != 4:
+            raise ValueError(f'Expected four baffle-side locator draft faces on side {side + 1}')
+        part.InWorkObject = body
+        pulling = [value*(-1 if side else 1) for value in definition['pulling_direction']]
+        draft = part.ShapeFactory.AddNewDraft(faces[0], empty, 0, empty,
+                                             *pulling, 0, definition['angle_deg'], 0)
+        domain = draft.DraftDomains.Item(1)
+        for face in faces[1:]:
+            domain.AddFaceToDraft(face)
+        domain.NeutralElement = neutral
+        draft.PartingElement = neutral
+        draft.Name = '辐条辐板段拔模' + ('第二侧' if side else '')
+        part.Update()
+    return body
+
+
 def create_baffle_boundary(doc, specification):
     """按A面间距和辐板草图关联重建切除轮廓；裁剪投影用约束线段表达。"""
     import math
@@ -90,9 +160,10 @@ def create_baffle_boundary(doc, specification):
             (4, [-40., -65.7970015600982], [-60., -51.58530347311371]),
             (3, [-60., -51.58530347311371], [-60., -37.03573568772542])]
         constraints = sketch.Constraints
-        for report, start, end in segments:
+        for index, (report, start, end) in enumerate(segments):
             line = drawing.CreateLine(*start, *end)
             line.StartPoint, line.EndPoint = vertex(start), vertex(end)
+            line.ReportName = 11 + index
             for point in [line.StartPoint, line.EndPoint]:
                 constraints.AddBiEltCst(2, ref(point), ref(projections[report]))
         axes = sketch.GeometricElements.Item(1)
