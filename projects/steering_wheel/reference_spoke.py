@@ -3,23 +3,81 @@ from . import cad_frame
 
 
 def update_baffle_width(doc, width_mm=60.0):
-    """落实源step4辐板宽度及拔模选面变更，先于引用其轮廓的辐条切除。"""
+    """落实源step4辐板宽度、圆角选边及拔模选面变更。"""
+    import re
+    import pythoncom
+    import win32com.client
     part = doc.Part
     sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
         '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
     sketch.Constraints.Item('偏移.403').Dimension.Value = width_mm
     body = part.Bodies.Item('辐板')
-    pad = body.Shapes.Item('凸台.1')
-    domain = body.Shapes.Item('辐板拔模').DraftDomains.Item(1)
-    existing = [domain.FacesToDraft.Item(i).DisplayName
-                for i in range(1, domain.FacesToDraft.Count + 1)]
-    for report in [2, 3]:
-        marker = f'Sketch.5;{report})'
-        if not any(marker in name for name in existing):
-            reference = part.CreateReferenceFromBRepName(
-                f'RSur:(Face:(Brp:(Pad.1;0:(Brp:(Sketch.5;{report})));None:();Cf11:());'
-                'WithTemporaryBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)', pad)
-            domain.AddFaceToDraft(reference)
+    fillet = body.Shapes.Item('辐板边缘倒圆角')
+    edges = [fillet.ObjectsToFillet.Item(i)
+             for i in range(1, fillet.ObjectsToFillet.Count + 1)]
+    # step4取消竖边两端的圆角，保留上横边/下横边与斜边交接的圆角。
+    for edge in edges:
+        if 'Sketch.5;3)' in edge.DisplayName:
+            fillet.WithdrawObjectToFillet(edge)
+    # 在既有双侧Draft上追加面不会可靠地更新第二侧，重建为两个标准Draft。
+    mirror = part.MainBody.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    part.Inactivate(mirror)
+    selection = doc.Selection
+    for i in range(body.Shapes.Count, 0, -1):
+        feature = body.Shapes.Item(i)
+        if feature.Name in ['辐板拔模', '辐板拔模第二侧']:
+            selection.Clear()
+            selection.Add(feature)
+            selection.Delete()
+    selection.Clear()
+    part.Update()
+    neutral = part.CreateReferenceFromObject(part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridShapes.Item('辐板中性面'))
+    plane_data = win32com.client.VARIANT(
+        pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 9)
+    spa = doc.GetWorkbench('SPAWorkbench')
+    measured_plane = spa.GetMeasurable(neutral)
+    measured_plane._oleobj_.Invoke(measured_plane._oleobj_.GetIDsOfNames('GetPlane'), 0, 1, 0, plane_data)
+    origin, u, v = plane_data.value[:3], plane_data.value[3:6], plane_data.value[6:9]
+    pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]), -(u[0]*v[1]-u[1]*v[0])]
+    empty = part.CreateReferenceFromName('')
+    suffix = ';WithTemporaryBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)'
+    for side in range(2):
+        faces = []
+        if side == 0:
+            for report in [5, 2, 3]:
+                faces.append(part.CreateReferenceFromBRepName(
+                    f'RSur:(Face:(Brp:(Pad.1;0:(Brp:(Sketch.5;{report})));None:();Cf11:())' + suffix, fillet))
+        else:
+            selection.Add(body)
+            selection.Search('Topology.CGMFace,sel')
+            references = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+            selection.Clear()
+            for reference in references:
+                if not re.search(r'Face:\(Brp:\(Pad\.1;0:\(Brp:\(Sketch\.5;[235]\)\)', reference.DisplayName):
+                    continue
+                center = win32com.client.VARIANT(
+                    pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
+                measured = spa.GetMeasurable(reference)
+                measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames('GetCOG'), 0, 1, 0, center)
+                if sum((center.value[i]-origin[i]) * -pulling[i] for i in range(3)) <= 0:
+                    continue
+                # 已组合Body的选择引用带主Body上下文，重新绑定到第一侧Draft。
+                name = re.split(r';[^;]*_ResultOUT;', reference.DisplayName.replace('Selection_', ''))[0]
+                faces.append(part.CreateReferenceFromBRepName(name + suffix, body.Shapes.Item('辐板拔模')))
+        if len(faces) != 3:
+            raise ValueError(f'Expected three baffle draft faces on side {side + 1}')
+        part.InWorkObject = body
+        draft = part.ShapeFactory.AddNewDraft(faces[0], empty, 0, empty,
+            *[value * (-1 if side else 1) for value in pulling], 0, 10.0, 0)
+        domain = draft.DraftDomains.Item(1)
+        for face in faces[1:]:
+            domain.AddFaceToDraft(face)
+        domain.NeutralElement = neutral
+        draft.PartingElement = neutral
+        draft.Name = '辐板拔模' + ('第二侧' if side else '')
+        part.Update()
+    part.Activate(mirror)
     part.Update()
     return sketch
 
