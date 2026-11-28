@@ -49,3 +49,13 @@
 `reference_baffle.create_profile`已在step2工作副本实测。中性面必须以实际基准坐标系对象作为BRep解析上下文，使用MainBody上下文会导致更新失败，已修正。原生求交及-3mm平行曲线成功，四个参考顶点到偏置曲线距离均为0。
 
 为保留自动化接口可操作性，偏置改为几何集中的关联平行曲线，再投影入草图；与视频的草图内Offset特征位置不同，此差异明确保留，几何及约束关系需持续对照。新草图使用共享端点、12个原生约束，保存重开后六个起点与step3读回值最大误差0mm。证据为`profile-comparison.json`及`offset-comparison.json`。尚未证明改参后的约束等效性，也未完成凸台、圆角、拔模和最终组合。
+
+## 凸台和圆角实测、拔模接口停止点
+
+已实现`create_solid`中的双侧对称凸台和四个原生竖边圆角。按草图ReportName选择边，未复制最终结果体。参考凸台体积55366.340899879564mm³，重建55366.34089987951mm³；参考圆角后55347.65883198513mm³，重建55347.65883198507mm³。证据`solid-stage-comparison.json`。这仅证明上述阶段体积对照，非完整形状/参数化/工程验收。
+
+拔模的源定义为：底横边对应的侧面、中性面和分型元素均为辐板中性面、10°、源拉拔方向。直接指定面创建及空面创建后设置两种方式均在AddNewDraft报错；按探索上限停止，没有省略拔模或把圆角结果当成完成。原参考拔模后体积为54693.75032499848mm³，当前不能达到该出口。
+
+复现入口：`.venv\Scripts\python.exe -X utf8 tools\rebuild_reference_baffle.py "D:\ai_cad_requirements\streering_wheel\Armature-Safety-step2-create Rim-R19(quankejian).CATPart"`。入口保留技术失败报告和工作副本，passed始终为false，尚未接入完整组合、确认和恢复。模块已实机执行；CLI只做语法检查，避免为相同拔模故障重复CAD运行。当前已保存现场为`runs/steering-step23-source-20261128/solid-working.CATPart`。
+
+继续实体复现所需具体输入：该样件“辐板拔模”的CATIA录制宏（仅此操作即可），以核对AddNewDraft及其域设置的实际调用。业务参数表不再阻止用户已授权的手动改参流程试验，但仍不得宣称业务DS通过。

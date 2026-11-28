@@ -1,5 +1,7 @@
 """从真实step2基线重建step3辐板；仅处理本样件的已核实构造关系。"""
 
+import re
+
 from . import cad_frame
 
 
@@ -50,6 +52,7 @@ def create_profile(doc, specification):
             line = drawing.CreateLine(*xy, *end)
             line.StartPoint = vertices[i]
             line.EndPoint = vertices[(i + 1) % len(vertices)]
+            line.ReportName = i + 1
             lines.append(line)
         ref = part.CreateReferenceFromObject
         horizontal = sketch.GeometricElements.Item(1).HorizontalReference
@@ -71,3 +74,54 @@ def create_profile(doc, specification):
         sketch.CloseEdition()
     part.Update()
     return sketch
+
+
+def create_solid(doc, sketch, specification):
+    """按原半侧轮廓生成对称厚度、四边圆角和底边侧面拔模。"""
+    part = doc.Part
+    body = part.Bodies.Add()
+    body.Name = '辐板'
+    part.InWorkObject = body
+    pad = part.ShapeFactory.AddNewPad(sketch, specification['thickness_mm'] / 2)
+    pad.IsSymmetric = True
+    pad.Name = '凸台.1'
+    part.Update()
+    selection = doc.Selection
+    selection.Add(body)
+    selection.Search('Topology.CGMEdge,sel')
+    edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+    selection.Clear()
+    # ReportName与参考草图一致；只取相邻侧面1/2、2/3、3/4、4/5的竖边。
+    corners = {}
+    for edge in edges:
+        reports = re.findall(r';0:\(Brp:\(Sketch\.\d+;(\d+)\)\)', edge.DisplayName)
+        pair = tuple(sorted(int(value) for value in reports))
+        if pair in [(1, 2), (2, 3), (3, 4), (4, 5)]:
+            corners[pair] = edge
+    if len(corners) != 4:
+        raise ValueError(f'Expected four profile corner edges; found {list(corners)}')
+    fillet = part.ShapeFactory.AddNewEdgeFilletWithConstantRadius(
+        corners[(1, 2)], 1, specification['edge_radius_mm'])
+    for pair in [(2, 3), (3, 4), (4, 5)]:
+        fillet.AddObjectToFillet(corners[pair])
+    fillet.Name = '辐板边缘倒圆角'
+    part.Update()
+    selection.Add(body)
+    selection.Search('Topology.CGMFace,sel')
+    faces = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+    selection.Clear()
+    bottom = [face for face in faces
+              if re.search(r'Face:\(Brp:\(Pad\.\d+;0:\(Brp:\(Sketch\.\d+;5\)\)', face.DisplayName)]
+    if len(bottom) != 1:
+        raise ValueError(f'Expected one bottom profile side face; found {len(bottom)}')
+    plane = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridShapes.Item('辐板中性面')
+    u, v = specification['frame'][3:6], specification['frame'][6:9]
+    pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]),
+               -(u[0]*v[1]-u[1]*v[0])]
+    neutral = part.CreateReferenceFromObject(plane)
+    draft = part.ShapeFactory.AddNewDraft(bottom[0], neutral, 0, neutral,
+                                         *pulling, 0, specification['draft_angle_deg'], 0)
+    draft.Name = '辐板拔模'
+    part.Update()
+    return body
