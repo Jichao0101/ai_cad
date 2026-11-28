@@ -16,7 +16,7 @@ $model
 
 本样件默认技术检查通过后返回 `waiting_confirmation`。在 CATIA 中打开 `$model`，展开主 Body：顺序应为 `Assemble.轮圈 → Assemble.辐板 → Assemble.辐条 → 使用XOZ平面镜像轮圈实体`。辅助几何隐藏；可旋转模型检查平面内收窄和高度方向过渡，展开辐条下的五个组合分支查看原生历史。
 
-不要将 `waiting_confirmation` 当作人工已确认或 DS 已通过。本阶段尚无业务允许范围和 DS 判据，报告保持 `not_evaluated`。默认件与原件的形状对照及历史表达差异见 [STEP34_RECONSTRUCTION.md](STEP34_RECONSTRUCTION.md)。
+不要将 `waiting_confirmation` 当作人工已确认或 DS 已通过。本阶段尚无业务允许范围和 DS 判据，报告保持 `not_evaluated`。
 
 ## 同一运行改参，只重建受影响阶段
 
@@ -46,6 +46,6 @@ $model = Join-Path $state.run_directory $state.outputs.step4_part.file
 | bridges | 样条端点与切向绑定、Fill支撑、Join和CloseSurface；逐点读回张力 | 从定位体检查点重建 |
 | assembly | 五段组合，插入整体镜像之前；隐藏辅助几何 | 随桥接失效重建 |
 
-源码入口是 `runtime.py` 中三个 `reference_spoke_*` 工序，构造实现位于 `reference_spoke.py`、`reference_spoke_bridges.py`；流程和固定检查位于 `reference_spoke_flow.json`。执行步骤、原件引用、构造差异及视频时间点集中维护在 [STEP34_RECONSTRUCTION.md](STEP34_RECONSTRUCTION.md)。
+源码入口是 `runtime.py` 中三个 `reference_spoke_*` 工序，构造实现位于 `reference_spoke.py`、`reference_spoke_bridges.py`；流程和固定检查位于 `reference_spoke_flow.json`。
 
 如需提交人工确认，使用现有 `steering_cli.py confirm`，绑定当前 `revision` 和 `pending_confirmation.fingerprint`。仅在实际检查者确认后填写 `confirmed_by`；本轮自动运行没有代替用户确认。

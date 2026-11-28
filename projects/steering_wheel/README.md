@@ -1,6 +1,6 @@
 # 方向盘骨架工具
 
-真实阶段件现在可运行 [step3→step4 辐条流程](REFERENCE_SPOKE_USAGE.md)：三定位体、关联曲面桥接、封闭实体及整体组合已接入现有执行器，支持单参局部重跑。原件及视频对照、几何残差见 [重建记录](STEP34_RECONSTRUCTION.md)；人工确认与业务 DS 仍未完成。下方合成夹具保留为早期能力演示，不能替代该真实件入口。
+真实阶段件现在可运行 [step3→step4 辐条流程](REFERENCE_SPOKE_USAGE.md)：三定位体、关联曲面桥接、封闭实体及整体组合已接入现有执行器，支持单参局部重跑。人工确认与业务 DS 仍未完成。下方合成夹具保留为早期能力演示，不能替代该真实件入口。
 
 完整阶段的实现与缺口核对见[STATUS.md](STATUS.md)。独立开发验证包由`python -X utf8 tools/build_steering_package.py`生成，采用白名单收录脚本、Skill、参数夹具和验证程序，包含安装、自检与验证BAT；不会打包开发Agent、API Key或原始业务资产。
 
