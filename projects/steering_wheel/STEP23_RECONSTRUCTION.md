@@ -87,3 +87,12 @@ CLI实机输出位于 `runs/reference-baffle-20261128-141852-848847/result.json`
 本机类型库实读Draft、DraftDomain及DraftDomains全部成员，未列出第二侧角度、双侧开关或新增DraftDomain的方法。证据：同目录`draft-automation-members.json`。网络CAA文档镜像的成员列表与此一致：[Draft](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/interface_Draft_14286.htm)、[DraftDomain](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/interface_DraftDomain_18876.htm)、[CatDraftMode](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/enum_CatDraftMode_16809.htm)。Mode表示标准/反射线保持面或边，不能把Independent/Fitted作为该枚举传入。这是公开Automation路径的边界，不是CATIA所有API均无法实现的结论。
 
 PowerCopy仍是候选方案：它保存可重绑定输入的原生特征，历史处理器已有InstanceFactory实例化路径。目前未取得此辐板的模板，也未找到已安装的相关CAA头文件或可直接沿用的模板生成实现；未为此启动CAA工程、替代实体或自动UI操作。缺项仍是能保留原件双侧定义的可编辑拔模模板及输入映射，或能完整生成该定义的录制宏。现有模型不作为默认复现成功交付。
+
+
+## R2024转换疑问的定向版本验证
+
+用户提出参考件可能由R2024创建后适配。直接读取四个源文件中的LastSaveVersion和MinimalVersionToRead标记，均显示V5R19 SP9 HF106（build 09-19-2013.10.30）及CATIAV5R19；视频画面标题栏也显示V5R19。标记与画面不能证明完整转换历史，不能断言从未经过高版本处理，但当前没有证据将双侧拔模识别为R2024专属定义。本机CNEXT.exe文件/产品版本为5.32.0.21169。
+
+在独立原step3副本中将Angle2从10°改为9°，辐板体积由54693.75032499848变为54726.91002433793mm³；恢复10°并更新、保存重开后体积为54693.75032499852mm³，差3.637978807091713e-11mm³。每次更新均报告拔模up-to-date，源文件哈希未变。这证明当前环境能重新求解原件第二侧定义，不只是显示缓存；不证明任意R2024模型兼容。
+
+证据为`runs/baffle-version-check-20261128-144158/result.json`和`file-version-markers.json`。当前应优先处理新建普通Draft与原件双侧定义的差异，不能将体积不一致归因于版本不支持。这个测试直接修改原件工作副本，仅用于兼容性判断，不冒充从step2重建或参数化闭环交付。
