@@ -9,6 +9,7 @@ from . import surface_guide
 from . import coverage
 from . import surface_spoke
 from . import reference_baffle
+from . import reference_spoke, reference_spoke_bridges
 
 
 def read(path):
@@ -250,6 +251,58 @@ def drive(folder,state):
                                                                            for a,b in zip(actual,requested)))
                     doc.Save()
                 finally:doc.Close()
+            elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
+                if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+                path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+                doc=app.Documents.Open(str(path))
+                if Path(doc.FullName).resolve()!=path.resolve():
+                    raise ValueError('CATIA returned a different open document')
+                try:
+                    doc.Activate();part=doc.Part
+                    if step['operation']=='reference_spoke_locators':
+                        reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
+                        reference_spoke.create_middle_blank(doc,parameters['middle'])
+                        reference_spoke.create_middle_cut(doc,parameters['middle']['boundary'])
+                        reference_spoke.create_middle_draft(doc,parameters['middle'])
+                        reference_spoke.create_baffle_blank(doc,parameters['baffle'])
+                        reference_spoke.create_baffle_cut(doc,parameters['baffle']['boundary_sources'])
+                        reference_spoke.create_baffle_draft(doc,parameters['baffle'])
+                        reference_spoke.create_rim_blank(doc,parameters['rim'])
+                        reference_spoke.create_rim_cut(doc,parameters['rim']['boundary'])
+                        reference_spoke.create_rim_draft(doc,parameters['rim']['draft'])
+                        bodies=[part.Bodies.Item(name) for name in ['辐条中间段','辐条辐板段','辐条轮圈段']]
+                    elif step['operation']=='reference_spoke_bridges':
+                        bodies=[]
+                        for group in parameters['groups']:
+                            reference_spoke_bridges.create_splines(doc,group)
+                            reference_spoke_bridges.create_fills(doc,group)
+                            bodies.append(reference_spoke_bridges.close_bridge(doc,group))
+                    else:
+                        reference_spoke.assemble_spokes(doc)
+                        publications.prepare_display(doc)
+                        bodies=[part.MainBody]
+                    part.Update()
+                    spa=doc.GetWorkbench('SPAWorkbench')
+                    measured={'up_to_date':int(all(part.IsUpToDate(body) for body in bodies))}
+                    for i,body in enumerate(bodies,1):
+                        measurable=spa.GetMeasurable(part.CreateReferenceFromObject(body))
+                        measured['volume_'+str(i)+'_mm3']=measurable.Volume*1e9
+                        measured['area_'+str(i)+'_mm2']=measurable.Area*1e6
+                    if step['operation']=='reference_spoke_bridges':
+                        support=part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+                        mismatches=0
+                        for group in parameters['groups']:
+                            shapes=support.HybridBodies.Item(group['name']).HybridShapes
+                            for definition in group['splines']:
+                                spline=shapes.Item(definition['name'])
+                                for index,point in enumerate(definition['points'],1):
+                                    actual=spline.GetPointConstraintFromCurve(index)[1]
+                                    mismatches+=not math.isclose(actual,point['tension'],rel_tol=0,abs_tol=1e-9)
+                                    if definition['name']=='样条线.1' and index==1:
+                                        measured['first_spline_start_tension']=actual
+                        measured['tension_parameter_mismatches']=mismatches
+                    doc.Save()
+                finally:doc.Close()
             elif step['operation']=='solid_domains':
                 if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
                 path=path.with_suffix('.stp')
@@ -370,7 +423,7 @@ def start(definition,parameters,root):
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
-        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place','reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:raise ValueError('Operation not implemented: '+step['operation'])
+        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','native_guide','surface_guide','publish_references','place','reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly','reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:raise ValueError('Operation not implemented: '+step['operation'])
         if type(step.get('requires_confirmation',False)) is not bool:raise ValueError('requires_confirmation must be boolean')
         if step['operation']=='surface_spoke_demo' and definition.get('fixture_only') is not True:
             raise ValueError('Surface spoke demo is restricted to fixture_only workflows')
