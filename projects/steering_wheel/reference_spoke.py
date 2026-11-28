@@ -2,6 +2,28 @@
 from . import cad_frame
 
 
+def update_baffle_width(doc, width_mm=60.0):
+    """落实源step4辐板宽度及拔模选面变更，先于引用其轮廓的辐条切除。"""
+    part = doc.Part
+    sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+    sketch.Constraints.Item('偏移.403').Dimension.Value = width_mm
+    body = part.Bodies.Item('辐板')
+    pad = body.Shapes.Item('凸台.1')
+    domain = body.Shapes.Item('辐板拔模').DraftDomains.Item(1)
+    existing = [domain.FacesToDraft.Item(i).DisplayName
+                for i in range(1, domain.FacesToDraft.Count + 1)]
+    for report in [2, 3]:
+        marker = f'Sketch.5;{report})'
+        if not any(marker in name for name in existing):
+            reference = part.CreateReferenceFromBRepName(
+                f'RSur:(Face:(Brp:(Pad.1;0:(Brp:(Sketch.5;{report})));None:();Cf11:());'
+                'WithTemporaryBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)', pad)
+            domain.AddFaceToDraft(reference)
+    part.Update()
+    return sketch
+
+
 def create_baffle_blank(doc, specification):
     """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
     import math

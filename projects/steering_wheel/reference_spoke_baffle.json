@@ -234,5 +234,34 @@
   "plane_reference": "RSur:(Face:(Brp:(AxisSystem.2;2);None:();Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)",
   "pad_half_length_mm": 120.0,
   "wall_1_mm": 4.2,
-  "wall_2_mm": 4.2
+  "wall_2_mm": 4.2,
+  "boundary_sources": {
+    "baffle_width_mm": 60.0,
+    "baffle_profile_reports": [
+      2,
+      3,
+      4
+    ],
+    "a_face_pairs": [
+      [
+        545,
+        631
+      ],
+      [
+        648,
+        650
+      ]
+    ],
+    "a_anchor_uv_mm": [
+      [
+        -83.96261081089013,
+        23.41819928352265
+      ],
+      [
+        -83.58208994865177,
+        -35.52248167891118
+      ]
+    ],
+    "status": "source mapping identified; boundary reconstruction pending"
+  }
 }
