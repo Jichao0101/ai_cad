@@ -43,5 +43,235 @@
   ],
   "top_offset_mm": 2.0,
   "bottom_offset_mm": 2.0,
-  "guide": "9点位置引导线（分割后）"
+  "guide": "9点位置引导线（分割后）",
+  "boundary": {
+    "frame": [
+      12.228700272012803,
+      0.0,
+      5.068704653234945,
+      -1.2042461250416828e-14,
+      1.0,
+      -3.797905338057152e-11,
+      1.3827406749986773e-06,
+      3.7979053397186814e-11,
+      0.999999999999044
+    ],
+    "elements": [
+      {
+        "name": "绝对轴",
+        "type": "Axis2D"
+      },
+      {
+        "name": "直线.1",
+        "type": "Line2D",
+        "ReportName": 4,
+        "Construction": false,
+        "start": [
+          -193.18516525781365,
+          51.763809020504155
+        ],
+        "end": [
+          -144.88887394336024,
+          38.82285676537812
+        ],
+        "start_name": "点.7",
+        "end_name": "点.27"
+      },
+      {
+        "name": "点.1",
+        "type": "Point2D",
+        "Construction": true,
+        "coordinates": [
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "name": "直线.2",
+        "type": "Line2D",
+        "ReportName": 2,
+        "Construction": false,
+        "start": [
+          -144.88887394336024,
+          -38.822856765378155
+        ],
+        "end": [
+          -193.18516525781365,
+          -51.763809020504205
+        ],
+        "start_name": "点.42",
+        "end_name": "点.55"
+      },
+      {
+        "name": "圆.1",
+        "type": "Circle2D",
+        "ReportName": 3,
+        "Construction": false,
+        "start": [
+          -144.88887394336024,
+          38.82285676537812
+        ],
+        "end": [
+          -144.88887394336024,
+          -38.822856765378155
+        ],
+        "start_name": "点.27",
+        "end_name": "点.42",
+        "center": [
+          0.0,
+          0.0
+        ],
+        "radius": 150.0,
+        "extents": [
+          2.8797932657906435,
+          3.4033920413889427
+        ]
+      },
+      {
+        "name": "圆.2",
+        "type": "Circle2D",
+        "ReportName": 1,
+        "Construction": false,
+        "start": [
+          -193.18516525781365,
+          51.763809020504155
+        ],
+        "end": [
+          -193.18516525781365,
+          -51.763809020504205
+        ],
+        "start_name": "点.7",
+        "end_name": "点.55",
+        "center": [
+          0.0,
+          0.0
+        ],
+        "radius": 200.0,
+        "extents": [
+          2.879793265790644,
+          3.4033920413889427
+        ]
+      },
+      {
+        "name": "点.7",
+        "type": "Point2D",
+        "Construction": true,
+        "coordinates": [
+          -193.18516525781365,
+          51.763809020504155
+        ]
+      },
+      {
+        "name": "点.27",
+        "type": "Point2D",
+        "Construction": true,
+        "coordinates": [
+          -144.88887394336024,
+          38.82285676537812
+        ]
+      },
+      {
+        "name": "点.42",
+        "type": "Point2D",
+        "Construction": true,
+        "coordinates": [
+          -144.88887394336024,
+          -38.822856765378155
+        ]
+      },
+      {
+        "name": "点.55",
+        "type": "Point2D",
+        "Construction": true,
+        "coordinates": [
+          -193.18516525781365,
+          -51.763809020504205
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "name": "相合.445",
+        "type": 2,
+        "mode": 0,
+        "refs": [
+          "点.1",
+          "原点"
+        ]
+      },
+      {
+        "name": "相合.452",
+        "type": 2,
+        "mode": 0,
+        "refs": [
+          "原点",
+          "直线.2"
+        ]
+      },
+      {
+        "name": "相合.444",
+        "type": 2,
+        "mode": 0,
+        "refs": [
+          "点.1",
+          "横向"
+        ]
+      },
+      {
+        "name": "初始设置15°",
+        "type": 6,
+        "mode": 0,
+        "refs": [
+          "直线.1",
+          "横向"
+        ],
+        "Dimension": 15.0,
+        "AngleSector": 0,
+        "Orientation": 0,
+        "Side": 0
+      },
+      {
+        "name": "初始设置15°.Renamed",
+        "type": 6,
+        "mode": 0,
+        "refs": [
+          "横向",
+          "直线.2"
+        ],
+        "Dimension": 15.0,
+        "AngleSector": 1,
+        "Orientation": 1,
+        "Side": 0
+      },
+      {
+        "name": "相合.451",
+        "type": 2,
+        "mode": 0,
+        "refs": [
+          "点.1",
+          "直线.1"
+        ]
+      },
+      {
+        "name": "半径.449",
+        "type": 14,
+        "mode": 0,
+        "refs": [
+          "圆.2"
+        ],
+        "Dimension": 200.0
+      },
+      {
+        "name": "半径.450",
+        "type": 14,
+        "mode": 0,
+        "refs": [
+          "圆.1"
+        ],
+        "Dimension": 150.0
+      }
+    ],
+    "plane_reference": "RSur:(Face:(Brp:(AxisSystem.2;1);None:();Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)",
+    "depth_mm": 120.0
+  }
 }

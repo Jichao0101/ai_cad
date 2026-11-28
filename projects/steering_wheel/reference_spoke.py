@@ -2,6 +2,74 @@
 from . import cad_frame
 
 
+def create_rim_cut(doc, specification):
+    """重建原件±15°、R150/R200扇环边界，并以保留域求交切除Rib。"""
+    part = doc.Part
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+                if selection.Item2(i).Value.Name == '基准坐标系')
+    selection.Clear()
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
+    sketch.Name = '轮圈段边界草绘图'
+    cad_frame.set_verified(sketch, specification['frame'])
+    drawing = sketch.OpenEdition()
+    ref = part.CreateReferenceFromObject
+    try:
+        objects = {}
+        for element in specification['elements']:
+            if element['type'] == 'Point2D':
+                objects[element['name']] = drawing.CreatePoint(*element['coordinates'])
+        for element in specification['elements']:
+            if element['type'] == 'Line2D':
+                curve = drawing.CreateLine(*element['start'], *element['end'])
+            elif element['type'] == 'Circle2D':
+                curve = drawing.CreateCircle(*element['center'], element['radius'], *element['extents'])
+                curve.CenterPoint = objects['点.1']
+            else:
+                continue
+            curve.StartPoint, curve.EndPoint = objects[element['start_name']], objects[element['end_name']]
+            curve.ReportName = element['ReportName']
+            objects[element['name']] = curve
+        axes = sketch.GeometricElements.Item(1)
+        objects['横向'] = axes.HorizontalReference
+        constraints = sketch.Constraints
+        constraints.AddBiEltCst(2, ref(objects['点.1']), ref(axes.HorizontalReference))
+        constraints.AddBiEltCst(2, ref(objects['点.1']), ref(axes.VerticalReference))
+        for record in specification['constraints']:
+            if record['name'] in ['相合.444', '相合.445']:
+                continue
+            references = [ref(objects['点.1' if name == '原点' else name]) for name in record['refs']]
+            if len(references) == 1:
+                constraint = constraints.AddMonoEltCst(record['type'], *references)
+            else:
+                constraint = constraints.AddBiEltCst(record['type'], *references)
+            constraint.Name = record['name']
+            for key in ['AngleSector', 'Orientation', 'Side']:
+                if key in record:
+                    setattr(constraint, key, record[key])
+            if 'Dimension' in record:
+                constraint.Dimension.Value = record['Dimension']
+    finally:
+        sketch.CloseEdition()
+    part.Update()
+    retained = part.Bodies.Add()
+    retained.Name = '轮圈段保留域'
+    part.InWorkObject = retained
+    pad = part.ShapeFactory.AddNewPad(sketch, specification['depth_mm'])
+    pad.Name = '轮圈段边界保留域'
+    pad.DirectionOrientation = 0
+    part.Update()
+    body = part.Bodies.Item('辐条轮圈段')
+    part.InWorkObject = body
+    intersection = part.ShapeFactory.AddNewIntersect(retained)
+    intersection.Name = '轮圈段边界保留'
+    part.Update()
+    return body
+
+
 def create_rim_blank(doc, specification):
     """关联9点轮圈断面边，按源上下偏移闭合轮廓并沿既有引导线创建Rib。"""
     part = doc.Part
