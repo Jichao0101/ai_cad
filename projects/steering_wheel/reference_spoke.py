@@ -2,6 +2,30 @@
 from . import cad_frame
 
 
+def assemble_spokes(doc):
+    """按step4五个Assemble的顺序组合辐条，并插入主Body既有镜像之前。"""
+    part = doc.Part
+    main = part.MainBody
+    mirror = main.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    part.Inactivate(mirror)
+    spoke = part.Bodies.Add()
+    spoke.Name = '辐条'
+    for name in ['辐条轮圈段', '辐条中间段', '辐条辐板段',
+                 '辐条轮圈段与中间段之间的桥接封闭段', '辐条辐板段与中间段之间的桥接封闭段']:
+        part.InWorkObject = spoke
+        operation = part.ShapeFactory.AddNewAssemble(part.Bodies.Item(name))
+        operation.Name = 'Assemble.' + name
+        part.UpdateObject(operation)
+    part.InWorkObject = main.Shapes.Item('Assemble.辐板')
+    assembly = part.ShapeFactory.AddNewAssemble(spoke)
+    assembly.Name = 'Assemble.辐条'
+    part.UpdateObject(assembly)
+    part.Activate(mirror)
+    part.Update()
+    part.InWorkObject = mirror
+    return spoke
+
+
 def create_rim_draft(doc, specification):
     """沿源中性扫掠面，以两个标准Draft完成轮圈段两侧拔模。"""
     import math
