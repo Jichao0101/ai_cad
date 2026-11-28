@@ -157,3 +157,32 @@ def create_solid(doc, sketch, specification):
     second.Name = '辐板拔模第二侧'
     part.Update()
     return body
+
+
+def assemble_and_mirror(doc, body):
+    """沿用step2真实镜像平面，按step3顺序组合半轮圈/辐板后统一镜像。"""
+    part = doc.Part
+    rim = part.Bodies.Item('轮圈')
+    previous_mirror = rim.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    plane_name = previous_mirror.MirroringPlane.DisplayName
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axes = [selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+            if selection.Item2(i).Value.Name == '基准坐标系']
+    selection.Clear()
+    if len(axes) != 1:
+        raise ValueError('Expected one source 基准坐标系 for mirror plane')
+    selection.Add(previous_mirror)
+    selection.Delete()
+    selection.Clear()
+    part.Update()
+    part.InWorkObject = part.MainBody
+    assembly = part.ShapeFactory.AddNewAssemble(body)
+    assembly.Name = 'Assemble.辐板'
+    part.Update()
+    part.InWorkObject = part.MainBody
+    plane = part.CreateReferenceFromBRepName(plane_name, axes[0])
+    mirror = part.ShapeFactory.AddNewMirror(plane)
+    mirror.Name = '使用XOZ平面镜像轮圈实体'
+    part.Update()

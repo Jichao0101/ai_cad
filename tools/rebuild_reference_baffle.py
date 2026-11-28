@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from projects.steering_wheel.reference_baffle import create_profile, create_solid
+from projects.steering_wheel.reference_baffle import create_profile, create_solid, assemble_and_mirror
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
         parser.error('source must be a CATPart')
     run = ROOT / 'runs' / datetime.now().strftime('reference-baffle-%Y%m%d-%H%M%S-%f')
     run.mkdir(parents=True)
-    target = run / 'Baffle.CATPart'
+    target = run / (run.name + '.CATPart')
     source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
     shutil.copy2(source, target)
     specification = json.loads((ROOT / 'projects/steering_wheel/reference_baffle.json').read_text(encoding='utf-8'))
@@ -33,11 +33,18 @@ def main():
     try:
         app = win32com.client.GetActiveObject('CATIA.Application')
         doc = app.Documents.Open(str(target))
+        if Path(doc.FullName).resolve() != target.resolve():
+            doc = None
+            raise RuntimeError('CATIA returned a different open document')
+        doc.Activate()
         sketch = create_profile(doc, specification)
         body = create_solid(doc, sketch, specification)
-        report['status'] = 'solid_created_pending_assembly'
-        report['volume_mm3'] = doc.GetWorkbench('SPAWorkbench').GetMeasurable(
+        report['baffle_volume_mm3'] = doc.GetWorkbench('SPAWorkbench').GetMeasurable(
             doc.Part.CreateReferenceFromObject(body)).Volume * 1e9
+        assemble_and_mirror(doc, body)
+        report['status'] = 'assembled_pending_comparison'
+        report['volume_mm3'] = doc.GetWorkbench('SPAWorkbench').GetMeasurable(
+            doc.Part.CreateReferenceFromObject(doc.Part.MainBody)).Volume * 1e9
     except Exception as exc:
         report.update(status='technical_failure', error=str(exc))
     finally:

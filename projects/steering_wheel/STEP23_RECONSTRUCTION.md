@@ -109,3 +109,14 @@ PowerCopy仍是候选方案：它保存可重绑定输入的原生特征，历�
 拓扑并不相同：两次Draft产生21张面、30个顶点，原件20张面、24个顶点。新增分割顶点使最近顶点比较最大差37.8199mm，不能据此宣称逐点相同；改做双向顶点到对方表面的最短距离，所有结果均为0，证据`two-sided-surface-comparison.json`。体积、面积及顶点到面距离支持当前样件几何接近，但不构成全部曲面连续域的严格等同证明。后续不得直接复用原件最终面的拓扑编号。
 
 代码已纳入reference_baffle.create_solid及draft_second_angle_deg配置。干净step2重新运行CLI得到同样体积，原件哈希未变：`runs/reference-baffle-20261128-144842-351726/result.json`。这解除此前必须先取得PowerCopy或宏才能继续的阻塞，旧停止点由本节实测替代；无需用户先制作模板。当前入口仍为solid_created_pending_assembly、passed=false；下一步按原step3顺序处理半轮圈/辐板组合与主Body镜像，随后接入参数恢复与人工确认，不把拔模局部进展当作全流程完成。
+
+
+## 完成组合/镜像及重开对照
+
+已添加assemble_and_mirror：读取step2原镜像平面的BRep名称，以基准轴系重新解析；删除轮圈分支旧镜像，保留六个半轮圈特征；主Body追加Assemble.辐板，再统一镜像。初次AddNewMirror失败保留于`runs/reference-baffle-20261128-145231-773497/result.json`，不是工程检查通过。
+
+排查同时发现CATIA对同名Baffle.CATPart返回了已打开旧文档，初次组合实际影响144842运行的打开副本，不能再把该旧CATPart视为原始辐板阶段快照；此前JSON记录仍是当时的测量。入口已使用每次运行唯一文件名、校验返回FullName并激活目标，避免误操作别的运行。原始资料始终未变。镜像引用与文档绑定两项一起修复后成功，不单独断言哪项是原镜像失败的唯一原因。
+
+最新从干净step2重建入口为`runs/reference-baffle-20261128-145702-890115/result.json`。重开后主Body为Assemble.轮圈、Assemble.辐板、使用XOZ平面镜像轮圈实体，轮圈分支六个特征，与参考树一致。主实体体积205215.7232207122mm³，参考205215.72157899526mm³，差0.001641716954mm³；表面积差0.000057522586mm²。见同目录`assembly-comparison.json`。不以这些数值差异自行定义客户DS容限或宣称严格曲面等同。
+
+已使用既有publications.prepare_display隐藏辅助几何、显示主Body并Reframe，保存后保持模型打开，文件指纹及显隐状态见同目录`display.json`。目前完成从真实step2构造到完整组合/镜像及重开对照；入口仍passed=false，因为执行器中的参数失败恢复、业务检查与人工确认尚未完成。下一步只接入这些现有机制，不扩展step4/5。
