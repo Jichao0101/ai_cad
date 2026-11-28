@@ -262,6 +262,128 @@
         -35.52248167891118
       ]
     ],
-    "status": "source mapping identified; boundary reconstruction pending"
+    "status": "linked boundary and retention intersection verified before draft",
+    "frame": [
+      12.228700272012803,
+      0.0,
+      5.068704653234945,
+      -1.2042461250416828e-14,
+      1.0,
+      -3.797905338057152e-11,
+      1.3827406749986773e-06,
+      3.7979053397186814e-11,
+      0.999999999999044
+    ],
+    "plane_reference": "RSur:(Face:(Brp:(AxisSystem.2;1);None:();Cf11:());WithPermanentBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)",
+    "edge_clearance_mm": 15.0,
+    "pocket_depth_mm": 120.0,
+    "curves": [
+      {
+        "name": "直线.1",
+        "type": "Line2D",
+        "ReportName": 9,
+        "Construction": false,
+        "start": [
+          -100.00000000000001,
+          5.358975691074154
+        ],
+        "end": [
+          -68.26351822333069,
+          10.954973701063468
+        ],
+        "start_name": "点.1",
+        "end_name": "点.155"
+      },
+      {
+        "name": "直线.2",
+        "type": "Line2D",
+        "ReportName": 7,
+        "Construction": false,
+        "start": [
+          -40.0,
+          42.41719170075924
+        ],
+        "end": [
+          -40.0,
+          -65.7970015600982
+        ],
+        "start_name": "点.26",
+        "end_name": "点.49"
+      },
+      {
+        "name": "直线.3",
+        "type": "Line2D",
+        "ReportName": 5,
+        "Construction": false,
+        "start": [
+          -72.39527733499604,
+          -22.26361939254229
+        ],
+        "end": [
+          -100.0,
+          -17.39616199172761
+        ],
+        "start_name": "点.100",
+        "end_name": "点.4"
+      },
+      {
+        "name": "直线.4",
+        "type": "Line2D",
+        "ReportName": 4,
+        "Construction": false,
+        "start": [
+          -100.0,
+          -17.39616199172761
+        ],
+        "end": [
+          -100.00000000000001,
+          5.358975691074154
+        ],
+        "start_name": "点.4",
+        "end_name": "点.1"
+      },
+      {
+        "name": "圆.2",
+        "type": "Circle2D",
+        "ReportName": 6,
+        "Construction": false,
+        "center": [
+          -75.0,
+          -37.03573568772542
+        ],
+        "radius": 15.0,
+        "start": [
+          -72.39527733499604,
+          -22.26361939254229
+        ],
+        "end": [
+          -60.0,
+          -37.03573568772542
+        ],
+        "start_name": "点.100",
+        "end_name": "点.101"
+      },
+      {
+        "name": "圆.3",
+        "type": "Circle2D",
+        "ReportName": 10,
+        "Construction": false,
+        "center": [
+          -70.0,
+          20.803051231185552
+        ],
+        "radius": 10.0,
+        "start": [
+          -68.26351822333069,
+          10.954973701063468
+        ],
+        "end": [
+          -60.0,
+          20.803051231185556
+        ],
+        "start_name": "点.155",
+        "end_name": "点.156"
+      }
+    ]
   }
 }

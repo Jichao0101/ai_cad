@@ -2,6 +2,137 @@
 from . import cad_frame
 
 
+def create_baffle_boundary(doc, specification):
+    """按A面间距和辐板草图关联重建切除轮廓；裁剪投影用约束线段表达。"""
+    import math
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    selection = doc.Selection
+    selection.Clear()
+    selection.Search('CATPrtSearch.AxisSystem,all')
+    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
+                if selection.Item2(i).Value.Name == '基准坐标系')
+    selection.Clear()
+    source = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+    source_lines = {}
+    for i in range(1, source.GeometricElements.Count + 1):
+        element = source.GeometricElements.Item(i)
+        if element._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Line2D':
+            source_lines[element.ReportName] = element
+    surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
+    selection.Add(surface)
+    selection.Search('Topology.CGMEdge,sel')
+    edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
+    selection.Clear()
+    a_references = []
+    for pair in specification['a_face_pairs']:
+        matches = [edge for edge in edges if all(f'GSMBiDim.1;{n})' in edge.DisplayName for n in pair)]
+        if len(matches) != 1:
+            raise ValueError(f'Expected one A-face boundary edge for {pair}')
+        a_references.append(matches[0])
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
+    sketch.Name = '辐板段边界草绘图'
+    cad_frame.set_verified(sketch, specification['frame'])
+    drawing = sketch.OpenEdition()
+    ref = part.CreateReferenceFromObject
+    try:
+        projections = {}
+        for report in specification['baffle_profile_reports']:
+            projected = drawing.CreateProjection(ref(source_lines[report]))
+            projected.Construction = True
+            projections[report] = projected
+        for reference in a_references:
+            drawing.CreateProjection(reference).Construction = True
+        projected_points = []
+        for i in range(1, sketch.GeometricElements.Count + 1):
+            obj = sketch.GeometricElements.Item(i)
+            if obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Point2D':
+                coordinates = win32com.client.VARIANT(
+                    pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 2)
+                obj._oleobj_.Invoke(obj._oleobj_.GetIDsOfNames('GetCoordinates'), 0, 1, 0, coordinates)
+                projected_points.append((list(coordinates.value), obj))
+        anchors = []
+        for expected in specification['a_anchor_uv_mm']:
+            coordinates, point = min(projected_points, key=lambda item: math.dist(item[0], expected))
+            if math.dist(coordinates, expected) > 0.001:
+                raise ValueError('A-face projected anchor differs from source')
+            anchors.append(point)
+        # 共享端点保持闭合；以下初值来自原件，约束负责后续关联更新。
+        points = {}
+        def vertex(xy):
+            key = tuple(round(value, 7) for value in xy)
+            if key not in points:
+                points[key] = drawing.CreatePoint(*xy)
+            return points[key]
+        curves = {}
+        for record in specification['curves']:
+            start, end = record['start'], record['end']
+            if record['type'] == 'Line2D':
+                curve = drawing.CreateLine(*start, *end)
+            else:
+                center = record['center']
+                first, last = [math.atan2(pt[1]-center[1], pt[0]-center[0]) for pt in [start, end]]
+                if (last-first) % (2*math.pi) > math.pi:
+                    start, end = end, start
+                    first, last = last, first
+                if last <= first:
+                    last += 2*math.pi
+                curve = drawing.CreateCircle(*center, record['radius'], first, last)
+            curve.StartPoint, curve.EndPoint = vertex(start), vertex(end)
+            curve.ReportName = record['ReportName']
+            curves[record['name']] = curve
+        segments = [
+            (3, [-60., 20.803051231185556], [-60., 28.08904994000474]),
+            (2, [-60., 28.08904994000474], [-40., 42.41719170075924]),
+            (4, [-40., -65.7970015600982], [-60., -51.58530347311371]),
+            (3, [-60., -51.58530347311371], [-60., -37.03573568772542])]
+        constraints = sketch.Constraints
+        for report, start, end in segments:
+            line = drawing.CreateLine(*start, *end)
+            line.StartPoint, line.EndPoint = vertex(start), vertex(end)
+            for point in [line.StartPoint, line.EndPoint]:
+                constraints.AddBiEltCst(2, ref(point), ref(projections[report]))
+        axes = sketch.GeometricElements.Item(1)
+        for name, width in [('直线.2', 40.), ('直线.4', 100.)]:
+            constraints.AddBiEltCst(8, ref(curves[name]), ref(axes.VerticalReference))
+            constraints.AddBiEltCst(1, ref(curves[name]), ref(axes.VerticalReference)).Dimension.Value = width
+        for name, sector, orientation, anchor in [('直线.1', 3, 0, anchors[0]), ('直线.3', 1, 1, anchors[1])]:
+            angle = constraints.AddBiEltCst(6, ref(curves[name]), ref(axes.HorizontalReference))
+            angle.AngleSector, angle.Orientation = sector, orientation
+            angle.Dimension.Value = 10.
+            constraints.AddBiEltCst(1, ref(anchor), ref(curves[name])).Dimension.Value = specification['edge_clearance_mm']
+        for name, line, radius in [('圆.2', '直线.3', 15.), ('圆.3', '直线.1', 10.)]:
+            constraints.AddMonoEltCst(14, ref(curves[name])).Dimension.Value = radius
+            constraints.AddBiEltCst(4, ref(curves[name]), ref(curves[line]))
+            constraints.AddBiEltCst(4, ref(curves[name]), ref(projections[3]))
+    finally:
+        sketch.CloseEdition()
+    part.Update()
+    return sketch
+
+
+def create_baffle_cut(doc, specification):
+    """以关联闭合轮廓的保留域求交，复现源件轮廓外侧切除。"""
+    part = doc.Part
+    sketch = create_baffle_boundary(doc, specification)
+    retained = part.Bodies.Add()
+    retained.Name = '辐板段保留域'
+    part.InWorkObject = retained
+    pad = part.ShapeFactory.AddNewPad(sketch, specification['pocket_depth_mm'])
+    pad.Name = '辐板段边界保留域'
+    pad.DirectionOrientation = 0
+    part.Update()
+    body = part.Bodies.Item('辐条辐板段')
+    part.InWorkObject = body
+    intersection = part.ShapeFactory.AddNewIntersect(retained)
+    intersection.Name = '辐板段边界保留'
+    part.Update()
+    return body
+
+
 def update_baffle_width(doc, width_mm=60.0):
     """落实源step4辐板宽度、圆角选边及拔模选面变更。"""
     import re
