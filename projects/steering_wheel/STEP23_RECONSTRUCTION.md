@@ -76,3 +76,14 @@ CLI实机输出位于 `runs/reference-baffle-20261128-141852-848847/result.json`
 视频29:00–31:00出现Advanced Draft的1st Side/2nd Side和Independent/Fitted选项，但操作中切换值不能直接认定为最终保存设置。当前减少体积约为参考减少量的一半，仅提示双侧配置可能缺失，尚不能据此确诊。历史 `create_draft` 对 `PartingEqualNeutral == 2` 要求可编辑PowerCopy；`create_draft_from_template` 使用InstanceFactory绑定输入、实例化并要求只生成一个Draft。对本目录JSON检索未找到 `native_draft_template`，不能将支持代码当作已提供模板。
 
 下一项明确输入为：原step3“辐板拔模”的完整录制宏（含两侧、分型及拉拔设置）；若录制宏不包含双侧设置，则需要以该辐板为对象的可编辑拔模PowerCopy及输入对应关系。不能套用手套箱几何模板、复制最终结果体或接受当前体积差异来结束默认复现。当前工作副本已重开并保持打开，供检查差异，不标记成功模型。
+
+
+## 双侧定义与接口资料核对
+
+用户明确补充：限制探索是防止偏离主线，不是阻止查询资料解决主线阻塞。有新依据时可以继续有限验证；此前两种方法停止点不再作为机械次数上限。本轮仍只解决拔模差异。
+
+定向读取原step3工作副本，拔模参数包含第一角10°、Angle2=10°、DraftFittedParameter=0.1mm及活动状态；新建特征只包含第一角及活动状态。历史导出包35个Draft步骤的PartingEqualNeutral均为0，未附native_draft_template。这明确了历史普通拔模案例与当前原件定义不同，但不据这些字段单独推断全部双侧构造语义。证据：`runs/steering-step23-source-20261128/draft-second-side-review.json`。
+
+本机类型库实读Draft、DraftDomain及DraftDomains全部成员，未列出第二侧角度、双侧开关或新增DraftDomain的方法。证据：同目录`draft-automation-members.json`。网络CAA文档镜像的成员列表与此一致：[Draft](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/interface_Draft_14286.htm)、[DraftDomain](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/interface_DraftDomain_18876.htm)、[CatDraftMode](https://catiadesign.org/_doc/V5Automation/generated/interfaces/PartInterfaces/enum_CatDraftMode_16809.htm)。Mode表示标准/反射线保持面或边，不能把Independent/Fitted作为该枚举传入。这是公开Automation路径的边界，不是CATIA所有API均无法实现的结论。
+
+PowerCopy仍是候选方案：它保存可重绑定输入的原生特征，历史处理器已有InstanceFactory实例化路径。目前未取得此辐板的模板，也未找到已安装的相关CAA头文件或可直接沿用的模板生成实现；未为此启动CAA工程、替代实体或自动UI操作。缺项仍是能保留原件双侧定义的可编辑拔模模板及输入映射，或能完整生成该定义的录制宏。现有模型不作为默认复现成功交付。
