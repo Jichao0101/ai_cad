@@ -1,0 +1,42 @@
+{
+  "scope": "9 oclock external A-surface intersection offset, axis YZ positioned sketch, real generated guide Part",
+  "supersedes_pending_creation": "migration/caa-section-axis-progress.json",
+  "implementation": "CATISketchPositioning OnePlane + axis origin projection + parallel Y-axis; EvalPosition; strict readback; OffsetGeometry Intersect",
+  "created": true,
+  "parameter_change_and_save_reopen": true,
+  "production_workflow_consumption": false,
+  "full_constrained_section": false,
+  "engineering_acceptance": false,
+  "source_unchanged": true,
+  "active_standard_host_pid": 39344,
+  "evidence": [
+    {
+      "path": "runs/caa-positioned-section-20261205/build.log",
+      "sha256": "a1d13f017235aa19d74eb5d845d5f4af0d85bee1fe59df86d25be18e8f186b6f"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/offsets.jsonl",
+      "sha256": "81ace8c9c39c911a49b942af6c27f4e5a56fa980af95aeabe6991385b713dbb7"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/readback.json",
+      "sha256": "9634db19fcda620962c60cdfe117ef3fdaac658c5998c55d7dc272bdb96109a2"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/Section9.CATPart",
+      "sha256": "ac8e94877cbf4e712ec8e3babf15f20b2a4789cb328f4c8e2fb549bba2988d17"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/Offset63.CATPart",
+      "sha256": "8bc8a1ab144694b736826e50f69940a02f8a12da55a7eb188edf57aa4c38c455"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/previous-documents.json",
+      "sha256": "3f0ce23c3d59815415cf0c0a00e5ea23be9a69a4b7b8e151edafe72cafa3b81d"
+    },
+    {
+      "path": "runs/caa-positioned-section-20261205/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "6fed89ba64ecdc03697fbaaa015f786bc30f3febd0c53652419904ee731c9a57"
+    }
+  ]
+}

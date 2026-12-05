@@ -8,6 +8,8 @@
 #include "CATLISTV_CATISpecObject.h"
 #include "CATIAlias.h"
 #include "CATISketch.h"
+#include "CATISketchPositioning.h"
+#include "CATLISTV_CATBaseUnknown.h"
 #include "CATI2DWFFactory.h"
 #include "CATI2DOffset.h"
 #include "CATICkeParm.h"
@@ -58,15 +60,36 @@ void AiCadCreateSectionOffset(CATDocument *document, const CATUnicodeString &tar
  if(featurize==NULL_var)throw std::runtime_error("Axis plane featurization unavailable");
  CATISpecObject_var support=featurize->FeaturizeF(MfNoDuplicateFeature|MfPermanentBody);
  if(support==NULL_var)throw std::runtime_error("Axis plane feature unavailable");
- Require(sketch->AttachToPlane(support),"Attach axis plane failed");
- // 更新新支撑后再设置草图方向，避免沿用创建时全局XY面的缓存。
+ // 定位属性驱动草图位置；AttachToPlane会转成滑动草图，不能表达原点/方向关联。
+ CATISketchPositioning_var positioning(target);
+ if(positioning==NULL_var)throw std::runtime_error("Sketch positioning unavailable");
+ CATIBRepAccess_var originAccess,yAccess;
+ Require(axis->GetOriginPointBRepAccess(originAccess),"Axis origin topology unavailable");
+ Require(axis->GetAxisBRepAccess(CATAxisSystemYNumber,yAccess),"Axis Y topology unavailable");
+ CATIFeaturize_var originFeature(originAccess),yFeature(yAccess);
+ if(originFeature==NULL_var||yFeature==NULL_var)throw std::runtime_error("Axis reference featurization unavailable");
+ CATISpecObject_var originRef=originFeature->FeaturizeF(MfNoDuplicateFeature|MfPermanentBody);
+ CATISpecObject_var yRef=yFeature->FeaturizeF(MfNoDuplicateFeature|MfPermanentBody);
+ if(originRef==NULL_var||yRef==NULL_var)throw std::runtime_error("Axis positioning reference unavailable");
+ CATListValCATBaseUnknown_var supports,origins,directions;
+ supports.Append(support);origins.Append(originRef);directions.Append(yRef);
+ Require(positioning->SetSupportMode(CATSktSupOnePlane),"Set positioned support mode failed");
+ Require(positioning->SetSupportReferences(supports),"Set positioned support failed");
+ Require(positioning->SetOriginMode(CATSktOriProjectionOfAPoint),"Set positioned origin mode failed");
+ Require(positioning->SetOriginReferences(origins),"Set positioned origin failed");
+ Require(positioning->SetOrientationMode(CATSktOrtParallelToALine),"Set positioned direction mode failed");
+ Require(positioning->SetOrientationReferences(directions),"Set positioned direction failed");
+ Require(positioning->SetOrientationDirection(CATSktDirHorizontal),"Set horizontal direction failed");
+ HRESULT supportStatus,originStatus,directionStatus;
+ Require(positioning->EvalPosition(supportStatus,originStatus,directionStatus),"Evaluate positioning failed");
+ Require(supportStatus,"Positioned support invalid");Require(originStatus,"Positioned origin invalid");
+ Require(directionStatus,"Positioned direction invalid");
  target->Update();
  CATMathPoint origin;CATMathVector x,y;
  Require(axis->GetOrigin(origin),"Axis origin unavailable");
  Require(axis->GetVectors(x,y),"Axis vectors unavailable");
  double o[3],vx[3],vy[3],vz[3];origin.GetCoord(o);x.GetCoord(vx);y.GetCoord(vy);
  for(int k=0;k<3;++k)vz[k]=vx[(k+1)%3]*vy[(k+2)%3]-vx[(k+2)%3]*vy[(k+1)%3];
- Require(sketch->SetAxisData(o,vy,vz),"Set sketch axis failed");
  double actualO[3],actualU[3],actualV[3];Require(sketch->GetAxisData(actualO,actualU,actualV),"Read sketch axis failed");
  for(int k=0;k<3;++k)if(std::abs(actualO[k]-o[k])>1e-7||std::abs(actualU[k]-vy[k])>1e-7||std::abs(actualV[k]-vz[k])>1e-7)
   throw std::runtime_error("Native axis plane sketch frame mismatch");
