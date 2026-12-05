@@ -1,0 +1,87 @@
+{
+  "scope": "Read-only prerequisite analysis for knowledge-tree 0048–0050; no sketch construction acceptance",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "reports": [
+    {
+      "path": "runs/rim-sections-20261205/source.json",
+      "sha256": "3a119c235653ae475a5d8e5d0e89f6cbe36a68b8228e49e1c2b83b4c7cc3c832"
+    },
+    {
+      "path": "runs/rim-sections-20261205/reference-details.json",
+      "sha256": "dc7576ff10ba223765fe77597742ea9dbf07922dc626cbf5edb4e2fd8cf27f0e"
+    }
+  ],
+  "sketches": {
+    "12": {
+      "element_count": 143,
+      "constraint_count": 125,
+      "geometry_types": [
+        "Axis2D",
+        "Curve2D",
+        "Line2D",
+        "Point2D"
+      ],
+      "nonzero_constraint_statuses": []
+    },
+    "9": {
+      "element_count": 36,
+      "constraint_count": 25,
+      "geometry_types": [
+        "Axis2D",
+        "Geometry2D",
+        "Line2D",
+        "Point2D"
+      ],
+      "nonzero_constraint_statuses": []
+    },
+    "6": {
+      "element_count": 153,
+      "constraint_count": 134,
+      "geometry_types": [
+        "Axis2D",
+        "Curve2D",
+        "Line2D",
+        "Point2D"
+      ],
+      "nonzero_constraint_statuses": []
+    }
+  },
+  "nine_reference_identity": {
+    "tangent_constraint": "相切.166",
+    "reference": "first of two 标记.1 objects (element index 35 in this source only)",
+    "evidence": "SPA length and three sampled positions equal those of the first mark; second mark differs",
+    "marker_distance_mm": 6.199930383864903,
+    "distance_is_not_native_offset_parameter": true
+  },
+  "sdk_interfaces": [
+    {
+      "path": "D:/catia/SketcherInterfaces/PublicInterfaces/CATI2DOffset.h",
+      "symbols": [
+        "GetReferenceGeometry",
+        "GetOffsetParm",
+        "GetCornerType"
+      ]
+    },
+    {
+      "path": "D:/catia/SketcherInterfaces/PublicInterfaces/CATI2DOffsetOperator.h",
+      "symbols": [
+        "GetOperMode",
+        "GetPropagationType",
+        "GetInitGeometry"
+      ]
+    },
+    {
+      "path": "D:/catia/SketcherInterfaces/PublicInterfaces/CATI2DWFFactory.h",
+      "symbols": [
+        "CreateOffsetCurve"
+      ]
+    }
+  ],
+  "next": "Implement the required CAA read/create boundary for associated sketch offset definitions within the approved architecture; first recover actual reference and signed parameter, then build constrained sections. Do not infer default offset from measured distance or replace with detached polylines.",
+  "pending": [
+    "Native source reference/offset value and operation mode readback",
+    "Associated 12/9 constrained section creation and update",
+    "Q05 6 oclock reference/sign conflict",
+    "Save/reopen and persisted workflow acceptance"
+  ]
+}
