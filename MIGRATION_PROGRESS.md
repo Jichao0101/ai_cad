@@ -81,6 +81,14 @@ reference_basis四步流程已登记：design_inputs→symmetry→reference_dist
 
 本机官方SDK已找到CATI2DOffset.GetReferenceGeometry/GetOffsetParm、CATI2DOffsetOperator.GetOperMode及CATI2DWFFactory.CreateOffsetCurve。下一步在已批准的CAA操作边界内补原生偏置读取/创建，先确认引用与有符号参数，再连接约束草图；不把缺少Automation方法说成没有官方接口。只读结果、哈希和待办见migration/rim-sections-readiness.json。当前没有新建截面、没有提升能力状态；Q05仍未关闭。保存问题的有限网络查询未得到可用于诊断本机根因的官方依据，未继续扩大搜索或修改设置。
 
+## CAA草图偏置读取进度
+
+src/ai_cad/cad_native/AICADNative与客户端框架分开，已加入现有prepare_build/build链；源码BOM及直接框架依赖修正后编译链接通过。原生读取器只读指定Part，不操作交互宿主；完整成功结束记录、源哈希及已有文件保护由显式集成入口核对。9项受影响报告/客户端/能力目录测试通过，没有打包或重跑建模。
+
+首次CATSTART错误Product Not found已通过使用运行时程序名修正；第二次进入程序后Create_Session返回0x80004005，尚未打开Part。原件哈希未变，无原生读取进程残留，CNEXT 25572仍是原交互实例。未确认根因，未改许可或反复启动。最终构建另验证输出文件已存在时退出3且测试哨兵不变，不代表会话或几何读取通过。报告、构建日志及哈希在migration/caa-sketch-offset-progress.json。原生偏置读取/创建与12/9/6复杂截面仍待完成；知识树能力状态未提升。
+
+后续恢复先处理CAA会话可用性或经过验证的宿主内调用边界，保留未保存模型；没有新环境证据时不重放同一批处理失败。可并行推进不依赖此原生引用缺口的已批准工序，不能用无关联轮廓替代截面依赖，也不能把这一个阻塞泛化为所有CAA不可用。
+
 ## 收口条件
 
 全部非暂缓项验收后，先把长期使用方法写入README、有效契约写入测试、必要证据归档，再清理此临时文件。插件未完成验收项保留说明。局部通过或尚有缺项不能触发清理，也不能标记整体目标完成。

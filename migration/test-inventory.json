@@ -368,6 +368,17 @@
         "test_editable_reference_keeps_limits_and_excludes_search_suffix"
       ],
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_native_sketch_report.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "CAA失败/截断报告拒绝及单位/引用保留，不证明原生读取",
+      "test_functions": [
+        "test_truncated_failed_and_inconsistent_reports_are_rejected",
+        "test_complete_report_preserves_signed_unit_text_and_reference"
+      ],
+      "real_cad_acceptance": false
     }
   ],
   "pending": [

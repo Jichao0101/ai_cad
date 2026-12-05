@@ -39,3 +39,5 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 4. 命令执行：实际点击按钮，验证回调和面板/服务结果。
 
 当前migration/caa-integration.json证明前两项；第三项已有回调日志，按钮可见尚未确认；第四项受桌面工具CATIA访问权限限制而待验收。没有把StartCommand、独立面板或CLI执行当实际点击，也没有重跑业务模型冒充插件贯通。来源及基础工程记录在migration/caa-baseline.json。
+
+prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。AiCadSketchInspect.exe已编译；批处理Create_Session返回0x80004005，尚未读取来源Part，不登记为可用服务操作。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。

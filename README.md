@@ -36,8 +36,9 @@ ai_cad/
 │  ├─ model_adapter.py   已落地：Qwen/本地兼容接口，只提出参数建议
 │  ├─ capability_catalog.py  已落地：能力目录校验与统计
 │  ├─ capabilities.json  已落地：知识树要求、实现关联、验收证据及缺口
+│  ├─ cad_native/        CAA补充操作源码；草图读取器已编译，运行会话未通过，非可用工序
 │  └─ steering_wheel/    已迁入：方向盘执行器、CAD工序、基础步骤及检查
-│     └─ workflows/      已迁入：三个登记流程；仍为局部样件范围
+│     └─ workflows/      已迁入：登记流程；仍为局部样件范围
 ├─ skills/               已迁入方向盘Skill：需求解释、参数决策、检查判读和恢复指导
 ├─ tests/                已保留：单元、服务契约、真实CAD集成和端到端验收
 │  └─ cad/              真实CAD验证及关联基准用例；support仅供历史跨进程测试

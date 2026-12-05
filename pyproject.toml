@@ -11,6 +11,7 @@ dependencies = ["pywin32==312; sys_platform == 'win32'"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+exclude = ["ai_cad.cad_native*"]
 
 [tool.setuptools.package-data]
 ai_cad = ["capabilities.json"]

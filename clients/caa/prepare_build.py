@@ -14,6 +14,7 @@ def main():
         raise ValueError('Build outside the plugin source directory')
     target.mkdir(parents=True,exist_ok=False)
     shutil.copytree(source/'AICADClient',target/'AICADClient')
+    shutil.copytree(source.parents[1]/'src/ai_cad/cad_native/AICADNative',target/'AICADNative')
     shutil.copyfile(source/'CATIAV5Level.lvl',target/'CATIAV5Level.lvl')
     print(str(target))
 

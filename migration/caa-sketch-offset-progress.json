@@ -1,0 +1,66 @@
+{
+  "scope": "CAA associated-sketch offset readback prerequisite; build passed but session creation failed before input open. No geometry acceptance.",
+  "build": {
+    "path": "runs/caa-sketch-offset-20261205/build/win_b64/code/bin/AiCadSketchInspect.exe",
+    "sha256": "8fa56ab2cef209da8123c8f8c70cc9ffd4930573916717e83fae172860d420ae",
+    "status": "compiled_linked"
+  },
+  "reports": [
+    {
+      "path": "runs/caa-sketch-offset-20261205/build.log",
+      "sha256": "39d5f669a84c740c69a6beaeb76088e170505406a9b4bbc547203997af897e3d"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/build-2.log",
+      "sha256": "89d6a22d27d4e3b3ffc0ddb730ae42ab2cc92bc997c60de9dd8036b6e79f8ea7"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/build-final.log",
+      "sha256": "6cc976998ac3bbd5451a2f585b82547658e257f1e76ab82004f97e1f220405c6"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/invocation.json",
+      "sha256": "046d0fd8f0356fda9634485f18953e8abddb9e711b15a59df4d11ec8a00d535c"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/invocation-2.json",
+      "sha256": "cac534ef96eb2b5049969b8a8c02f7ea2b630599e656a6fed1bd776d2a5f315d"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/inspect.log",
+      "sha256": "a4e344a126dac427d23d6b112f1f478470094d745ee705c5dc3da183c64baab4"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/inspect-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/offsets.jsonl",
+      "sha256": "824d6dd5498024e1c3036739a8450c9fe1943aa23d9961b704b533ac55371e7e"
+    },
+    {
+      "path": "runs/caa-sketch-offset-20261205/output-guard.json",
+      "sha256": "1f35602d1198739c6553763467e5a757642170eb103599c2589b22a284b92efb"
+    }
+  ],
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "native_readback": {
+    "status": "pending",
+    "failure": "Create_Session failed: 80004005",
+    "source_opened": false,
+    "runtime_failure_binary_hash": "not_captured_before_final_output_guard_change",
+    "note": "Final binary separately tested for existing-output rejection; no repeated session attempt after this failure."
+  },
+  "output_guard": {
+    "exit_code": 3,
+    "sentinel_unchanged": true,
+    "scope": "Reject existing output before session creation; no real CATPart opened"
+  },
+  "interacting_host": "Existing CNEXT PID25572 left running; not used by this read-only batch",
+  "remaining": [
+    "Native session initialization/root cause",
+    "Actual reference and signed offset readback",
+    "Associated offset creation and parameter update",
+    "Complex constrained sections and persisted flow"
+  ]
+}
