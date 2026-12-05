@@ -13,8 +13,10 @@ def main():
     target=(args.output or root/'delivery'/datetime.now().strftime('steering-wheel-dev-%Y%m%d-%H%M%S')).resolve()
     if target==root or root.is_relative_to(target):raise ValueError('Output must not contain repository root')
     target.mkdir(parents=True,exist_ok=False)
-    selected=list((root/'src').rglob('*.py')) + [root/'pyproject.toml']
-    selected+=list((root/'projects/steering_wheel/skill').rglob('SKILL.md'))
+    selected=list((root/'src').rglob('*.py')) + [root/'pyproject.toml',root/'src/ai_cad/capabilities.json']
+    selected += [root/'clients/cli.py', root/'clients/workflows.json']
+    selected += list((root/'projects/steering_wheel').glob('*_flow.json'))
+    selected+=list((root/'skills').rglob('SKILL.md'))
     selected+=list((root/'tools').glob('verify_steering_*.py'))
     selected+=list((root/'tools').glob('investigate_steering_*.py'))
     selected+=[root/'tools/steering_cli.py',root/'tools/check_steering_install.py',root/'requirements.txt']

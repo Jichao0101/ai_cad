@@ -25,17 +25,19 @@ CATIA插件 / 调试CLI
 ai_cad/
 ├─ clients/              客户端：CAA插件与调试CLI，共用服务契约
 │  ├─ cli.py             已落地：HTTP调试客户端，提交、查询和确认任务
+│  ├─ model_cli.py       已落地：开发模型客户端，经服务执行和恢复
 │  └─ workflows.json     已落地：服务登记流程的启动配置；后续随部署整理
 │                        CAA插件待SDK/RADE具备后实现，当前暂缓
 ├─ src/ai_cad/           生产代码：应用服务、执行器、CAD适配、基础步骤及检查
 │  ├─ application.py     已落地：任务接纳、幂等回执、串行worker
 │  ├─ server.py          已落地：本机HTTP服务和认证
 │  ├─ cad_session.py     已落地：宿主/文档绑定及COM连接上下文
+│  ├─ model_adapter.py   已落地：Qwen/本地兼容接口，只提出参数建议
 │  ├─ capability_catalog.py  已落地：能力目录校验与统计
 │  ├─ capabilities.json  已落地：知识树要求、实现关联、验收证据及缺口
 │  └─ steering_wheel/    已迁入：方向盘执行器、CAD工序、基础步骤及检查
-│                        后续按实际职责拆分，模型适配边界待迁入
-├─ skills/               待迁移：设计要求解释、参数决策、检查判读和恢复指导
+│                        后续按实际职责整理执行器与基础步骤
+├─ skills/               已迁入方向盘Skill：需求解释、参数决策、检查判读和恢复指导
 ├─ tests/                已保留：单元、服务契约、真实CAD集成和端到端验收
 │                        测试归属待逐项分类；目录存在不代表各类验收已完成
 ├─ examples/
@@ -103,3 +105,21 @@ returned仅表示调用已返回，建模是否完成以task中的state.status�
 该流程保留辐板、辐条两处确认门槛。`draft_second_angle_deg`从辐板实体开始使下游失效；`first_spline_start_tension`只使桥接及最终组合失效。实际HTTP验证已完成0.8→0.9张力改参，辐板和定位体文件及哈希不变；证据索引为`migration/armature-chain-acceptance.json`。旧分阶段流程暂保留为对照回归入口，后续分类归档；不能把旧step3输入替换回这条连续链。
 
 2026-12-05用户授权后续开发验证跳过肉眼检查。开发验收可记录`confirmed_by=user-authorized-automatic-technical-confirmation`，仍须核对当前revision、报告指纹及技术检查结果；不将其写成用户肉眼确认。正式SOR阶段确认、DS规则和业务验收要求保持原有边界。当前真实技术验收仍是DS未评估。
+
+## 模型开发入口
+
+`clients/model_cli.py`使用与调试CLI相同的HTTP服务。模型适配器只开放`propose_parameters`，开始时提出参数；遇check_failed时提出一个影响失败步骤的改参候选。流程推进、保存读回、失效计算和检查阈值由服务负责。模型不获得脚本执行、文件修改、确认或COM接口。
+
+先启动上面的服务，在CATIA保留唯一实例和已保存打开的工作文档。准备`runs/binding.json`，字段为当前CNEXT进程的整数`pid`及工作文档绝对路径`document`。以下命令使用服务登记的真实辐板流程：
+
+```powershell
+python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数读回检查失败后改为9度，继续同一任务，不改变检查条件。" --connection runs/service/connection.json --workflow reference_baffle --binding runs/binding.json --session runs/model/session.json --allow-cloud --auto-confirm-technical
+```
+
+这是已授权的技术恢复候选，90度不是批准的工程设计值。`--auto-confirm-technical`仅在获得开发验证授权时启用，回执如实记为自动技术确认。默认停在确认阶段；技术错误和缺输入也会停止模型提参，并返回宿主处理信息。
+
+模型配置优先读取`AI_CAD_MODEL_BASE_URL`、`AI_CAD_MODEL_NAME`和`AI_CAD_MODEL_API_KEY`；兼容现有`QWEN_BASE_URL`、`QWEN_MODEL`和`QWEN_API_KEY`。它们可存于已忽略的`.env.local`。公网端点要求HTTPS和`--allow-cloud`，正式本地端点不使用该选项。
+
+`--session`保存客户端请求日志，不另存CAD运行权威状态。观察超时或断线后，用同一session重新执行会先查询原request_id；不要改session路径重新启动。结果未知时停止，不自动重放。任务和报告仍通过服务查询，状态以服务为准。
+
+GET `/model-context/<task_id>`在服务端核验产物哈希后只返回标量决策上下文，省略CAD内容、输入文件路径及绑定信息。模型客户端的真实回环失败恢复/确认/超时契约已测试；Qwen提案接口已用用户明确批准的size=1→2合成协议验证，证据索引为`migration/model-service-acceptance.json`。新模型客户端→真实CAD组合验收仍待唯一CATIA实例环境，不将合成协议测试算作业务验收。

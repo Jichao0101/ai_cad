@@ -44,6 +44,8 @@ def create_server(application, token, port=0):
                         result = {"summary": capability_catalog.summary(catalog), "capabilities": catalog["capabilities"]}
                     elif len(pieces) == 2 and pieces[0] == "tasks":
                         result = application.inspect(pieces[1])
+                    elif len(pieces) == 2 and pieces[0] == "model-context":
+                        result = application.model_context(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "receipts":
                         result = application.receipt(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "reports":

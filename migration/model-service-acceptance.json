@@ -1,0 +1,9 @@
+{
+  "evidence": "runs/model-service-20261205/qwen-contract.json",
+  "sha256": "a0ecea10deac8ed6fc5ed1fef341622a4c41d06daf003a6901792e632a014942",
+  "scope": "Explicitly authorized Qwen proposal protocol, synthetic scalar fixture only; real CAD through the new model client still pending.",
+  "contract_tests": [
+    "tests/test_model_service.py",
+    "tests/test_qwen_steering_state.py"
+  ]
+}

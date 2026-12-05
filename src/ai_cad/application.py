@@ -60,6 +60,33 @@ class Application:
         return {"task_id": task_id, "workflow": task["workflow"],
                 "state": runtime.read(states[0]) if states else None}
 
+    def model_context(self, task_id):
+        """模型只接收经文件哈希核验的标量状态；业务原件路径和CAD内容留在服务端。"""
+        snapshot = self.inspect(task_id)
+        state = snapshot['state']
+        if not state:
+            return {**snapshot, 'state': None}
+        folder = self._directory(task_id) / 'runtime' / state['run_id']
+        for record in state['outputs'].values():
+            path = (folder / record['file']).resolve()
+            if not path.is_relative_to(folder.resolve()) or runtime.digest(path) != record['sha256']:
+                raise ValueError('Persisted asset differs from executor state')
+        result = {key: state[key] for key in ['run_id', 'revision', 'status', 'parameters', 'attempts',
+                    'completed', 'recovery', 'ds_status'] if key in state}
+        if state.get('check'):
+            check = state['check']
+            fields = {'id', 'measurement', 'actual', 'value', 'minimum', 'maximum', 'unit', 'passed', 'version'}
+            result['check'] = {'step': check['step'], 'results': [
+                {key: value for key, value in item.items() if key in fields}
+                for item in check.get('results', [check])]}
+        result['measurements'] = {name: {key: value for key, value in record['measurements'].items()
+                                       if isinstance(value, (int, float))}
+                                  for name, record in state['outputs'].items() if record['measurements']}
+        produced = {step['output'] for step in state['flow']['steps']}
+        result['saved_cad_outputs'] = [name for name, record in state['outputs'].items()
+                                      if name in produced and record['file'].lower().endswith('.catpart')]
+        return {'task_id': task_id, 'workflow': snapshot['workflow'], 'state': result}
+
     def receipt(self, request_id):
         with self.guard:
             return runtime.read(self._directory(request_id) / "receipt.json")
