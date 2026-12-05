@@ -1,0 +1,36 @@
+{
+  "scope": "Nine oclock sample closed constrained profile; single CAD module, not yet registered workflow",
+  "constraint_count": 25,
+  "closed_profile_lines": 10,
+  "construction_lines": 3,
+  "source_tangent_reference": "Unshifted A-surface intersection; not offset curve",
+  "driven_measurement": "偏移.168 stays mode=1",
+  "width_perturbation_mm": [
+    13,
+    14
+  ],
+  "business_range_status": "not_provided",
+  "save_reopen_passed": true,
+  "evidence": [
+    {
+      "path": "runs/section-profile-20261205/result.json",
+      "sha256": "6caa2a3951989b939c70c25d82bd89b3b909d8791344974cf471d07d5cdbe4f1"
+    },
+    {
+      "path": "runs/section-profile-20261205/readback.json",
+      "sha256": "806d1686adf5cf18056543b846a1133837a3bfee4de60f67ff3d73afa5f1bdc5"
+    },
+    {
+      "path": "runs/section-profile-20261205/Section9Profile.CATPart",
+      "sha256": "13021275fff51c2122e452dad54d91cdb4ee9e9fd2cba0a6e9c00821c0169355"
+    },
+    {
+      "path": "runs/section-profile-20261205/Section9Width14.CATPart",
+      "sha256": "9a8bf7462bd366eaf38d3b8422c1cc30b6c1c6c3d55e2c858e4304f1b0a5c38b"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/section9_profile.json",
+      "sha256": "02ef23481d6038ba87e968685e959825f3a7c1a923d97c8e683dbc2791000a2b"
+    }
+  ]
+}
