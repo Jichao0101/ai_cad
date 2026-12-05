@@ -91,29 +91,27 @@ def create_rim_draft(doc, specification):
 
 def create_rim_neutral(doc, specification):
     """引用轮圈段外侧折点和草图横轴，沿原引导线重建中性扫掠面。"""
-    import re
     part = doc.Part
     work = part.HybridBodies.Item('工作界面')
     support = work.HybridBodies.Item('4.辐条结构创建')
     sketch = support.HybridSketches.Item('轮圈段草绘图')
+    # 草图Point2D可测量但未必可作三维线支撑；使用实际拓扑顶点保留关联。
+    # 自动编号和Cf版本由当前模型给出，不手工拼接原阶段件的BRep字符串。
+    import re
     selection = doc.Selection
     selection.Clear()
-    selection.Add(part.Bodies.Item('辐条轮圈段'))
-    selection.Search('Topology.CGMFace,sel')
-    sketch_ids = set()
+    selection.Add(sketch)
+    selection.Search('Topology.CGMVertex,sel')
+    vertices = []
     for i in range(1, selection.Count2 + 1):
-        name = selection.Item2(i).Reference.DisplayName
-        if 'Brp:(Rib.' in name:
-            sketch_ids.update(re.findall(r'Brp:\((Sketch\.\d+);', name))
+        reference = selection.Item2(i).Reference
+        reports = re.findall(r'Face:\(Brp:\(Sketch\.\d+;(\d+)\)', reference.DisplayName)
+        if sorted(reports) == ['2', '3']:
+            vertices.append(reference)
     selection.Clear()
-    if len(sketch_ids) != 1:
-        raise ValueError('Cannot identify unique native sketch support of rim Rib')
-    sketch_id = sketch_ids.pop()
-    # 重建轮廓的边2、3共点对应原件投影边的折点。
-    point = part.CreateReferenceFromBRepName(
-        f'WireFVertex:(Vertex:(Neighbours:(Face:(Brp:({sketch_id};2);None:();Cf11:());'
-        f'Face:(Brp:({sketch_id};3);None:();Cf11:()));Cf11:());WithPermanentBody;'
-        'WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)', sketch)
+    if len(vertices) != 1:
+        raise ValueError('Expected one native rim profile vertex joining edges 2 and 3')
+    point = vertices[0]
     direction = part.HybridShapeFactory.AddNewDirection(
         part.CreateReferenceFromObject(sketch.GeometricElements.Item(1).HorizontalReference))
     line = part.HybridShapeFactory.AddNewLinePtDir(
@@ -467,15 +465,34 @@ def update_baffle_width(doc, width_mm=60.0):
     part = doc.Part
     sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
         '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
-    sketch.Constraints.Item('偏移.403').Dimension.Value = width_mm
+    # 新生成件使用语义名称；偏移.403仅为已核实原step3样件的旧名称。
+    width_constraints = [sketch.Constraints.Item(i) for i in range(1, sketch.Constraints.Count + 1)
+                         if sketch.Constraints.Item(i).Name in {'辐板宽度', '偏移.403'}]
+    if len(width_constraints) != 1:
+        raise ValueError('Expected one bound baffle width constraint')
+    width_constraints[0].Dimension.Value = width_mm
     body = part.Bodies.Item('辐板')
     fillet = body.Shapes.Item('辐板边缘倒圆角')
     edges = [fillet.ObjectsToFillet.Item(i)
              for i in range(1, fillet.ObjectsToFillet.Count + 1)]
+    # 从本轮圆角引用识别原生Pad/Sketch，不能沿用原件的自动编号。
+    native_ids = set()
+    for edge in edges:
+        native_ids.update(re.findall(r'Brp:\((Pad\.\d+);0:\(Brp:\((Sketch\.\d+);', edge.DisplayName))
+    if len(native_ids) != 1:
+        raise ValueError('Expected one native baffle Pad/Sketch identity')
+    pad_id, sketch_id = native_ids.pop()
     # step4取消竖边两端的圆角，保留上横边/下横边与斜边交接的圆角。
     for edge in edges:
-        if 'Sketch.5;3)' in edge.DisplayName:
+        if f'{sketch_id};3)' in edge.DisplayName:
             fillet.WithdrawObjectToFillet(edge)
+    # 扩大拔模面域时沿用本轮两侧角度，不能静默覆盖上游已批准参数。
+    draft_angles = {body.Shapes.Item(i).Name: body.Shapes.Item(i).DraftDomains.Item(1).DraftAngle.Value
+                    for i in range(1, body.Shapes.Count + 1)
+                    if body.Shapes.Item(i).Name in {'辐板拔模', '辐板拔模第二侧'}}
+    first_angle = draft_angles['辐板拔模']
+    # 已核实原step3双侧Draft只暴露一个domain，原样件两侧均为10°。
+    second_angle = draft_angles.get('辐板拔模第二侧', first_angle)
     # 在既有双侧Draft上追加面不会可靠地更新第二侧，重建为两个标准Draft。
     mirror = part.MainBody.Shapes.Item('使用XOZ平面镜像轮圈实体')
     part.Inactivate(mirror)
@@ -504,14 +521,14 @@ def update_baffle_width(doc, width_mm=60.0):
         if side == 0:
             for report in [5, 2, 3]:
                 faces.append(part.CreateReferenceFromBRepName(
-                    f'RSur:(Face:(Brp:(Pad.1;0:(Brp:(Sketch.5;{report})));None:();Cf11:())' + suffix, fillet))
+                    f'RSur:(Face:(Brp:({pad_id};0:(Brp:({sketch_id};{report})));None:();Cf11:())' + suffix, fillet))
         else:
             selection.Add(body)
             selection.Search('Topology.CGMFace,sel')
             references = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
             selection.Clear()
             for reference in references:
-                if not re.search(r'Face:\(Brp:\(Pad\.1;0:\(Brp:\(Sketch\.5;[235]\)\)', reference.DisplayName):
+                if not re.search(rf'Face:\(Brp:\({re.escape(pad_id)};0:\(Brp:\({re.escape(sketch_id)};[235]\)\)', reference.DisplayName):
                     continue
                 center = win32com.client.VARIANT(
                     pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
@@ -526,7 +543,7 @@ def update_baffle_width(doc, width_mm=60.0):
             raise ValueError(f'Expected three baffle draft faces on side {side + 1}')
         part.InWorkObject = body
         draft = part.ShapeFactory.AddNewDraft(faces[0], empty, 0, empty,
-            *[value * (-1 if side else 1) for value in pulling], 0, 10.0, 0)
+            *[value * (-1 if side else 1) for value in pulling], 0, [first_angle, second_angle][side], 0)
         domain = draft.DraftDomains.Item(1)
         for face in faces[1:]:
             domain.AddFaceToDraft(face)

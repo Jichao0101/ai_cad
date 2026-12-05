@@ -1,5 +1,5 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
-import hashlib,json,math,os,re,uuid
+import hashlib,json,math,os,re,uuid,traceback
 from contextlib import contextmanager
 from pathlib import Path
 from . import flow, checks, inputs as input_assets, cad_execution
@@ -132,6 +132,8 @@ def drive(folder,state):
         publish(folder,state)
         return state
     except Exception as error:
+        # 调用栈留在本机服务日志，运行状态仍使用既有技术错误契约。
+        traceback.print_exc()
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)

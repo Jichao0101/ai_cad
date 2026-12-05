@@ -55,7 +55,7 @@ dev/、tools/            当前开发调用方和脚本 → 按职责迁入clien
 migration/              临时基线、路径处置清单及证据索引；收口时归档必要证据
 ```
 
-应用服务、串行worker、HTTP入口及临时客户端已实现；真实辐板局部链已通过HTTP完成失败恢复及用户确认。上述迁移以`migration/path-map.json`逐文件登记，架构职责长期维护在本README。
+应用服务、串行worker、HTTP入口及临时客户端已实现；真实辐板局部链已通过HTTP完成失败恢复及用户确认，连续辐板/辐条链已通过同运行张力改参及确认。上述迁移以`migration/path-map.json`逐文件登记，架构职责长期维护在本README。
 
 ## 当前可用入口
 
@@ -95,3 +95,11 @@ returned仅表示调用已返回，建模是否完成以task中的state.status�
 `src/ai_cad/capabilities.json`是机器可读能力目录，保留知识树来源哈希、全部148个原步号、内嵌操作及问题清单。能力按工程语义合并；目录中的参数/引用角色是待实现或待核验的契约，不表示每项已有可调用API。创建、参数关联更新、保存重开、实际流程消费、工程检查分别记录证据。
 
 通过`clients/cli.py --connection runs/service/connection.json operations`查询生成统计及能力定义；流程登记仍使用`capabilities`查询。能力状态只依据有范围和哈希的证据提升，不以测试文件存在或接口静态匹配判定工程通过。目录变更计入执行代码签名，运行中的服务须重启，旧运行不隐式续跑。
+
+## 连续辐板与辐条流程
+
+服务登记的`reference_armature`以真实step2作为唯一外部阶段件，顺序生成辐板轮廓、实体和组合，经阶段确认后，以该运行的step3_part构造三个辐条定位体、两组曲面桥接及最终组合。它仍继承step2的轮圈与基准，不是从CAS开始的全骨架生成。
+
+该流程保留辐板、辐条两处确认门槛。`draft_second_angle_deg`从辐板实体开始使下游失效；`first_spline_start_tension`只使桥接及最终组合失效。实际HTTP验证已完成0.8→0.9张力改参，辐板和定位体文件及哈希不变；证据索引为`migration/armature-chain-acceptance.json`。旧分阶段流程暂保留为对照回归入口，后续分类归档；不能把旧step3输入替换回这条连续链。
+
+2026-12-05用户授权后续开发验证跳过肉眼检查。开发验收可记录`confirmed_by=user-authorized-automatic-technical-confirmation`，仍须核对当前revision、报告指纹及技术检查结果；不将其写成用户肉眼确认。正式SOR阶段确认、DS规则和业务验收要求保持原有边界。当前真实技术验收仍是DS未评估。

@@ -66,10 +66,13 @@ def create_profile(doc, specification):
         constraints.AddBiEltCst(2, ref(vertices[0]), ref(vertical))
         for index in [1, 2, 3, 4]:
             constraints.AddBiEltCst(2, ref(vertices[index]), ref(projected))
-        for first, second, value in [(lines[0], horizontal, specification['top_mm']),
-                                     (lines[4], horizontal, specification['bottom_mm']),
-                                     (lines[2], lines[5], specification['width_mm'])]:
-            constraints.AddBiEltCst(1, ref(first), ref(second)).Dimension.Value = value
+        for name, first, second, value in [
+                ('辐板上边距', lines[0], horizontal, specification['top_mm']),
+                ('辐板下边距', lines[4], horizontal, specification['bottom_mm']),
+                ('辐板宽度', lines[2], lines[5], specification['width_mm'])]:
+            constraint = constraints.AddBiEltCst(1, ref(first), ref(second))
+            constraint.Name = name
+            constraint.Dimension.Value = value
     finally:
         sketch.CloseEdition()
     part.Update()

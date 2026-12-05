@@ -48,11 +48,12 @@ class CapabilityCatalogTests(unittest.TestCase):
                 self.assertIn(ref["symbol"], functions, ref)
             for test in op["tests"]:
                 self.assertTrue((self.root / test["path"]).is_file(), test)
-        index = json.loads((self.root / "migration/service-acceptance.json").read_text(encoding="utf-8"))
-        # 运行大文件不要求随源码发布；本机存在时必须验证索引指纹。
-        evidence = self.root / index["evidence"]
-        if evidence.exists():
-            self.assertEqual(hashlib.sha256(evidence.read_bytes()).hexdigest(), index["sha256"])
+        for relative in ["migration/service-acceptance.json", "migration/armature-chain-acceptance.json"]:
+            index = json.loads((self.root / relative).read_text(encoding="utf-8"))
+            # 运行大文件不要求随源码发布；本机存在时必须验证索引指纹。
+            evidence = self.root / index["evidence"]
+            if evidence.exists():
+                self.assertEqual(hashlib.sha256(evidence.read_bytes()).hexdigest(), index["sha256"])
         for requirement in self.catalog["requirements"]:
             for result in requirement["acceptance"].values():
                 for relative in result["evidence"]:
