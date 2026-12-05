@@ -291,6 +291,30 @@
         "test_confirmation_rejects_changes_to_future_steps"
       ],
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_native_symmetry.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "管柱与对称面的几何一致性；不验证CAD",
+      "test_functions": [
+        "test_column_outside_plane_or_tilted_is_rejected",
+        "test_column_in_translated_plane_is_accepted_in_either_direction",
+        "test_coincident_lines_are_rejected_but_distinct_parallel_lines_define_plane"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_plugin_client.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "未知请求不重放、版本/指纹确认、CATEnv保留原路径",
+      "test_functions": [
+        "test_uncertain_post_is_journaled_and_never_replayed",
+        "test_confirm_uses_server_revision_and_fingerprint",
+        "test_cat_env_keeps_original_paths"
+      ],
+      "real_cad_acceptance": false
     }
   ],
   "pending": [

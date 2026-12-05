@@ -8,6 +8,8 @@
 | [test_armature_chain.py](test_armature_chain.py) | workflow_contract | 同运行辐板供辐条消费、阶段确认和失效范围 |
 | [test_capability_catalog.py](test_capability_catalog.py) | catalog | 148步映射、证据维度和实现/测试引用解析 |
 | [test_model_service.py](test_model_service.py) | service_contract | 模型协议经真实回环HTTP到服务、恢复和授权确认；CAD替身 |
+| [test_native_symmetry.py](test_native_symmetry.py) | unit | 关联对称基准的管柱共面校验；不证明真实特征创建 |
+| [test_plugin_client.py](test_plugin_client.py) | client_contract | 未知请求不重放、确认指纹及独立CATEnv原路径保留；不替代实际按钮点击 |
 | [test_qwen_steering_state.py](test_qwen_steering_state.py) | service_contract | 模型上下文省略私有输入、保存产物哈希；不调用Qwen |
 | [test_reference_baffle_flow.py](test_reference_baffle_flow.py) | workflow_contract | 双拔模角依赖、参数读回比较与无业务上下限处理 |
 | [test_steering_bridge.py](test_steering_bridge.py) | unit | 桥接端点及截面方向、退化和输入校验 |

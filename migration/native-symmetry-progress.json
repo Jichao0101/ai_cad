@@ -1,0 +1,43 @@
+{
+  "scope": "knowledge tree 0021-0026; partial B10; no complete datum or DS acceptance",
+  "source_part": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step2-create Rim-R19(quankejian).CATPart",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "observed_symmetry": {
+    "type": "HybridShapePlane2Lines",
+    "first": "连接中点1和连接中点2的连接线",
+    "second": "管柱轴线",
+    "ForbidNonCoplanarLines": false
+  },
+  "implementation": {
+    "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+    "symbol": "create",
+    "role": "implementation_reference"
+  },
+  "difference": "Production rejects inconsistent pairs and noncoplanar column instead of accepting a fitted plane.",
+  "runtime_operation": "native_symmetry",
+  "cad_session_pid": 25572,
+  "live_test": {
+    "status": "creation_and_parent_update_passed_save_reopen_blocked",
+    "folder": "runs/native-symmetry-20261205-164908",
+    "initial_test_session": 31879,
+    "save_retry_session": 56811,
+    "sessions_terminal": true,
+    "host_pid": 25572,
+    "open_document": "Part1.CATPart",
+    "unsaved_model": true,
+    "feature_count": 6,
+    "observation": "Parent Y shift 0→5 mm propagated through native midpoint/plane references; feature count unchanged.",
+    "save_error": "CATIA: 您没有权限来执行此操作; SaveAs returns E_FAIL, including a short path with alerts temporarily disabled.",
+    "permission_checks": "Folder inherits Authenticated Users Modify; caller and CATIA both Jichao; no restricted SIDs. No ACL changed.",
+    "stop_condition": "Do not restart or discard the unsaved model. Resolve CATIA save access before save/reopen or full workflow acceptance."
+  },
+  "unit_tests": "3 new column coplanarity/plane uniqueness tests and 15 related catalog/datum/symmetry tests passed",
+  "engineering_status": "not_evaluated",
+  "evidence": "runs/native-symmetry-20261205-164908/unsaved-result.json",
+  "sha256": "10c927311185a1b976a39b5dd51252e1a8406ce5f4b7df3943215a4a2dcf0483",
+  "ui_entry": {
+    "legacy_sky": "list_windows succeeds; activate_window/get_window still denied cnext",
+    "unified_computer_use": "user identified mcp__cua_repl.js; plugin configured enabled, but tool absent from this turn tool metadata",
+    "click_acceptance": "pending"
+  }
+}

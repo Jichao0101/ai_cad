@@ -10,7 +10,7 @@
 
 | 阶段 | 已有事实 | 剩余出口 |
 |---|---|---|
-| P0 | 基线哈希、路径迁移表、148步能力目录、知识库四类入口收敛 | 手套箱/历史测试逐项归属、完整源资产证据清单 |
+| P0 | 基线哈希、路径迁移表、148步能力目录、知识库四类入口收敛 | 案例和历史测试已分类；完整源资产证据清单及部署收口仍需核对 |
 | P1 | 临时HTTP客户端真实辐板已通过；CAA DLL构建/加载通过，注册回调已记录 | 桌面工具拒绝访问CATIA；按钮可见、实际点击、插件发起真实流程待完成 |
 | P2 | src迁移、应用服务、串行COM绑定、模型HTTP边界、方向盘Skill迁移 | 新模型客户端真实CAD联调；旧包归档和实际部署验收收口 |
 | P3 | 同运行step2→辐板→辐条及张力局部重跑通过 | 输入/基准/真实轮圈、完整辅助面及环境消费者、工程测量等能力目录缺项 |
@@ -23,7 +23,7 @@
 - migration/armature-chain-acceptance.json：任务5bd1f76f0be441649ec3fb831ab8465e，revision 17 completed；外部仅step2，本运行辐板供辐条消费。张力0.8→0.9仅重跑桥接/组合，上游哈希及辐板确认不变；最终体积278703.49948765634mm³。用户已确认，DS未评估。
 - 中性线已修复为真实拓扑顶点关联；原件自动编号/拼接BRep和Point2D直接作三维线支撑不再使用。证据及有界失败诊断在runs/armature-chain-20261205。
 - migration/model-service-acceptance.json：新版模型适配经用户明确授权，仅向Qwen发送Skill及size=1→2合成上下文，两次提案通过。真实回环HTTP服务契约使用CAD工序替身，不冒充真实CAD联合验收。
-- 当前94项测试通过；Skill格式校验通过。已通过用例无新改动不重复运行。
+- 此前94项测试通过；插件新增3项通过，本轮关联基准新增3项及15项相关回归通过。未重跑全量100项；Skill历史格式校验保留。
 
 ## 最新代码边界
 
@@ -39,9 +39,15 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 4. 三个登记流程已迁入src/ai_cad/steering_wheel/workflows；clients/workflows.json、测试和包数据同步。18个旧项目文件移动前后哈希一致，历史说明/请求/独立源定义归archive/legacy-steering-project。原基线path-map无pending_classification；旧生成包归档及实际部署验收仍待收口。快照白名单仅含50个运行所需源文件，移除旧CLI/调查/测试，未实际打包。证据migration/steering-layout-move.json；12项受影响单元/服务/目录测试通过，未重跑完整94项或真实CAD。
 5. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
 6. CAA验证工程在C:/Users/Jichao/.codex/visualizations/2026/12/05/01a24418-0a3a-7783-8040-0ea543dc413c/caa-validation。已复用R32/RADE B32/VS2019 14.29；SDK临时选10.0.19041.0（不声称完整官方矩阵）。clients/caa为源码，runs/caa-plugin-20261205/build为构建运行目录。独立CATEnv保留原路径，新增方向盘图标与CATGraphicPath，当前图标刷新待重启验收。
-7. 最新CATIA PID 25224，服务PID 36388；服务连接文件runs/caa-plugin-20261205/service/connection.json。这是本轮启动且核验的会话，下轮仍须检查存活，勿盲目重复启动。原31404已在文档全部Saved后退出；无落盘Product1另存为Product1-preserved.CATProduct，原打开模型已重开，当前激活ServiceAnchor。没有新跑CAD建模。migration/caa-integration.json记录四步证据及待办。
-8. 默认执行实际仍拒绝D:/ai_cad写入和COM访问，用户已明确授权读写/CATIA命令；这是工具沙箱限制，不是业务授权缺项。Computer Use返回“not approved to use cnext”，未绕过UI权限或声称实际点击通过。后续先推进P3，不反复恢复UI工具。
+7. 当前CATIA PID 25572，原25224已退出后才启动新宿主；服务PID 36388尚在，但执行代码已变化，新任务前必须重启服务。原31404会话的七份保存件及恢复记录保持原证据。本轮Part1.CATPart是未保存技术夹具，不可在未处理保存失败前重启或丢弃。
+8. 文件系统已切为full access，脚本读写D:/ai_cad成功。旧@oai/sky仍在激活CATIA前返回not approved to use cnext；用户指出另一入口mcp__cua_repl.js来自unified-computer-use，配置已启用但当前工具列表未注入该入口。不得把旧入口拒绝推广为所有Computer Use不可用，也不绕过工具访问限制。
 9. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
+
+## 本轮P3关联基准恢复点
+
+新增native_symmetry基础步骤，对应0021–0026；原Part实测对称面为Plane2Lines，父项为中点连线及管柱轴线。生产实现用原生点线引用，复用现有点对校验，拒绝不共面的管柱；未导入案例代码、未改变运行状态归属。合成夹具六特征创建、父点Y平移0→5mm后的关联更新及特征数量不变已实测；目录仅将creation/parameter_update标为限定夹具sample_verified。
+
+tests/cad/verify_native_symmetry.py首次SaveAs报权限错误，运行尚未进入新工序；在同一未保存Part1上继续调用生产构造，结果在runs/native-symmetry-20261205-164908/unsaved-result.json。保存到Updated.CATPart和短路径均失败；用户已关闭提示。目录ACL/进程用户/受限SID检查未发现阻止写入的依据，未改权限。所有脚本调用已终止，没有后台未知建模。保存重开、运行时实际消费、真实输入及DS仍未完成；不得把内存更新成功当成完整通过。证据索引migration/native-symmetry-progress.json。
 
 ## 收口条件
 

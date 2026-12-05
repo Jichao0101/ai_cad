@@ -217,6 +217,11 @@
           "path": "src/ai_cad/steering_wheel/reference_baffle.py",
           "symbol": "create_profile",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -231,6 +236,14 @@
         {
           "path": "tests/test_steering_symmetry.py",
           "scope": "direct module contract regression; not full requirement acceptance"
+        },
+        {
+          "path": "tests/test_native_symmetry.py",
+          "scope": "column coplanarity contract; not CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_symmetry.py",
+          "scope": "synthetic associative chain; initial SaveAs failed, in-memory continuation verified creation/update; save/reopen pending"
         }
       ],
       "requirement_ids": [
@@ -427,6 +440,11 @@
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
           "symbol": "create_rim_neutral",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -437,6 +455,14 @@
         {
           "path": "tests/test_steering_symmetry.py",
           "scope": "direct module contract regression; not full requirement acceptance"
+        },
+        {
+          "path": "tests/test_native_symmetry.py",
+          "scope": "column coplanarity contract; not CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_symmetry.py",
+          "scope": "synthetic associative chain; initial SaveAs failed, in-memory continuation verified creation/update; save/reopen pending"
         }
       ],
       "requirement_ids": [
@@ -489,6 +515,11 @@
           "path": "src/ai_cad/steering_wheel/native_guide.py",
           "symbol": "create",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -503,6 +534,14 @@
         {
           "path": "tests/test_steering_symmetry.py",
           "scope": "direct module contract regression; not full requirement acceptance"
+        },
+        {
+          "path": "tests/test_native_symmetry.py",
+          "scope": "column coplanarity contract; not CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_symmetry.py",
+          "scope": "synthetic associative chain; initial SaveAs failed, in-memory continuation verified creation/update; save/reopen pending"
         }
       ],
       "requirement_ids": [
@@ -2246,7 +2285,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2262,16 +2301,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_line",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
@@ -2295,7 +2345,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2311,16 +2361,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_line",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
@@ -2344,7 +2405,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2360,16 +2421,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_point",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
@@ -2393,7 +2465,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2409,16 +2481,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_point",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
@@ -2442,7 +2525,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2458,16 +2541,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_line",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
@@ -2491,7 +2585,7 @@
       "capability": "plane",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已有数学求解；未按本树创建完整关联特征链，须验证唯一性/轴向/对称 历史接口仍须核对具体构造模式与引用，未计本树已实现。",
+      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2507,16 +2601,27 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_plane",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-symmetry-progress.json"
+          ],
+          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
           "status": "pending",
