@@ -22,6 +22,7 @@ class NativeBridgeTests(unittest.TestCase):
 
         def configure(code, language, function, values):
             self.values = values
+            return values
 
         keys = ('AI_CAD_NATIVE_DOCUMENT', 'AI_CAD_NATIVE_REPORT', 'AI_CAD_OFFSET_SKETCH',
                 'AI_CAD_OFFSET_SOURCE', 'AI_CAD_OFFSET_AXIS', 'AI_CAD_OFFSET_MM')
@@ -75,7 +76,7 @@ class NativeBridgeTests(unittest.TestCase):
                                                         sketch='Section', source='A面', axis='Axis', offset_mm=-6.2)
 
     def test_argument_roundtrip_failure_prevents_command(self):
-        self.app.SystemService.Environ.side_effect = lambda key: 'corrupted'
+        self.app.SystemService.Evaluate.side_effect = lambda *args: ('corrupted',)
         with self.assertRaisesRegex(RuntimeError, 'round-trip'):
             native_bridge.read_offsets(self.document, self.root/'request')
         self.app.StartCommand.assert_not_called()

@@ -17,7 +17,9 @@ env("AI_CAD_OFFSET_SKETCH") = sketch
 env("AI_CAD_OFFSET_SOURCE") = source
 env("AI_CAD_OFFSET_AXIS") = axis
 env("AI_CAD_OFFSET_MM") = offset
-ConfigureNative = env("AI_CAD_NATIVE_DOCUMENT")
+ConfigureNative = Array(env("AI_CAD_NATIVE_DOCUMENT"), env("AI_CAD_NATIVE_REPORT"), _
+ env("AI_CAD_OFFSET_SKETCH"), env("AI_CAD_OFFSET_SOURCE"), _
+ env("AI_CAD_OFFSET_AXIS"), env("AI_CAD_OFFSET_MM"))
 End Function'''
 
 
@@ -70,10 +72,9 @@ def _invoke(document, run_dir, command, arguments):
         report = run / "offsets.jsonl"
         values = (str(path), str(report), *arguments)
         # 参数作为VARIANT传递，不插入脚本文本；中文不经过CATEnv的ANSI解析。
-        app.SystemService.Evaluate(_configure, 0, "ConfigureNative", values)
-        keys = ("AI_CAD_NATIVE_DOCUMENT", "AI_CAD_NATIVE_REPORT", "AI_CAD_OFFSET_SKETCH",
-                "AI_CAD_OFFSET_SOURCE", "AI_CAD_OFFSET_AXIS", "AI_CAD_OFFSET_MM")
-        if any(app.SystemService.Environ(key) != value for key, value in zip(keys, values)):
+        actual = app.SystemService.Evaluate(_configure, 0, "ConfigureNative", values)
+        # SystemService.Environ可能保留启动值；读取实际写入的Windows进程环境。
+        if not isinstance(actual, (tuple, list)) or tuple(actual) != values:
             raise RuntimeError("Native command arguments did not round-trip")
         app.StartCommand(command)  # 只调用一次；超时/异常都不能解释为未发生修改。
         deadline = time.monotonic() + 30

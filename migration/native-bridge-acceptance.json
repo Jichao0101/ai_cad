@@ -1,0 +1,32 @@
+{
+  "scope": "Python to host CAA creation and readback in same standard V5; not HTTP workflow or toolbar click acceptance",
+  "same_host_pid": 39344,
+  "passed": true,
+  "recovery": [
+    "User screenshot confirmed duplicate document internal identity",
+    "Closed only saved run-owned documents, retained paths and source files",
+    "Windows PROCESS environment readback replaces cached SystemService.Environ"
+  ],
+  "evidence": [
+    {
+      "path": "runs/native-bridge-20261205/result.json",
+      "sha256": "eb9350b5221c68ae525005bdc0647af0fe072045af3861423673fd58812d535e"
+    },
+    {
+      "path": "runs/native-bridge-20261205/create-process-env/offsets.jsonl",
+      "sha256": "81ace8c9c39c911a49b942af6c27f4e5a56fa980af95aeabe6991385b713dbb7"
+    },
+    {
+      "path": "runs/native-bridge-20261205/reopened/offsets.jsonl",
+      "sha256": "81ace8c9c39c911a49b942af6c27f4e5a56fa980af95aeabe6991385b713dbb7"
+    },
+    {
+      "path": "runs/native-bridge-20261205/Section9.CATPart",
+      "sha256": "35c65f55e316030008f77a7f0f99032ff2ab3ec57446f3782396864cd6ee67a3"
+    },
+    {
+      "path": "runs/native-bridge-20261205/previous-documents.json",
+      "sha256": "f14e00a3dfcf5a9ac6b9d6bd1d5a1764bd3d9dabd773bc0ed064605ad71148c4"
+    }
+  ]
+}
