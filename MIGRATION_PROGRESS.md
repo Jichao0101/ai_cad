@@ -4,14 +4,14 @@
 
 ## 目标与执行边界
 
-按批准方案交付CATIA C++插件、同机Python服务及串行CAD执行端，知识树基本能力全部必做。CAA API/RADE未准备，按用户授权暂缓插件，允许临时HTTP客户端验证；不能把CLI通过记为插件通过。SOR及澄清 > 知识树 > Part > 视频。禁止编造业务值、DS规则、无限探针或重复打包；不新增独立Agent交付。
+按批准方案交付CATIA C++插件、同机Python服务及串行CAD执行端，知识树基本能力全部必做。CAA/RADE已由用户补充为可用；已定位验证工程并完成AI CAD DLL构建/加载。插件按构建、加载、界面注册、实际点击四步独立验收；不能把CLI或注册日志当作点击通过。插件问题限定三轮有依据尝试，不可行记录待完成后继续其他能力。SOR及澄清 > 知识树 > Part > 视频。禁止编造业务值、DS规则、无限探针或重复打包；不新增独立Agent交付。
 
 ## 当前阶段
 
 | 阶段 | 已有事实 | 剩余出口 |
 |---|---|---|
 | P0 | 基线哈希、路径迁移表、148步能力目录、知识库四类入口收敛 | 手套箱/历史测试逐项归属、完整源资产证据清单 |
-| P1 | 临时HTTP客户端真实辐板失败恢复及确认通过 | CAA插件编译加载暂缓，SDK具备后独立验收 |
+| P1 | 临时HTTP客户端真实辐板已通过；CAA DLL构建/加载通过，注册回调已记录 | 桌面工具拒绝访问CATIA；按钮可见、实际点击、插件发起真实流程待完成 |
 | P2 | src迁移、应用服务、串行COM绑定、模型HTTP边界、方向盘Skill迁移 | 新模型客户端真实CAD联调；旧包归档和实际部署验收收口 |
 | P3 | 同运行step2→辐板→辐条及张力局部重跑通过 | 输入/基准/真实轮圈、完整辅助面及环境消费者、工程测量等能力目录缺项 |
 | P4 | 未完成 | 完整生成/检查链与有效测试、目录迁移项关闭；正式环境和SOR范围仍保留 |
@@ -38,9 +38,11 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 3. tests现有22文件/94方法分类保留；40个显式CAD脚本移入tests/cad，旧直接CLI仅供support内历史机制测试，生产入口统一clients/cli.py。修复verify_steering_retry中失效的runtime.baffle引用；描述用例改为真实HTTP客户端契约。手套箱开发驱动/策略归入examples，5个调查/早期重建脚本原样归档。证据migration/cad-script-move.json。
 4. 三个登记流程已迁入src/ai_cad/steering_wheel/workflows；clients/workflows.json、测试和包数据同步。18个旧项目文件移动前后哈希一致，历史说明/请求/独立源定义归archive/legacy-steering-project。原基线path-map无pending_classification；旧生成包归档及实际部署验收仍待收口。快照白名单仅含50个运行所需源文件，移除旧CLI/调查/测试，未实际打包。证据migration/steering-layout-move.json；12项受影响单元/服务/目录测试通过，未重跑完整94项或真实CAD。
 5. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
-6. 上轮HTTP服务均已停止，旧connection.json不是活服务。本轮只读核验仍发现两个CATIA进程（31404、40760），不满足唯一宿主前提；已请用户保留一个实例。后续需重查进程，不复用PID或关闭用户窗口。目录整理不依赖此回复。
-7. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
+6. CAA验证工程在C:/Users/Jichao/.codex/visualizations/2026/12/05/01a24418-0a3a-7783-8040-0ea543dc413c/caa-validation。已复用R32/RADE B32/VS2019 14.29；SDK临时选10.0.19041.0（不声称完整官方矩阵）。clients/caa为源码，runs/caa-plugin-20261205/build为构建运行目录。独立CATEnv保留原路径，新增方向盘图标与CATGraphicPath，当前图标刷新待重启验收。
+7. 最新CATIA PID 25224，服务PID 36388；服务连接文件runs/caa-plugin-20261205/service/connection.json。这是本轮启动且核验的会话，下轮仍须检查存活，勿盲目重复启动。原31404已在文档全部Saved后退出；无落盘Product1另存为Product1-preserved.CATProduct，原打开模型已重开，当前激活ServiceAnchor。没有新跑CAD建模。migration/caa-integration.json记录四步证据及待办。
+8. 默认执行实际仍拒绝D:/ai_cad写入和COM访问，用户已明确授权读写/CATIA命令；这是工具沙箱限制，不是业务授权缺项。Computer Use返回“not approved to use cnext”，未绕过UI权限或声称实际点击通过。后续先推进P3，不反复恢复UI工具。
+9. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
 
 ## 收口条件
 
-全部非暂缓项验收后，先把长期使用方法写入README、有效契约写入测试、必要证据归档，再清理此临时文件。CAA暂缓项保留永久说明。局部通过或尚有缺项不能触发清理，也不能标记整体目标完成。
+全部非暂缓项验收后，先把长期使用方法写入README、有效契约写入测试、必要证据归档，再清理此临时文件。插件未完成验收项保留说明。局部通过或尚有缺项不能触发清理，也不能标记整体目标完成。

@@ -1,0 +1,57 @@
+{
+  "previous_sdk_status": "deferred_no_sdk",
+  "supersedes": "migration/baseline.json#caa",
+  "reason": "User reports CAA/RADE verified; source baseline located and AI CAD DLL built/loaded.",
+  "runtime": "D:\\ai_cad\\runs\\caa-plugin-20261205",
+  "host_pid": 25224,
+  "service_pid": 36388,
+  "four_gates": {
+    "build": "passed",
+    "host_dll_loaded": "passed",
+    "ui_registration": "partial_callbacks_logged_button_visibility_pending",
+    "command_execution": "pending_actual_click"
+  },
+  "dll": "D:\\ai_cad\\runs\\caa-plugin-20261205\\build\\win_b64\\code\\bin\\AiCadClient.dll",
+  "dll_sha256": "08f44396995e21eb3769b6ca36bcd8bbc74965abc1c8c0c3e31b4e4c18825f82",
+  "trace": "D:\\ai_cad\\runs\\caa-plugin-20261205\\registration-trace.log",
+  "trace_sha256": "27b83bca5013f2bc73eb3322dcf6d85cc008b75069d7a5b3fbedbdd4ab235fdc",
+  "loaded_module_evidence": "D:\\ai_cad\\runs\\caa-plugin-20261205\\loaded-module.json",
+  "build_log": "D:\\ai_cad\\runs\\caa-plugin-20261205\\build.log",
+  "build_log_sha256": "92d8f7bc8ba09fc0a671b98810143c81108f2316665201c622365f14c6a67aab",
+  "blocker": "Computer Use was not approved to use cnext; no UI workaround or actual click claimed.",
+  "icon": "standalone I_AiCadSteeringWheel.bmp; SVG source retained; CATGraphicPath preserved and prefixed; restart required for cached icon",
+  "tests": "3 plugin client contracts passed: uncertain POST journal/no replay, confirmation fingerprint, preserved CATEnv paths",
+  "source_baseline": "migration/caa-baseline.json",
+  "real_cad_plugin_workflow": "not_run",
+  "restored_documents": [
+    {
+      "untitled_product": true,
+      "name": "Product1.CATProduct",
+      "file": "D:\\ai_cad\\runs\\caa-plugin-20261205\\Product1-preserved.CATProduct"
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\service-integration-20261205-115158\\ServiceAnchor.CATPart",
+      "saved": true
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\service-integration-20261205-115158\\service\\9dad2b32d4e14865ba0f95b3fa701552\\runtime\\steering-fb24eae2241349c7bd173659425f1919\\assembly-fbed4524bc8d4fa38fe7665530fa1c1f.CATPart",
+      "saved": true
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\armature-chain-20261205\\service\\33072180efce4b1b9f033337730889a9\\runtime\\steering-4a9d1676a7634bfe840c41b4b8a87b60\\baffle_assembly-98e827fb2ef149f188dd52f95b60c5c6.CATPart",
+      "saved": true
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\armature-chain-20261205\\repaired-service\\5bd1f76f0be441649ec3fb831ab8465e\\runtime\\steering-a930a62bfc3447a09a3e55a9657ad75f\\baffle_assembly-be522fce42b74e95ae633707873c3cde.CATPart",
+      "saved": true
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\armature-chain-20261205\\repaired-service\\5bd1f76f0be441649ec3fb831ab8465e\\runtime\\steering-a930a62bfc3447a09a3e55a9657ad75f\\spoke_assembly-6233769a55884921ba92fa8186e6dea3.CATPart",
+      "saved": true
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\armature-chain-20261205\\repaired-service\\5bd1f76f0be441649ec3fb831ab8465e\\runtime\\steering-a930a62bfc3447a09a3e55a9657ad75f\\spoke_assembly-4bbf1db8cabe40a3a3dfcdeeec48e7a0.CATPart",
+      "saved": true
+    }
+  ]
+}
