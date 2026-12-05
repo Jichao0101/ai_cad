@@ -11,7 +11,7 @@ class RetryTests(unittest.TestCase):
         first=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')['steps'][0]
         second=copy.deepcopy(first);second.update(id='second',output='second_basis',inputs={'upstream':'basis'})
         self.definition={'steps':[first,second],'parameters':{},'max_attempts':3}
-        self.solve=runtime.datum.solve
+        self.solve=runtime.cad_execution.datum.solve
 
     def failed_run(self):
         calls=0
@@ -20,7 +20,7 @@ class RetryTests(unittest.TestCase):
             calls+=1
             if calls==2:raise RuntimeError('injected environment failure')
             return self.solve(parameters)
-        with patch.object(runtime.datum,'solve',side_effect=fail_second):
+        with patch.object(runtime.cad_execution.datum,'solve',side_effect=fail_second):
             folder,state=runtime.start(self.definition,{},self.root)
         self.assertEqual(state['status'],'execution_error')
         self.assertEqual(state['completed'],['datum'])
@@ -38,7 +38,7 @@ class RetryTests(unittest.TestCase):
 
     def test_repeated_faults_exhaust_original_budget(self):
         folder,state=self.failed_run()
-        with patch.object(runtime.datum,'solve',side_effect=RuntimeError('still unavailable')):
+        with patch.object(runtime.cad_execution.datum,'solve',side_effect=RuntimeError('still unavailable')):
             for _ in range(2):state=runtime.retry(folder,state['revision'])
             self.assertEqual(len(state['attempts']),3)
             before=(folder/'state.json').read_bytes()

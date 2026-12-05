@@ -1,0 +1,634 @@
+{
+  "source_commit": "454167cc599a4d1486cb576fde1f64b0d49f2990",
+  "baseline_tests": {
+    "count": 76,
+    "result": "passed",
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "caa": {
+    "status": "blocked",
+    "reason": "用户确认尚未准备CAA API/RADE开发环境"
+  },
+  "files": [
+    {
+      "path": "dev/probe_loft_accuracy.py",
+      "sha256": "fd7bc9db151ebc89fc880a3ea1f1add2a1a947f15d33e970ac96c62358501796",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "dev/probe_steering_union.py",
+      "sha256": "5eafe076f81b2170226f8caec71c76207edd8799ceeba27e4b436f1ae74afaa0",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "dev/qwen_acceptance.py",
+      "sha256": "d577e2ddd92e203d037c42599d4981a484ad1ff3c89b627189029bdd7a5dbebe",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "dev/qwen_steering_acceptance.py",
+      "sha256": "84c23158b03494c191f0a5ef44f9951981c60a9b00b2debd7343afd3c55d1112",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "dev/regression-policy.json",
+      "sha256": "95f512a8ad9207d7eab1823da9966134db8a2f295192366590dd2b461ee7445c",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/IMPLEMENTATION.md",
+      "sha256": "9ef30f4abe881ae6e772daedfa9bd30cc99e33dad8efcf699f53054287328be5",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/PACKAGE_README.md",
+      "sha256": "b206f4bf02fd915cafa35ea9e7ff65e4ddd8f595b93160d0164bdbc2aeaf719a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/README.md",
+      "sha256": "0863e4f34eb1d8a1d4b08cac2b36ff903cef8094876be810939ffb5d98b9e94b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/REFERENCE_BAFFLE_USAGE.md",
+      "sha256": "c3ef13c4b3590b5b040b0e83d865de616697f1ae3dc9e91dc198deda0029dddd",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/REFERENCE_SPOKE_USAGE.md",
+      "sha256": "641248a57285a1df96aaf0b31a4a06a32f1ae8398f0a7d209f16c151004f86d0",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/STATUS.md",
+      "sha256": "045d7b91f1638c3683e7f439217b361c8475b44dbc66ca881ce2c300c6c77546",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/STEP23_RECONSTRUCTION.md",
+      "sha256": "b14165eabfbb711153588ddef11106547ddd8bcb3cca0521303e5ace7af7b168",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/SURFACE_SPOKE_RESTORATION.md",
+      "sha256": "325c303ad6006106263c18106afaa55feb0090805b9056a3141ee8a51a8b07c0",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/baffle.py",
+      "sha256": "b28fdd330ddd6517eb9b3b7cc43ee44b1e916c744c593d2184fa7560dd6194f7",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/cad_frame.py",
+      "sha256": "20a77c8e5f9e9d9b53d7f8a3d2d36db479e56ed5138695c239623b439fb41214",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/checks.py",
+      "sha256": "11df7a2219f614a9659c50391a212ea1893c0f8d5917bc2727415e3b4b872773",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/circular_profile.py",
+      "sha256": "e8c427325e9a8723ab1364133e38772db9f4371b83a4ff6a35e6f897a5aac004",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/clearance.py",
+      "sha256": "acfa39372f147482774c6d2640f43be0e33c1f5f46843a3c9d4086d28a877d46",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/column_axis.py",
+      "sha256": "34fea1bfb629b3f2f7c02a860e41b2cc57c623a5f9a92f37797b60462f09c86c",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/combine.py",
+      "sha256": "4d716c00beef3aac20ad4d76cf47e24883a451b334b9635345277b3ca61e8b1f",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/coverage.py",
+      "sha256": "5e0b0eaf15a63e3856e70f284334f70fd75cd6bffb81fa41da536c5fc537604a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/datum.py",
+      "sha256": "8ed685e622672f3f6b8f0158141c5853559ddff945d614ce6e4cbd849a889343",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/edge_fillet.py",
+      "sha256": "1232edbedcde56d27e7f46b327c1227a76d44ffe45118958be3c9789a7b0a652",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/flow.py",
+      "sha256": "5316e667bd65e95f5dec6af6f6822c6fd741207cef3f11c647434c4d4f666a6b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/handover.py",
+      "sha256": "c292ed71ab582184909ef9b56e81c6c7a03338f90794100c200fadb3e310df3d",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/inputs.py",
+      "sha256": "eb49fbcb28bd272175dad34f880f4650297a9ac72e770075f78dac8c0681afab",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/mirror.py",
+      "sha256": "678d7c7493a3de8021f7b9ade19750b552ab8cf4093a4ba954a5aefd83a51dc7",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/native_guide.py",
+      "sha256": "23e3b20fb62b0716978c36cf6d1ce53bd23f765b53de684ebbb8138854412406",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/placement.py",
+      "sha256": "263869ab4c04527906bb3fb2ed3cb02288bbe66e7409c7f5389758062775f75f",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/plane_surface.py",
+      "sha256": "917a0ed71f0f21ad20ff9b97ea34b714c3246d10a7c7988d6b66dd2bac08ec4a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/publications.py",
+      "sha256": "573d2152149e09c97448b88a7ca6f16969b4c7cea8eba29e828d9ceff72deb23",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_baffle.json",
+      "sha256": "d4b2fcfb2460dbd946e0ececfb246164babb04a7e2ee79fb3e6f1f02a3fd991a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_baffle.py",
+      "sha256": "0f26943a8874d3c129b468631ccecff7184dda329170b79dfd9a0e31f72981d4",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_baffle_flow.json",
+      "sha256": "920ee4353a8c07bebda995805f9801c092e13e20bddddc9536cbaaea82afacf6",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_baffle_start.json",
+      "sha256": "83134528b3bd0699f9f04f0483baa479e9d575d24fd7519d8464dbb6c33f87a9",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke.py",
+      "sha256": "e430f1d0488174eb30aabd8126f88fbfd08515642c82ea222e87900016d32e08",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_baffle.json",
+      "sha256": "c2a146f8e6f7f99ca4c0a4401ab57d9814f2b5097917f5f18bb84259d6379336",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_bridges.json",
+      "sha256": "66d3cd21de6830411f86f71cf431b33059d546b7edc521355823c3678d6e489b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_bridges.py",
+      "sha256": "f7912b563181745c3eb3c38698ec6c32808196ccc3728a7ba9cd3325d6abf2c5",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_flow.json",
+      "sha256": "87093379195bb3c32abf7488ca2ae65d9c2c04813e2991063386fb4985c46ec9",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_middle.json",
+      "sha256": "f421eeae716bf0b7fe3e3c300d016bd33c270ac677fdd8a5ee544e73f43221e0",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_rim.json",
+      "sha256": "07f282d3aa17396654ac262ab12d6a843428bb97ff5eb35a474afc600245cc86",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/reference_spoke_start.json",
+      "sha256": "afd7f60f87e0ed2b2e63fef551363266f5213b91baafc2619c3cf2e52ffe10c3",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/rim_bridge.py",
+      "sha256": "6665a548cec462aa0a60d2cd3ae920adf6084ecb212df9a952e2fae1d6ffd82a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/rim_segment.py",
+      "sha256": "56903db84c13d7f5bf59d221cbbbef0b65fa9ddd69275544ff950718ba2f894f",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/runtime.py",
+      "sha256": "7d1ab904b263c4c42d29d4690e7b9976fb92ab6573f3962f5107bb8fdc726dea",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/sections.py",
+      "sha256": "16cdbeed10f65d1af0faa698a9917f93d003f3bf5cfcabec55d678a7910d0502",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/skill/steering-wheel-design/SKILL.md",
+      "sha256": "ccdba9d8f4b24bc5d09c11f4bcb8cc8fd56c6cb97751c49ed3f7cfd25877c8ac",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/solid_domains.py",
+      "sha256": "121082df49f9acd0a572b88ebac0b77b46806e67d9dce8c15037b91333a61629",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/spline_segment.py",
+      "sha256": "74adae4a922dffe840c8a8890449d2ae4caddc6154d1b940eb48d2f84b40d59d",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/spoke.py",
+      "sha256": "1ddad054b35bc78fe1421158a8ab58dc7159d3145d4fb12a8fdfb5ad64247760",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/surface_guide.py",
+      "sha256": "d5908de19283c5e452d0e3733f2881147f8eb3f9c1bbbf16a169cb204d59b3e1",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/surface_projection.py",
+      "sha256": "2c3f4fa7f6a8a2ddc7c0e218fa3aa01ff768d4aeb92933a8f586ed3902747ba5",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/surface_spoke.py",
+      "sha256": "a4adfd0905edc889fbc43dea7d40790472fe8b391f39f8eac7f140db85ce5ee7",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "projects/steering_wheel/symmetry_points.py",
+      "sha256": "259b6c87284f665a565aa011490e7a8236b7f58b1664fd7278004e47fdcbb87b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tests/fixtures/steering_baffle_flow.json",
+      "sha256": "b79d49f1e9d085b5eab89b8f298b853ef5426dff0e47e1bdea92c9ea5c31d4f7",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/fixtures/steering_integrated_flow.json",
+      "sha256": "698946129091612e960a6396340c656602bb5fce26a1e4a4eca710b52bd197a0",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/fixtures/steering_skeleton_flow.json",
+      "sha256": "25b22f45736ee34e5600b7f672790604ef523558b279faed24ea16c84f3c7b18",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/fixtures/steering_surface_demo_flow.json",
+      "sha256": "729c919fe76f73879034d9cf481206be1f72355102ead6ed3d29eb09cfc7d9c2",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_qwen_steering_state.py",
+      "sha256": "3e30b066603f1380c5444547f435f70a6f7eecab96eea2d1be8afed699e0d863",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_reference_baffle_flow.py",
+      "sha256": "22b2e49c81ee0fb7faad61e453e408334bf6213f378e50ddc3135e67738ad00a",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_bridge.py",
+      "sha256": "714f4af3ef4470e8bea2b4321fe5b275d81fe8a0005de571c05eb25d87fb54d0",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_checks.py",
+      "sha256": "525023bbef9a5c9c6e8e3ccd0e41f687f4ac1accdfbd47e4223c15eca226ff50",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_confirmation.py",
+      "sha256": "9342e4678b26de39ff421d6b4b57aaad66cce63f1bb519173c931f7553127d75",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_datum.py",
+      "sha256": "fd9d1ba6dc00760b922387683790f226353cc14171f1f3f9dd9bcbf67d2222b3",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_description.py",
+      "sha256": "cb7fc1f409a19c670ae6e96dbfd87fe6f09ef0781038886829dfc5abb32f1f30",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_flow.py",
+      "sha256": "5627f5d86402520efdfbcccffa5078eb4b247839f428b7a7ab8bc9fa58be9549",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_guide_trim.py",
+      "sha256": "2f102944ca3c84580b2081a96fc90116cf15dac43066e2865e9cdd93bc0161f7",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_handover.py",
+      "sha256": "4e87dea6b15d3ae69924db53e632672f790fc9434090bfb4a0a682976419d4de",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_inputs.py",
+      "sha256": "3531674e8dcdc05ad72040d1fa1901d6d769ba330f964f1983d7fec5ea745c09",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_placement.py",
+      "sha256": "f307c944c5e7c1d606cf81d811b7e33fafcd72609c7db7f1e6465485feb84714",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_retry.py",
+      "sha256": "e847f1057f71a11e72f59a871a0c0ae868eeb043be7d5560724b43a78e2d1ac9",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_solid_domains.py",
+      "sha256": "775ac42a6271c93e5eea9c6c11b7365bf1462eef2877173f6e2871ad7f67d998",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_spoke_layout.py",
+      "sha256": "6d1b08562cb24dddbad5f6b55776a89b0b680308b9f45250ce607492393f4743",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_surface_spoke.py",
+      "sha256": "15bb33d72f8c58bbbd813f6316f726744a5292d65cade4736566c62f7e11f17d",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_symmetry.py",
+      "sha256": "5454d32ab764f92cfe497bbbd1d721060ecff1526e1aa3ad2c4aa28417e39e69",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tests/test_steering_versions.py",
+      "sha256": "9848b3f281554210e0849916194d2de77b6369f46a8775ab12d2d27c21bf2b6a",
+      "disposition": "retain_and_migrate"
+    },
+    {
+      "path": "tools/build_steering_package.py",
+      "sha256": "2cc9055686306230a45421657458a823beaa465b98aad0e489fa018c8e39979f",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/check_steering_install.py",
+      "sha256": "a4ab4bb2dfa7eaf588ef277999d44465278b935092fe9c76bd3f27d1894db2f1",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/demo_steering_surface.py",
+      "sha256": "6295977484b2c0dc8cee434c33fb0b7a0ec1709464688e43df9caf49916aed57",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/inspect_steering_reference.py",
+      "sha256": "dd918b3d3177370d13eef29016bb6bb635d713b4040db8642da224356f00d717",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/investigate_steering_connectivity.py",
+      "sha256": "c7da556d3d3bc82b6e4bd6b5d0cb2779b174dc3fb49b6f91c5ddefdf55310d8b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/investigate_steering_volume.py",
+      "sha256": "d69b302dccead3a9f4406cab35f96cc8348bb78284e29ce3617531163efc2195",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/rebuild_reference_baffle.py",
+      "sha256": "4f176ca54b0eac529eeac596f1d9e5af7213c0fd3c68ea237b1126d3655e8e06",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/reset_v5_part.py",
+      "sha256": "23c22ab7639c99081840908e6c73d7601eca7e9a4f6e40464c44dfe296b11855",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/steering_cli.py",
+      "sha256": "558b72d788bbbdaeef1b6cf137009079e8d232f5d5f0f9e8f7b55443dd8a3829",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_automatic_cli.py",
+      "sha256": "a742f8f610566185f4da0795e21bdc671f7f1fcd43fd9e1fb9e72041ae2066e4",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_baffle.py",
+      "sha256": "0d404aacf03e2c09e1c99f0b27adc469b2da034a18193da6575e5aa180f6cf40",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_branches.py",
+      "sha256": "ca6d0746816d83ced1c8bff818a9aceeb918cc6ef70b7b186dcb0eac43177e03",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_bridge.py",
+      "sha256": "3e727caa2d53823e8b37f7449e497a2195d4df84c0d3d101c6c16ad27b725273",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_checks.py",
+      "sha256": "8df3a186fb196a3e526b7deabf1ef6289fdb4551c046e14d8f22edead1798076",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_circular_profile.py",
+      "sha256": "180e31bb6c8aa18af4ee2c75bdf7068a8f047171f21c9b8af52c82af365bcaf3",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_clearance.py",
+      "sha256": "916c6c7d3587326c2b2db99caf3101aff32ae643c3be699dd866466d5d52ef27",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_clocking.py",
+      "sha256": "0634c244189a31545e892dc77061f62fb6e79c551a02b416efb879357f4ffb9d",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_column_axis.py",
+      "sha256": "36b807ad3ec4c007b743410602ddf7581122c22d4b7e7583250757cbc79bc872",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_combine.py",
+      "sha256": "4093a6fe53d955efc621044221dff1cc23a1899cfc37bec5515bd6d3a792a4a0",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_confirmation.py",
+      "sha256": "7616b8126964276103da82c12f0d1e48ddb136a1ce3e1a86bf2d5b0de272257c",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_curved_spoke.py",
+      "sha256": "e3a0b3952a5d02db3fdcb5bd74a4ba4e6b69cf0f16eaf35c68cfb47e76da54c4",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_endpoint_bridge.py",
+      "sha256": "fb18b8412fa60dced6b0e5f543cfedbfe7070f443f277acf94075fbebcc2c9da",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_fillet.py",
+      "sha256": "3d2988110985996384d6817a4aca5d8925b746f0fe22e304e14820bde9605d71",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_guide_trim.py",
+      "sha256": "9acdc6b7d4e74acd81899ddbd005512d13d2b442775b18317ae26fe8647fa279",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_inputs.py",
+      "sha256": "5944102cb010e0c55e73b401b2391f4d202cc8823164d825fd1872e577afa782",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_integrated.py",
+      "sha256": "7c97e89594326985a5cb5d2954e5726491d12188b57b156fab18970d1f7487c7",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_mirror.py",
+      "sha256": "50490b16d963dc1856d9b7bcf8d0376e45b7ee97ebeffced6210a51129ab34a5",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_native_guide.py",
+      "sha256": "d4601d9ecc8f6d9b58be52efd26c2309d3f658bc375b786f9129ce7dda31ddaf",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_placement.py",
+      "sha256": "7d1310b69d82a12eff0980fc7ade54c694f6a3f4325ce634bdf3a77e39ce2768",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_placement_flow.py",
+      "sha256": "8dd8398d508763930f797c0b557fda4fef5b137121fe8ed944dbad285c22c4c9",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_plane_surface.py",
+      "sha256": "343149e0fcb94d5f51bb5d96b7207bb1180867a82a1db22827ece56bc0c1119a",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_publications.py",
+      "sha256": "6d89d79f18663bbb31a6a9a884bc34566630bc69058771fc1b2092741ce6eadc",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_rectangle_guide.py",
+      "sha256": "66e6a8ec8093963e7b02e864208575839995c86be2b8eb2202ce935821b6afdd",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_retry.py",
+      "sha256": "8465d2e580ba716ba1dcab942d82f0a9ecb65dce48240072b98759c4834d0736",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_round_baffle.py",
+      "sha256": "8bbf6e4288e0e024961d5b1a14f005fea563955f88da116534c844ce9e58f9b8",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_runtime.py",
+      "sha256": "d903db1184253fe343dac9ad94b0212ad199db191aa795b920070c7074eb368d",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_sections.py",
+      "sha256": "b54ce0c2c2cd38fc60811b29c226ad9ab38b95444f64cc6f4235ad1137755eaf",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_skeleton.py",
+      "sha256": "8db86a5aeb867c212da7307bff1d673076c7ad3e9d09de6b1bc63c51a8d5f063",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_skeleton_publications.py",
+      "sha256": "5dfd0e6838e82e70664a17ffe034103d45b3e8abf504c956ae57f6f193f09448",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_solid_domains.py",
+      "sha256": "76a39e6216229ef5b95cdd7595fe62f21676a1b5f21b7530096fa3acb901b783",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_spline.py",
+      "sha256": "b24f740550370be17a03f789ff97d6b390808fa59e5e012547c4caf422940362",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_spoke.py",
+      "sha256": "5077a98f801a3de3bedde81468f868ad2a45f4538be661d3ac9e96729b069602",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_subtract.py",
+      "sha256": "e5fd348eeb17dbc4781a8320a5984feb14a5453e73c86f6aa01e4113c7d7a7e1",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_surface_guide.py",
+      "sha256": "a92992203f117506dfb2b9f4f5b3be8e83e21c039729bc1818ce124d87f13416",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_surface_projection.py",
+      "sha256": "21ad6ff6cb08e2f21a7af18cc064beb31cea33c035fd678bd4c2d51e7248c873",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_steering_symmetry.py",
+      "sha256": "bc4120eae8257b29bba4dc6ac571626113b33178ee5b5332660284d459ea304b",
+      "disposition": "classify_before_move"
+    },
+    {
+      "path": "tools/verify_v5_line.py",
+      "sha256": "acc9e56363237051dba172c8d09c86e87774888472d5f8d732c359c793a6ff85",
+      "disposition": "classify_before_move"
+    }
+  ]
+}
