@@ -6,6 +6,7 @@ import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from .application import Application, BusyError, save
+from . import capability_catalog
 from .steering_wheel import runtime
 
 
@@ -38,6 +39,9 @@ def create_server(application, token, port=0):
                 if self.command == "GET":
                     if pieces == ["capabilities"]:
                         result = application.capabilities()
+                    elif pieces == ["operations"]:
+                        catalog = capability_catalog.load()
+                        result = {"summary": capability_catalog.summary(catalog), "capabilities": catalog["capabilities"]}
                     elif len(pieces) == 2 and pieces[0] == "tasks":
                         result = application.inspect(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "receipts":

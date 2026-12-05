@@ -17,6 +17,8 @@ def execution_signature():
     """记录执行模块版本，供所有续跑入口校验。"""
     package=Path(__file__).resolve().parents[1]
     files={str(path.relative_to(package)):digest(path) for path in sorted(package.rglob('*.py'))}
+    catalog=package/'capabilities.json'
+    if catalog.exists():files['capabilities.json']=digest(catalog)
     return hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
 
 

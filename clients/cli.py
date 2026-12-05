@@ -21,16 +21,16 @@ def call(connection, method, route, payload=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connection", type=Path, required=True)
-    parser.add_argument("command", choices=["capabilities", "submit", "task", "receipt", "reports"])
+    parser.add_argument("command", choices=["capabilities", "operations", "submit", "task", "receipt", "reports"])
     parser.add_argument("argument", nargs="?")
     args = parser.parse_args()
     connection = json.loads(args.connection.read_text(encoding="utf-8"))
     if args.command == "submit":
         result = call(connection, "POST", "/commands", json.loads(Path(args.argument).read_text(encoding="utf-8-sig")))
     else:
-        routes = {"capabilities": "/capabilities", "task": "/tasks/", "receipt": "/receipts/", "reports": "/reports/"}
+        routes = {"capabilities": "/capabilities", "operations": "/operations", "task": "/tasks/", "receipt": "/receipts/", "reports": "/reports/"}
         route = routes[args.command]
-        if args.command != "capabilities":
+        if args.command not in {"capabilities", "operations"}:
             if not args.argument:
                 parser.error("ID required")
             route += args.argument
