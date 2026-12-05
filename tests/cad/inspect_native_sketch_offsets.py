@@ -31,6 +31,7 @@ def main():
     parser.add_argument('--runtime', type=Path, required=True)
     parser.add_argument('--run-dir', type=Path, required=True)
     parser.add_argument('--base-env', type=Path, required=True)
+    parser.add_argument('--settings-source', type=Path, required=True)
     parser.add_argument('--catia', type=Path, default=Path('D:/catia/win_b64'))
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
@@ -42,9 +43,11 @@ def main():
         raise ValueError('Expected an explicit CATPart source')
     run = args.run_dir.resolve()
     run.mkdir(parents=True, exist_ok=False)
-    host = run/'host'; host.mkdir(); (host/'settings').mkdir()
+    host = run/'host'; host.mkdir()
     spec = importlib.util.spec_from_file_location('caa_configure', root/'clients/caa/configure.py')
     configure = importlib.util.module_from_spec(spec); spec.loader.exec_module(configure)
+    seed = configure.seed_settings(args.settings_source, host/'settings')
+    (host/'settings-seed.json').write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding='utf-8')
     environment = configure.environment_text(args.base_env.read_text(encoding='utf-8-sig'), {
         'PATH': str(runtime/'code/bin'), 'CATDLLPath': str(runtime/'code/bin'),
         'CATDictionaryPath': str(runtime/'code/dictionary'), 'CATInstallPath': str(runtime)})

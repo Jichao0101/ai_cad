@@ -17,11 +17,15 @@ python -m ai_cad.server --config clients/workflows.json --workspace runs/my-plug
 服务启动后另开终端生成独立CATEnv：
 
 ```powershell
-python clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --runtime runs/my-plugin/build/win_b64 --connection runs/my-plugin/service/connection.json --output runs/my-plugin/host
+python clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --settings-source "$env:APPDATA/DassaultSystemes/CATSettings" --runtime runs/my-plugin/build/win_b64 --connection runs/my-plugin/service/connection.json --output runs/my-plugin/host
 & .\runs\my-plugin\host\launch.cmd
 ```
 
-配置只写本次host目录，不改系统全局变量。PATH和CATDLLPath前置插件code/bin，CATDictionaryPath前置code/dictionary，CATMsgCatalogPath前置resources/msgcatalog，CATInstallPath前置win_b64；全部保留CATIA原值。方向盘图标另需CATGraphicPath前置resources/graphic。用户设置也独立保存。
+配置只写本次host目录，不改系统全局变量。PATH和CATDLLPath前置插件code/bin，CATDictionaryPath前置code/dictionary，CATMsgCatalogPath前置resources/msgcatalog，CATInstallPath前置win_b64；全部保留CATIA原值。方向盘图标另需CATGraphicPath前置resources/graphic。
+
+`--settings-source`必须是正常V5环境实际使用的CATUserSettingPath（示例按本机桌面快捷方式解析）。生成器逐字节复制根目录CATSettings/CATPreferences到新的独立settings目录，并记录文件哈希；原配置不变。拒绝空设置源及覆盖已有settings目录。独立CATEnv不等于清空原会话设置：此前空目录未继承正常许可选择等配置，出现“CATIA V5用于学生”及保存拒绝；正常设置副本的启动对照已完成SaveAs→改参Save→重开读回。此对照尚未隔离单一设置文件的影响；复制包含Licensing.CATSettings但不改写其内容、不修改许可证服务器或DRM策略，证据见仓库根目录migration/save-entry-diagnosis.json。
+
+只使用标准版CATIA V5调试。启动后检查Application.Caption为`CATIA V5`，确认唯一CNEXT及已保存目标文档，再提交任务；不得修改标题来通过检查。若出现学生版标题，停止建模并核对本次CATEnv及设置来源，不在该窗口继续保存或许可试验。正常桌面入口是`D:/catia/win_b64/code/bin/CATSTART.exe -run "CNEXT.exe" -env CATIA_P3.V5-6R2022.B32 -direnv "D:/ProgramData/DassaultSystems/CATEnv" -nowindow`；插件入口使用上面生成的launch.cmd，不能用裸COM创建新实例代替。
 
 CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一目标和libAiCadClient，避免扩展类名/扩展目标混淆。工具栏标题、命令CATNls、命令CATRsc及22×22方向盘BMP均独立维护，steering-wheel.svg为可编辑图形源。资源更新后重启本CATEnv会话以清除缓存。
 
@@ -41,3 +45,5 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 当前migration/caa-integration.json证明前两项；第三项已有回调日志，按钮可见尚未确认；第四项受桌面工具CATIA访问权限限制而待验收。没有把StartCommand、独立面板或CLI执行当实际点击，也没有重跑业务模型冒充插件贯通。来源及基础工程记录在migration/caa-baseline.json。
 
 prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。AiCadSketchInspect.exe已编译；批处理Create_Session返回0x80004005，尚未读取来源Part，不登记为可用服务操作。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。
+
+后续使用正常设置副本的同一读取器尝试出现ADDDSLS连接失败提示，用户关闭提示后调用仍未返回，已终止该次独立批处理。来源文件哈希不变，未产生可验收读取结果；记录见`runs/caa-sketch-offset-seeded-20261205/invocation.json`及根目录保存诊断索引。后续优先在标准V5宿主内推进；没有新的许可或宿主集成依据，不重复启动该失败批处理。

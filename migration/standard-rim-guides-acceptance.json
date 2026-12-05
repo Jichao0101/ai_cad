@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-05",
+  "task_id": "592055bc3830439ea6994e8917b322e3",
+  "run_id": "steering-be611d5e73f04da69d9e7ff3759be6ad",
+  "revision": 13,
+  "workflow": "reference_rim_guides",
+  "status": "completed",
+  "host": "CATIA V5",
+  "scope": "Six bound source inputs -> new native basis -> new rim guides; no inherited rim/basis; sample only",
+  "parameter_change": {
+    "guide_extension_mm": [
+      5,
+      6
+    ],
+    "invalidated": [
+      "rim_guides"
+    ],
+    "upstream_files_and_hashes_unchanged": true,
+    "origin_confirmation_unchanged": true
+  },
+  "save_reopen": {
+    "initial": true,
+    "updated": true,
+    "measurement_tolerance": 1e-06,
+    "guide_features": 12
+  },
+  "restore_to_5": {
+    "accepted": false,
+    "reason": "Parameter candidate already attempted",
+    "cad_modified": false,
+    "current_guide_extension_mm": 6
+  },
+  "presentation_fix": "Empty main body skips volume/area; solid measurement errors propagate. Failed first task retained read-only.",
+  "model_file": "D:\\ai_cad\\runs\\standard-rim-guides-20261205\\corrected-service\\592055bc3830439ea6994e8917b322e3\\runtime\\steering-be611d5e73f04da69d9e7ff3759be6ad\\rim_guides-14422e51c82a4f3fbf0ab1b0f6a4bf6f.CATPart",
+  "ds_status": "not_evaluated",
+  "remaining": [
+    "Complex constraint sections and complete rim",
+    "Engineering checks",
+    "Native CAA offset read/create",
+    "Plugin visibility and click",
+    "Returning to already tried parameter candidate in same task is currently rejected"
+  ],
+  "evidence": [
+    {
+      "path": "runs/standard-rim-guides-20261205/initial-readback.json",
+      "sha256": "e2f561fffe6076a9fefb0e060c80f1b7e0f3d71406a9bf1d04186d2e18571a1e"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/updated-readback.json",
+      "sha256": "b6675d34de42c63c40d1400e5694a3b7231e052b30214c8d0a7d6be9aad5f02f"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/initial-completed-state.json",
+      "sha256": "b708210dda7ed16dc48a3d30a1f580349c3e586143c9e614ed75afad7108f849"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/updated-state.json",
+      "sha256": "005d8a1caac40c4f7d9fe4177d82595e7d6b04452a29fc9584bc7c2dc7cdb0d5"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/corrected-origin-confirm-request.json",
+      "sha256": "4cf5f790651f7eb36cdfdf8462f27176c86c8368c872166670b1e96c5b2cb8f0"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/restore-request.json",
+      "sha256": "b554c67dddb4e6597eae641649f1b2778b295c1c67e3044a9eb3f952ad049908"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/corrected-service/e18e94d8e40e4c43ad98e3b576ec201b/receipt.json",
+      "sha256": "0a820da3a03c33f3278ccc9ffe6ee93b53d8c2606098734d170e39c7abe066b6"
+    },
+    {
+      "path": "runs/standard-rim-guides-20261205/service/de774d9051cd44c7a9d102887c858a45/receipt.json",
+      "sha256": "490bb58a5ea455e58dc948d4c640756b49d1ee66fab43632c93698f2efd26065"
+    }
+  ],
+  "technical_reference": "https://catiadesign.org/_doc/V5Automation/generated/interfaces/SpaceAnalysisInterfaces/interface_Measurable_34815.htm"
+}

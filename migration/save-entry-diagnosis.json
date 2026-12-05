@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-05",
+  "scope": "Standard V5 startup profile and save recovery; not full steering workflow acceptance",
+  "evidence": [
+    {
+      "path": "runs/save-entry-20261205/native-save.json",
+      "sha256": "ea97d4d09591b3acf80604367241f020f6afc6b76ded0a017e936d091e8e0c4d"
+    },
+    {
+      "path": "runs/save-entry-20261205/seeded-save.txt",
+      "sha256": "3616ff53f7e5b12a0210a55b51c5c97ef8e8a13ccf8b1ef9aafc41e7d87b8244"
+    },
+    {
+      "path": "runs/save-entry-20261205/seeded-host/settings-seed.json",
+      "sha256": "954824aa831ebaa99d257beb5b33a1142a074446ddb4beb17915ce13d7649325"
+    },
+    {
+      "path": "runs/save-entry-20261205/SeededProfile.CATPart",
+      "sha256": "9b84b617480bf0baece9b5d220e04428fed9bd30906fdc89c1fcb8c6fb4e7367"
+    },
+    {
+      "path": "runs/save-entry-20261205/standard-start.txt",
+      "sha256": "09aaca999c142600be70d6d8eeedf6079c0c1aea20d622caf894a14d6f66be84"
+    },
+    {
+      "path": "runs/caa-sketch-offset-seeded-20261205/invocation.json",
+      "sha256": "aab99c73c4bdc01015d8a2877b2cc7bfb3942fdca3731b98ce72199edbd5e412"
+    }
+  ],
+  "normal_profile_result": {
+    "caption": "CATIA V5",
+    "save_as_error": 0,
+    "save_error": 0,
+    "reopen_error": 0,
+    "reopened_x_mm": 20
+  },
+  "conclusion": "Normal settings copy passes save/reopen; empty independent profile had student title/save rejection. Individual setting cause not isolated.",
+  "user_direction": "All debugging standard CATIA V5 only; user closed student session and authorized rebuilding verified flows.",
+  "host_snapshot": {
+    "pid": 33712,
+    "document": "runs/save-entry-20261205/SeededProfile.CATPart",
+    "revalidate_before_use": true
+  },
+  "native_reader": {
+    "accepted": false,
+    "result": "Interrupted after ADDDSLS server connection error; source unchanged",
+    "do_not_blindly_retry": true
+  },
+  "remaining": [
+    "Real reference_rim_guides HTTP persistence and local retry",
+    "Plugin button visibility and actual click",
+    "Native associative sketch offset read/create"
+  ]
+}

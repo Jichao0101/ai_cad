@@ -12,7 +12,8 @@
         "test_restart_never_replays_unknown_operation",
         "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
         "test_changed_code_requires_service_restart",
-        "test_cad_session_context_is_released"
+        "test_cad_session_context_is_released",
+        "test_nonstandard_session_rejected_before_document_or_process_lookup"
       ],
       "real_cad_acceptance": false
     },
@@ -312,7 +313,8 @@
       "test_functions": [
         "test_uncertain_post_is_journaled_and_never_replayed",
         "test_confirm_uses_server_revision_and_fingerprint",
-        "test_cat_env_keeps_original_paths"
+        "test_cat_env_keeps_original_paths",
+        "test_isolated_settings_keep_normal_profile_without_overwriting"
       ],
       "real_cad_acceptance": false
     },
@@ -379,6 +381,26 @@
         "test_complete_report_preserves_signed_unit_text_and_reference"
       ],
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_cad_presentation.py",
+      "disposition": "retain",
+      "category": "cad_contract",
+      "scope": "Empty-body presentation and solid measurement error propagation; CAD mocks",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_datum_without_solid_is_opened_and_reframed_without_volume",
+        "test_solid_retains_measurements_and_does_not_hide_errors"
+      ]
+    },
+    {
+      "path": "tests/cad/verify_rim_guides_readback.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Read saved final reference_rim_guides output, basis and guide measurements at 5mm and 6mm; no DS",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/standard-rim-guides-acceptance.json"
     }
   ],
   "pending": [

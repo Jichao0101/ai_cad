@@ -270,6 +270,10 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -323,6 +327,10 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -429,6 +437,10 @@
         {
           "path": "tests/cad/verify_rim_guides.py",
           "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -538,6 +550,10 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -634,6 +650,10 @@
         {
           "path": "tests/cad/verify_rim_guides.py",
           "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -708,6 +728,10 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -774,6 +798,10 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -819,6 +847,10 @@
         {
           "path": "tests/cad/verify_rim_guides.py",
           "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -866,6 +898,10 @@
         {
           "path": "tests/cad/verify_rim_guides.py",
           "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides_readback.py",
+          "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
         }
       ],
       "requirement_ids": [
@@ -2485,12 +2521,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2545,12 +2587,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2605,12 +2653,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2665,12 +2719,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2725,12 +2785,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2785,12 +2851,18 @@
           "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2845,12 +2917,18 @@
           "scope": "Technical reference offset 300→310→300 mm; minimum distance updates by 10 mm and restores, dependent origin retained. Not a business design range."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2934,12 +3012,18 @@
           "scope": "Technical reference offset 300→310→300 mm; minimum distance updates by 10 mm and restores, dependent origin retained. Not a business design range."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -2994,12 +3078,18 @@
           "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3054,12 +3144,18 @@
           "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3114,12 +3210,18 @@
           "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3164,12 +3266,18 @@
           "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3214,12 +3322,18 @@
           "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3300,12 +3414,18 @@
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3347,12 +3467,18 @@
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3394,12 +3520,18 @@
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3444,12 +3576,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3494,12 +3632,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3544,12 +3688,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3594,12 +3744,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3641,12 +3797,18 @@
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3691,12 +3853,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3741,12 +3909,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3791,12 +3965,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -3841,12 +4021,18 @@
           "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/standard-rim-guides-acceptance.json"
+          ],
+          "scope": "One frozen sample, reference_rim_guides HTTP task: new basis and guides from six isolated inputs, saved/reopened numerical readback. Local 5->6 mm extension reruns only guides. No complex sections, full rim or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",

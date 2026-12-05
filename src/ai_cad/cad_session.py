@@ -6,13 +6,24 @@ from pathlib import Path
 _connector = ContextVar("cad_connector", default=None)
 
 
+def _require_standard_v5(app):
+    """用户限定标准V5；连接前筛除学生/演示会话，不将标题当作许可授权证明。"""
+    try:
+        caption = str(app.Caption).strip()
+    except Exception as error:
+        raise ValueError("Cannot verify standard CATIA V5 session identity") from error
+    if caption != "CATIA V5":
+        raise ValueError("Expected standard CATIA V5 session; actual caption: " + caption)
+    return app
+
+
 def connect():
     """服务设置绑定连接器；旧CLI临时保留原连接方式，直到迁移完毕。"""
     connector = _connector.get()
     if connector is not None:
-        return connector()
+        return _require_standard_v5(connector())
     import win32com.client
-    return win32com.client.GetActiveObject("CATIA.Application")
+    return _require_standard_v5(win32com.client.GetActiveObject("CATIA.Application"))
 
 
 def bound_connector(binding):
@@ -24,7 +35,7 @@ def bound_connector(binding):
     document = str(Path(binding["document"]).resolve())
     def acquire():
         import win32com.client
-        app = win32com.client.GetActiveObject("CATIA.Application")
+        app = _require_standard_v5(win32com.client.GetActiveObject("CATIA.Application"))
         candidates = application_processes(app.FullName)
         if candidates != [binding["pid"]]:
             raise ValueError("CATIA process does not match client binding")

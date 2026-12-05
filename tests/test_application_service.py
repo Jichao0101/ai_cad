@@ -1,5 +1,6 @@
 import copy
 import json
+from types import SimpleNamespace
 import tempfile
 import threading
 import time
@@ -113,13 +114,12 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(json.loads((directory / "receipt.json").read_text())["phase"], "interrupted_unknown")
 
     def test_real_binding_contract_rejects_wrong_or_ambiguous_host(self):
-        from types import SimpleNamespace
         class Documents:
             Count = 1
             def Item(self, index):
                 return SimpleNamespace(FullName=str(Path(self_temp) / "bound.CATPart"))
         self_temp = self.temp.name
-        app = SimpleNamespace(FullName="D:/catia/CNEXT.exe", Documents=Documents())
+        app = SimpleNamespace(Caption="CATIA V5", FullName="D:/catia/CNEXT.exe", Documents=Documents())
         binding = {"pid": 123, "document": str(Path(self.temp.name) / "bound.CATPart")}
         connector = cad_session.bound_connector(binding)
         with patch("win32com.client.GetActiveObject", return_value=app):
@@ -141,11 +141,23 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(list(Path(self.temp.name).glob("*/receipt.json")), [])
 
     def test_cad_session_context_is_released(self):
-        with cad_session.session(lambda: "bound"):
-            self.assertEqual(cad_session.connect(), "bound")
-        with patch("win32com.client.GetActiveObject", return_value="legacy") as lookup:
-            self.assertEqual(cad_session.connect(), "legacy")
+        bound = SimpleNamespace(Caption="CATIA V5")
+        legacy = SimpleNamespace(Caption="CATIA V5")
+        with cad_session.session(lambda: bound):
+            self.assertIs(cad_session.connect(), bound)
+        with patch("win32com.client.GetActiveObject", return_value=legacy) as lookup:
+            self.assertIs(cad_session.connect(), legacy)
             lookup.assert_called_once()
+
+    def test_nonstandard_session_rejected_before_document_or_process_lookup(self):
+        binding = {"pid":123,"document":str(Path(self.temp.name)/"bound.CATPart")}
+        for caption in ("CATIA V5 用于学生", "CATIA V5 for Student", "CATIA V5 DEMONSTRATION", "CATIA V6", ""):
+            app = SimpleNamespace(Caption=caption)
+            with self.subTest(caption=caption), patch("win32com.client.GetActiveObject", return_value=app):
+                with self.assertRaisesRegex(ValueError, "standard CATIA V5"):
+                    cad_session.connect()
+                with self.assertRaisesRegex(ValueError, "standard CATIA V5"):
+                    cad_session.bound_connector(binding)()
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """B00外部CATPart输入核对：原件只读，运行使用独立副本。"""
 import hashlib,shutil,uuid
 from pathlib import Path
+from ai_cad import cad_session
 
 
 def resolve_object(part,path):
@@ -20,7 +21,6 @@ def resolve_object(part,path):
 
 def load(folder,manifest):
     """返回已核对的阶段资产及缺项；清单未满足时不进入建模。"""
-    import win32com.client
     records={};issues=[];candidates=[]
     for logical_id,spec in manifest.items():
         try:
@@ -39,7 +39,7 @@ def load(folder,manifest):
             issues.append({'object_id':logical_id,'category':'input_manifest','message':str(error)})
     if issues:return {},issues
     if not candidates:return {},[]
-    app=win32com.client.GetActiveObject('CATIA.Application')
+    app=cad_session.connect()
     for logical_id,spec,source in candidates:
         copied=folder/('input-'+uuid.uuid4().hex+'.CATPart')
         doc=None

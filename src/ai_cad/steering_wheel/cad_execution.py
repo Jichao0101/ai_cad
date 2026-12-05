@@ -358,8 +358,11 @@ def present(path):
     doc.Activate()
     part = doc.Part
     body = part.MainBody
-    measured = doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(body))
-    result = {"file": str(path), "volume_mm3": measured.Volume * 1e9,
-              "area_mm2": measured.Area * 1e6, "up_to_date": bool(part.IsUpToDate(body))}
+    result = {"file": str(path), "up_to_date": bool(part.IsUpToDate(body))}
+    # 基准/引导阶段的PartBody为空，体积不适用；工序几何仍由各自检查核验。
+    # 有实体特征时保留原测量及异常，不把测量失败伪装成零体积或通过。
+    if body.Shapes.Count:
+        measured = doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(body))
+        result.update(volume_mm3=measured.Volume * 1e9, area_mm2=measured.Area * 1e6)
     app.ActiveWindow.ActiveViewer.Reframe()
     return result

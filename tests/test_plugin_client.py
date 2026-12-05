@@ -49,5 +49,29 @@ class PluginClientTests(unittest.TestCase):
         self.assertIn('Unrelated=original',value)
         self.assertIn('CATDLLPath=D:/plugin/bin',value)
 
+    def test_isolated_settings_keep_normal_profile_without_overwriting(self):
+        from clients.caa.configure import seed_settings
+        import hashlib
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'normal'; source.mkdir()
+            (source / 'Licensing.CATSettings').write_bytes(b'original-selection')
+            (source / 'FrameGeneral.CATSettings').write_bytes(b'original-window-preferences')
+            (source / 'session.log').write_text('not settings')
+            target = root / 'isolated'
+            receipt = seed_settings(source, target)
+            self.assertEqual(len(receipt['files']), 2)
+            for item in receipt['files']:
+                self.assertEqual((target/item['name']).read_bytes(), (source/item['name']).read_bytes())
+                self.assertEqual(hashlib.sha256((target/item['name']).read_bytes()).hexdigest(), item['sha256'])
+            self.assertFalse((target/'session.log').exists())
+            (target/'Licensing.CATSettings').write_bytes(b'session-owned')
+            with self.assertRaises(FileExistsError):seed_settings(source, target)
+            self.assertEqual((target/'Licensing.CATSettings').read_bytes(), b'session-owned')
+            self.assertEqual((source/'Licensing.CATSettings').read_bytes(), b'original-selection')
+            empty = root/'empty'; empty.mkdir()
+            with self.assertRaisesRegex(ValueError,'empty profile'):seed_settings(empty, root/'invalid')
+            self.assertFalse((root/'invalid').exists())
+
 
 if __name__=='__main__':unittest.main()

@@ -1,5 +1,7 @@
 """生成独立CATEnv与启动脚本；保留CATIA原有搜索路径，不写全局环境。"""
 import argparse
+import hashlib
+import json
 from pathlib import Path
 
 
@@ -18,12 +20,33 @@ def environment_text(original, additions):
     return "\n".join(result) + "\n"
 
 
+def seed_settings(source, target):
+    """从正常宿主复制启动设置；不覆盖旧会话设置，也不改写许可选择内容。"""
+    source = Path(source).resolve(strict=True)
+    target = Path(target).resolve()
+    if not source.is_dir():
+        raise ValueError("Settings source must be a directory from the working CATIA environment")
+    files = sorted(p for p in source.iterdir() if p.is_file()
+                   and p.suffix.lower() in {".catsettings", ".catpreferences"})
+    if not any(p.suffix.lower() == ".catsettings" for p in files):
+        raise ValueError("Settings source has no CATSettings; do not start with an empty profile")
+    target.mkdir()  # 已有目录可能属于活会话，必须拒绝覆盖。
+    records = []
+    for path in files:
+        data = path.read_bytes()
+        (target / path.name).write_bytes(data)
+        records.append({"name": path.name, "sha256": hashlib.sha256(data).hexdigest()})
+    return {"source": str(source), "target": str(target), "files": records}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-env", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--connection", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--settings-source", type=Path, required=True,
+                        help="Resolved CATUserSettingPath of the working CATIA V5 session; copied to a new isolated profile")
     parser.add_argument("--catia", type=Path, default=Path("D:/catia/win_b64"))
     parser.add_argument("--python", type=Path)
     parser.add_argument("--auto-confirm-technical", action="store_true")
@@ -37,7 +60,9 @@ def main():
                  "CATMsgCatalogPath": str(runtime / "resources/msgcatalog"), "CATInstallPath": str(runtime),
                  "CATGraphicPath": str(runtime / "resources/graphic")}
     body = environment_text(args.base_env.read_text(encoding="utf-8-sig"), additions)
-    # 用户设置单独存放，避免插件试验改写原CATIA工具栏配置。
+    # 独立设置必须继承正常会话配置；空目录会丢失许可选择等启动条件。
+    seed = seed_settings(args.settings_source, output / "settings")
+    (output / "settings-seed.json").write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
     overrides = {"CATUserSettingPath": str(output / "settings"),
                  "AI_CAD_PYTHON": str((args.python or repo / ".venv/Scripts/pythonw.exe").resolve(strict=True)),
                  "AI_CAD_PANEL": str(repo / "clients/plugin_panel.py"), "AI_CAD_CONNECTION": str(connection),
@@ -46,7 +71,6 @@ def main():
                  "AI_CAD_AUTO_CONFIRM": "1" if args.auto_confirm_technical else "0"}
     lines = [line for line in body.splitlines() if line.partition("=")[0] not in overrides]
     lines.extend(name + "=" + value for name, value in overrides.items())
-    (output / "settings").mkdir(exist_ok=True)
     (output / "AICAD.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     command = '@echo off\r\n"' + str(args.catia.resolve() / "code/bin/CATSTART.exe") + '" -run CNEXT -env AICAD -direnv "%~dp0" -nowindow\r\n'
     (output / "launch.cmd").write_bytes(command.encode("utf-8"))
