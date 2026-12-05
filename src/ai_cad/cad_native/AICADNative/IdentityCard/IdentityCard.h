@@ -7,3 +7,4 @@ AddPrereqComponent("SketcherInterfaces",Public);
 AddPrereqComponent("KnowledgeInterfaces",Public);
 AddPrereqComponent("ApplicationFrame",Public);
 AddPrereqComponent("DialogEngine",Public);
+AddPrereqComponent("Mathematics",Public);

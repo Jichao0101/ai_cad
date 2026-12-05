@@ -1,4 +1,4 @@
-﻿// 宿主内只读命令：借用当前文档，不创建会话、不打开/关闭/修改来源。
+// 宿主内只读命令：借用当前文档，不创建会话、不打开/关闭/修改来源。
 #include "CATStateCommand.h"
 #include "CATCreateExternalObject.h"
 #include "CATFrmEditor.h"
@@ -10,6 +10,7 @@
 #include <vector>
 #include <stdexcept>
 #include <cwchar>
+#include <iomanip>
 
 static std::wstring Env(const wchar_t *key)
 {
@@ -43,9 +44,12 @@ class AiCadReadOffsetsCommand:public CATStateCommand
   try {
    int count=Run(_document,report);
    report<<"{\"record\":\"completion\",\"complete\":true,\"offset_count\":"<<count<<"}"<<std::endl;
-  } catch(const std::exception &) {
-   // 不把含任意字符的异常文本直接拼入JSON；保留失败状态，不伪装部分成功。
-   report<<"{\"record\":\"completion\",\"complete\":false,\"error\":\"Native offset read failed\"}"<<std::endl;
+  } catch(const std::exception &error) {
+   // 转义错误字节，保留具体失败操作；不把部分执行误报为成功。
+   report<<"{\"record\":\"completion\",\"complete\":false,\"error\":\"";
+   for(const unsigned char *p=reinterpret_cast<const unsigned char *>(error.what());*p;++p)
+    report<<"\\u00"<<std::hex<<std::setw(2)<<std::setfill('0')<<unsigned(*p);
+   report<<"\"}"<<std::endl;
   }
   std::string bytes=report.str();DWORD written=0;
   WriteFile(output,bytes.data(),static_cast<DWORD>(bytes.size()),&written,NULL);
@@ -60,12 +64,12 @@ class AiCadSectionOffsetCommand:public AiCadReadOffsetsCommand
  protected:
  virtual int Run(CATDocument *document, std::ostream &report)
  {
-  std::wstring target=Env(L"AI_CAD_OFFSET_SKETCH"),source=Env(L"AI_CAD_OFFSET_SOURCE"),value=Env(L"AI_CAD_OFFSET_MM");
-  if(target.empty()||source.empty()||value.empty())throw std::runtime_error("Missing explicit offset arguments");
+  std::wstring target=Env(L"AI_CAD_OFFSET_SKETCH"),source=Env(L"AI_CAD_OFFSET_SOURCE"),value=Env(L"AI_CAD_OFFSET_MM"),axis=Env(L"AI_CAD_OFFSET_AXIS");
+  if(target.empty()||source.empty()||value.empty()||axis.empty())throw std::runtime_error("Missing explicit offset arguments");
   wchar_t *end=NULL;double offset=wcstod(value.c_str(),&end);
   if(!end||end==value.c_str()||*end)throw std::runtime_error("Invalid offset value");
-  CATUnicodeString targetName,sourceName;targetName.BuildFromWChar(target.c_str());sourceName.BuildFromWChar(source.c_str());
-  AiCadCreateSectionOffset(document,targetName,sourceName,offset);
+  CATUnicodeString targetName,sourceName,axisName;axisName.BuildFromWChar(axis.c_str());targetName.BuildFromWChar(target.c_str());sourceName.BuildFromWChar(source.c_str());
+  AiCadCreateSectionOffset(document,targetName,sourceName,axisName,offset);
   return AiCadDescribeOffsets(document,report);
  }
  public:

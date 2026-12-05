@@ -1,0 +1,48 @@
+{
+  "scope": "9 oclock associative axis YZ support: read verified; native creation pending frame mismatch",
+  "source_support_index": "migration/caa-sketch-support.json",
+  "build_passed": true,
+  "tests": "4 plugin contract tests passed",
+  "offset_created": false,
+  "attempts": [
+    "CATEnv source name decoding rejected before mutation",
+    "Unicode environment fixed; support YZ read back, frame mismatch",
+    "Update new support before axis assignment still rejected by same frame check"
+  ],
+  "next": "Keep frame guard. Investigate positioned/sliding sketch orientation contract with SDK/reference evidence before next write attempt. Do not repeat current call.",
+  "current_standard_host_pid": 24172,
+  "evidence": [
+    {
+      "path": "runs/caa-sketch-support-20261205/offsets.jsonl",
+      "sha256": "f4a5774e9789745c7d1f91bd97ebd1f0b1967b0d984765184ceb291863627acd"
+    },
+    {
+      "path": "runs/caa-section-axis-20261205/encoding-diagnosis.json",
+      "sha256": "0f1ca3a61618928b9f7a501f6a3074e133ddb328e82faa43b2f84a1ead17e199"
+    },
+    {
+      "path": "runs/caa-section-axis-20261205/creation-unicode-failed.jsonl",
+      "sha256": "904ac5107fcbd45a8cebafd08613312fd01df7435b33c1fe3db78734dc0b8f1b"
+    },
+    {
+      "path": "runs/caa-section-axis-20261205/offsets-unicode.jsonl",
+      "sha256": "48518b204b1328a327050325ca4c67930bdca614e76f8734e15697e929a7f0d6"
+    },
+    {
+      "path": "runs/caa-section-axis-update-20261205/build.log",
+      "sha256": "e43c8cf32fe99fc3693ed4adf6306a184b3fc6ca18843476d761a4ab7fbc4d99"
+    },
+    {
+      "path": "runs/caa-section-axis-update-20261205/offsets.jsonl",
+      "sha256": "8271d8d8567b41fc26023bea029caed204b3f8bd7b789443f660c2b2c9d6694e"
+    },
+    {
+      "path": "runs/caa-section-axis-update-20261205/result.json",
+      "sha256": "b02c5849bfef543c9cbf35dc1741e7bdfca15064ed89378e4b078fc97533facf"
+    },
+    {
+      "path": "runs/caa-section-axis-update-20261205/RejectedNativeFrame.CATPart",
+      "sha256": "3b62bc41c512d629da855bf3d87d536a1a643ed29ca52220d917f9ff76516112"
+    }
+  ]
+}

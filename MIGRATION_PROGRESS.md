@@ -138,3 +138,14 @@ src/ai_cad/cad_native/AICADNative与客户端框架分开，已加入现有prepa
 已在CAD原生库新增AiCadCreateSectionOffset，要求唯一来源/目标、空且未编辑草图，使用显式mm参数；CATICkeParm.Valuate(double)按SDK规定以MKS赋值并读回后求解。独立写命令AiCadSectionOffset与只读命令分开，共享绑定/报告生命周期，不保存文档，不改变只读语义。代码及命令构建均通过，索引migration/caa-section-offset-progress.json。
 
 真实已生成引导Part副本的准备被草图轴系检查拒绝：以B10辅助平面作支撑后，SetAbsoluteAxisData返回的方向与原9点不一致。未调用原生偏置创建，未将编译当作几何通过。诊断另存RejectedFrame.CATPart并关闭，当前标准V5仍为668，6mm引导模型已恢复显示。下一步由CATISketch.GetPlanarSupport读取原9点真正支撑，正确重建关联草图再调用；禁止直接去掉轴系检查或改用固定坐标无关联轮廓。未提升能力目录状态，未重复原生读取或打包。
+
+
+## 轴系支撑与标准窗口恢复（2026-12-05，当前恢复点）
+
+本节承接“9点求交偏置实现与支撑缺口”：原件只读确认9点为轴系YZ面、12/6点为ZX面，原件与副本哈希不变，证据migration/caa-sketch-support.json。因此先前“真正支撑待读取”已解决；先前失败试验及未完成创建的事实保留。创建接口增加明确的本运行轴系名，通过GetPlaneBRepAccess/FeaturizeF取得关联支撑，没有导入原截面成品。
+
+限定恢复中先发现CATEnv中文源名乱码，Unicode进程环境传参后读回正确。原生只读确认新草图支撑为YZ面，但GetAxisData仍与期望方向不符；补做支撑Update后仍返回Native axis plane sketch frame mismatch。三次调用分别止于名称校验、方向校验、方向校验，均未调用OffsetGeometry创建偏置。没有删除方向门槛、改业务参数或重复未知结果的写入。相关文件、日志及诊断Part哈希见migration/caa-section-axis-progress.json；此项保持待完成，不提升能力目录证据等级。
+
+下一次处理此项须先查明滑动/定位草图的方向契约，再据明确依据修改；不得原样重复当前失败调用。本轮两次构建通过，最后构建包含具体错误JSON转义，4项插件契约测试通过。Diff审计限于CAD原子支撑、只读元数据及命令诊断，没有增加流程状态所有者或改变客户端服务协议；保存仍由执行端完成，CAA原子不保存或关闭宿主文档。
+
+失败诊断已另存，五份原已保存文档已在标准CATIA V5 PID24172重开，当前显示成功的6mm轮圈引导模型。新窗口恢复必须重新核对活PID，不能直接复用本节数字。已验证HTTP五步流程及5→6mm局部重跑证据仍以migration/standard-rim-guides-acceptance.json为准；本次不重复这些通过项目，不将重新打开文件称为重新构建全流程。插件实际点击、复杂截面、完整轮圈及DS检查仍未完成。

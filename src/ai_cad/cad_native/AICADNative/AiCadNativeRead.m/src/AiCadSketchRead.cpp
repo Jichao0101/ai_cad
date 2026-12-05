@@ -56,7 +56,14 @@ int AiCadDescribeOffsets(CATDocument *document, std::ostream &out)
  for(int i=1;i<=sketches.Size();++i) {
   CATISketch_var sketch(sketches[i]);CATListValCATI2DWFGeometry_var geometries;
   Check(sketch->GetComponents("CATI2DWFGeometry",geometries),"GetComponents");
-  out<<"{\"record\":\"sketch\",\"sketch\":"<<Identity(sketches[i])<<",\"geometry_count\":"<<geometries.Size()<<"}"<<std::endl;
+  CATISpecObject_var support=NULL_var;
+  HRESULT supportStatus=sketch->GetPlanarSupport(support);
+  double origin[3],horizontal[3],vertical[3];
+  Check(sketch->GetAxisData(origin,horizontal,vertical),"GetAxisData");
+  out<<"{\"record\":\"sketch\",\"sketch\":"<<Identity(sketches[i])<<",\"geometry_count\":"<<geometries.Size()
+     <<",\"support_status\":"<<static_cast<long>(supportStatus)<<",\"support\":"<<Identity(support)<<",\"axis_data\":[";
+  for(int k=0;k<9;++k) {if(k)out<<',';out<<std::setprecision(17)<<(k<3?origin[k]:(k<6?horizontal[k-3]:vertical[k-6]));}
+  out<<"]}"<<std::endl;
   for(int j=1;j<=geometries.Size();++j) {
    CATI2DOffset_var offset(geometries[j]);
    if(offset==NULL_var)continue;

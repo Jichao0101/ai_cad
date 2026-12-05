@@ -1,0 +1,103 @@
+{
+  "scope": "Source sketch planar support and frame readback; no construction acceptance",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "source_unchanged": true,
+  "sketches": [
+    {
+      "record": "sketch",
+      "sketch": {
+        "native_name": "Sketch.1",
+        "type": "PRTSketch",
+        "alias": "12点轮圈断面草图"
+      },
+      "geometry_count": 143,
+      "support_status": 0,
+      "support": {
+        "native_name": "FeatureFSUR.1",
+        "type": "FeatureFSUR",
+        "alias": "ZX 平面"
+      },
+      "axis_data": [
+        12.228700272012803,
+        0,
+        5.068704653234945,
+        -1.3827406749986784e-06,
+        -3.7979053397186814e-11,
+        -0.999999999999044,
+        0.999999999999044,
+        1.1989946009988538e-14,
+        -1.3827406749986784e-06
+      ]
+    },
+    {
+      "record": "sketch",
+      "sketch": {
+        "native_name": "Sketch.3",
+        "type": "PRTSketch",
+        "alias": "9点轮圈断面草图"
+      },
+      "geometry_count": 38,
+      "support_status": 0,
+      "support": {
+        "native_name": "FeatureFSUR.1",
+        "type": "FeatureFSUR",
+        "alias": "YZ 平面"
+      },
+      "axis_data": [
+        12.228700272012803,
+        0,
+        5.068704653234945,
+        -1.2042461250416636e-14,
+        1,
+        -3.7979053380432504e-11,
+        0.999999999999044,
+        1.1989946068498053e-14,
+        -1.3827406749986784e-06
+      ]
+    },
+    {
+      "record": "sketch",
+      "sketch": {
+        "native_name": "Sketch.2",
+        "type": "PRTSketch",
+        "alias": "6点轮圈断面草图"
+      },
+      "geometry_count": 153,
+      "support_status": 0,
+      "support": {
+        "native_name": "FeatureFSUR.1",
+        "type": "FeatureFSUR",
+        "alias": "ZX 平面"
+      },
+      "axis_data": [
+        12.228700272012803,
+        0,
+        5.068704653234945,
+        -1.3827406749986784e-06,
+        -3.7979053397186814e-11,
+        -0.999999999999044,
+        0.999999999999044,
+        1.1989946009988538e-14,
+        -1.3827406749986784e-06
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "runs/caa-sketch-support-20261205/offsets.jsonl",
+      "sha256": "f4a5774e9789745c7d1f91bd97ebd1f0b1967b0d984765184ceb291863627acd"
+    },
+    {
+      "path": "runs/caa-sketch-support-20261205/build.log",
+      "sha256": "3cd2c1b1cf793245adb9927741c501431e3ba715d4f31361081fe9e20291b1ab"
+    },
+    {
+      "path": "runs/caa-sketch-support-20261205/startup.txt",
+      "sha256": "61539a36e77828ccbdcc5844bb8f91bedebdea50443be09c030a8a8287109ad4"
+    },
+    {
+      "path": "runs/caa-sketch-support-20261205/previous-documents.json",
+      "sha256": "3c8a940881b44aa41527323a6ac7e6f79dce2afe31f6d185be54639d60ca3005"
+    }
+  ]
+}

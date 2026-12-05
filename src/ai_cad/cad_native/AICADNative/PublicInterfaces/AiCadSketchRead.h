@@ -15,4 +15,4 @@ class CATUnicodeString;
 // sourceAlias/targetAlias在该Part内必须唯一；失败后禁止盲目重放，调用者核对产物。
 AICAD_NATIVE_READ_API void AiCadCreateSectionOffset(CATDocument *document,
     const CATUnicodeString &targetAlias, const CATUnicodeString &sourceAlias,
-    double offsetMm);
+    const CATUnicodeString &axisAlias, double offsetMm);
