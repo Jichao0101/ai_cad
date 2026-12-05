@@ -1,4 +1,4 @@
-"""验证关联对称面→原点→轴系；合成坐标仅为技术夹具，不是方向盘尺寸。"""
+"""验证对称面→距离参考→关联原点/轴系；合成坐标不是方向盘尺寸。"""
 import json
 import math
 from datetime import datetime
@@ -53,7 +53,8 @@ def main():
     datum_parameters = {'symmetry_path': [{'collection': 'HybridBodies', 'name': native_symmetry.CONTAINER},
                                          {'collection': 'HybridShapes', 'name': 'SymmetryPlane'}],
         'column_path': objects['Column'],
-        'seed_path': [{'collection': 'HybridBodies', 'name': 'Inputs'}, {'collection': 'HybridShapes', 'name': 'OriginSeed'}],
+        'seed_path': [{'collection': 'HybridBodies', 'name': 'B10_ReferenceDistance'},
+                      {'collection': 'HybridShapes', 'name': 'SurfaceExtremum'}],
         'bottom_path': [{'collection': 'HybridBodies', 'name': 'Inputs'}, {'collection': 'HybridShapes', 'name': 'BottomSurface'}],
         'line_limits_mm': [-50, 50], 'allow_non_coplanar': False, 'positive_y': [0, 1, 0], 'positive_z': [0, 0, 1]}
     distance_parameters = {'plane_path': datum_parameters['symmetry_path'],
@@ -67,12 +68,12 @@ def main():
                                      'column_binding': 'Column', 'positive_normal': [0, 1, 0]},
                       'output': 'symmetry_part', 'check': {'measurement': 'up_to_date', 'minimum': 1,
                                                          'source': 'technical feature update; not DS'}},
-                      {'id': 'origin', 'operation': 'native_datum', 'inputs': {'source': 'symmetry_part'},
-                       'parameters': datum_parameters, 'output': 'datum_part',
-                       'check': {'measurement': 'up_to_date', 'minimum': 1, 'source': 'technical axis update; not DS'}},
-                      {'id': 'reference_distance', 'operation': 'native_reference_distance', 'inputs': {'source': 'datum_part'},
-                       'parameters': distance_parameters, 'output': 'basis_part',
-                       'check': {'measurement': 'up_to_date', 'minimum': 1, 'source': 'technical distance reference; not DS'}}]}
+                      {'id': 'reference_distance', 'operation': 'native_reference_distance', 'inputs': {'source': 'symmetry_part'},
+                       'parameters': distance_parameters, 'output': 'distance_part',
+                       'check': {'measurement': 'up_to_date', 'minimum': 1, 'source': 'technical distance reference; not DS'}},
+                      {'id': 'origin', 'operation': 'native_datum', 'inputs': {'source': 'distance_part'},
+                       'parameters': datum_parameters, 'output': 'basis_part',
+                       'check': {'measurement': 'up_to_date', 'minimum': 1, 'source': 'technical axis update; not DS'}}]}
     # 通过正式执行边界创建，锚文档只绑定会话，实际建模作用于运行副本。
     with cad_session.session(cad_session.bound_connector({'pid': pids[0], 'document': str(source)})):
         run, state = runtime.start(definition, {}, folder)

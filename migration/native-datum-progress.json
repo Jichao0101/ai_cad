@@ -294,6 +294,161 @@
         "save_reopen": "pending CATIA save issue",
         "ds_status": "not_evaluated"
       }
+    },
+    {
+      "path": "runs/native-symmetry-20261205-164908/seed-reference.json",
+      "sha256": "1d12622e71f495fd703612956634b371e279a29dd80d12a370471d7357ca83ae",
+      "result": {
+        "reference_display_name": "点.4",
+        "seed_mm": [
+          108.21640385765593,
+          -187.65885763533737,
+          5.0685719342600235
+        ],
+        "basis_features": [
+          {
+            "name": "左侧特征点1和右侧特征点1的连接线",
+            "type": "HybridShapeLinePtPt"
+          },
+          {
+            "name": "左侧特征点2和右侧特征点2的连接线",
+            "type": "HybridShapeLinePtPt"
+          },
+          {
+            "name": "连线中点1",
+            "type": "HybridShapePointOnCurve"
+          },
+          {
+            "name": "连线中点2",
+            "type": "HybridShapePointOnCurve"
+          },
+          {
+            "name": "连接中点1和连接中点2的连接线",
+            "type": "HybridShapeLinePtPt"
+          },
+          {
+            "name": "对称面",
+            "type": "HybridShapePlane2Lines"
+          },
+          {
+            "name": "对称面沿9点方向偏置300mm所形成的偏置面1",
+            "type": "HybridShapeOffset"
+          },
+          {
+            "name": "A面9点钟的极值点到对称面的法线（长度不定）",
+            "type": "HybridShapeLinePtDir"
+          },
+          {
+            "name": "法线与管柱轴线所形成的平面2",
+            "type": "HybridShapePlane2Lines"
+          },
+          {
+            "name": "平面2与对称面的相交线",
+            "type": "HybridShapeIntersection"
+          },
+          {
+            "name": "相交线与A面底部的交点（坐标原点）",
+            "type": "HybridShapeIntersection"
+          }
+        ],
+        "offset_mm": 300.0,
+        "offset_direction": true,
+        "minimum_distance_mm": 112.34114236983174,
+        "closest_points_mm": [
+          108.21640385765728,
+          -300.0000000051691,
+          5.068571938526631,
+          108.21640385765593,
+          -187.65885763533737,
+          5.0685719342600235
+        ],
+        "seed_to_surface_closest_mm": 0.0,
+        "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11"
+      }
+    },
+    {
+      "path": "runs/native-symmetry-20261205-164908/distance-seed-result.json",
+      "sha256": "d96bfbc7eb218b6a7d1a0c3cf81b2f9e2f6c8c308026b10d7f4d93eb3693664f",
+      "result": {
+        "scope": "synthetic in-memory downstream reference consumption only; no persisted runtime acceptance",
+        "before": {
+          "origin_mm": [
+            -4.618802153517004,
+            5.0,
+            -8.0
+          ],
+          "x": [
+            0.8660254037844388,
+            0.0,
+            -0.49999999999999994
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.49999999999999994,
+            0.0,
+            0.8660254037844388
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "seed_reference": "SurfaceExtremum",
+        "seed_before_mm": [
+          4.999999999999999,
+          -8.0,
+          8.660254037844387
+        ],
+        "seed_after_mm": [
+          4.999999999999999,
+          -7.0,
+          8.660254037844387
+        ],
+        "after": {
+          "origin_mm": [
+            -4.618802153517004,
+            5.0,
+            -8.0
+          ],
+          "x": [
+            0.8660254037844388,
+            0.0,
+            -0.49999999999999994
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.49999999999999994,
+            0.0,
+            0.8660254037844388
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "passed": true,
+        "save_reopen": "pending"
+      }
     }
   ],
   "source_interfaces": [
@@ -307,7 +462,8 @@
     "normal_direction_reference": "对称面",
     "origin_intersection_support": "A面",
     "step2_axis_system_count": 0,
-    "binding_gap": "Unique HybridBodies/HybridShapes traversal found no 点.4; real seed identity unresolved, not replaced by a coordinate."
+    "binding_gap": "Unique HybridBodies/HybridShapes traversal found no 点.4; real seed identity unresolved, not replaced by a coordinate.",
+    "seed_closest_point_check": "Subsequent read-only SPA check: line.Point equals the A-surface closest point to the original 300 mm offset plane, separation 0 mm. This identifies its geometric role, not its historical feature-generation mechanism."
   },
   "equivalence_boundary": "Extremum -> normal projection -> line is an associated equivalent distance construction, checked against SPA minimum distance. Not proof of the original measurement feature mechanism or arbitrary surface clearance.",
   "pending": [
@@ -319,5 +475,13 @@
   ],
   "save_blocker": "CATIA SaveAs E_FAIL: 您没有权限来执行此操作. Existing unsaved Part1 retained; no repeated SaveAs or ACL changes.",
   "unit_tests": "5 new native datum contract tests passed; no real CAD acceptance from mocks",
-  "ds_status": "not_evaluated"
+  "ds_status": "not_evaluated",
+  "seed_dependency_validation": {
+    "fixture_recovery": "Initial connection exposed a cycle: test sphere used the derived production axis. Restored previous seed, reassigned sphere to an independent FixtureSphereAxis, then connected SurfaceExtremum. Production features preserved.",
+    "passed": "Sphere radius 2→3 mm propagated to SeedNormal.Point via SurfaceExtremum; no coordinate point replacement.",
+    "axis_count": 2,
+    "production_axis_count": 1,
+    "scope": "in-memory only; saved runtime workflow_consumption remains pending",
+    "future_flow": "symmetry → reference_distance → origin; source surface must not depend on derived datum"
+  }
 }
