@@ -47,3 +47,12 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。AiCadSketchInspect.exe已编译；批处理Create_Session返回0x80004005，尚未读取来源Part，不登记为可用服务操作。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。
 
 后续使用正常设置副本的同一读取器尝试出现ADDDSLS连接失败提示，用户关闭提示后调用仍未返回，已终止该次独立批处理。来源文件哈希不变，未产生可验收读取结果；记录见`runs/caa-sketch-offset-seeded-20261205/invocation.json`及根目录保存诊断索引。后续优先在标准V5宿主内推进；没有新的许可或宿主集成依据，不重复启动该失败批处理。
+
+
+## 标准宿主内原生读取（2026-12-05）
+
+后续已通过标准V5内的AiCadReadOffsets命令读取完整11项偏置，证据见migration/caa-host-command-acceptance.json；替代此前“原生参数尚未读回”的当前状态，但不改变独立批处理失败事实。客户端只登记命令，具体读取由CAD层AiCadNativeCommands/AiCadNativeRead执行，不创建会话、不保存Part。启动CATEnv需显式指定AI_CAD_NATIVE_DOCUMENT为当前已保存目标的完整路径、AI_CAD_NATIVE_REPORT为不存在的报告文件；命令拒绝其他文档及覆盖报告。报告必须含匹配宿主PID和完整结束记录，并核对源文件哈希。
+
+本次用CATIA.StartCommand("AI CAD read sketch offsets")调用，未声称实际点击按钮。只读命令不作为建模流程或任意脚本接口。9点引用A面、偏置-6.2mm已读回；12/6点引用冻结样条且符号混合，仍需核对源样条构造、操作模式枚举并实现关联创建。
+
+构建必须同时检查日志及产物。曾因重复UTF-8 BOM使客户端编译失败，而RADE返回零退出码；build.cmd现检查编译/链接和make失败标记及四项DLL/EXE产物。安装前置库CATOmp重复模块诊断仍保留日志，不据此宣称完整官方工具链兼容；不得仅凭退出码宣布宿主可加载。始终使用新的隔离构建目录，增量恢复须另存失败与恢复日志，避免旧DLL冒充新产物。

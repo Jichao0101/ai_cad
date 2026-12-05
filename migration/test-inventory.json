@@ -377,6 +377,7 @@
       "category": "unit",
       "scope": "CAA失败/截断报告拒绝及单位/引用保留，不证明原生读取",
       "test_functions": [
+        "test_host_report_requires_matching_pid_and_complete_body",
         "test_truncated_failed_and_inconsistent_reports_are_rejected",
         "test_complete_report_preserves_signed_unit_text_and_reference"
       ],

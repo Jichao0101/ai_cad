@@ -1,0 +1,51 @@
+﻿// 宿主内只读命令：借用当前文档，不创建会话、不打开/关闭/修改来源。
+#include "CATStateCommand.h"
+#include "CATCreateExternalObject.h"
+#include "CATFrmEditor.h"
+#include "CATDocument.h"
+#include "AiCadSketchRead.h"
+#include <windows.h>
+#include <sstream>
+#include <string>
+#include <vector>
+
+static std::wstring Env(const wchar_t *key)
+{
+ wchar_t value[32768];DWORD n=GetEnvironmentVariableW(key,value,32768);
+ return n>0&&n<32768?std::wstring(value,n):std::wstring();
+}
+class AiCadReadOffsetsCommand:public CATStateCommand
+{
+ CATDocument *_document;
+ public:
+ AiCadReadOffsetsCommand():CATStateCommand("AiCadReadOffsetsCommand"),_document(NULL)
+ {
+  CATFrmEditor *editor=CATFrmEditor::GetCurrentEditor();
+  if(editor)_document=editor->GetDocument();
+ }
+ virtual ~AiCadReadOffsetsCommand() {}
+ virtual void BuildGraph()
+ {
+  std::wstring expected=Env(L"AI_CAD_NATIVE_DOCUMENT"),target=Env(L"AI_CAD_NATIVE_REPORT");
+  if(!_document||expected.empty()||target.empty()) {RequestDelayedDestruction();return;}
+  CATUnicodeString name=_document->StorageName();
+  std::vector<wchar_t> storage(name.GetLengthInChar()+1,0);name.ConvertToWChar(&storage[0]);
+  // 只接受启动时显式绑定的文件；独占创建输出，绝不覆盖Part或旧报告。
+  if(_wcsicmp(&storage[0],expected.c_str())!=0) {RequestDelayedDestruction();return;}
+  HANDLE output=CreateFileW(target.c_str(),GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+  if(output==INVALID_HANDLE_VALUE) {RequestDelayedDestruction();return;}
+  std::ostringstream report;
+  report<<"{\"record\":\"host\",\"pid\":"<<GetCurrentProcessId()<<"}"<<std::endl;
+  try {
+   int count=AiCadDescribeOffsets(_document,report);
+   report<<"{\"record\":\"completion\",\"complete\":true,\"offset_count\":"<<count<<"}"<<std::endl;
+  } catch(const std::exception &) {
+   // 不把含任意字符的异常文本直接拼入JSON；保留失败状态，不伪装部分成功。
+   report<<"{\"record\":\"completion\",\"complete\":false,\"error\":\"Native offset read failed\"}"<<std::endl;
+  }
+  std::string bytes=report.str();DWORD written=0;
+  WriteFile(output,bytes.data(),static_cast<DWORD>(bytes.size()),&written,NULL);
+  CloseHandle(output);RequestDelayedDestruction();
+ }
+};
+CATCreateClass(AiCadReadOffsetsCommand);

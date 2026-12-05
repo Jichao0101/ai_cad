@@ -1,0 +1,64 @@
+{
+  "scope": "Standard V5 host read-only native sketch offsets; not native creation or plugin mouse-click acceptance",
+  "host_pid": 668,
+  "host_caption": "CATIA V5",
+  "accepted": true,
+  "offset_count": 11,
+  "source_unchanged": true,
+  "copy_unchanged": true,
+  "previous_saved_documents_restored": true,
+  "nine_clock": {
+    "reference_type": "GSMBiDim",
+    "reference_alias": "A面",
+    "value_text": "-6.2mm",
+    "internal_value": -0.0062,
+    "operation_mode_raw": 1,
+    "propagation_type_raw": 0,
+    "enum_meaning": "not yet confirmed"
+  },
+  "twelve_and_six": "Offsets reference 2DFrozenSpline objects; positive and negative 6.2mm values exist. Do not collapse to one global sign.",
+  "remaining": [
+    "Bind frozen spline sources and geometry",
+    "Confirm external operator mode enum",
+    "Create associative offsets and complete constrained sections",
+    "Plugin visible button and actual click acceptance"
+  ],
+  "evidence": [
+    {
+      "path": "runs/caa-host-command-20261205/rebuild.log",
+      "sha256": "3e433089b7e78b73b390cb1db00e6950f62e46a65a89bfd8e683d9510ec5e66b"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/startup2.txt",
+      "sha256": "e75a5547ed620c09b4262184957aabc680459aeb2ea251ca9e1aa26f75d37d96"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/offsets.jsonl",
+      "sha256": "511b0947aa3ec7b6c8d045efe929b2888cac1311769987e615e473d4a9105516"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/decoded-offsets.json",
+      "sha256": "572a7e9499a310a6aa82fc6f31d73059f5699fef00beffaad61e194fa3291a2a"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/loaded-modules.json",
+      "sha256": "1cd103e34773f3dca59de20c63ad51068efc58b5bee9fc7372057d614a5e2c73"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/previous-documents.json",
+      "sha256": "a21d63393c26d903dcc82e23104fe5539f22d023b53c9327cf8b7fd86351e938"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/build/win_b64/code/bin/AiCadClient.dll",
+      "sha256": "125446de42d1fd1176aca6d69f7cb35c24ab2ad8addf04854d4f5aeb4ce08038"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/build/win_b64/code/bin/AiCadNativeCommands.dll",
+      "sha256": "58e42e83eadff32386e631071b28f56fa67e5642721851d03aabf35e32b0776b"
+    },
+    {
+      "path": "runs/caa-host-command-20261205/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "0ce1894cf9258546702dcbaeb84738c6415b9d69bc7f31370a95794e2bc20495"
+    }
+  ]
+}

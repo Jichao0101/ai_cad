@@ -5,3 +5,5 @@ AddPrereqComponent("ObjectSpecsModeler",Public);
 AddPrereqComponent("MecModInterfaces",Public);
 AddPrereqComponent("SketcherInterfaces",Public);
 AddPrereqComponent("KnowledgeInterfaces",Public);
+AddPrereqComponent("ApplicationFrame",Public);
+AddPrereqComponent("DialogEngine",Public);
