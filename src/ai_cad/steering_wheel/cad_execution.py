@@ -14,7 +14,7 @@ from . import coverage
 from . import surface_spoke
 from . import reference_baffle
 from . import reference_spoke, reference_spoke_bridges
-from . import native_symmetry, native_datum, design_inputs
+from . import native_symmetry, native_datum, design_inputs, rim_guides
 
 
 def read(path):
@@ -77,7 +77,7 @@ def execute(folder, step, parameters, inputs, path):
         finally:
             if doc is not None:doc.Close()
             original.Close()
-    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance'}:
+    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides'}:
         if app is None:app=cad_session.connect()
         source=inputs['source']
         if step['operation']=='native_symmetry':
@@ -86,6 +86,8 @@ def execute(folder, step, parameters, inputs, path):
             column=bindings[parameters['column_binding']]
         elif step['operation']=='native_datum':
             native_datum.validate(parameters)
+        elif step['operation']=='rim_guides':
+            rim_guides.validate(parameters)
         else:
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
@@ -97,6 +99,8 @@ def execute(folder, step, parameters, inputs, path):
                 measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
             elif step['operation']=='native_datum':
                 measured=native_datum.create(doc,parameters)
+            elif step['operation']=='rim_guides':
+                measured=rim_guides.create(doc,parameters)
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             doc.Save()

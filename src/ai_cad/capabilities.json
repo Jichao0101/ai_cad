@@ -414,9 +414,23 @@
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
           "symbol": "create_splines",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/test_rim_guides.py",
+          "scope": "unique bounded-edge matching, trim orientation and flow invalidation; no CAD"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides.py",
+          "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        }
+      ],
       "requirement_ids": [
         "0036",
         "0037",
@@ -581,6 +595,11 @@
           "path": "src/ai_cad/steering_wheel/native_symmetry.py",
           "symbol": "create",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -607,6 +626,14 @@
         {
           "path": "tests/cad/verify_native_basis_inputs.py",
           "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
+        },
+        {
+          "path": "tests/test_rim_guides.py",
+          "scope": "unique bounded-edge matching, trim orientation and flow invalidation; no CAD"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides.py",
+          "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
         }
       ],
       "requirement_ids": [
@@ -777,9 +804,23 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extrapolate",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/test_rim_guides.py",
+          "scope": "unique bounded-edge matching, trim orientation and flow invalidation; no CAD"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides.py",
+          "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
+        }
+      ],
       "requirement_ids": [
         "0039",
         "0040"
@@ -806,12 +847,25 @@
           "path": "src/ai_cad/steering_wheel/native_guide.py",
           "symbol": "create",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
         {
           "path": "tests/test_steering_guide_trim.py",
           "scope": "direct module contract regression; not full requirement acceptance"
+        },
+        {
+          "path": "tests/test_rim_guides.py",
+          "scope": "unique bounded-edge matching, trim orientation and flow invalidation; no CAD"
+        },
+        {
+          "path": "tests/cad/verify_rim_guides.py",
+          "scope": "real A-surface in-memory guide creation/update; bounded recovery and ratio follow-up separately recorded; no save/reopen"
         }
       ],
       "requirement_ids": [
@@ -3220,18 +3274,26 @@
       "capability": "multi_extract",
       "stage": "K20",
       "static_coverage": "待适配",
-      "gap": "本样件选面/传播和关联输入待绑定",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extract",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
           "status": "pending",
@@ -3259,18 +3321,26 @@
       "capability": "multi_extract",
       "stage": "K20",
       "static_coverage": "待适配",
-      "gap": "本样件选面/传播和关联输入待绑定",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extract",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
           "status": "pending",
@@ -3298,18 +3368,26 @@
       "capability": "multi_extract",
       "stage": "K20",
       "static_coverage": "待适配",
-      "gap": "本样件选面/传播和关联输入待绑定",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extract",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
           "status": "pending",
@@ -3337,22 +3415,33 @@
       "capability": "extrapolate",
       "stage": "K20",
       "static_coverage": "待适配",
-      "gap": "5mm是样件值；边界、方向和连续性待本样件验证",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extrapolate",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3376,22 +3465,33 @@
       "capability": "extrapolate",
       "stage": "K20",
       "static_coverage": "待适配",
-      "gap": "5mm是样件值；边界、方向和连续性待本样件验证",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_extrapolate",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3415,22 +3515,33 @@
       "capability": "point",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3454,22 +3565,33 @@
       "capability": "point",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3493,18 +3615,26 @@
       "capability": "point",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
           "status": "pending",
@@ -3532,22 +3662,33 @@
       "capability": "point",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3571,22 +3712,33 @@
       "capability": "curve_split",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3610,22 +3762,33 @@
       "capability": "curve_split",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",
@@ -3649,22 +3812,33 @@
       "capability": "curve_split",
       "stage": "K20",
       "static_coverage": "通用能力",
-      "gap": "已有点与Split组合；本树各引导身份/方向/比例绑定未闭环",
+      "gap": "真实样件A面上提取/外推/分段已内存创建；选边绑定该版本，保存重开、持久流程、完整轮圈与DS待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-guides-progress.json"
+          ],
+          "scope": "In-memory 12/6 guide extension 5→6→5 mm with dependent cuts, and 9 guide first cut ratio .2→.25→.2; other guide branches unchanged. Technical perturbations only, no business range claim."
         },
         "save_reopen": {
           "status": "pending",

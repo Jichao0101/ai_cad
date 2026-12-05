@@ -1,0 +1,77 @@
+{
+  "scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance.",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "knowledge_tree_sha256": "d7462f683b0fcb1b48f4a542845619c8a413d1b10a65fb35511da81b6d232ce2",
+  "reports": [
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/rim-guide-source.json",
+      "sha256": "a0cbf90967618694cf159debca15e355d47d829c28f1a9b7b76c111c1b83142b"
+    },
+    {
+      "path": "runs/rim-guides-20261205-182806/result.json",
+      "sha256": "530cae1d3ac8fea8d7f458a0284ca2ea3e184420b2f16189c3149d4db826ea4c"
+    },
+    {
+      "path": "runs/rim-guides-20261205-183037/result.json",
+      "sha256": "dfaaed87ee427b78ee3646777f66bc175559acaab918a7b4a13aa56642c2cb1b"
+    },
+    {
+      "path": "runs/rim-guides-20261205-183037/ratio-result.json",
+      "sha256": "eaf7d4bf83283eac883684bfd70a6495119905ca602e4cd6d61ffe1479ddbb48"
+    }
+  ],
+  "native_features": 12,
+  "source_comparison": {
+    "twelve": {
+      "point_error_mm": 0.0,
+      "length_error_mm": 0.0
+    },
+    "nine": {
+      "point_error_mm": 0.0,
+      "length_error_mm": 0.0
+    },
+    "six": {
+      "point_error_mm": 3.552713678800501e-14,
+      "length_error_mm": 1.4210854715202004e-14
+    }
+  },
+  "extension_test_mm": [
+    5,
+    6,
+    5
+  ],
+  "nine_cut_ratio_test": [
+    0.2,
+    0.25,
+    0.2
+  ],
+  "trimmed_lengths_mm": {
+    "initial": {
+      "twelve": 112.21921440401827,
+      "nine": 140.04524929260617,
+      "six": 107.99556140398418
+    },
+    "updated": {
+      "twelve": 112.8192236201327,
+      "nine": 140.04524929260617,
+      "six": 108.59556968970703
+    },
+    "restored": {
+      "twelve": 112.21921440401827,
+      "nine": 140.04524929260617,
+      "six": 107.99556140398418
+    }
+  },
+  "nine_ratio_lengths_mm": [
+    140.04524929260617,
+    128.3747144866959,
+    140.04524929260617
+  ],
+  "recovery": "Search-only edge references failed AddConstraintTolerant. Rebound actual bounded edge payloads to this-run A surface, using historical handle conversion as reference. Rebuilt only failed B30 container; B10 retained.",
+  "remaining": [
+    "Save/reopen blocked by CATIA save permission error; no new SaveAs attempt",
+    "Persisted HTTP flow not verified",
+    "New CAS edge selection needs explicit validated bindings",
+    "Complex constrained sections, complete rim and DS checks pending"
+  ]
+}

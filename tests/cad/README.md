@@ -13,3 +13,5 @@ support/steering_cli.py只供原跨进程恢复、确认和导出测试调用，
 `verify_native_symmetry.py`现包含对称面、原点/轴系和距离参考的连续夹具流程。首次输入SaveAs失败后未重跑全流程；同一未保存Part内的生产函数创建/改参证据见`migration/native-symmetry-progress.json`与`migration/native-datum-progress.json`。须先解决保存问题再执行保存重开验收；不能将单函数实测记为持久流程消费。
 
 `verify_native_basis_inputs.py --manifest <已绑定的来源清单> --in-memory`从真实样件只导入六个设计输入，再生成基准；保留工作文档、原件不保存。省略`--in-memory`才执行保存重开，目前未通过该部分。当前样件实测经历极值侧和非共面平面设置的有界恢复，原始失败与成功报告均由`migration/native-basis-inputs.json`引用；不得重写为首次全流程一次通过。
+
+`verify_rim_guides.py --document <本运行基准文档名> --reference-report <参考引导线测量报告>`只对明确指定且尚未包含B30的工作Part运行。它创建12/9/6点引导线并验证外推、比例点及裁剪的更新，恢复参数后保持文档打开；当前不执行保存重开。首次搜索引用被多重提取编辑接口拒绝，改用当前A面有界拓扑引用后通过；9点比例改参另在同一已建模型完成，避免重复创建。原报告与后续报告由`migration/rim-guides-progress.json`分别绑定，合并后的脚本未重新整套运行。

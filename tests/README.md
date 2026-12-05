@@ -4,6 +4,7 @@
 
 | 文件 | 类别 | 保护的行为与限制 |
 |---|---|---|
+| [test_rim_guides.py](test_rim_guides.py) | workflow_contract | 唯一有界边绑定、反向比例/双端分割、外推改参保留本运行基准 |
 | [test_basis_flow.py](test_basis_flow.py) | workflow_contract | 只从六个设计输入生成基准、消费上游最近点、偏置改参保留输入和对称面 |
 | [test_design_inputs.py](test_design_inputs.py) | unit | 导入前后位置/尺度变化拒绝、曲线反向和绑定契约；不替代真实复制验收 |
 | [test_application_service.py](test_application_service.py) | service_contract | 认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身 |

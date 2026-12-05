@@ -1,0 +1,583 @@
+{
+  "id": "real-design-inputs-rim-guides",
+  "max_attempts": 3,
+  "scope": "Real design inputs → native basis → extracted/extrapolated/trimmed rim guides. Complex sections and complete rim solids are not yet included.",
+  "parameters": {
+    "reference_offset_mm": {
+      "default": 300.0,
+      "unit": "mm",
+      "source": "knowledge tree 0027 and source step2 offset 300mm; technical perturbations do not define product design range",
+      "business_range_status": "not_provided"
+    },
+    "guide_extension_mm": {
+      "default": 5.0,
+      "unit": "mm",
+      "business_range_status": "not_provided",
+      "source": "knowledge tree 0039/0040 and source step2; test perturbation is not a business design range"
+    }
+  },
+  "external_objects": {
+    "design_source": {
+      "path": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step2-create Rim-R19(quankejian).CATPart",
+      "sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+      "unit": "mm",
+      "coordinate_system": "design_global",
+      "objects": {
+        "左侧特征点3": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点3"
+          }
+        ],
+        "左侧特征点2": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点2"
+          }
+        ],
+        "左侧特征点1": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点1"
+          }
+        ],
+        "左侧特征点4": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点4"
+          }
+        ],
+        "A面": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "管柱轴线": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "管柱轴线集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "design_inputs",
+      "operation": "design_inputs",
+      "inputs": {
+        "source": "design_source"
+      },
+      "output": "isolated_inputs",
+      "parameters": {
+        "bindings": {
+          "左侧特征点3": "左侧特征点3",
+          "左侧特征点2": "左侧特征点2",
+          "左侧特征点1": "左侧特征点1",
+          "左侧特征点4": "左侧特征点4",
+          "A面": "A面",
+          "管柱轴线": "管柱轴线"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical input import update only; not DS"
+      }
+    },
+    {
+      "id": "symmetry",
+      "operation": "native_symmetry",
+      "inputs": {
+        "source": "isolated_inputs"
+      },
+      "output": "symmetry_part",
+      "parameters": {
+        "object_paths": {
+          "左侧特征点3": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点3"
+            }
+          ],
+          "左侧特征点2": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点2"
+            }
+          ],
+          "左侧特征点1": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点1"
+            }
+          ],
+          "左侧特征点4": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点4"
+            }
+          ],
+          "A面": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "A面"
+            }
+          ],
+          "管柱轴线": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "管柱轴线"
+            }
+          ]
+        },
+        "point_pairs": [
+          [
+            "左侧特征点1",
+            "左侧特征点3"
+          ],
+          [
+            "左侧特征点2",
+            "左侧特征点4"
+          ]
+        ],
+        "column_binding": "管柱轴线",
+        "positive_normal": [
+          0,
+          1,
+          0
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical symmetry update only; not DS"
+      }
+    },
+    {
+      "id": "reference_distance",
+      "operation": "native_reference_distance",
+      "inputs": {
+        "source": "symmetry_part"
+      },
+      "output": "distance_part",
+      "parameters": {
+        "plane_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "offset_mm": {
+          "parameter": "reference_offset_mm"
+        },
+        "reverse_offset": true,
+        "extremum_type": 1
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical reference distance update only; not DS"
+      }
+    },
+    {
+      "id": "origin",
+      "operation": "native_datum",
+      "inputs": {
+        "source": "distance_part"
+      },
+      "output": "basis_part",
+      "parameters": {
+        "symmetry_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "column_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ],
+        "seed_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_ReferenceDistance"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "ClosestSurfacePoint"
+          }
+        ],
+        "bottom_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "line_limits_mm": [
+          -375.0,
+          100.0
+        ],
+        "allow_non_coplanar": true,
+        "positive_y": [
+          0,
+          1,
+          0
+        ],
+        "positive_z": [
+          0.9999999999990441,
+          1.198994600998854e-14,
+          -1.3827406749986782e-06
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical origin and axis update only; not DS"
+      },
+      "requires_confirmation": true
+    },
+    {
+      "id": "rim_guides",
+      "operation": "rim_guides",
+      "inputs": {
+        "source": "basis_part"
+      },
+      "output": "rim_guides_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "guides": {
+          "twelve": {
+            "edges": [
+              {
+                "length_mm": 49.94913247145249,
+                "samples_mm": [
+                  108.21901269999998,
+                  1.0459798444853083e-06,
+                  185.93476059999995,
+                  108.21900635312494,
+                  -24.897061102000634,
+                  185.3988468249999,
+                  108.21898459999996,
+                  -49.88863901999998,
+                  183.80141229999995
+                ]
+              },
+              {
+                "length_mm": 97.81438847593827,
+                "samples_mm": [
+                  108.21898459999996,
+                  -49.88863901999998,
+                  183.80141229999995,
+                  108.21882836562499,
+                  -96.85819031125,
+                  172.05861662812495,
+                  108.21842159999996,
+                  -134.63752849999986,
+                  141.17470929999988
+                ]
+              },
+              {
+                "length_mm": 34.26842423120909,
+                "samples_mm": [
+                  108.21842159999996,
+                  -134.63752849999986,
+                  141.17470929999988,
+                  108.21823033107796,
+                  -145.57972513779913,
+                  128.03594215541574,
+                  108.21802420000002,
+                  -155.37287790000005,
+                  113.94591310000006
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": {
+              "boundary_end": 0,
+              "length_mm": {
+                "parameter": "guide_extension_mm"
+              },
+              "continuity": 1,
+              "assemble": true
+            },
+            "cuts": [
+              {
+                "ratio": 0.6,
+                "reverse": false,
+                "orientation": 1
+              }
+            ]
+          },
+          "nine": {
+            "edges": [
+              {
+                "length_mm": 51.4816504732536,
+                "samples_mm": [
+                  108.21795777053237,
+                  -156.92063942976858,
+                  112.7947403402041,
+                  108.21762663184396,
+                  -169.1604521248659,
+                  89.9357866435093,
+                  108.21728719999997,
+                  -178.28440869999991,
+                  66.10482416999996
+                ]
+              },
+              {
+                "length_mm": 62.28094218912075,
+                "samples_mm": [
+                  108.21728719999997,
+                  -178.28440869999991,
+                  66.10482416999996,
+                  108.21683664999996,
+                  -185.42083735624993,
+                  34.95856195609374,
+                  108.21639959999995,
+                  -187.65863619999996,
+                  4.773871225000014
+                ]
+              },
+              {
+                "length_mm": 119.6459784310878,
+                "samples_mm": [
+                  108.21639959999995,
+                  -187.65863619999996,
+                  4.773871225000014,
+                  108.21556911383247,
+                  -179.52662913453187,
+                  -52.450610281553026,
+                  108.21476637628497,
+                  -154.02918981895226,
+                  -108.33789787131911
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": null,
+            "cuts": [
+              {
+                "ratio": 0.2,
+                "reverse": false,
+                "orientation": -1
+              },
+              {
+                "ratio": 0.8,
+                "reverse": false,
+                "orientation": 1
+              }
+            ]
+          },
+          "six": {
+            "edges": [
+              {
+                "length_mm": 28.971996032529518,
+                "samples_mm": [
+                  108.21497020000004,
+                  -152.55748760000006,
+                  -109.29493720000002,
+                  108.21453890210556,
+                  -144.06605212239762,
+                  -121.04773067206625,
+                  108.21436890000004,
+                  -134.7306777000001,
+                  -132.0979026
+                ]
+              },
+              {
+                "length_mm": 96.1040217472337,
+                "samples_mm": [
+                  108.21436890000004,
+                  -134.7306777000001,
+                  -132.0979026,
+                  108.21400910703126,
+                  -98.22804207804685,
+                  -160.18752535390624,
+                  108.2138539,
+                  -49.856557049999964,
+                  -170.50407719999995
+                ]
+              },
+              {
+                "length_mm": 49.91650298906684,
+                "samples_mm": [
+                  108.2138539,
+                  -49.856557049999964,
+                  -170.50407719999995,
+                  108.21382850625001,
+                  -24.877361454844134,
+                  -172.093797146875,
+                  108.21382050000003,
+                  -1.2277730321468798e-11,
+                  -172.6230638
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": {
+              "boundary_end": 1,
+              "length_mm": {
+                "parameter": "guide_extension_mm"
+              },
+              "continuity": 1,
+              "assemble": true
+            },
+            "cuts": [
+              {
+                "ratio": 0.6,
+                "reverse": true,
+                "orientation": -1
+              }
+            ]
+          }
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical native guide update; not DS"
+      }
+    }
+  ]
+}

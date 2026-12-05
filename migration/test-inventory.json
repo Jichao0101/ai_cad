@@ -354,6 +354,20 @@
         "test_offset_change_retains_import_and_symmetry"
       ],
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_rim_guides.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "真实轮圈引导绑定、分段方向和改参依赖；不替代CAD验收",
+      "test_functions": [
+        "test_intervals_preserve_middle_and_reverse_end",
+        "test_edge_match_rejects_ambiguity_and_untrimmed_extension",
+        "test_undeclared_or_invalid_geometry_policy_rejected",
+        "test_extension_rebuild_keeps_this_run_basis",
+        "test_editable_reference_keeps_limits_and_excludes_search_suffix"
+      ],
+      "real_cad_acceptance": false
     }
   ],
   "pending": [
