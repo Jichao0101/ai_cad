@@ -9,7 +9,7 @@ class RimGuideTests(unittest.TestCase):
     def setUp(self):
         root=Path(__file__).resolve().parents[1]
         self.definition=json.loads((root/'src/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json').read_text(encoding='utf-8'))
-        self.parameters=flow.resolve(self.definition['steps'][-1]['parameters'],{'guide_extension_mm':5})
+        self.parameters=flow.resolve(next(s for s in self.definition['steps'] if s['id']=='rim_guides')['parameters'],{'guide_extension_mm':5})
 
     def test_intervals_preserve_middle_and_reverse_end(self):
         rim_guides.validate(self.parameters)
@@ -39,7 +39,7 @@ class RimGuideTests(unittest.TestCase):
         steps=flow.ordered_steps(self.definition)
         self.assertEqual(steps[-1]['inputs']['source'],steps[-2]['output'])
         plan=flow.rebuild_plan(self.definition,{'guide_extension_mm'},[s['id'] for s in steps])
-        self.assertEqual(plan['execute'],['rim_guides'])
+        self.assertEqual(plan['execute'],['rim_guides','section9_offset'])
         self.assertIn('origin',plan['retained'])
 
     def test_editable_reference_keeps_limits_and_excludes_search_suffix(self):

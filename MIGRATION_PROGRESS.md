@@ -179,3 +179,12 @@ src/ai_cad/cad_native/AICADNative与客户端框架分开，已加入现有prepa
 随后的参数核对发现SystemService.Environ读出启动时旧路径，而WScript PROCESS环境已写入新路径；改为固定脚本返回同一Windows进程环境的六项实际值，不取消核对、不拼接用户脚本。一次参数校验失败发生于命令前，后续使用新请求目录继续。9项契约测试通过。
 
 Python→CAA创建偏置→保存关闭重开→Python→CAA只读已在同一PID39344通过，两次原生记录完全一致，SPA曲线长度543.1387610045542mm。当前保留runs/native-bridge-20261205/Section9.CATPart打开供查看；原六份文件仍保存在原路径，恢复清单在该运行目录，避免同时重开同源标识冲突文件。证据索引migration/native-bridge-acceptance.json。本节替代上节调用待返回状态；完整约束截面、HTTP工作流接入及按钮点击仍未完成。
+
+
+## 9点偏置接入CAD工序（当前恢复点）
+
+section_offset基础步骤已纳入cad_execution及运行时操作白名单。只消费本运行A面和轴系路径，建立空草图后由原生定位/求交命令构造；返回实际参数、曲线长度和方向，保存关闭仍归执行端。当前生成曲线名“标记.1”按本机中文版实测绑定，其他语言环境尚未验证。未生成完整约束截面或引入默认业务范围。
+
+真实执行端以此前已生成的5mm轮圈引导资产起跑，输出section9-output.CATPart，偏置-6.2mm、曲线长度543.1387610045542mm；保存关闭重开后全部读回一致，上游输入哈希不变。索引migration/section-step-acceptance.json。标准V5 PID39344当前打开绑定SeededProfile及该成功产物，不重开之前同名冲突副本。
+
+reference_rim_guides登记定义追加第六步section9_offset，新参数section9_offset_mm默认值来自原件原生读回，业务范围未提供。单参改偏置仅失效第六步；改引导外推会连带失效截面。17项受影响测试通过。该六步定义的HTTP整链及局部改参尚未实测，旧五步已验收运行只读保留，不能把旧验收推广为新定义通过。下一步重启服务加载本次代码，以新任务完成六步贯通，不隐式续跑旧任务。

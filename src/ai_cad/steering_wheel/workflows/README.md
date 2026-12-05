@@ -13,3 +13,10 @@
 这些JSON包含当前本机输入清单及哈希，业务Part不随源码/开发包分发。新环境须准备相同输入或经审核登记新输入版本，不能简单忽略哈希。改变流程或代码后旧运行只读保留。
 
 旧直接CLI请求、独立源对象定义、早期实施记录及局部操作说明已移入archive/legacy-steering-project，保留原字节用于追溯；不能将其历史状态当当前事实。
+
+
+### 轮圈引导流程扩展：9点关联求交偏置
+
+`reference_rim_guides`当前定义在引导输出之后增加`section9_offset`，使用本运行A面和轴系。`section9_offset_mm`默认-6.2mm来自原件原生参数，允许范围尚未提供；技术扰动不能解释为业务批准。该工序要求标准V5加载包含定位草图命令的AiCadNativeCommands/AiCadNativeRead DLL，中文生成曲线名按当前实测绑定。
+
+CAD执行端单步创建和保存重开已通过，证据`migration/section-step-acceptance.json`；当前六步HTTP链与局部重跑待验证。原五步HTTP证据保持原范围。更新后必须重启服务、新建任务，不能续跑旧代码签名任务。完整约束截面及完整轮圈仍未生成。
