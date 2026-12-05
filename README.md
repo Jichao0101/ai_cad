@@ -36,10 +36,10 @@ ai_cad/
 │  ├─ capability_catalog.py  已落地：能力目录校验与统计
 │  ├─ capabilities.json  已落地：知识树要求、实现关联、验收证据及缺口
 │  └─ steering_wheel/    已迁入：方向盘执行器、CAD工序、基础步骤及检查
-│                        后续按实际职责整理执行器与基础步骤
+│     └─ workflows/      已迁入：三个登记流程；仍为局部样件范围
 ├─ skills/               已迁入方向盘Skill：需求解释、参数决策、检查判读和恢复指导
 ├─ tests/                已保留：单元、服务契约、真实CAD集成和端到端验收
-│                        现有测试已逐项保留分类，见tests/README；真实CAD脚本迁移仍待收口
+│  └─ cad/              已迁入40个显式CAD验证脚本；support仅供历史跨进程测试
 ├─ examples/
 │  └─ glovebox/          已迁入：历史handle_base、离线校验和独立pipeline案例
 │                        生产代码不得反向依赖此目录；复用操作先抽入src/ai_cad
@@ -51,8 +51,7 @@ ai_cad/
 迁移期间另保留以下目录，按文件用途处置后再移除旧入口；不因文件名或创建日期直接删除：
 
 ```text
-projects/steering_wheel/ 仍有流程配置及操作说明；Python源码已迁入src/ai_cad/
-dev/、tools/            当前开发调用方和脚本 → 按职责迁入clients、tests或archive
+tools/                  保留快照白名单构建、只读安装诊断和参考件清单工具
 migration/              临时基线、路径处置清单及证据索引；收口时归档必要证据
 ```
 
@@ -60,8 +59,8 @@ migration/              临时基线、路径处置清单及证据索引；收�
 
 ## 当前可用入口
 
-- [真实辐板操作](projects/steering_wheel/REFERENCE_BAFFLE_USAGE.md)与[真实辐条操作](projects/steering_wheel/REFERENCE_SPOKE_USAGE.md)：局部样件流程，不是完整SOR验收。
-- `clients/cli.py`：新HTTP客户端；`tools/steering_cli.py`暂为历史直接调用入口，待真实服务贯通后归档。
+- [登记流程说明](src/ai_cad/steering_wheel/workflows/README.md)：辐板、辐条和连续链的输入与范围；运行方式见下文本地服务操作。
+- `clients/cli.py`：统一HTTP客户端；旧直接CLI仅存tests/cad/support，供历史机制回归，不是产品入口。
 - `python -X utf8 -m unittest discover -s tests -v`：现有单元与契约测试，不代替CATIA集成测试。
 - [手套箱历史案例](examples/glovebox/README.md)：仅供历史复用和迁移，不能作为方向盘验收入口。
 

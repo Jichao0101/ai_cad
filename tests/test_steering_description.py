@@ -1,5 +1,7 @@
 """模型与独立宿主读取相同参数影响关系，描述操作不访问CAD或外部资产。"""
-import copy,json,subprocess,sys,tempfile,unittest
+import copy,json,subprocess,sys,tempfile,threading,unittest
+from ai_cad.application import Application
+from ai_cad.server import create_server
 from pathlib import Path
 from ai_cad.steering_wheel import flow,runtime
 
@@ -32,17 +34,28 @@ class DescriptionTests(unittest.TestCase):
         self.assertNotIn('private_input_hash',json.dumps(result))
         self.assertNotIn('outline',result['steps'][1])
 
-    def test_describe_cli_needs_no_run_or_existing_external_asset(self):
+    def test_service_cli_describes_without_cad_run_or_external_asset(self):
         with tempfile.TemporaryDirectory() as name:
             root=Path(name)
             definition=copy.deepcopy(self.definition)
             definition['external_objects']={'cas':{'path':'missing.CATPart'}}
-            (root/'flow.json').write_text(json.dumps(definition),encoding='utf-8')
-            (root/'request.json').write_text(json.dumps({'flow':str(root/'flow.json')}),encoding='utf-8')
-            result=subprocess.run([sys.executable,'-X','utf8',str(self.root/'tools/steering_cli.py'),'describe',str(root/'request.json')],capture_output=True,text=True,encoding='utf-8',timeout=10)
-            self.assertEqual(result.returncode,0,result.stderr)
-            self.assertEqual(json.loads(result.stdout),flow.describe(definition))
-            self.assertEqual({p.name for p in root.iterdir()},{'request.json','flow.json'})
+            def forbidden_connection(binding):
+                self.fail('Description must not acquire CAD')
+            app=Application(root/'service',{'fixture':definition},connector_factory=forbidden_connection)
+            server=create_server(app,'x'*32)
+            thread=threading.Thread(target=server.serve_forever,daemon=True)
+            thread.start()
+            try:
+                connection=root/'connection.json'
+                connection.write_text(json.dumps({'url':'http://127.0.0.1:'+str(server.server_port),'token':'x'*32}),encoding='utf-8')
+                result=subprocess.run([sys.executable,'-X','utf8',str(self.root/'clients/cli.py'),
+                    '--connection',str(connection),'capabilities'],capture_output=True,text=True,encoding='utf-8',timeout=10)
+                self.assertEqual(result.returncode,0,result.stderr)
+                self.assertEqual(json.loads(result.stdout),{'fixture':flow.describe(definition)})
+                self.assertEqual(list((root/'service').iterdir()),[])
+                self.assertNotIn('missing.CATPart',result.stdout)
+            finally:
+                server.shutdown();thread.join(timeout=5);server.server_close();app.close()
 
 
 if __name__=='__main__':unittest.main()

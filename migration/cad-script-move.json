@@ -1,0 +1,435 @@
+{
+  "files": [
+    {
+      "source": "tools/verify_automatic_cli.py",
+      "current": "tests/cad/verify_automatic_cli.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "13c320060452cc4db216d4685b141dd041f2875d5f4a3d783b88e8b540439bce",
+      "purpose": "Real CATIA automatic recovery and portable package acceptance.",
+      "assertions": 14,
+      "current_sha256": "ae6174ba59f881f2327b76e255c3141a718360ba815fd69ab6ac6cdd550d910d"
+    },
+    {
+      "source": "tools/verify_steering_baffle.py",
+      "current": "tests/cad/verify_steering_baffle.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "8fb1641591090c0f48f2ba6d89ba7ac38c91ba5d462bbbd492116a948758043e",
+      "purpose": "使用明确标注的测试轮廓验证B20操作，不作为真实骨架工程验收。",
+      "assertions": 3,
+      "current_sha256": "e0e3899c9b45587b598f65b8cc789423595974f8aa7a2d3228469eaac6033e45"
+    },
+    {
+      "source": "tools/verify_steering_branches.py",
+      "current": "tests/cad/verify_steering_branches.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "af83a2cefaa8a8c5217a11d9a6781a45c7e7036b4527a0b1b215fb91b4be4aa5",
+      "purpose": "实际CAD分支恢复测试：改变轮圈截面，基准与辐板资产保留。",
+      "assertions": 9,
+      "current_sha256": "cec498909919843bc187dc7352dfcff7e9150aee8957b1accab8df5b64bd9032"
+    },
+    {
+      "source": "tools/verify_steering_bridge.py",
+      "current": "tests/cad/verify_steering_bridge.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "4590f3499326d3253ff276da41c780ca34c7d64558a08eb54ec416ec5c590c09",
+      "purpose": "B45显式端部桥接的检查失败、局部恢复及原生保存重开验证。",
+      "assertions": 12,
+      "current_sha256": "8d5120dfaed4b6fdf199f57088c17497cb0b089434013fc8564697b013cdba1c"
+    },
+    {
+      "source": "tools/verify_steering_checks.py",
+      "current": "tests/cad/verify_steering_checks.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "d83c229121c853823b0c30c6dbef5032c6fd5ed243e5fcd66cfed85e0097296d",
+      "purpose": "实际CAD多项检查失败、同参候选恢复及历史报告留存。",
+      "assertions": 8,
+      "current_sha256": "b7811fcab1c10e9db521f639379ab7e37275da67683a4532d0a387412d80f0f1"
+    },
+    {
+      "source": "tools/verify_steering_circular_profile.py",
+      "current": "tests/cad/verify_steering_circular_profile.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "5874a10415b68d7f989f26f770f3d767a6aab22ded34c215c9306c01ce1a3dff",
+      "purpose": "底罩求交圆→径向内缩→原生辐板，含半圆与过量内缩拒绝。",
+      "assertions": 9,
+      "current_sha256": "a0e58cc0638a279b71809a37f7da9ee4d6b12483f6a6db6c152b8fd46f704c8a"
+    },
+    {
+      "source": "tools/verify_steering_clearance.py",
+      "current": "tests/cad/verify_steering_clearance.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "e97b596704276c48a3c62bbfa8aebeed1fe0e0e6d53551bc138d36882571b2f3",
+      "purpose": "真实几何间隙失败→改参恢复，并保存最近点与输入身份。",
+      "assertions": 12,
+      "current_sha256": "82c53f439988fa4c07eb67b0ad226c79f9ebe9509c9a4f8d7d97b6f4902b84d6"
+    },
+    {
+      "source": "tools/verify_steering_clocking.py",
+      "current": "tests/cad/verify_steering_clocking.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "4286a1c19f03a81c59ee0df1042295829463aab682f25a335f7cb0077fe39298",
+      "purpose": "单参数平台对时：以真实间隙检查驱动0→90度恢复，保留原生定位。",
+      "assertions": 19,
+      "current_sha256": "24450e1c13042f42a3be8296484b1d68d114733108bfc2fe05ba3c816f7455b4"
+    },
+    {
+      "source": "tools/verify_steering_column_axis.py",
+      "current": "tests/cad/verify_steering_column_axis.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "3dcb2d7ee40088a13db8b7c316510fa4792a585c769e3bbb3a0aaf1cd063fd9d",
+      "purpose": "从圆柱侧面提取轴线并驱动B10/B20，拒绝错误或多义管柱范围。",
+      "assertions": 8,
+      "current_sha256": "4aed5d3fae5ec3cedb16990670c8dddf14f7e02982ea3d850df493fdddaecb5a"
+    },
+    {
+      "source": "tools/verify_steering_combine.py",
+      "current": "tests/cad/verify_steering_combine.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "be0115606bfd1da20ffb3890b9ab8f351336ede3a78fc877f17daa1191cd4100",
+      "purpose": "验证组合阶段的分支恢复、体积与重开后原生参数编辑。",
+      "assertions": 8,
+      "current_sha256": "1c8a13a64ff0e502f3e66582b00aef7051d635a0dfca1c72cea9991bf6d8c575"
+    },
+    {
+      "source": "tools/verify_steering_confirmation.py",
+      "current": "tests/cad/verify_steering_confirmation.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "f7422536c239fb8985a90f9fcfc1cf9d581deba4f12966f80d308bd07f91d410",
+      "purpose": "跨CLI进程验证检查失败、改参及确认状态；确认人仅为测试夹具。",
+      "assertions": 11,
+      "current_sha256": "e7559c81a15f75f3ee595feabfab84f474983949dbe28e6993b84282caf62dc6"
+    },
+    {
+      "source": "tools/verify_steering_curved_spoke.py",
+      "current": "tests/cad/verify_steering_curved_spoke.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "298ea5e2bee9ef75f817a729737bbbbb3317f72f9286bd2db6232a737c50fd10",
+      "purpose": "样条辐条边界改参、镜像/组合、未变轮圈保留及干净构建对照。",
+      "assertions": 11,
+      "current_sha256": "075df1548b086d033f0102a8c53cf9b0559146fc281db9f323d5c9940876ec44"
+    },
+    {
+      "source": "tools/verify_steering_endpoint_bridge.py",
+      "current": "tests/cad/verify_steering_endpoint_bridge.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "8aedf8522dd92021cf65e3c4680e219a0158562477b3471c949c671a7f6553c2",
+      "purpose": "上游原生圆截面扫掠端部读回、绑定桥接及分支改参恢复。",
+      "assertions": 17,
+      "current_sha256": "b99cae3570c5a985fee392e01e63ed7afd1de727d267311ce48ab97bd28ac0d3"
+    },
+    {
+      "source": "tools/verify_steering_fillet.py",
+      "current": "tests/cad/verify_steering_fillet.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "e0ff1a010244e756e72dfa8b3fc903b53b2bba55e098973ec1ad0ad623e50556",
+      "purpose": "原生圆角的显式边选择、固定检查恢复、原生改参及保存重开。",
+      "assertions": 15,
+      "current_sha256": "f2409ed9da2530e800e2d67a7e05c3c20d80b30ce59345d7fa39c1b0f8c7b1a5"
+    },
+    {
+      "source": "tools/verify_steering_guide_trim.py",
+      "current": "tests/cad/verify_steering_guide_trim.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "0e986d9df2eaf62af91d672088cf14a399d5ee5ed9b4b2d7c7245f0823c22af5",
+      "purpose": "实机验证比例总以原曲线为基准，并由改参恢复重建裁剪及扫掠。",
+      "assertions": 15,
+      "current_sha256": "87c659efa99d534bd4ac4b79a2b241d9b7e5b986059efc3adcb306c3d82c9470"
+    },
+    {
+      "source": "tools/verify_steering_inputs.py",
+      "current": "tests/cad/verify_steering_inputs.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "f5ea43b49dd4057ce2cc1be6a1125162fadb953490bde59d335cda18e4dcf92b",
+      "purpose": "真实CATPart输入：缺文件等待、同运行补齐、对象校核及原件不变。",
+      "assertions": 11,
+      "current_sha256": "704dc796929903d341e1f3bf50a7fa7796bfa3f8445bada0d00465b7b4c8caed"
+    },
+    {
+      "source": "tools/verify_steering_integrated.py",
+      "current": "tests/cad/verify_steering_integrated.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "50e7af3de1b24795a16f832edde090e330ba3103d7729d64413bb51388dcb430",
+      "purpose": "统一开发验收入口：跨进程构建、检查失败恢复、复验及移交，最终模型保持打开。",
+      "assertions": 36,
+      "current_sha256": "35733c750d16fc428f989de9d22d64cef3585ab865b53edc3ff740411823d728"
+    },
+    {
+      "source": "tools/verify_steering_mirror.py",
+      "current": "tests/cad/verify_steering_mirror.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "245aeb06c79bf7346b6c24ccf681c672f7a6df70897ee73628245a80ba651ab2",
+      "purpose": "验证镜像只覆盖指定阶段，其他非对称分支保留。",
+      "assertions": 10,
+      "current_sha256": "e8052018e2e5e994490b2603a2c98afe75aa5dd48e5d3e8762a0473054880c82"
+    },
+    {
+      "source": "tools/verify_steering_native_guide.py",
+      "current": "tests/cad/verify_steering_native_guide.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "9977585eedb4beb247cd5251ca1dff15f50d9d283b8a97dd0ac2dfe18d3699d0",
+      "purpose": "验证外部原生引导线的法向截面、扫掠和参数恢复。",
+      "assertions": 13,
+      "current_sha256": "7919218d0df1bc214ca11796a79a67c6ab21083b45232a7afae998e9c6c9bd5f"
+    },
+    {
+      "source": "tools/verify_steering_placement.py",
+      "current": "tests/cad/verify_steering_placement.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "16e74960c6956d0ee8141817867628cf8d2b5dc0ce2ee513db886ecf0f3990cb",
+      "purpose": "验证原生刚体定位、保存重开及直接修改目标轴系。",
+      "assertions": 5,
+      "current_sha256": "81d4f6585648873db4e25124c6085170198dcd4b533598bb791fbef1fbf1833b"
+    },
+    {
+      "source": "tools/verify_steering_placement_flow.py",
+      "current": "tests/cad/verify_steering_placement_flow.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "c6ecf370211da9df4e443a37835d10da2119cbf9340c82166b6d9b979ee8e693",
+      "purpose": "局部坐标库件经显式定位后组合，检查失败改参并验证轴系依赖保留。",
+      "assertions": 11,
+      "current_sha256": "c540c22961e2ce34b50b8953950f98bd7f433ad62754f7744307e85ed9a12950"
+    },
+    {
+      "source": "tools/verify_steering_plane_surface.py",
+      "current": "tests/cad/verify_steering_plane_surface.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "6fa6aaf68a5b23fc602cfd7f458bc829428b645dcb912cbdf2a403308d9c34a9",
+      "purpose": "读取倾斜且有边界的底罩平面，验证投影及越界拒绝。",
+      "assertions": 7,
+      "current_sha256": "24f1676e41cd780a29e651e8fdacfac3913ca4ab0b5d74c98ed0d276f5bf72b2"
+    },
+    {
+      "source": "tools/verify_steering_publications.py",
+      "current": "tests/cad/verify_steering_publications.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "81acbc29ec3e0169ee4bb32d8571d36261d1e2f272016af9e160096fee413a3c",
+      "purpose": "验证真实Publication保存重开、改参重建和错误目标拒绝。",
+      "assertions": 14,
+      "current_sha256": "29a8b167633577104ecc5ff4ad3fe0177e958c1a3f242521b6a42aef7e0671e5"
+    },
+    {
+      "source": "tools/verify_steering_rectangle_guide.py",
+      "current": "tests/cad/verify_steering_rectangle_guide.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "4454e8110b92ecdb1ece09153bd6aa57ad489081cc3ec64b5ab3eaa6668720a0",
+      "purpose": "验证原生曲线上的矩形截面方向、派生半厚及失败后恢复。",
+      "assertions": 27,
+      "current_sha256": "75c81c469f42d6f456ad8446e90993ef21eaf4a525612a87dbae647340f82e53"
+    },
+    {
+      "source": "tools/verify_steering_retry.py",
+      "current": "tests/cad/verify_steering_retry.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "8c2e27264406913d8b66f3534306feafd1926c5dcdf09abb7137aeb1cc64a052",
+      "purpose": "注入一次技术异常后，通过独立CLI进程同参续跑真实CAD步骤。",
+      "assertions": 7,
+      "current_sha256": "230c2acba71efa546da45a92f4f02a25a5f1293e1e80ad1d5c17a02652c8ac73"
+    },
+    {
+      "source": "tools/verify_steering_round_baffle.py",
+      "current": "tests/cad/verify_steering_round_baffle.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "8ff1618418eaa68f46e0be2b1b6fbba518e6f98e3a2375b98eef205b50b2a192",
+      "purpose": "圆辐板解析体积、改半径恢复、重开后直接编辑草图半径与Pad。",
+      "assertions": 8,
+      "current_sha256": "8130e20107bc152cb37fa667451576a2528af41b622646906f2642eba854aa1c"
+    },
+    {
+      "source": "tools/verify_steering_runtime.py",
+      "current": "tests/cad/verify_steering_runtime.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "d903db1184253fe343dac9ad94b0212ad199db191aa795b920070c7074eb368d",
+      "purpose": "跨进程验证B10/B20检查失败、单参数继续及基准资产保留。",
+      "assertions": 8,
+      "current_sha256": "c90902327e281d332f1a9c9290f7d46c536bd7e8157485d9541c1918f6a1089e"
+    },
+    {
+      "source": "tools/verify_steering_sections.py",
+      "current": "tests/cad/verify_steering_sections.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "47aff6e9f12ab6692c5ca3a89a8f71ef3d1d17147676234ba0706859c384a315",
+      "purpose": "在当前CATIA验证扫掠和桥接原生操作；测试件不是方向盘成品。",
+      "assertions": 1,
+      "current_sha256": "ee07cee3eb8a15fb81851f254da9cec09ea9ce1364c9196ee86347aa204dbade"
+    },
+    {
+      "source": "tools/verify_steering_skeleton.py",
+      "current": "tests/cad/verify_steering_skeleton.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "b2d5774152c6584cbe607ed3fe1ee105c321d88cbc3fbdd00c2dd515fb88022c",
+      "purpose": "混合原生特征组合夹具；不代表实际CAS骨架验收。",
+      "assertions": 9,
+      "current_sha256": "f98eed1fffbe5117aff2a22d811a4b236c8db4536712823726d98bd40fa37cbe"
+    },
+    {
+      "source": "tools/verify_steering_skeleton_publications.py",
+      "current": "tests/cad/verify_steering_skeleton_publications.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "d69c4ce5bdcadb01112ab119f736158fdaac4d53d630658bde07b73df06d06a1",
+      "purpose": "验证组合骨架的非零基准移交、真实Publication及分支改参恢复。",
+      "assertions": 11,
+      "current_sha256": "d23550373d31ce77c2d11355c89d61c0e7270a22b7a5d2f36d3f2ace5f90f641"
+    },
+    {
+      "source": "tools/verify_steering_solid_domains.py",
+      "current": "tests/cad/verify_steering_solid_domains.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "776d0bf7b816dff5a3414042cc928743b66d842f61d22dc9552f5a0c3a9cfe33",
+      "purpose": "主Body STEP实体域检查：分离失败、改参贴面、空腔和辅助Body隔离。",
+      "assertions": 13,
+      "current_sha256": "9a259d171927db586af100a58619d9ef41c3371a1ff8c6324a57757b3fcbfa31"
+    },
+    {
+      "source": "tools/verify_steering_spline.py",
+      "current": "tests/cad/verify_steering_spline.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "f9298335072da63855119dbbc594173a300543a6979404db252f206c4cd8d78b",
+      "purpose": "显式样条段夹具的原生几何、位置及保存重开测试。",
+      "assertions": 2,
+      "current_sha256": "f013af608d72770e1fe3a460a8fe7421a677c6ff4226b7aebbfdace68f761366"
+    },
+    {
+      "source": "tools/verify_steering_spoke.py",
+      "current": "tests/cad/verify_steering_spoke.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "101c7c6a30bfd994be4412fbb70c03b6a27fd4f42e435cace18b8c4527c9270f",
+      "purpose": "三定位截面辐条：体积、对称厚度、重建及组合后参数历史验证。",
+      "assertions": 13,
+      "current_sha256": "57211b9baec668c68e05e2003f8c8305431b360c7d5bdb21b08ec6ac26d9cbde"
+    },
+    {
+      "source": "tools/verify_steering_subtract.py",
+      "current": "tests/cad/verify_steering_subtract.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "3397cab5f044a89ba55506499ecbbafa3931faffd0fca0e015bafb574645525d",
+      "purpose": "实测原生减料、实体覆盖检查及两类检查失败后的参数恢复。",
+      "assertions": 23,
+      "current_sha256": "8c5179258c4fbf11d14ac948dde5a56df309f7106864282f4f538298a4c70257"
+    },
+    {
+      "source": "tools/verify_steering_surface_guide.py",
+      "current": "tests/cad/verify_steering_surface_guide.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "4789addeaa99d5732b9f9312e91da1cd87e6a03dc6ab49db8681140487c9647c",
+      "purpose": "曲面求交→引导线扫掠→间隙检查的单参局部恢复；输入为合成曲面。",
+      "assertions": 22,
+      "current_sha256": "4c3eb3b8c9fb8e3e76f040b4b4b734bac8e86ee612db81f9e1abaf238a985367"
+    },
+    {
+      "source": "tools/verify_steering_surface_projection.py",
+      "current": "tests/cad/verify_steering_surface_projection.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "3fde0dfec443a437b040b978a08d8d5566fd1c7eb459d08aac22a76a5a48a12c",
+      "purpose": "曲面原点投影：半圆柱唯一解、整圆柱多解、区间内无解。",
+      "assertions": 5,
+      "current_sha256": "55aff0fcfae2f4c04a9354c1058f4359773627c43485fe0e0528d5ed242f827b"
+    },
+    {
+      "source": "tools/verify_steering_symmetry.py",
+      "current": "tests/cad/verify_steering_symmetry.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "8d41e551445cabd69d6b4a80cf18ab586f5f18d4f0674f4405560cc0325c6695",
+      "purpose": "实机验证四个原生点到对称面、设计轴和辐板的依赖链。",
+      "assertions": 11,
+      "current_sha256": "1e72c800ec85631676edfe9083111525618ff123cd976148b6adf0c59d1b657c"
+    },
+    {
+      "source": "tools/verify_v5_line.py",
+      "current": "tests/cad/verify_v5_line.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "acc9e56363237051dba172c8d09c86e87774888472d5f8d732c359c793a6ff85",
+      "purpose": "V5 line create/change/save/reopen visibility verification",
+      "assertions": 0,
+      "current_sha256": "7f783d2edb0652df69e62ab41b83f6cd6cc10f09237c2bc3a9324a007d5f3545"
+    },
+    {
+      "source": "tools/reset_v5_part.py",
+      "current": "tests/cad/reset_v5_part.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "23c22ab7639c99081840908e6c73d7601eca7e9a4f6e40464c44dfe296b11855",
+      "purpose": "Restore one generated, closed test Part to its original empty baseline.",
+      "assertions": 0,
+      "current_sha256": "33c846b3db278fd3028b6108caa45a6771d33c039a47e1420217841751518176"
+    },
+    {
+      "source": "tools/demo_steering_surface.py",
+      "current": "tests/cad/demo_steering_surface.py",
+      "disposition": "retained_opt_in_cad_test",
+      "source_sha256": "45f648cc8796a30820113935021c09cc326dd4da436897c3f27687e303b9ace0",
+      "purpose": "曲面辐条主演示：固定示例检查失败后改参恢复，保留成功CATIA窗口。",
+      "assertions": 12,
+      "current_sha256": "4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5"
+    },
+    {
+      "source": "tools/steering_cli.py",
+      "current": "tests/cad/support/steering_cli.py",
+      "disposition": "legacy_test_support_only",
+      "source_sha256": "dba9b26f7dd9646d74dbb0934ebb86ecca50d82acf32668605c779d6928dab1a",
+      "purpose": "方向盘阶段命令行入口，JSON输入输出，不请求模型API。",
+      "assertions": 0,
+      "current_sha256": "1f677541081ef46d524b94dbfc9b88fd04f22360ddff1d67be96fbfdc1a3c2e7"
+    },
+    {
+      "source": "dev/qwen_acceptance.py",
+      "current": "examples/glovebox/model_acceptance.py",
+      "disposition": "glovebox_development_harness",
+      "source_sha256": "9f57906cf9cf9c0bb7e6a289318a680a30bc6d34ad6c4cea7ee8e5a8a3f30579",
+      "purpose": "Development acceptance harness only. Never included in the delivery package.",
+      "assertions": 0,
+      "current_sha256": "dcb96feac90c37368fd6a48f1cf4136f32edfb6cdf63a6659a83a374a751b414"
+    },
+    {
+      "source": "dev/regression-policy.json",
+      "current": "examples/glovebox/regression-policy.json",
+      "disposition": "glovebox_test_policy",
+      "source_sha256": "95f512a8ad9207d7eab1823da9966134db8a2f295192366590dd2b461ee7445c",
+      "current_sha256": "95f512a8ad9207d7eab1823da9966134db8a2f295192366590dd2b461ee7445c"
+    },
+    {
+      "source": "tools/investigate_steering_connectivity.py",
+      "current": "archive/legacy-cad-experiments/investigate_steering_connectivity.py",
+      "disposition": "archived_original_experiment",
+      "source_sha256": "b2badfa58aac1fb10235b08690ccebc723505e8c9d04c8bd3f245c1091f00e33",
+      "purpose": "用相交、贴面和分离实体探测原生多域分解；不将未证实的接口当作连通检查。",
+      "assertions": 1,
+      "current_sha256": "b2badfa58aac1fb10235b08690ccebc723505e8c9d04c8bd3f245c1091f00e33"
+    },
+    {
+      "source": "tools/investigate_steering_volume.py",
+      "current": "archive/legacy-cad-experiments/investigate_steering_volume.py",
+      "disposition": "archived_original_experiment",
+      "source_sha256": "d69b302dccead3a9f4406cab35f96cc8348bb78284e29ce3617531163efc2195",
+      "purpose": "在唯一命名副本中比较SPA与指定密度的Inertia体积，逐阶段落盘进度。",
+      "assertions": 0,
+      "current_sha256": "d69b302dccead3a9f4406cab35f96cc8348bb78284e29ce3617531163efc2195"
+    },
+    {
+      "source": "tools/rebuild_reference_baffle.py",
+      "current": "archive/legacy-cad-experiments/rebuild_reference_baffle.py",
+      "disposition": "archived_original_experiment",
+      "source_sha256": "bc1bc61dd79f00243f10445187281efaab257e8e7f30b48664fa13f8765f4aae",
+      "purpose": "从step2工作副本复现辐板；技术失败保留现场，不标记工程通过。",
+      "assertions": 0,
+      "current_sha256": "bc1bc61dd79f00243f10445187281efaab257e8e7f30b48664fa13f8765f4aae"
+    },
+    {
+      "source": "dev/probe_loft_accuracy.py",
+      "current": "archive/legacy-cad-experiments/probe_loft_accuracy.py",
+      "disposition": "archived_original_experiment",
+      "source_sha256": "1ad9dea4b26bfbf2e047bb130d52b580a9b01d8e259cb6710c99624138cb32e3",
+      "purpose": "开发探针：比较原生Loft解析曲面识别设置，不修改工程检查限值。",
+      "assertions": 0,
+      "current_sha256": "1ad9dea4b26bfbf2e047bb130d52b580a9b01d8e259cb6710c99624138cb32e3"
+    },
+    {
+      "source": "dev/probe_steering_union.py",
+      "current": "archive/legacy-cad-experiments/probe_steering_union.py",
+      "disposition": "archived_original_experiment",
+      "source_sha256": "4a4e57585891c7daea7b738c024ac7926f6174a7c78c8f065adba88843be180e",
+      "purpose": "验证跨Part原生复制、布尔合并及重开后编辑。仅使用合成夹具。",
+      "assertions": 1,
+      "current_sha256": "4a4e57585891c7daea7b738c024ac7926f6174a7c78c8f065adba88843be180e"
+    }
+  ],
+  "validation": "static relocation only; live CAD not rerun"
+}

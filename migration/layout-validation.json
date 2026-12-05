@@ -1,0 +1,29 @@
+{
+  "scope": "CAD scripts and registered workflow directory migration",
+  "script_files_moved": 48,
+  "project_files_moved": 18,
+  "archive_original_bytes_preserved": true,
+  "checks": [
+    "relocated Python AST parses",
+    "root depth and runtime references resolve",
+    "declared file references resolve",
+    "three registered workflows initialize Application without CAD connection",
+    "package whitelist excludes tests/archive/dev/examples and includes registered flow files"
+  ],
+  "tests": {
+    "test_steering_description": 3,
+    "test_capability_catalog": 4,
+    "test_armature_chain": 2,
+    "test_reference_baffle_flow": 3
+  },
+  "result": "passed",
+  "live_cad_rerun": false,
+  "package_generated": false,
+  "remaining": [
+    "actual deployment acceptance",
+    "new model client joint real CAD acceptance",
+    "complete input/rim/check chain",
+    "old generated package archival"
+  ],
+  "caa": "deferred_by_user_no_SDK_RADE"
+}

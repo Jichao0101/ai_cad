@@ -57,4 +57,4 @@ workflow 返回流程定义；start 自动完成平面→草图→凸台→保�
 
 迁移方向盘时先从工程师操作提取可靠前置引用、可变参数和检查依据，再添加确定性 CAD 操作及 Pipeline 参数绑定。不要将本例最小体积或冻结坐标当作方向盘规范。当前配置格式只实现本例所需操作和最终检查，不是通用工程工作流平台。
 
-客户宿主将命令映射为 get_workflow、start_build、inspect_build、resume_build，加载 Skill 后调用。宿主为 start 注入固定 policy。没有模型时工程师也能用相同命令完成恢复。开发用 dev/qwen_acceptance.py 留在仓库外层，不属于本交付包；正式本地推理仍由客户宿主提供。
+客户宿主将命令映射为 get_workflow、start_build、inspect_build、resume_build，加载 Skill 后调用。宿主为 start 注入固定 policy。没有模型时工程师也能用相同命令完成恢复。开发用 examples/glovebox/model_acceptance.py 留在仓库外层，不属于本交付包；正式本地推理仍由客户宿主提供。

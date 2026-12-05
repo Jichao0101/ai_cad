@@ -7,7 +7,7 @@ from ai_cad.steering_wheel import flow
 class ArmatureChainTests(unittest.TestCase):
     def setUp(self):
         root = Path(__file__).resolve().parents[1]
-        self.definition = json.loads((root / 'projects/steering_wheel/reference_armature_flow.json').read_text(encoding='utf-8'))
+        self.definition = json.loads((root / 'src/ai_cad/steering_wheel/workflows/reference_armature_flow.json').read_text(encoding='utf-8'))
         self.steps = flow.ordered_steps(self.definition)
 
     def test_spokes_consume_this_run_baffle_with_both_confirmation_gates(self):

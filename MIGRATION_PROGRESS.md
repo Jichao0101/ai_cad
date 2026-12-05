@@ -12,7 +12,7 @@
 |---|---|---|
 | P0 | 基线哈希、路径迁移表、148步能力目录、知识库四类入口收敛 | 手套箱/历史测试逐项归属、完整源资产证据清单 |
 | P1 | 临时HTTP客户端真实辐板失败恢复及确认通过 | CAA插件编译加载暂缓，SDK具备后独立验收 |
-| P2 | src迁移、应用服务、串行COM绑定、模型HTTP边界、方向盘Skill迁移 | 新模型客户端真实CAD联调；剩余目录、部署/打包清单收口 |
+| P2 | src迁移、应用服务、串行COM绑定、模型HTTP边界、方向盘Skill迁移 | 新模型客户端真实CAD联调；旧包归档和实际部署验收收口 |
 | P3 | 同运行step2→辐板→辐条及张力局部重跑通过 | 输入/基准/真实轮圈、完整辅助面及环境消费者、工程测量等能力目录缺项 |
 | P4 | 未完成 | 完整生成/检查链与有效测试、目录迁移项关闭；正式环境和SOR范围仍保留 |
 
@@ -35,10 +35,11 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 
 1. 先核对git status和最近提交，保留用户新建的.vs/等工作区内容，不能覆盖。知识库正文和README为当前入口，历史进度不覆盖本页。
 2. 手套箱迁移已完成：examples/glovebox/handle_base保留原数据，pipeline保留原delivery独立执行器，verify.py离线验证879步通过；984个文件移动时全部哈希一致（迁后仅案例README补充目录说明）。migration/glovebox-move.json记录逐文件来源及哈希。能力目录4项引用测试通过；未执行CAD重建或打包。生产Python无案例导入，能力目录仅保留历史实现索引。
-3. tests现有文件已逐项分类保留，见tests/README.md和migration/test-inventory.json；测试名称、类别和边界可追踪。tools/dev真实CAD脚本和旧包仍需分类。旧CLI描述用例须先替代再归档tools/steering_cli.py。
-4. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
-5. 上轮HTTP服务均已停止，旧connection.json不是活服务。最后只读核验发现两个CATIA进程（31404、2740），绑定保护拒绝继续；已请用户保留一个实例。后续需重查进程，不复用PID或关闭用户窗口。目录整理不依赖此回复。
-6. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
+3. tests现有22文件/94方法分类保留；40个显式CAD脚本移入tests/cad，旧直接CLI仅供support内历史机制测试，生产入口统一clients/cli.py。修复verify_steering_retry中失效的runtime.baffle引用；描述用例改为真实HTTP客户端契约。手套箱开发驱动/策略归入examples，5个调查/早期重建脚本原样归档。证据migration/cad-script-move.json。
+4. 三个登记流程已迁入src/ai_cad/steering_wheel/workflows；clients/workflows.json、测试和包数据同步。18个旧项目文件移动前后哈希一致，历史说明/请求/独立源定义归archive/legacy-steering-project。原基线path-map无pending_classification；旧生成包归档及实际部署验收仍待收口。快照白名单仅含50个运行所需源文件，移除旧CLI/调查/测试，未实际打包。证据migration/steering-layout-move.json；12项受影响单元/服务/目录测试通过，未重跑完整94项或真实CAD。
+5. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
+6. 上轮HTTP服务均已停止，旧connection.json不是活服务。本轮只读核验仍发现两个CATIA进程（31404、40760），不满足唯一宿主前提；已请用户保留一个实例。后续需重查进程，不复用PID或关闭用户窗口。目录整理不依赖此回复。
+7. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
 
 ## 收口条件
 

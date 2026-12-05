@@ -48,8 +48,8 @@ examples/glovebox/
 从仓库根目录运行：
 
 ```powershell
-.\.venv\Scripts\python.exe tools/verify_automatic_cli.py
-.\.venv\Scripts\python.exe -X utf8 dev/qwen_acceptance.py "按Skill自动建立手套箱圆形凸台，先试半径5毫米；失败后在5至5.5毫米范围内调整半径继续，由执行器决定回退位置。" --policy dev/regression-policy.json --allow-cloud
+.\.venv\Scripts\python.exe tests/cad/verify_automatic_cli.py
+.\.venv\Scripts\python.exe -X utf8 examples/glovebox/model_acceptance.py "按Skill自动建立手套箱圆形凸台，先试半径5毫米；失败后在5至5.5毫米范围内调整半径继续，由执行器决定回退位置。" --policy examples/glovebox/regression-policy.json --allow-cloud
 ```
 
 第一条通过独立脚本执行完整验收，不需要 Agent 或 API Key；第二条让 Qwen 按 Skill 映射参数并处理检查失败；CAD 操作自动连续执行，每次工具调用均启动新的 CLI 进程。Qwen 的 Base URL、模型名和 Key 放在被 Git 忽略的 .env.local，仅开发程序读取，交付脚本不读取它。

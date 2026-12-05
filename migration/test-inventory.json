@@ -142,11 +142,11 @@
       "path": "tests/test_steering_description.py",
       "disposition": "retain",
       "category": "workflow_contract",
-      "scope": "参数影响描述及外部资产省略；另含待替代旧直接CLI用例",
+      "scope": "参数影响描述及外部资产省略；共享HTTP CLI不连接CAD或创建任务",
       "test_functions": [
         "test_transitive_branch_effects_match_executor",
         "test_nested_binding_paths_and_external_manifest_omission",
-        "test_describe_cli_needs_no_run_or_existing_external_asset"
+        "test_service_cli_describes_without_cad_run_or_external_asset"
       ],
       "real_cad_acceptance": false
     },
@@ -294,7 +294,7 @@
     }
   ],
   "pending": [
-    "test_steering_description.test_describe_cli_needs_no_run_or_existing_external_asset still protects tools/steering_cli.py; replace before archiving that entry",
-    "tools/dev live CAD scripts and old packages remain to classify"
+    "CAD scripts moved and statically checked; no new live CAD acceptance claimed",
+    "old generated packages and actual deployment acceptance remain"
   ]
 }
