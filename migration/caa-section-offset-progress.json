@@ -1,0 +1,38 @@
+{
+  "scope": "External intersection offset implementation compiled; real target preparation rejected, no construction acceptance",
+  "sdk_modes": {
+    "OffsetModeType_Intersect": 1,
+    "OffsetPropagType_None": 0,
+    "OffsetCornerType_Sharp": 1
+  },
+  "unit_contract": "CATICkeParm.Valuate(double) documented MKS, function normalizes mm/1000 before Evaluate and checks readback",
+  "build_passed": true,
+  "native_creation_invoked": false,
+  "next": "Read source sketch GetPlanarSupport and reproduce correct associative support/frame before invoking creation",
+  "evidence": [
+    {
+      "path": "runs/caa-section-offset-20261205/build.log",
+      "sha256": "519bdd7793525db7fcd811bfb39bd7e27dbdf4f89c058e318faf142a31f472d9"
+    },
+    {
+      "path": "runs/caa-section-offset-20261205/command-build.log",
+      "sha256": "7d0e9d22d837eeaea8afabce10f66b832b593be5461e42f38a69c27091d5bb4f"
+    },
+    {
+      "path": "runs/caa-section-offset-20261205/frame-rejection.json",
+      "sha256": "59054f88e51440d0adfe1060f7e1da6acce56a3e6133208115631d268151b50e"
+    },
+    {
+      "path": "runs/caa-section-offset-20261205/RejectedFrame.CATPart",
+      "sha256": "ac11f07968475174d27756e9ac9e5f5326bfae76e5b0b4e5f95ca7bf94d85bc1"
+    },
+    {
+      "path": "runs/caa-section-offset-20261205/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "0eba5f25187a20abedf00e40970cfa97a2d7cf2488602b05161e5d7d1b20972a"
+    },
+    {
+      "path": "runs/caa-section-offset-20261205/build/win_b64/code/bin/AiCadNativeCommands.dll",
+      "sha256": "490f7d3842efd14bac588bf71f063ab4267f9b0565dcb5957cc026933fd73957"
+    }
+  ]
+}

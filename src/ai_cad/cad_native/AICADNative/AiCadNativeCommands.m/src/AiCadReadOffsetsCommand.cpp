@@ -8,6 +8,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <stdexcept>
+#include <cwchar>
 
 static std::wstring Env(const wchar_t *key)
 {
@@ -17,8 +19,10 @@ static std::wstring Env(const wchar_t *key)
 class AiCadReadOffsetsCommand:public CATStateCommand
 {
  CATDocument *_document;
+ protected:
+ virtual int Run(CATDocument *document, std::ostream &report) {return AiCadDescribeOffsets(document,report);}
  public:
- AiCadReadOffsetsCommand():CATStateCommand("AiCadReadOffsetsCommand"),_document(NULL)
+ AiCadReadOffsetsCommand(const char *name="AiCadReadOffsetsCommand"):CATStateCommand(name),_document(NULL)
  {
   CATFrmEditor *editor=CATFrmEditor::GetCurrentEditor();
   if(editor)_document=editor->GetDocument();
@@ -37,7 +41,7 @@ class AiCadReadOffsetsCommand:public CATStateCommand
   std::ostringstream report;
   report<<"{\"record\":\"host\",\"pid\":"<<GetCurrentProcessId()<<"}"<<std::endl;
   try {
-   int count=AiCadDescribeOffsets(_document,report);
+   int count=Run(_document,report);
    report<<"{\"record\":\"completion\",\"complete\":true,\"offset_count\":"<<count<<"}"<<std::endl;
   } catch(const std::exception &) {
    // 不把含任意字符的异常文本直接拼入JSON；保留失败状态，不伪装部分成功。
@@ -49,3 +53,23 @@ class AiCadReadOffsetsCommand:public CATStateCommand
  }
 };
 CATCreateClass(AiCadReadOffsetsCommand);
+
+// 独立写命令，不改变既有只读命令语义；仍使用相同宿主绑定与报告生命周期。
+class AiCadSectionOffsetCommand:public AiCadReadOffsetsCommand
+{
+ protected:
+ virtual int Run(CATDocument *document, std::ostream &report)
+ {
+  std::wstring target=Env(L"AI_CAD_OFFSET_SKETCH"),source=Env(L"AI_CAD_OFFSET_SOURCE"),value=Env(L"AI_CAD_OFFSET_MM");
+  if(target.empty()||source.empty()||value.empty())throw std::runtime_error("Missing explicit offset arguments");
+  wchar_t *end=NULL;double offset=wcstod(value.c_str(),&end);
+  if(!end||end==value.c_str()||*end)throw std::runtime_error("Invalid offset value");
+  CATUnicodeString targetName,sourceName;targetName.BuildFromWChar(target.c_str());sourceName.BuildFromWChar(source.c_str());
+  AiCadCreateSectionOffset(document,targetName,sourceName,offset);
+  return AiCadDescribeOffsets(document,report);
+ }
+ public:
+ AiCadSectionOffsetCommand():AiCadReadOffsetsCommand("AiCadSectionOffsetCommand") {}
+ virtual ~AiCadSectionOffsetCommand() {}
+};
+CATCreateClass(AiCadSectionOffsetCommand);

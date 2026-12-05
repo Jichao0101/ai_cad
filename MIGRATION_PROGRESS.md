@@ -130,3 +130,11 @@ src/ai_cad/cad_native/AICADNative与客户端框架分开，已加入现有prepa
 9点Offset.1真实引用A面（GSMBiDim.1），原生值-6.2mm、内部值-0.0062；操作模式1、传播0的枚举含义尚待核对。12/6点十项偏置引用2DFrozenSpline且有正负6.2mm，不可用统一符号或原来6.199930mm测量代替。下一步核对这些冻结样条的源几何以及创建接口，再做关联更新；知识树Q05未因此自动关闭，复杂截面和工程检查未完成。
 
 首次构建客户端因重复BOM失败但RADE退出0；核对日志和缺失DLL后修复、增量编译链接通过，记录两份日志。新build.cmd增加日志及产物门槛，测试核对可区分原始编译失败与修复日志。宿主只读命令及解析器新增PID校验，3项报告测试、4项客户端测试通过。旧空宿主Quit未结束，确认无文档后仅结束该本轮进程，未丢弃未保存文档。正式宿主已恢复，未启动独立CAA许可批处理，未更新几何能力验收等级。
+
+## 9点求交偏置实现与支撑缺口
+
+本地CATSketcherUseItf/PublicInterfaces/CAT2DOffsetDefs.h已确认：原9点模式1为Intersect、传播0为None、角类型1为Sharp。原-6.2mm是外部A面与草图平面求交偏置，不是投影。CATI2DWFFactory.OffsetGeometry对应此构造；12/6点内部2D曲线偏置仍是另一种形式，不混用。
+
+已在CAD原生库新增AiCadCreateSectionOffset，要求唯一来源/目标、空且未编辑草图，使用显式mm参数；CATICkeParm.Valuate(double)按SDK规定以MKS赋值并读回后求解。独立写命令AiCadSectionOffset与只读命令分开，共享绑定/报告生命周期，不保存文档，不改变只读语义。代码及命令构建均通过，索引migration/caa-section-offset-progress.json。
+
+真实已生成引导Part副本的准备被草图轴系检查拒绝：以B10辅助平面作支撑后，SetAbsoluteAxisData返回的方向与原9点不一致。未调用原生偏置创建，未将编译当作几何通过。诊断另存RejectedFrame.CATPart并关闭，当前标准V5仍为668，6mm引导模型已恢复显示。下一步由CATISketch.GetPlanarSupport读取原9点真正支撑，正确重建关联草图再调用；禁止直接去掉轴系检查或改用固定坐标无关联轮廓。未提升能力目录状态，未重复原生读取或打包。
