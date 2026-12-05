@@ -1,3 +1,3 @@
 BUILT_OBJECT_TYPE=LOAD MODULE
-LINK_WITH=JS0GROUP JS0FM CATObjectModelerBase CATObjectSpecsModeler CATMecModInterfaces CATSketcherInterfaces KnowledgeItf
+LINK_WITH=AiCadNativeRead JS0GROUP JS0FM CATObjectModelerBase CATObjectSpecsModeler CATMecModInterfaces CATSketcherInterfaces KnowledgeItf
 OS_LIBS=shell32

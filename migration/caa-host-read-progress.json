@@ -1,0 +1,21 @@
+{
+  "scope": "Shared native offset reader for future standard-V5 host command; no new standalone session executed",
+  "build_exit_code": 0,
+  "host_execution": "pending",
+  "api": "AiCadDescribeOffsets(CATDocument*, std::ostream&); borrowed document, same RADE/MSVC runtime; no session lifecycle or saving",
+  "sdk_basis": "D:/catia/ApplicationFrame/PublicInterfaces/CATFrmEditor.h: GetCurrentEditor only in command constructor; GetDocument borrowed, no AddRef",
+  "evidence": [
+    {
+      "path": "runs/caa-host-read-20261205/build.log",
+      "sha256": "b7e6e57decab74276ddd70000d00f6fb340f050dcb6adc8f54bf1cc81dc35c17"
+    },
+    {
+      "path": "runs/caa-host-read-20261205/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "2b5c4b1243aba2341e8f8bb5bcaa6db1dd4567fe1f2549c0382aa9d3dcb6fbc1"
+    },
+    {
+      "path": "runs/caa-host-read-20261205/build/win_b64/code/bin/AiCadSketchInspect.exe",
+      "sha256": "a26cb03e4357a97b77d590434dfa788b30d3ca49ab34315a2b291e301529b411"
+    }
+  ]
+}
