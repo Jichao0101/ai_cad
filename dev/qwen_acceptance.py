@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT=Path(__file__).resolve().parents[1]
-PACKAGE=ROOT/"delivery/glovebox"
+PACKAGE=ROOT/"examples/glovebox/pipeline"
 COMMANDS={"get_workflow":"workflow","start_build":"start","inspect_build":"inspect","resume_build":"resume"}
 
 def object_schema(properties):

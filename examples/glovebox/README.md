@@ -2,6 +2,21 @@
 
 handle_base/ 保留来自原工程的 969 个历史文件；完整回放仍缺 common、sketch_geometry、reconstruction、model_data 等上层模块。当前采用独立执行器验证明确支持的子流程，不声称补齐了完整历史运行器。
 
+## 目录与调用顺序
+
+```text
+examples/glovebox/
+├─ handle_base/   原始导出脚本、879步JSON及引用模板；保持原始文件内容
+├─ verify.py      离线核对序号、特征ID和COM依赖，不创建模型
+└─ pipeline/      可独立运行的限定子流程，不被生产代码导入
+   ├─ cad_cli.py → automatic.py → executor.py → operations.py
+   ├─ pipeline.json   依赖、参数绑定及固定检查
+   ├─ assets/         249、671、701、794步的受控输入
+   └─ skill/          历史手套箱需求映射与恢复指引
+```
+
+历史数据供解释操作来源；运行时读取pipeline/assets，不需要导入缺失父包的handle_base处理器。方向盘复用算法时应先抽入src并验证，不得导入此案例目录。
+
 ## 历史脚本怎样配合
 
 | 文件 | 作用 |
@@ -17,12 +32,12 @@ handle_base/ 保留来自原工程的 969 个历史文件；完整回放仍缺 c
 离线检查仍可运行：
 
 ```powershell
-.\.venv\Scripts\python.exe cases/glovebox/verify.py
+.\.venv\Scripts\python.exe examples/glovebox/verify.py
 ```
 
 ## 当前可交付子流程
 
-交付位于 [delivery/glovebox](../../delivery/glovebox/README.md)。真实几何依赖为平面 249、671 → 草图 701 → 到平面凸台 794。圆半径可变，圆心与坐标系冻结；原定位 OriginPt 和相合、相切约束没有恢复，拔模 795 不在该子流程内。
+独立案例执行器位于 [pipeline](pipeline/README.md)。它保留手套箱历史契约，不是方向盘生产服务入口。真实几何依赖为平面 249、671 → 草图 701 → 到平面凸台 794。圆半径可变，圆心与坐标系冻结；原定位 OriginPt 和相合、相切约束没有恢复，拔模 795 不在该子流程内。
 
 执行器暴露 workflow、start、inspect、resume。pipeline.json 预定义平面、草图、凸台及最终检查，start 连续执行到通过或需要决策；模型只提供初始参数或失败后的 parameter_changes。执行器根据绑定关系计算最早受影响步骤，恢复检查点并自动重跑。每次命令可在新进程执行，状态由运行目录持久化。具体 JSON 契约见交付 README 与 Skill。
 

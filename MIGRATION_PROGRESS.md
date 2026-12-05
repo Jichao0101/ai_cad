@@ -34,10 +34,11 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 ## 下一步及恢复注意
 
 1. 先核对git status和最近提交，保留用户新建的.vs/等工作区内容，不能覆盖。知识库正文和README为当前入口，历史进度不覆盖本页。
-2. 将cases/glovebox迁到examples/glovebox，逐项校验导入/脚本路径与README；可复用生产操作先抽入src，禁止反向依赖案例。对tests、dev、tools及旧包按实际契约分类，不能仅按文件名/日期删除。
-3. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
-4. 上轮HTTP服务均已停止，旧connection.json不是活服务。最后只读核验发现两个CATIA进程（31404、2740），绑定保护拒绝继续；已请用户保留一个实例。后续需重查进程，不复用PID或关闭用户窗口。目录整理不依赖此回复。
-5. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
+2. 手套箱迁移已完成：examples/glovebox/handle_base保留原数据，pipeline保留原delivery独立执行器，verify.py离线验证879步通过；984个文件移动时全部哈希一致（迁后仅案例README补充目录说明）。migration/glovebox-move.json记录逐文件来源及哈希。能力目录4项引用测试通过；未执行CAD重建或打包。生产Python无案例导入，能力目录仅保留历史实现索引。
+3. tests现有文件已逐项分类保留，见tests/README.md和migration/test-inventory.json；测试名称、类别和边界可追踪。tools/dev真实CAD脚本和旧包仍需分类。旧CLI描述用例须先替代再归档tools/steering_cli.py。
+4. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
+5. 上轮HTTP服务均已停止，旧connection.json不是活服务。最后只读核验发现两个CATIA进程（31404、2740），绑定保护拒绝继续；已请用户保留一个实例。后续需重查进程，不复用PID或关闭用户窗口。目录整理不依赖此回复。
+6. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
 
 ## 收口条件
 

@@ -7,7 +7,7 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-PACKAGE=ROOT/'delivery/glovebox'
+PACKAGE=ROOT/'examples/glovebox/pipeline'
 
 def main():
     folder=ROOT/'runs'/datetime.now().strftime('automatic-acceptance-%Y%m%d-%H%M%S-%f')

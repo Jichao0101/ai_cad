@@ -39,9 +39,9 @@ ai_cad/
 │                        后续按实际职责整理执行器与基础步骤
 ├─ skills/               已迁入方向盘Skill：需求解释、参数决策、检查判读和恢复指导
 ├─ tests/                已保留：单元、服务契约、真实CAD集成和端到端验收
-│                        测试归属待逐项分类；目录存在不代表各类验收已完成
+│                        现有测试已逐项保留分类，见tests/README；真实CAD脚本迁移仍待收口
 ├─ examples/
-│  └─ glovebox/          待从cases/glovebox迁入：手套箱历史代码、说明和案例验证
+│  └─ glovebox/          已迁入：历史handle_base、离线校验和独立pipeline案例
 │                        生产代码不得反向依赖此目录；复用操作先抽入src/ai_cad
 ├─ archive/              已存在、待整理：已替代实验、旧包及一次性调查脚本
 │                        只保留追溯，不作为当前产品入口
@@ -51,7 +51,6 @@ ai_cad/
 迁移期间另保留以下目录，按文件用途处置后再移除旧入口；不因文件名或创建日期直接删除：
 
 ```text
-cases/glovebox/          手套箱当前所在位置 → examples/glovebox/
 projects/steering_wheel/ 仍有流程配置及操作说明；Python源码已迁入src/ai_cad/
 dev/、tools/            当前开发调用方和脚本 → 按职责迁入clients、tests或archive
 migration/              临时基线、路径处置清单及证据索引；收口时归档必要证据
@@ -64,7 +63,7 @@ migration/              临时基线、路径处置清单及证据索引；收�
 - [真实辐板操作](projects/steering_wheel/REFERENCE_BAFFLE_USAGE.md)与[真实辐条操作](projects/steering_wheel/REFERENCE_SPOKE_USAGE.md)：局部样件流程，不是完整SOR验收。
 - `clients/cli.py`：新HTTP客户端；`tools/steering_cli.py`暂为历史直接调用入口，待真实服务贯通后归档。
 - `python -X utf8 -m unittest discover -s tests -v`：现有单元与契约测试，不代替CATIA集成测试。
-- [手套箱历史案例](cases/glovebox/README.md)：仅供历史复用和迁移，不能作为方向盘验收入口。
+- [手套箱历史案例](examples/glovebox/README.md)：仅供历史复用和迁移，不能作为方向盘验收入口。
 
 当前缺少CAA API/RADE开发环境，按用户授权暂缓插件编译加载，使用临时客户端验证调用链。服务仅接受唯一可识别的CATIA进程及已保存且打开的绑定文档；多实例拒绝。完整目录整理尚未完成。知识树必做能力仍需逐项补齐，部分工程规则存在待明确口径；不得把已登记步骤数或技术更新成功当作DS通过。
 

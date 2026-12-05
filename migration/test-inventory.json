@@ -1,0 +1,300 @@
+{
+  "files": [
+    {
+      "path": "tests/test_application_service.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身",
+      "test_functions": [
+        "test_http_authentication_and_idempotent_real_request",
+        "test_worker_busy_and_binding_failure_precedes_runtime",
+        "test_confirmation_and_stale_revision",
+        "test_restart_never_replays_unknown_operation",
+        "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
+        "test_changed_code_requires_service_restart",
+        "test_cad_session_context_is_released"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_armature_chain.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "同运行辐板供辐条消费、阶段确认和失效范围",
+      "test_functions": [
+        "test_spokes_consume_this_run_baffle_with_both_confirmation_gates",
+        "test_tension_keeps_baffle_while_draft_invalidates_downstream"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_capability_catalog.py",
+      "disposition": "retain",
+      "category": "catalog",
+      "scope": "148步映射、证据维度和实现/测试引用解析",
+      "test_functions": [
+        "test_complete_source_mapping_and_nested_geometry",
+        "test_missing_duplicate_and_mislinked_requirements_rejected",
+        "test_unscoped_acceptance_cannot_be_marked_passed",
+        "test_references_resolve_to_real_functions_tests_and_evidence"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_model_service.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "模型协议经真实回环HTTP到服务、恢复和授权确认；CAD替身",
+      "test_functions": [
+        "test_model_transport_service_recovery_and_authorized_confirmation",
+        "test_waiting_confirmation_does_not_forge_authorization",
+        "test_timeout_then_resume_queries_same_request",
+        "test_proposal_rejects_unknown_multi_change_and_wrong_dependency",
+        "test_cloud_requires_authorization_before_network"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_qwen_steering_state.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "模型上下文省略私有输入、保存产物哈希；不调用Qwen",
+      "test_functions": [
+        "test_saved_output_evidence_and_source_metadata_omission"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_reference_baffle_flow.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "双拔模角依赖、参数读回比较与无业务上下限处理",
+      "test_functions": [
+        "test_second_angle_preserves_profile_and_rebuilds_downstream",
+        "test_successful_update_cannot_hide_parameter_substitution",
+        "test_missing_business_bounds_still_reject_invalid_numbers"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_bridge.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "桥接端点及截面方向、退化和输入校验",
+      "test_functions": [
+        "test_ambiguous_orientation_rejected_before_cad",
+        "test_tangent_option_rejects_unimplemented_section_and_non_boolean",
+        "test_degenerate_pair_rejected_before_cad",
+        "test_invalid_dimension_rejected_before_cad",
+        "test_circular_closing_points_ignore_equivalent_plane_axis_flips",
+        "test_rectangle_endpoint_orientation_is_preserved_and_mixed_kinds_rejected",
+        "test_endpoint_coordinates_use_basis_and_reject_missing_evidence"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_checks.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "数值比较、非法值分类和报告产物绑定；不执行几何测量",
+      "test_functions": [
+        "test_all_results_including_upper_bound_failure",
+        "test_invalid_measurements_are_technical_errors",
+        "test_invalid_rules_rejected",
+        "test_legacy_rule_remains_supported",
+        "test_reports_preserve_failed_attempt_and_bind_output"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_confirmation.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "确认指纹、版本、规则及受影响分支失效",
+      "test_functions": [
+        "test_wait_confirm_then_unrelated_change_preserves_approval",
+        "test_changed_parameter_invalidates_old_confirmation",
+        "test_reject_stale_revision_and_duplicate_confirmation",
+        "test_reject_modified_asset_and_report",
+        "test_rule_change_rejects_previous_report",
+        "test_check_failure_cannot_offer_confirmation"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_datum.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "投影、轴向与轮廓算法及输入校验；不证明真实基准生成",
+      "test_functions": [
+        "test_sor_projection",
+        "test_alternative_is_not_silently_equated",
+        "test_parallel_projection_is_rejected",
+        "test_axis_not_in_plane_is_rejected",
+        "test_no_implicit_origin_rule",
+        "test_native_projection_must_stay_on_declared_axis_line",
+        "test_baffle_rejects_crossed_and_concave_profiles",
+        "test_round_baffle_rejects_invalid_radius_and_ambiguous_profile"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_description.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "参数影响描述及外部资产省略；另含待替代旧直接CLI用例",
+      "test_functions": [
+        "test_transitive_branch_effects_match_executor",
+        "test_nested_binding_paths_and_external_manifest_omission",
+        "test_describe_cli_needs_no_run_or_existing_external_asset"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_flow.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "依赖排序、参数解析、分支保留及非法图",
+      "test_functions": [
+        "test_rim_change_preserves_later_independent_hub",
+        "test_thickness_change_preserves_rim",
+        "test_unfinished_steps_still_execute",
+        "test_order_is_dependency_based",
+        "test_cycle_is_rejected",
+        "test_duplicate_output_is_rejected",
+        "test_unknown_binding_and_missing_object",
+        "test_inconsistent_completion_is_rejected",
+        "test_resolution_preserves_source_and_requires_value"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_guide_trim.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "截面和裁剪区间校验；不证明CATIA裁剪结果",
+      "test_functions": [
+        "test_ambiguous_section_and_invalid_dimensions_rejected",
+        "test_invalid_intervals_rejected_before_cad_access"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_handover.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "开发交付资产哈希、路径与完成状态；临时文件替身",
+      "test_functions": [
+        "test_export_preserves_hashes_and_state_and_marks_development",
+        "test_clearance_handover_carries_inputs_and_measurement_for_replay",
+        "test_changed_asset_and_stale_revision_rejected_before_directory_creation",
+        "test_unfinished_or_overlapping_destination_rejected"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_inputs.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "输入清单和对象唯一定位；COM集合替身",
+      "test_functions": [
+        "test_unique_path_does_not_select_first_duplicate",
+        "test_missing_unit_hash_and_path_report_before_cad"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_placement.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "局部坐标放置和旋转校验",
+      "test_functions": [
+        "test_clocking_uses_local_target_z_and_preserves_input",
+        "test_local_asset_requires_explicit_placement",
+        "test_valid_rotation_and_invalid_frames"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_retry.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "技术失败预算、既有资产保留与过期拒绝；操作替身",
+      "test_functions": [
+        "test_same_run_retains_completed_assets",
+        "test_repeated_faults_exhaust_original_budget",
+        "test_stale_revision_code_change_or_modified_asset_rejected",
+        "test_completed_run_cannot_use_technical_retry",
+        "test_changed_flow_cannot_reuse_checkpoint"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_solid_domains.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "STEP实体域解析；不替代CATIA几何连通性验收",
+      "test_functions": [
+        "test_strings_and_comments_do_not_create_solids",
+        "test_void_complex_entity_is_one_solid",
+        "test_multiple_domains",
+        "test_unsupported_and_duplicate_rejected"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_spoke_layout.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "布局依赖、源对象保留和演示/业务区分",
+      "test_functions": [
+        "test_all_layouts_use_explicit_geometry_and_preserve_source",
+        "test_second_spoke_parameter_preserves_first_and_six",
+        "test_missing_geometry_and_switches_rejected_before_run_creation",
+        "test_surface_layout_assembles_locators_then_cuts_before_mirror",
+        "test_surface_demo_cannot_be_used_as_business_workflow"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_surface_spoke.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "曲面边界缺项和显式容差；不证明真实Fill成功",
+      "test_functions": [
+        "test_missing_boundary_definition_has_no_cad_fallback",
+        "test_join_tolerance_must_be_explicit_and_positive"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_symmetry.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "平移旋转对称平面及配对算法",
+      "test_functions": [
+        "test_translated_rotated_plane_and_reversed_pair_order",
+        "test_bad_pairing_and_nonparallel_pairs_rejected",
+        "test_degenerate_or_ambiguous_inputs_rejected"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_steering_versions.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "代码、规则和输入版本隔离",
+      "test_functions": [
+        "test_resume_rejects_changed_rules_budget_and_parameter_range",
+        "test_code_change_and_unsigned_checkpoint_rejected",
+        "test_input_retry_validates_before_loading",
+        "test_confirmation_rejects_changes_to_future_steps"
+      ],
+      "real_cad_acceptance": false
+    }
+  ],
+  "pending": [
+    "test_steering_description.test_describe_cli_needs_no_run_or_existing_external_asset still protects tools/steering_cli.py; replace before archiving that entry",
+    "tools/dev live CAD scripts and old packages remain to classify"
+  ]
+}
