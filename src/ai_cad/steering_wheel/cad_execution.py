@@ -302,3 +302,20 @@ def execute(folder, step, parameters, inputs, path):
         finally:doc.Close()
     else:raise ValueError('Operation not implemented: '+step['operation'])
     return path, measured
+
+
+def present(path):
+    """打开已保存的本次产物供审阅，读回实际几何；不保存或修改零件。"""
+    app = cad_session.connect()
+    path = Path(path).resolve()
+    doc = app.Documents.Open(str(path))
+    if Path(doc.FullName).resolve() != path:
+        raise ValueError("CATIA returned a different presentation document")
+    doc.Activate()
+    part = doc.Part
+    body = part.MainBody
+    measured = doc.GetWorkbench("SPAWorkbench").GetMeasurable(part.CreateReferenceFromObject(body))
+    result = {"file": str(path), "volume_mm3": measured.Volume * 1e9,
+              "area_mm2": measured.Area * 1e6, "up_to_date": bool(part.IsUpToDate(body))}
+    app.ActiveWindow.ActiveViewer.Reframe()
+    return result

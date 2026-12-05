@@ -26,6 +26,7 @@ class Application:
     def __init__(self, root, workflows, connector_factory=None, worker_context=None):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
+        self.code_signature = runtime.execution_signature()
         self.workflows = copy.deepcopy(workflows)
         for definition in self.workflows.values():
             flow.ordered_steps(definition)
@@ -83,6 +84,8 @@ class Application:
 
     def submit(self, request):
         """相同request_id与相同内容复用回执；未知结果不发起第二次修改。"""
+        if runtime.execution_signature() != self.code_signature:
+            raise ValueError("Execution code changed; restart service before submitting")
         request = copy.deepcopy(request)
         request_id = request["request_id"]
         directory = self._directory(request_id)
@@ -143,6 +146,8 @@ class Application:
         receipt = runtime.read(receipt_path)
         initialized = False
         try:
+            if runtime.execution_signature() != self.code_signature:
+                raise ValueError("Execution code changed before worker started")
             if self.worker_context:
                 self.worker_context(True)
             else:
@@ -168,6 +173,19 @@ class Application:
                         runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"])
                     else:
                         getattr(runtime, command)(folder, revision)
+                state = self.inspect(task_id)["state"]
+                if state and state["status"] in {"waiting_confirmation", "completed"}:
+                    steps = {step["id"]: step for step in state["flow"]["steps"]}
+                    if state["completed"]:
+                        record = state["outputs"][steps[state["completed"][-1]]["output"]]
+                        if record["file"].lower().endswith(".catpart"):
+                            folder = self._directory(task_id) / "runtime" / state["run_id"]
+                            path = folder / record["file"]
+                            if runtime.digest(path) != record["sha256"]:
+                                raise ValueError("Presentation asset changed")
+                            receipt["presentation"] = runtime.cad_execution.present(path)
+                            if runtime.digest(path) != record["sha256"]:
+                                raise ValueError("Presentation changed saved asset")
             receipt["phase"] = "returned"
         except Exception as error:
             receipt.update(phase="rejected_or_failed", error=str(error))

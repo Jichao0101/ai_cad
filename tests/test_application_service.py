@@ -134,6 +134,12 @@ class ServiceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "document"):
                     connector()
 
+    def test_changed_code_requires_service_restart(self):
+        with patch("ai_cad.application.runtime.execution_signature", return_value="changed"):
+            with self.assertRaisesRegex(ValueError, "restart service"):
+                self.application.submit(self.request())
+        self.assertEqual(list(Path(self.temp.name).glob("*/receipt.json")), [])
+
     def test_cad_session_context_is_released(self):
         with cad_session.session(lambda: "bound"):
             self.assertEqual(cad_session.connect(), "bound")
