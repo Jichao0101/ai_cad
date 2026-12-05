@@ -38,14 +38,41 @@ class NativeBridgeTests(unittest.TestCase):
         Path(self.values[1]).write_text('\n'.join(json.dumps(row) for row in rows))
 
     def test_unicode_parameters_are_arguments_not_script_text(self):
-        self.app.StartCommand.side_effect = lambda command: self.report()
         alias = 'A面" : injected'
+        def report(command):
+            rows = [{'record': 'host', 'pid': 123},
+                    {'record': 'offset', 'sketch': {'alias': 'Section'},
+                     'reference': {'alias': alias}, 'geometry': {'type': 'OffsetGeometrySet'},
+                     'external_operation_mode': 1, 'propagation_type': 0, 'corner_type': 1,
+                     'internal_value': -0.0062},
+                    {'record': 'completion', 'complete': True, 'offset_count': 1}]
+            Path(self.values[1]).write_text('\n'.join(json.dumps(row) for row in rows))
+        self.app.StartCommand.side_effect = report
         native_bridge.create_section_offset(self.document, self.root/'request',
                                             sketch='Section', source=alias, axis='Axis', offset_mm=-6.2)
         code = self.app.SystemService.Evaluate.call_args.args[0]
         self.assertNotIn(alias, code)
         self.assertEqual(self.values[3], alias)
         self.app.StartCommand.assert_called_once_with('AI CAD create section offset')
+
+    def test_complete_empty_report_is_not_creation_success(self):
+        self.app.StartCommand.side_effect = lambda command: self.report()
+        with self.assertRaisesRegex(ValueError, 'exactly one target'):
+            native_bridge.create_section_offset(self.document, self.root/'empty',
+                                                sketch='Section', source='A面', axis='Axis', offset_mm=-6.2)
+
+    def test_wrong_reference_mode_and_units_are_rejected(self):
+        offset = {'record': 'offset', 'sketch': {'alias': 'Section'},
+                  'reference': {'alias': 'A面'}, 'geometry': {'type': 'OffsetGeometrySet'},
+                  'external_operation_mode': 1, 'propagation_type': 0, 'corner_type': 1,
+                  'internal_value': -0.0062}
+        for field, wrong in [('reference', {'alias': 'Other'}),
+                             ('external_operation_mode', 2), ('internal_value', -6.2)]:
+            with self.subTest(field=field), patch.object(native_bridge, '_invoke',
+                    return_value=[dict(offset, **{field: wrong})]):
+                with self.assertRaisesRegex(ValueError, 'does not match'):
+                    native_bridge.create_section_offset(self.document, self.root/field,
+                                                        sketch='Section', source='A面', axis='Axis', offset_mm=-6.2)
 
     def test_argument_roundtrip_failure_prevents_command(self):
         self.app.SystemService.Environ.side_effect = lambda key: 'corrupted'

@@ -33,8 +33,23 @@ def create_section_offset(document, run_dir, *, sketch, source, axis, offset_mm)
         raise ValueError("Explicit nonempty sketch, source and axis aliases required")
     if type(offset_mm) not in (int, float) or not math.isfinite(offset_mm) or offset_mm == 0:
         raise ValueError("Finite nonzero offset in millimetres required")
-    return _invoke(document, run_dir, "AI CAD create section offset",
+    rows = _invoke(document, run_dir, "AI CAD create section offset",
                    (sketch, source, axis, str(float(offset_mm))))
+    offsets = [row for row in rows if row.get("record") == "offset"
+               and row.get("sketch", {}).get("alias") == sketch]
+    if len(offsets) != 1:
+        raise ValueError("Native creation did not report exactly one target sketch offset")
+    offset = offsets[0]
+    value = offset.get("internal_value")
+    if (offset.get("reference", {}).get("alias") != source
+            or offset.get("geometry", {}).get("type") != "OffsetGeometrySet"
+            or offset.get("external_operation_mode") != 1
+            or offset.get("propagation_type") != 0
+            or offset.get("corner_type") != 1
+            or type(value) not in (int, float) or not math.isfinite(value)
+            or abs(value - offset_mm / 1000.0) > 1e-12):
+        raise ValueError("Native created offset does not match requested reference, mode or value")
+    return rows
 
 
 def _invoke(document, run_dir, command, arguments):
