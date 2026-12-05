@@ -206,3 +206,12 @@ reference_rim_guides登记定义追加第六步section9_offset，新参数sectio
 实际创建25项约束全部Status=0，初始十点坐标与参考记录在1e-5mm内一致，闭合端点误差通过。驱动宽度13→14mm，面积87.48132344383157→90.7813234438363mm²；两份文件保存关闭重开后坐标、宽度、面积及25项约束一致。索引migration/section9-profile-acceptance.json。当前标准V5 PID39344打开Section9Width14.CATPart供查看；未修改原件或旧HTTP运行。
 
 本轮关闭9点样件约束轮廓的单模块创建/改参/持久化缺口，尚未将轮廓步骤追加到六步HTTP链，也未验证它对A面变更的全部关联响应；12/6点截面、Rib/Loft和工程规则仍待完成。下一步先将该模块作为偏置之后的基础步骤接入，保留参数依赖和技术检查边界。已有服务44386已因源码变化需要重启，禁止新代码隐式续跑旧任务；旧六步运行仍只读保存。
+
+
+## 重启前恢复点（用户要求保存后重启）
+
+七步reference_rim_guides已实际通过HTTP：在偏置之后增加section9_profile，固定样件约束由代码版本管理，width_mm显式绑定section9_width_mm。任务2f1694b3947d4d42afc6a36465550aa3，初始13mm完成，改14mm后revision15 completed、回执returned；上游六步输出文件/哈希和原点确认不变。25项约束、闭合端点、实际宽度与面积由生产measure读回，保存重开一致。面积90.7813234438363mm²。19项相关离线测试通过，原件未改。证据migration/profile-http-acceptance.json。
+
+用户要求保存当前零件及进度后重启，现所有打开文档均已保存；已另存字节一致的恢复副本：runs/profile-http-20261205/restart-checkpoint/Steering_Section9_Width14.CATPart。该目录resume.json记录原运行路径、SHA256及已保存文档清单。原执行器产物未重命名或改写。已停止本轮空闲服务进程41360/25676，无待执行CAD任务，CATIA保留成功模型供查看。
+
+重启后先读README标准V5约束与clients/caa/README.md，通过已验证环境runs/caa-positioned-section-20261205/host/launch.cmd启动标准V5（其中旧服务连接配置已失效，须重新生成/指向新服务后再使用插件面板）。核对实际PID及目标文档，不复用39344或旧HTTP端口/凭据。恢复副本与原产物二选一打开，避免相同内部标识冲突。现有运行按原代码签名保留，不隐式续跑；下一主线为12/6点内部样条/偏置及轮圈Rib/Loft。完整轮圈、插件点击、工程检查/DS仍未完成。

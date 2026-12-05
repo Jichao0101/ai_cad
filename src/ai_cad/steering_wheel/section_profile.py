@@ -1,9 +1,28 @@
 """样件9点约束轮廓；坐标只初始化求解器，关联和尺寸由原生约束维持。"""
+import json
+import math
+from pathlib import Path
+
 from . import section_offset
 from .inputs import resolve_object
 
 
-def create(document, surface_path, specification):
+def validate(parameters):
+    if set(parameters) != {'surface_path', 'width_mm'}:
+        raise ValueError('Section profile requires surface_path and width_mm')
+    width = parameters['width_mm']
+    if type(width) not in (int, float) or not math.isfinite(width) or width <= 0:
+        raise ValueError('Section width must be positive finite millimetres')
+
+
+def build(document, parameters):
+    """登记工序的窄入口；样件约束定义由代码版本管理，不接收任意约束脚本。"""
+    validate(parameters)
+    specification = json.loads(Path(__file__).with_name('section9_profile.json').read_text(encoding='utf-8'))
+    return create(document, parameters['surface_path'], specification, parameters['width_mm'])
+
+
+def create(document, surface_path, specification, width_mm=None):
     """向已定位的9点偏置草图补充A面交线、闭合轮廓及25项样件约束。"""
     part = document.Part
     sketch = part.HybridBodies.Item(section_offset.CONTAINER).HybridSketches.Item(section_offset.SKETCH)
@@ -44,13 +63,38 @@ def create(document, surface_path, specification):
                     setattr(constraint, key, spec[key])
             # 测量尺寸只能读，不能把原件测得的距离转成驱动常量。
             if spec['mode'] == 0 and 'dimension' in spec:
-                constraint.Dimension.Value = spec['dimension']
+                constraint.Dimension.Value = width_mm if spec['name'] == '偏移.178' and width_mm is not None else spec['dimension']
     finally:
         sketch.CloseEdition()
     part.Update()
-    statuses = {sketch.Constraints.Item(i).Name: sketch.Constraints.Item(i).Status
-                for i in range(1, sketch.Constraints.Count+1)}
-    if any(status != 0 for status in statuses.values()):
+    return measure(document)
+
+
+def _coordinates(point):
+    import pythoncom
+    import win32com.client
+    values = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0, 0.0])
+    point._oleobj_.Invoke(point._oleobj_.GetIDsOfNames('GetCoordinates'), 0, 1, 0, values)
+    return list(values.value)
+
+
+def measure(document):
+    """核对约束、端点闭合和实际轮廓尺寸；面积为平面多边形面积，不是DS评价。"""
+    part = document.Part
+    sketch = part.HybridBodies.Item(section_offset.CONTAINER).HybridSketches.Item(section_offset.SKETCH)
+    statuses = [sketch.Constraints.Item(i).Status for i in range(1, sketch.Constraints.Count+1)]
+    if len(statuses) != 25 or any(status != 0 for status in statuses):
         raise ValueError('Section constraints not satisfied: ' + str(statuses))
-    return {'constraint_count': len(statuses), 'constraint_statuses': statuses,
-            'up_to_date': bool(part.IsUpToDate(sketch))}
+    lines = [sketch.GeometricElements.Item('Section9_直线.' + str(i)) for i in range(4, 14)]
+    vertices = [_coordinates(line.StartPoint) for line in lines]
+    if not all(math.isfinite(v) for point in vertices for v in point):
+        raise ValueError('Nonfinite section coordinates')
+    closure = max(math.dist(_coordinates(line.EndPoint), vertices[(i+1)%len(lines)])
+                  for i, line in enumerate(lines))
+    width = math.dist(vertices[0], vertices[3])
+    expected = sketch.Constraints.Item('偏移.178').Dimension.Value
+    area = abs(sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(vertices, vertices[1:]+vertices[:1]))) / 2
+    if closure > 1e-7 or abs(width-expected) > 1e-7 or area <= 0 or not part.IsUpToDate(sketch):
+        raise ValueError('Invalid closed section geometry or width readback')
+    return {'constraint_count': len(statuses), 'closed_max_error_mm': closure,
+            'width_mm': width, 'area_mm2': area, 'vertices_mm': vertices, 'up_to_date': 1}

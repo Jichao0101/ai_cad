@@ -1,0 +1,32 @@
+{
+  "scope": "Seven-step HTTP section profile with same-run width rerun; not full rim or DS",
+  "passed": true,
+  "revision": 15,
+  "upstream_six_steps_and_confirmation_unchanged": true,
+  "evidence": [
+    {
+      "path": "runs/profile-http-20261205/initial.json",
+      "sha256": "09fd1ffa8a162d90c74cd5a4a35cb5c903d476f62abc8d23352d4a7e5280adad"
+    },
+    {
+      "path": "runs/profile-http-20261205/initial-readback.json",
+      "sha256": "3b44fb151569f029f095cbf7d42baf20f9239b42782f56b22f9c726180b4eafa"
+    },
+    {
+      "path": "runs/profile-http-20261205/updated.json",
+      "sha256": "a4eed3861adf3e79a1088f24a4b4f84c11937153005b39f785787df528a49d01"
+    },
+    {
+      "path": "runs/profile-http-20261205/updated-readback.json",
+      "sha256": "7b09e0a07860545c3ade08c6fcac60a8efc09f06f08b0888ba7482c3e29d1fba"
+    },
+    {
+      "path": "runs/profile-http-20261205/restart-checkpoint/resume.json",
+      "sha256": "8bfb3367a74691433d3450bddf4613527469bdc1be50e0d5cee09616e77217fe"
+    },
+    {
+      "path": "runs/profile-http-20261205/restart-checkpoint/Steering_Section9_Width14.CATPart",
+      "sha256": "85839f714517ce54c91b3e9c1875913b5baa451046ca8ac993ee6ebf6ecd8094"
+    }
+  ]
+}

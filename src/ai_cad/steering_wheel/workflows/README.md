@@ -20,3 +20,6 @@
 `reference_rim_guides`当前定义在引导输出之后增加`section9_offset`，使用本运行A面和轴系。`section9_offset_mm`默认-6.2mm来自原件原生参数，允许范围尚未提供；技术扰动不能解释为业务批准。该工序要求标准V5加载包含定位草图命令的AiCadNativeCommands/AiCadNativeRead DLL，中文生成曲线名按当前实测绑定。
 
 CAD执行端单步创建和保存重开已通过，证据`migration/section-step-acceptance.json`；后续六步HTTP链、保存重开及-6.2→-6.3mm局部重跑已通过，见`migration/section-http-acceptance.json`；上游五步及原点确认保持不变。原五步HTTP证据保持原范围。更新后必须重启服务、新建任务，不能续跑旧代码签名任务。完整约束截面及完整轮圈仍未生成。
+
+
+当前流程另已追加第七步`section9_profile`，消费同运行偏置件并创建25项约束轮廓。`section9_width_mm`默认13mm来自原件，业务允许范围未提供。七步HTTP及13→14mm局部重跑已验证，上游六步和确认保持不变，见migration/profile-http-acceptance.json。该结果仅覆盖9点样件轮廓，不能视为12/6点或完整轮圈完成。
