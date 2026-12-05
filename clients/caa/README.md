@@ -63,3 +63,10 @@ prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建�
 CATEnv中的中文对象名在本机可能经ANSI代码页误解码：本轮 `AI_CAD_OFFSET_SOURCE=A面` 实际读成 `A闈?`，源对象匹配失败且未构建偏置。中文命令参数应通过启动器的Unicode进程环境传递，并在标准宿主中读回核对；不要把UTF-8文本文件写入成功视为CATIA解析正确。配置目录仍保持独立，原CATEnv及系统全局变量不变。
 
 本轮9点截面支撑已由源Part原生接口确认是轴系YZ面，12/6点是ZX面。创建端使用本运行轴系的GetPlaneBRepAccess和FeaturizeF获得关联支撑，不复制原截面成品。支撑名称正确仍需检查实际草图坐标系；方向检查不通过时不继续OffsetGeometry。后续改用CATISketchPositioning，以本运行轴系YZ平面、原点和Y轴建立定位属性，经EvalPosition后方向校验通过。独立构造、改参及保存重开已验证，证据migration/caa-positioned-section-acceptance.json；服务工序和完整约束截面仍未接入，不能作为已验收生产工序。
+
+
+## 执行端调用接入（集成验证中）
+
+Python执行端通过`ai_cad.native_bridge.read_offsets`和`create_section_offset`传入已打开的目标文档及新的运行目录。后者另外需要sketch/source/axis明确名称及offset_mm。入口借助固定SystemService脚本向宿主进程传递Unicode参数，然后调用固定CAA命令；不会重新启动CATIA，也不会保存或关闭目标文档。它复用当前cad_session绑定，须在服务串行CAD线程内使用。
+
+完成以原生报告的宿主PID、完整结束记录和数量核对为准。超时或调用异常不证明没有修改，不自动重放；保存、重开、工序检查和运行状态仍归执行器。当前已完成参数通道验证和离线契约测试，真实接入尝试等待CATIA打开副本返回，尚未登记为可用服务工序。接入层调用不等于插件按钮点击验收。

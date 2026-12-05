@@ -1,0 +1,79 @@
+"""串行CAD执行端的宿主内CAA调用；只传递固定参数，不编排流程或保存文档。"""
+import math
+import time
+from pathlib import Path
+from threading import Lock
+
+from ai_cad import cad_session
+
+_command_lock = Lock()
+_configure = '''Function ConfigureNative(document, report, sketch, source, axis, offset)
+Dim shell, env
+Set shell = CreateObject("WScript.Shell")
+Set env = shell.Environment("PROCESS")
+env("AI_CAD_NATIVE_DOCUMENT") = document
+env("AI_CAD_NATIVE_REPORT") = report
+env("AI_CAD_OFFSET_SKETCH") = sketch
+env("AI_CAD_OFFSET_SOURCE") = source
+env("AI_CAD_OFFSET_AXIS") = axis
+env("AI_CAD_OFFSET_MM") = offset
+ConfigureNative = env("AI_CAD_NATIVE_DOCUMENT")
+End Function'''
+
+
+def read_offsets(document, run_dir):
+    """只读当前绑定宿主中的指定文档，返回含引用和有符号值的原生报告。"""
+    return _invoke(document, run_dir, "AI CAD read sketch offsets", ("", "", "", ""))
+
+
+def create_section_offset(document, run_dir, *, sketch, source, axis, offset_mm):
+    """在空草图内创建关联轴系的求交偏置；失败不重试，产物由调用方核对。"""
+    if not all(isinstance(value, str) and value and "\0" not in value
+               for value in (sketch, source, axis)):
+        raise ValueError("Explicit nonempty sketch, source and axis aliases required")
+    if type(offset_mm) not in (int, float) or not math.isfinite(offset_mm) or offset_mm == 0:
+        raise ValueError("Finite nonzero offset in millimetres required")
+    return _invoke(document, run_dir, "AI CAD create section offset",
+                   (sketch, source, axis, str(float(offset_mm))))
+
+
+def _invoke(document, run_dir, command, arguments):
+    # 与服务单worker一致；拒绝同进程并发覆盖宿主命令参数。
+    if not _command_lock.acquire(blocking=False):
+        raise RuntimeError("Native CAD command is busy")
+    try:
+        app = cad_session.connect()
+        pids = cad_session.application_processes(app.FullName)
+        if len(pids) != 1:
+            raise ValueError("Native command requires one standard V5 host")
+        path = Path(document.FullName).resolve(strict=True)
+        document.Activate()
+        if Path(app.ActiveDocument.FullName).resolve() != path:
+            raise ValueError("Native target document is not active")
+        run = Path(run_dir).resolve()
+        run.mkdir(parents=True, exist_ok=False)
+        report = run / "offsets.jsonl"
+        values = (str(path), str(report), *arguments)
+        # 参数作为VARIANT传递，不插入脚本文本；中文不经过CATEnv的ANSI解析。
+        app.SystemService.Evaluate(_configure, 0, "ConfigureNative", values)
+        keys = ("AI_CAD_NATIVE_DOCUMENT", "AI_CAD_NATIVE_REPORT", "AI_CAD_OFFSET_SKETCH",
+                "AI_CAD_OFFSET_SOURCE", "AI_CAD_OFFSET_AXIS", "AI_CAD_OFFSET_MM")
+        if any(app.SystemService.Environ(key) != value for key, value in zip(keys, values)):
+            raise RuntimeError("Native command arguments did not round-trip")
+        app.StartCommand(command)  # 只调用一次；超时/异常都不能解释为未发生修改。
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if report.exists():
+                try:
+                    with report.open("rb") as stream:
+                        payload = stream.read()
+                except PermissionError:
+                    time.sleep(0.1)
+                    continue  # CAA独占句柄尚未关闭，继续观察同一次调用。
+                if payload:
+                    from ai_cad.native_report import read_report
+                    return read_report(report, 0, expected_host_pid=pids[0])
+            time.sleep(0.1)
+        raise TimeoutError(f"Native command result unknown; inspect {report}; do not replay")
+    finally:
+        _command_lock.release()
