@@ -1,0 +1,146 @@
+import copy
+import json
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+import uuid
+from pathlib import Path
+from unittest.mock import patch
+from ai_cad.application import Application, BusyError, save
+from ai_cad.server import create_server
+from ai_cad import cad_session
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        first = json.loads((Path(__file__).parent / "fixtures/steering_baffle_flow.json").read_text())["steps"][0]
+        self.definition = {"steps": [first], "parameters": {}, "max_attempts": 3}
+        self.application = Application(self.temp.name, {"basis": self.definition},
+            connector_factory=lambda binding: lambda: object(), worker_context=lambda enter: None)
+        self.addCleanup(self.application.close)
+
+    def request(self):
+        return {"request_id": uuid.uuid4().hex, "command": "start",
+                "workflow": "basis", "binding": {}, "parameters": {}}
+
+    def wait(self, identity):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            receipt = self.application.receipt(identity)
+            if receipt["phase"] not in {"accepted", "running"}:
+                return receipt
+            time.sleep(.01)
+        self.fail("Worker did not return")
+
+    def test_http_authentication_and_idempotent_real_request(self):
+        server = create_server(self.application, "x" * 32)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = "http://127.0.0.1:" + str(server.server_port)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            opener.open(url + "/capabilities")
+        self.assertEqual(error.exception.code, 401)
+        request = self.request()
+        def send(payload):
+            req = urllib.request.Request(url + "/commands", data=json.dumps(payload).encode(),
+                headers={"Authorization": "Bearer " + "x" * 32}, method="POST")
+            with opener.open(req, timeout=5) as response:
+                return json.load(response)
+        first = send(request)
+        self.assertEqual(first["task_id"], request["request_id"])
+        self.assertEqual(self.wait(first["request_id"])["phase"], "returned")
+        state = self.application.inspect(first["task_id"])["state"]
+        self.assertEqual(state["status"], "completed")
+        send(request)
+        self.assertEqual(self.application.inspect(first["task_id"])["state"]["run_id"], state["run_id"])
+        self.assertEqual(len(list(Path(self.temp.name).glob("*/runtime/*/state.json"))), 1)
+        changed = copy.deepcopy(request)
+        changed["binding"] = {"different": True}
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            send(changed)
+        self.assertEqual(error.exception.code, 400)
+
+    def test_worker_busy_and_binding_failure_precedes_runtime(self):
+        entered, release = threading.Event(), threading.Event()
+        def acquire():
+            entered.set()
+            release.wait(3)
+            raise ValueError("wrong host")
+        self.application.connector_factory = lambda binding: acquire
+        self.addCleanup(release.set)
+        request = self.request()
+        self.application.submit(request)
+        self.assertTrue(entered.wait(2))
+        with self.assertRaises(BusyError):
+            self.application.submit(self.request())
+        release.set()
+        self.assertEqual(self.wait(request["request_id"])["phase"], "rejected_or_failed")
+        self.assertIsNone(self.application.inspect(request["request_id"])["state"])
+
+    def test_confirmation_and_stale_revision(self):
+        self.application.workflows["basis"]["steps"][0]["requires_confirmation"] = True
+        request = self.request()
+        self.application.submit(request)
+        self.wait(request["request_id"])
+        state = self.application.inspect(request["request_id"])["state"]
+        self.assertEqual(state["status"], "waiting_confirmation")
+        command = {"request_id": uuid.uuid4().hex, "command": "confirm", "task_id": request["request_id"],
+                   "expected_revision": state["revision"] - 1,
+                   "fingerprint": state["pending_confirmation"]["fingerprint"], "confirmed_by": "test-user"}
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.application.submit(command)
+        command["expected_revision"] = state["revision"]
+        self.application.submit(command)
+        self.wait(command["request_id"])
+        self.assertEqual(self.application.inspect(request["request_id"])["state"]["status"], "completed")
+        self.assertEqual(len(self.application.reports(request["request_id"])), 0)
+
+    def test_restart_never_replays_unknown_operation(self):
+        directory = Path(self.temp.name) / uuid.uuid4().hex
+        directory.mkdir()
+        save(directory / "receipt.json", {"phase": "running", "task_id": directory.name})
+        restarted = Application(self.temp.name, {"basis": self.definition},
+                                connector_factory=lambda binding: lambda: None, worker_context=lambda enter: None)
+        restarted.close()
+        self.assertEqual(json.loads((directory / "receipt.json").read_text())["phase"], "interrupted_unknown")
+
+    def test_real_binding_contract_rejects_wrong_or_ambiguous_host(self):
+        from types import SimpleNamespace
+        class Documents:
+            Count = 1
+            def Item(self, index):
+                return SimpleNamespace(FullName=str(Path(self_temp) / "bound.CATPart"))
+        self_temp = self.temp.name
+        app = SimpleNamespace(FullName="D:/catia/CNEXT.exe", Documents=Documents())
+        binding = {"pid": 123, "document": str(Path(self.temp.name) / "bound.CATPart")}
+        connector = cad_session.bound_connector(binding)
+        with patch("win32com.client.GetActiveObject", return_value=app):
+            with patch.object(cad_session, "application_processes", return_value=[123]):
+                self.assertIs(connector(), app)
+            for candidates in ([456], [123, 456], []):
+                with patch.object(cad_session, "application_processes", return_value=candidates):
+                    with self.assertRaisesRegex(ValueError, "process"):
+                        connector()
+            app.Documents.Count = 0
+            with patch.object(cad_session, "application_processes", return_value=[123]):
+                with self.assertRaisesRegex(ValueError, "document"):
+                    connector()
+
+    def test_cad_session_context_is_released(self):
+        with cad_session.session(lambda: "bound"):
+            self.assertEqual(cad_session.connect(), "bound")
+        with patch("win32com.client.GetActiveObject", return_value="legacy") as lookup:
+            self.assertEqual(cad_session.connect(), "legacy")
+            lookup.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()

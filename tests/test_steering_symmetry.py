@@ -1,5 +1,5 @@
 import math,unittest
-from projects.steering_wheel import symmetry_points
+from ai_cad.steering_wheel import symmetry_points
 
 
 class SymmetryTests(unittest.TestCase):

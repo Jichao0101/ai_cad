@@ -3,7 +3,7 @@ import math
 import unittest
 from pathlib import Path
 
-from projects.steering_wheel import checks, flow, runtime
+from ai_cad.steering_wheel import checks, flow, runtime
 
 
 class ReferenceBaffleFlowTest(unittest.TestCase):

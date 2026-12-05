@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import win32com.client
-from projects.steering_wheel import baffle
+from ai_cad.steering_wheel import baffle
 
 root=Path(__file__).resolve().parents[1]/'runs'/datetime.now().strftime('steering-union-%Y%m%d-%H%M%S-%f')
 root.mkdir(parents=True)

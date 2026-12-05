@@ -1,5 +1,5 @@
 import unittest
-from projects.steering_wheel.surface_spoke import create
+from ai_cad.steering_wheel.surface_spoke import create
 
 class SurfaceSpokeInputTests(unittest.TestCase):
     def test_missing_boundary_definition_has_no_cad_fallback(self):

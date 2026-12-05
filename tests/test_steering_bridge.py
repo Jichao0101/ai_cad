@@ -1,5 +1,5 @@
 import copy,unittest
-from projects.steering_wheel import rim_bridge
+from ai_cad.steering_wheel import rim_bridge
 
 
 class BridgeInputTests(unittest.TestCase):

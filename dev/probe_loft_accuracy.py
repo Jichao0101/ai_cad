@@ -2,7 +2,7 @@
 import sys,json,math
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from projects.steering_wheel import sections
+from ai_cad.steering_wheel import sections
 import win32com.client
 
 app=win32com.client.GetActiveObject('CATIA.Application')

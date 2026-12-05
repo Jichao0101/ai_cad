@@ -1,0 +1,73 @@
+"""CATIA会话绑定：仅在CAD工作线程内获取和使用COM对象。"""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pathlib import Path
+
+_connector = ContextVar("cad_connector", default=None)
+
+
+def connect():
+    """服务设置绑定连接器；旧CLI临时保留原连接方式，直到迁移完毕。"""
+    connector = _connector.get()
+    if connector is not None:
+        return connector()
+    import win32com.client
+    return win32com.client.GetActiveObject("CATIA.Application")
+
+
+def bound_connector(binding):
+    """拒绝错误宿主或已关闭文档；不凭当前活动文档推测用户目标。"""
+    if set(binding) != {"pid", "document"} or type(binding["pid"]) is not int or binding["pid"] <= 0:
+        raise ValueError("Binding requires positive pid and saved document")
+    if not isinstance(binding["document"], str) or not Path(binding["document"]).is_absolute():
+        raise ValueError("Binding requires an absolute saved document path")
+    document = str(Path(binding["document"]).resolve())
+    def acquire():
+        import win32com.client
+        app = win32com.client.GetActiveObject("CATIA.Application")
+        candidates = application_processes(app.FullName)
+        if candidates != [binding["pid"]]:
+            raise ValueError("CATIA process does not match client binding")
+        matches = []
+        for index in range(1, app.Documents.Count + 1):
+            doc = app.Documents.Item(index)
+            try:
+                if str(Path(doc.FullName).resolve()).casefold() == document.casefold():
+                    matches.append(doc)
+            except Exception:
+                continue
+        if len(matches) != 1:
+            raise ValueError("Bound document is missing or ambiguous")
+        return app
+    return acquire
+
+
+@contextmanager
+def session(connector):
+    """仅绑定当前worker上下文；异常退出也清除，避免后续任务借用旧会话。"""
+    token = _connector.set(connector)
+    try:
+        yield
+    finally:
+        _connector.reset(token)
+
+
+def application_processes(executable):
+    """本版只接受唯一匹配的CATIA进程；不猜测ROT连接属于哪个实例。"""
+    import win32api
+    import win32process
+    expected = str(Path(executable).resolve()).casefold()
+    matches = []
+    for pid in win32process.EnumProcesses():
+        handle = None
+        try:
+            handle = win32api.OpenProcess(0x0400 | 0x0010, False, pid)
+            path = win32process.GetModuleFileNameEx(handle, 0)
+            if str(Path(path).resolve()).casefold() == expected:
+                matches.append(pid)
+        except Exception:
+            continue
+        finally:
+            if handle is not None:
+                handle.Close()
+    return sorted(matches)

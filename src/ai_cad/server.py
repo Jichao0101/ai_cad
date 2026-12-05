@@ -1,0 +1,101 @@
+"""回环HTTP入口；任务由Application接纳，HTTP线程不调用CATIA。"""
+import argparse
+import hmac
+import json
+import secrets
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from .application import Application, BusyError, save
+from .steering_wheel import runtime
+
+
+def create_server(application, token, port=0):
+    if not isinstance(token, str) or len(token) < 32:
+        raise ValueError("Local credential must contain at least 32 characters")
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass  # 请求可能含设计参数，不写入默认HTTP访问日志。
+
+        def answer(self, code, value):
+            payload = json.dumps(value, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def authorized(self):
+            value = self.headers.get("Authorization", "")
+            return hmac.compare_digest(value.encode(), ("Bearer " + token).encode())
+
+        def dispatch(self):
+            if not self.authorized():
+                self.answer(401, {"error": "Local credential required"})
+                return
+            try:
+                pieces = self.path.strip("/").split("/")
+                if self.command == "GET":
+                    if pieces == ["capabilities"]:
+                        result = application.capabilities()
+                    elif len(pieces) == 2 and pieces[0] == "tasks":
+                        result = application.inspect(pieces[1])
+                    elif len(pieces) == 2 and pieces[0] == "receipts":
+                        result = application.receipt(pieces[1])
+                    elif len(pieces) == 2 and pieces[0] == "reports":
+                        result = application.reports(pieces[1])
+                    else:
+                        self.answer(404, {"error": "Unknown route"})
+                        return
+                    self.answer(200, result)
+                elif self.command == "POST" and pieces == ["commands"]:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if not 0 < length <= 1048576:
+                        raise ValueError("Invalid request length")
+                    request = json.loads(self.rfile.read(length))
+                    if not isinstance(request, dict):
+                        raise ValueError("Request must be an object")
+                    self.answer(202, application.submit(request))
+                else:
+                    self.answer(404, {"error": "Unknown route"})
+            except BusyError as error:
+                self.answer(409, {"error": str(error)})
+            except FileNotFoundError:
+                self.answer(404, {"error": "Task or receipt not found"})
+            except (ValueError, KeyError, TypeError) as error:
+                self.answer(400, {"error": str(error)})
+            except Exception:
+                self.answer(500, {"error": "Service error; inspect local state"})
+
+        do_GET = dispatch
+        do_POST = dispatch
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=0)
+    args = parser.parse_args()
+    config = runtime.read(args.config)
+    workflows = {name: runtime.read((args.config.resolve().parent / path).resolve())
+                 for name, path in config["workflows"].items()}
+    application = Application(args.workspace, workflows)
+    token = secrets.token_urlsafe(32)
+    server = create_server(application, token, args.port)
+    descriptor = args.workspace.resolve() / "connection.json"
+    save(descriptor, {"url": "http://127.0.0.1:" + str(server.server_port), "token": token})
+    print(json.dumps({"connection_file": str(descriptor)}, ensure_ascii=False), flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        application.close()
+
+
+if __name__ == "__main__":
+    main()

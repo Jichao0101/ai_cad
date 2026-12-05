@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 def main():

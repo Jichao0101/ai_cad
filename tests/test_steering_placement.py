@@ -1,5 +1,5 @@
 import copy,math,unittest
-from projects.steering_wheel import placement,flow
+from ai_cad.steering_wheel import placement,flow
 
 
 class PlacementFrameTests(unittest.TestCase):

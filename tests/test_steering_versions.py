@@ -2,7 +2,7 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 class VersionTests(unittest.TestCase):

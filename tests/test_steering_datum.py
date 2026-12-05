@@ -1,5 +1,5 @@
 import unittest
-from projects.steering_wheel import datum,baffle
+from ai_cad.steering_wheel import datum,baffle
 
 
 class DatumTest(unittest.TestCase):

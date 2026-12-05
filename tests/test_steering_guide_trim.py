@@ -1,6 +1,6 @@
 """非法比例在访问CAD对象前拒绝，避免生成错误裁剪分支。"""
 import unittest
-from projects.steering_wheel import native_guide
+from ai_cad.steering_wheel import native_guide
 
 
 class GuideTrimTests(unittest.TestCase):

@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 def tool_schemas(definition):

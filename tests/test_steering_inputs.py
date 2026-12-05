@@ -1,7 +1,7 @@
 import tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace
-from projects.steering_wheel import inputs
+from ai_cad.steering_wheel import inputs
 
 
 class Collection:

@@ -1,7 +1,7 @@
 """模型与独立宿主读取相同参数影响关系，描述操作不访问CAD或外部资产。"""
 import copy,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from projects.steering_wheel import flow,runtime
+from ai_cad.steering_wheel import flow,runtime
 
 
 class DescriptionTests(unittest.TestCase):

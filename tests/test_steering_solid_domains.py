@@ -1,6 +1,6 @@
 import tempfile,unittest
 from pathlib import Path
-from projects.steering_wheel import solid_domains
+from ai_cad.steering_wheel import solid_domains
 
 
 class StepDomainTests(unittest.TestCase):

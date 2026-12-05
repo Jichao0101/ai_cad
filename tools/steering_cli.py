@@ -2,7 +2,7 @@
 import argparse,json,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 def main():
@@ -11,7 +11,7 @@ def main():
     parser.add_argument('request',type=Path)
     args=parser.parse_args();request=runtime.read(args.request)
     if args.command=='handover':
-        from projects.steering_wheel import handover
+        from ai_cad.steering_wheel import handover
         result=handover.export(request['run_directory'],request['expected_revision'],request['asset_id'],request['destination'])
         print(json.dumps(result,ensure_ascii=False),flush=True)
         return

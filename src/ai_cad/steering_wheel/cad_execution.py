@@ -5,6 +5,7 @@
 """
 import json, math, shutil
 from pathlib import Path
+from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
 from . import solid_domains
 from . import edge_fillet
@@ -37,7 +38,7 @@ def execute(folder, step, parameters, inputs, path):
         if 'bottom_surface' in inputs:
             if 'bottom' in inputs or 'bottom_point' in parameters or 'bottom_normal' in parameters:
                 raise ValueError('Choose native bottom surface or planar bottom input, not both')
-            if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+            if app is None:app=cad_session.connect()
             source=inputs['bottom_surface'];binding=source['input_manifest']['objects'][parameters['bottom_surface_binding']]
             seed,_,direction=datum.projection_seed(parameters)
             projection=surface_projection.project(app,folder/source['file'],binding,seed,direction,parameters['projection_extent_mm'])
@@ -45,7 +46,7 @@ def execute(folder, step, parameters, inputs, path):
             result['surface_projection']={**projection,'source_sha256':source['sha256']}
         else:result=datum.solve(parameters)
         if 'bottom' in planes:
-            if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+            if app is None:app=cad_session.connect()
             plane=planes['bottom']
             distance=plane_surface.point_distance(app,folder/plane['source_file'],plane['scope'],result['origin_mm'])
             if not math.isfinite(distance) or distance>1e-6:raise ValueError('Projected origin lies outside the bound bottom surface')
@@ -54,14 +55,14 @@ def execute(folder, step, parameters, inputs, path):
         path.write_text(json.dumps(result,indent=2),encoding='utf-8')
         measured={}
     elif step['operation']=='circular_profile':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         source=inputs['source'];object_path=source['input_manifest']['objects'][parameters['surface_binding']]
         result=circular_profile.extract(app,folder/source['file'],object_path,read(folder/inputs['basis']['file']),parameters['radial_inset_mm'],parameters.get('plane_offset_mm',0))
         result['source_sha256']=source['sha256']
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={k:result[k] for k in ['radius_mm','source_radius_mm','radial_inset_mm']}
     elif step['operation']=='symmetry_points':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']
         pairs=[[bindings[name] for name in pair] for pair in parameters['point_pairs']]
         result=symmetry_points.extract(app,folder/source['file'],pairs,parameters['positive_normal'])
@@ -69,14 +70,14 @@ def execute(folder, step, parameters, inputs, path):
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={'maximum_pair_deviation_mm':result['maximum_pair_deviation_mm']}
     elif step['operation']=='plane_surface':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         source=inputs['source'];object_path=source['input_manifest']['objects'][parameters['surface_binding']]
         result=plane_surface.extract(app,folder/source['file'],object_path,parameters['positive_normal'])
         result.update(source_file=source['file'],source_sha256=source['sha256'])
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={}
     elif step['operation']=='column_axis':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         source=inputs['source']
         object_path=source['input_manifest']['objects'][parameters['scope_binding']]
         result=column_axis.extract(app,folder/source['file'],object_path,parameters['positive_direction'])
@@ -84,7 +85,7 @@ def execute(folder, step, parameters, inputs, path):
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={'radius_mm':result['radius_mm']}
     elif step['operation'] in {'baffle','rim_segment','rim_bridge','spline_segment','spoke','surface_spoke_demo'}:
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         basis=read(folder/inputs['basis']['file'])
         if step['operation']=='rim_bridge' and 'endpoints' in parameters:
             if set(parameters)-{'endpoints','tangent_ends'}:
@@ -115,7 +116,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.SaveAs(str(path))
         finally:doc.Close()
     elif step['operation'] in {'reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         if Path(doc.FullName).resolve()!=path.resolve():
@@ -149,7 +150,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         if Path(doc.FullName).resolve()!=path.resolve():
@@ -201,23 +202,23 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='solid_domains':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')
         measured=solid_domains.measure(app,folder/inputs['source']['file'],path)
     elif step['operation']=='coverage':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         measured=coverage.measure(app,folder/inputs['target']['file'],folder/inputs['required']['file'])
         path=path.with_suffix('.json')
         path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')
     elif step['operation']=='clearance':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         object_paths=[inputs[role]['input_manifest']['objects'][parameters[role+'_binding']]
                       if role+'_binding' in parameters else None for role in ['first','second']]
         measured=clearance.measure(app,folder/inputs['first']['file'],folder/inputs['second']['file'],object_paths)
         path=path.with_suffix('.json')
         path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')
     elif step['operation']=='surface_spoke':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         try:
@@ -225,7 +226,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='edge_fillet':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         try:
@@ -233,7 +234,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='place':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         if 'basis' in inputs and 'target_frame' in parameters:raise ValueError('Choose basis or explicit target frame, not both')
         target=read(folder/inputs['basis']['file']) if 'basis' in inputs else parameters['target_frame']
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
@@ -245,7 +246,7 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation']=='publish_references':
         if not isinstance(parameters.get('prepare_display',False),bool):
             raise ValueError('prepare_display must be a boolean')
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         try:
@@ -255,7 +256,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='surface_guide':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         source=inputs['source'];binding=source['input_manifest']['objects'][parameters['surface_binding']]
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
         doc=app.Documents.Open(str(path))
@@ -264,7 +265,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='native_guide':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         if ('guide_binding' in parameters)==('guide_path' in parameters):
             raise ValueError('Choose exactly one guide binding or generated object path')
         source=inputs['source']
@@ -276,7 +277,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='mirror':
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart')
         shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
@@ -285,7 +286,7 @@ def execute(folder, step, parameters, inputs, path):
             doc.Save()
         finally:doc.Close()
     elif step['operation'] in {'combine','subtract'}:
-        if app is None:app=win32com.client.GetActiveObject('CATIA.Application')
+        if app is None:app=cad_session.connect()
         doc=app.Documents.Add('Part')
         path=path.with_suffix('.CATPart')
         try:

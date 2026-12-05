@@ -3,7 +3,7 @@ import json, math, sys
 from datetime import datetime
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from projects.steering_wheel import sections,cad_frame
+from ai_cad.steering_wheel import sections,cad_frame
 
 
 def volume(doc, feature):

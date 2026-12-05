@@ -2,7 +2,7 @@
 import tempfile,unittest
 from pathlib import Path
 from dev.qwen_steering_acceptance import model_state
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 class ModelStateTests(unittest.TestCase):

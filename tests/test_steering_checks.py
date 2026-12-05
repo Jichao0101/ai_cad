@@ -1,7 +1,7 @@
 """多项检查规则、测量错误及可追溯报告。"""
 import copy,tempfile,unittest
 from pathlib import Path
-from projects.steering_wheel import checks,runtime
+from ai_cad.steering_wheel import checks,runtime
 
 
 class CheckTests(unittest.TestCase):

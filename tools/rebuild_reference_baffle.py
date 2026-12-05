@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from projects.steering_wheel.reference_baffle import create_profile, create_solid, assemble_and_mirror
+from ai_cad.steering_wheel.reference_baffle import create_profile, create_solid, assemble_and_mirror
 
 
 def main():

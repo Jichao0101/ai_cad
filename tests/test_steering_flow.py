@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from projects.steering_wheel.flow import ordered_steps,rebuild_plan,resolve
+from ai_cad.steering_wheel.flow import ordered_steps,rebuild_plan,resolve
 
 
 def step(name,inputs=(),parameters=None):

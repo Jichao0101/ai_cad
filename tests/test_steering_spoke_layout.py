@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from projects.steering_wheel import flow,runtime
+from ai_cad.steering_wheel import flow,runtime
 from pathlib import Path
 
 class SpokeLayoutTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 """确认绑定、失效和跨进程状态行为；使用无需CAD的基准阶段。"""
 import copy,json,tempfile,unittest
 from pathlib import Path
-from projects.steering_wheel import runtime
+from ai_cad.steering_wheel import runtime
 
 
 class ConfirmationTests(unittest.TestCase):

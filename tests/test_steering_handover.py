@@ -1,7 +1,7 @@
 """移交只复制已核验资产，不改写状态，也不授予正式发布。"""
 import hashlib,json,tempfile,unittest
 from pathlib import Path
-from projects.steering_wheel import runtime,handover
+from ai_cad.steering_wheel import runtime,handover
 
 
 class HandoverTests(unittest.TestCase):
