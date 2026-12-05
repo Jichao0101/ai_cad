@@ -1,0 +1,106 @@
+"""B00隔离设计输入：仅导入显式绑定的点/线/面，不继承阶段成品及构造历史。
+
+源文档和新目标文档由CAD执行端持有。输入几何冻结为无外链结果；来源版本由
+执行器的输入哈希管理，后续建模保留目标文档内部的原生引用。
+"""
+import math
+
+from .inputs import resolve_object
+
+
+CONTAINER = 'B00_DesignInputs'
+
+
+def _measure(doc, feature):
+    """导入前后读取尺寸和位置；用于检测坐标/尺度错配，不宣称全拓扑等价。"""
+    import pythoncom
+    import win32com.client
+    measured = doc.GetWorkbench('SPAWorkbench').GetMeasurable(doc.Part.CreateReferenceFromObject(feature))
+    kind = int(measured.GeometryName)
+    if kind == 11:  # 本机官方CATIAMeasurable.idl: CatMeasurablePoint。
+        family, method, count, size = 'point', 'GetPoint', 3, None
+    elif kind in (8, 9, 10):
+        family, method, count, size = 'curve', 'GetPointsOnCurve', 9, float(measured.Length)
+    elif kind in (3, 4, 5, 6, 7):
+        family, method, count, size = 'surface', 'GetCOG', 3, float(measured.Area)
+    else:
+        raise ValueError('Design input must be a point, curve or surface; not a solid/body or axis')
+    values = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT,
+                                    [0.0] * count)
+    measured._oleobj_.Invoke(measured._oleobj_.GetIDsOfNames(method), 0, 1, 0, values)
+    positions = list(values.value)
+    if not all(math.isfinite(v) for v in positions) or (size is not None and (not math.isfinite(size) or size <= 0)):
+        raise ValueError('Design input has non-finite or empty geometry')
+    return {'family': family, 'positions_mm': positions, 'size': size,
+            'size_unit': 'm2' if family == 'surface' else 'mm' if family == 'curve' else None}
+
+
+def _compare(before, after):
+    if before['family'] != after['family']:
+        raise ValueError('Input geometry family changed during import')
+    a, b = before['positions_mm'], after['positions_mm']
+    if len(a) != len(b):
+        raise ValueError('Input measurement dimensions changed during import')
+    # 曲线的参数方向允许反向，端点和中点仍必须保持同一空间位置。
+    error = max(math.dist(a[i:i+3], b[i:i+3]) for i in range(0, len(a), 3))
+    if before['family'] == 'curve':
+        reverse = b[6:9] + b[3:6] + b[0:3]
+        error = min(error, max(math.dist(a[i:i+3], reverse[i:i+3]) for i in (0, 3, 6)))
+    if error > 1e-6:
+        raise ValueError('Input position changed during import')
+    if before['size'] is not None:
+        tolerance = 1e-12 if before['family'] == 'surface' else 1e-6
+        if not math.isclose(before['size'], after['size'], rel_tol=1e-8, abs_tol=tolerance):
+            raise ValueError('Input size changed during import')
+    return error
+
+
+def create(source, target, objects):
+    """只接受空Part；所有源对象唯一定位并检查类型后，才开始导入。"""
+    if not isinstance(objects, dict) or not objects or any(not isinstance(k, str) or not k.strip() for k in objects):
+        raise ValueError('Explicit named input bindings required')
+    if source.FullName == target.FullName:
+        raise ValueError('Source and target must be different documents')
+    part = target.Part
+    body_hybrids = part.MainBody.HybridBodies
+    if (part.HybridBodies.Count or part.AxisSystems.Count or part.Bodies.Count != 1
+            or part.MainBody.Shapes.Count or part.MainBody.Sketches.Count
+            or (body_hybrids is not None and body_hybrids.Count)):
+        raise ValueError('Design inputs require an empty target Part')
+    features = {name: resolve_object(source.Part, path) for name, path in objects.items()}
+    before = {name: _measure(source, feature) for name, feature in features.items()}
+    container = part.HybridBodies.Add()
+    container.Name = CONTAINER
+    bindings, measurements = {}, {}
+    for name, feature in features.items():
+        source.Activate()
+        selected = source.Selection
+        selected.Clear()
+        selected.Add(feature)
+        try:
+            selected.Copy()
+        finally:
+            selected.Clear()
+        target.Activate()
+        part.InWorkObject = container
+        count = container.HybridShapes.Count
+        selected = target.Selection
+        selected.Clear()
+        selected.Add(container)
+        try:
+            selected.PasteSpecial('CATPrtResultWithOutLink')
+        finally:
+            selected.Clear()
+        part.Update()
+        if container.HybridShapes.Count != count + 1 or part.HybridBodies.Count != 1 or part.Bodies.Count != 1:
+            raise ValueError('Import must produce exactly one isolated geometric result')
+        imported = container.HybridShapes.Item(count + 1)
+        imported.Name = name
+        after = _measure(target, imported)
+        error = _compare(before[name], after)
+        measurements[name] = {'before': before[name], 'after': after, 'position_error_mm': error}
+        bindings[name] = [{'collection': 'HybridBodies', 'name': CONTAINER},
+                          {'collection': 'HybridShapes', 'name': name}]
+    return {'imported_count': len(bindings), 'objects': bindings, 'geometry': measurements,
+            'up_to_date': int(part.IsUpToDate(container)),
+            'scope': 'frozen supplied design inputs only; source history and finished stages excluded'}

@@ -159,12 +159,25 @@
           "path": "src/ai_cad/steering_wheel/inputs.py",
           "symbol": "load",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/design_inputs.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
         {
           "path": "tests/test_steering_inputs.py",
           "scope": "direct module contract regression; not full requirement acceptance"
+        },
+        {
+          "path": "tests/test_design_inputs.py",
+          "scope": "position/scale rejection and input binding contracts; no mocked CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -253,6 +266,10 @@
         {
           "path": "tests/test_native_datum.py",
           "scope": "explicit geometry policy and unique point contracts; mocks are not CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -302,6 +319,10 @@
         {
           "path": "tests/cad/verify_native_symmetry.py",
           "scope": "extended native basis fixture; full persisted run pending SaveAs resolution"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -499,6 +520,10 @@
         {
           "path": "tests/test_native_datum.py",
           "scope": "explicit geometry policy and unique point contracts; mocks are not CAD acceptance"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -578,6 +603,10 @@
         {
           "path": "tests/cad/verify_native_symmetry.py",
           "scope": "synthetic associative chain; initial SaveAs failed, in-memory continuation verified creation/update; save/reopen pending"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -648,6 +677,10 @@
         {
           "path": "tests/cad/verify_native_symmetry.py",
           "scope": "extended native basis fixture; full persisted run pending SaveAs resolution"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -710,6 +743,10 @@
         {
           "path": "tests/cad/verify_native_symmetry.py",
           "scope": "extended native basis fixture; full persisted run pending SaveAs resolution"
+        },
+        {
+          "path": "tests/cad/verify_native_basis_inputs.py",
+          "scope": "six real design inputs; manual bounded recovery verified creation; full persisted run pending"
         }
       ],
       "requirement_ids": [
@@ -1762,18 +1799,26 @@
       "capability": "explicit_input",
       "stage": "K00",
       "static_coverage": "输入/组织",
-      "gap": "包络仍缺主链消费者；输入变化须失效相关构造和检查",
+      "gap": "已从样件输入区隔离导入A面并核对面积/位置；无外链结果冻结，输入版本靠哈希管理，完整CAS规则检查未实现。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/inputs.py",
           "symbol": "load",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/design_inputs.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/native-basis-inputs.json"
+          ],
+          "scope": "Import supplied A surface into isolated input Part with COG/area unchanged; not A-surface design, full topology comparison or CAS engineering checks."
         },
         "parameter_update": {
           "status": "pending",
@@ -2347,7 +2392,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2374,9 +2419,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2407,7 +2452,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2434,9 +2479,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2467,7 +2512,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2494,9 +2539,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2527,7 +2572,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2554,9 +2599,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2587,7 +2632,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2614,9 +2659,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2647,7 +2692,7 @@
       "capability": "plane",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已新增原生关联构造并接入CAD执行端；合成夹具创建及父点平移关联更新通过。CATIA SaveAs权限错误阻塞保存重开和运行时完整消费，真实输入链和工程检查仍待验证。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2674,9 +2719,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-symmetry-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic six-feature native chain only; parent Y translation 0→5 mm; unchanged feature count. Not real wheel, persisted workflow, or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2707,7 +2752,7 @@
       "capability": "surface_offset",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2734,16 +2779,16 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic plane/sphere offset 30→40 mm, SPA distance 43→53 mm, wrong extremum rejected; equivalent construction only. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic plane/sphere offset 30→40 mm, SPA distance 43→53 mm, wrong extremum rejected; equivalent construction only. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "Technical reference offset 300→310→300 mm; minimum distance updates by 10 mm and restores, dependent origin retained. Not a business design range."
         },
         "save_reopen": {
           "status": "pending",
@@ -2806,7 +2851,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/clearance.py",
@@ -2823,16 +2868,16 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic plane/sphere offset 30→40 mm, SPA distance 43→53 mm, wrong extremum rejected; equivalent construction only. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic plane/sphere offset 30→40 mm, SPA distance 43→53 mm, wrong extremum rejected; equivalent construction only. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "Technical reference offset 300→310→300 mm; minimum distance updates by 10 mm and restores, dependent origin retained. Not a business design range."
         },
         "save_reopen": {
           "status": "pending",
@@ -2856,7 +2901,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2883,9 +2928,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2916,7 +2961,7 @@
       "capability": "plane",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2943,9 +2988,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -2976,7 +3021,7 @@
       "capability": "intersection",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3003,9 +3048,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -3036,7 +3081,7 @@
       "capability": "intersection",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/surface_projection.py",
@@ -3053,9 +3098,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -3086,7 +3131,7 @@
       "capability": "axis_system",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "已接入原生关联构造；合成夹具创建及父项改参实测通过。真实A面种子生成、保存重开、持久流程消费和工程检查仍待完成；样例尺寸不是业务规则。",
+      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3103,9 +3148,9 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/native-datum-progress.json"
+            "migration/native-basis-inputs.json"
           ],
-          "scope": "Synthetic explicit seed/supports, associated origin and axis; bottom support -5→-8 mm and parent rotation 30 degrees. Real A-surface seed derivation pending. In-memory only; no save/reopen, persisted workflow or DS acceptance."
+          "scope": "One real sample reconstructed from isolated six supplied design inputs, in memory; source rim and basis excluded. No saved runtime or DS acceptance."
         },
         "parameter_update": {
           "status": "sample_verified",

@@ -44,8 +44,8 @@ def _values(obj, method, count):
     return result
 
 
-def _unique_point(doc, feature, label='Origin intersection'):
-    """多交点必须交回上游处理，不能取首个顶点悄悄改变原点规则。"""
+def _point_candidates(doc, feature):
+    """保留顶点引用与位置，合并同位置拓扑顶点；引用只在当前COM线程内使用。"""
     selection = doc.Selection
     selection.Clear()
     selection.Add(feature)
@@ -58,11 +58,27 @@ def _unique_point(doc, feature, label='Origin intersection'):
     points = []
     for ref in references:
         point = _values(spa.GetMeasurable(ref), 'GetPoint', 3)
-        if not any(math.dist(point, previous) < 1e-6 for previous in points):
-            points.append(point)
+        if not any(math.dist(point, previous[0]) < 1e-6 for previous in points):
+            points.append((point, ref))
+    return points
+
+
+def _unique_point(doc, feature, label='Origin intersection'):
+    """原点多交点必须交回上游处理，不能取首个顶点悄悄改变原点规则。"""
+    points = _point_candidates(doc, feature)
     if len(points) != 1:
         raise ValueError(label + ' must contain one unique point; found ' + str(len(points)))
-    return points[0]
+    return points[0][0]
+
+
+def _minimum_candidate(doc, extremum, plane_measure, minimum):
+    """复杂曲面可能产生多个极值，只接受与独立全局最短距离一致的唯一点。"""
+    candidates = _point_candidates(doc, extremum)
+    matches = [reference for _, reference in candidates
+               if abs(float(plane_measure.GetMinimumDistance(reference)) - minimum) <= 1e-5]
+    if len(matches) != 1:
+        raise ValueError('Surface extremum must have one unique global minimum candidate; found ' + str(len(matches)))
+    return matches[0]
 
 
 def create(doc, parameters):
@@ -177,7 +193,7 @@ def create_reference_distance(doc, parameters):
     """0027/0029：原生偏置面→曲面极值点→正投影→关联距离线。
 
 原件的测量对象未证明是相同构造表达；本方法以独立最小距离测量核对等效性。
-极值不唯一、平面穿过曲面或投影不在原面域内时拒绝，不能改成固定坐标线。
+从多个极值中关联提取唯一全局最近点；并列最近点、穿面或域外投影仍拒绝。
 """
     validate_reference_distance(parameters)
     part = doc.Part
@@ -204,14 +220,25 @@ def create_reference_distance(doc, parameters):
     extremum.Name = 'SurfaceExtremum'
     support.AppendHybridShape(extremum)
     part.UpdateObject(extremum)
-    _unique_point(doc, extremum, 'Surface extremum')
-    projected = factory.AddNewProject(reference(extremum), reference(offset))
+    plane_measure = spa.GetMeasurable(reference(offset))
+    minimum = float(plane_measure.GetMinimumDistance(reference(surface)))
+    if not math.isfinite(minimum) or minimum <= 1e-6:
+        raise ValueError('Reference plane must be separated from the surface')
+    nearest = factory.AddNewExtract(_minimum_candidate(doc, extremum, plane_measure, minimum))
+    nearest.PropagationType = 3
+    nearest.ComplementaryExtract = False
+    nearest.IsFederated = False
+    nearest.Name = 'ClosestSurfacePoint'
+    support.AppendHybridShape(nearest)
+    part.UpdateObject(nearest)
+    _unique_point(doc, nearest, 'Closest surface point')
+    projected = factory.AddNewProject(reference(nearest), reference(offset))
     projected.Normal = True
     projected.Name = 'PlaneProjection'
     support.AppendHybridShape(projected)
     part.UpdateObject(projected)
     _unique_point(doc, projected, 'Plane projection')
-    line = factory.AddNewLinePtPt(reference(extremum), reference(projected))
+    line = factory.AddNewLinePtPt(reference(nearest), reference(projected))
     line.Name = 'MinimumDistanceLine'
     support.AppendHybridShape(line)
     part.Update()
@@ -233,10 +260,10 @@ def measure_reference_distance(doc, parameters):
     actual = float(plane_measure.GetMinimumDistance(reference(surface)))
     line = shapes.Item('MinimumDistanceLine')
     length = float(spa.GetMeasurable(reference(line)).Length)
-    endpoints = [_unique_point(doc, shapes.Item(name), name) for name in ('SurfaceExtremum', 'PlaneProjection')]
+    endpoints = [_values(spa.GetMeasurable(ref), 'GetPoint', 3) for ref in (line.PtOrigine, line.PtExtremity)]
     residuals = [abs(length-actual), abs(math.dist(*endpoints)-actual),
-                 float(surface_measure.GetMinimumDistance(reference(shapes.Item('SurfaceExtremum')))),
-                 float(plane_measure.GetMinimumDistance(reference(shapes.Item('PlaneProjection'))))]
+                 float(surface_measure.GetMinimumDistance(line.PtOrigine)),
+                 float(plane_measure.GetMinimumDistance(line.PtExtremity))]
     if not all(math.isfinite(value) and value >= 0 for value in [actual, length, *residuals]):
         raise ValueError('Invalid native minimum distance')
     if actual <= 1e-6 or max(residuals) > 1e-5:

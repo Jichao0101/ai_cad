@@ -39,7 +39,7 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 4. 三个登记流程已迁入src/ai_cad/steering_wheel/workflows；clients/workflows.json、测试和包数据同步。18个旧项目文件移动前后哈希一致，历史说明/请求/独立源定义归archive/legacy-steering-project。原基线path-map无pending_classification；旧生成包归档及实际部署验收仍待收口。快照白名单仅含50个运行所需源文件，移除旧CLI/调查/测试，未实际打包。证据migration/steering-layout-move.json；12项受影响单元/服务/目录测试通过，未重跑完整94项或真实CAD。
 5. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
 6. CAA验证工程在C:/Users/Jichao/.codex/visualizations/2026/12/05/01a24418-0a3a-7783-8040-0ea543dc413c/caa-validation。已复用R32/RADE B32/VS2019 14.29；SDK临时选10.0.19041.0（不声称完整官方矩阵）。clients/caa为源码，runs/caa-plugin-20261205/build为构建运行目录。独立CATEnv保留原路径，新增方向盘图标与CATGraphicPath；25572已用新资源启动，图标显示及按钮点击仍待验收，不为刷新图标再次重启未保存模型。
-7. 当前CATIA PID 25572，原25224已退出后才启动新宿主；服务PID 36388尚在，但执行代码已变化，新任务前必须重启服务。原31404会话的七份保存件及恢复记录保持原证据。本轮Part1.CATPart是未保存技术夹具，不可在未处理保存失败前重启或丢弃。
+7. 当前CATIA PID 25572，原25224已退出后才启动新宿主；服务执行代码已变化，新任务前必须核对活进程并重启服务。原31404会话的七份保存件及恢复记录保持原证据。当前保留Part1.CATPart技术夹具和Part4.CATPart真实输入基准，均未保存；空白失败目标Part3已确认无特征后关闭。不可在未处理保存失败前重启或丢弃。
 8. 文件系统已切为full access，脚本读写D:/ai_cad成功。旧@oai/sky仍在激活CATIA前返回not approved to use cnext；用户指出另一入口mcp__cua_repl.js来自unified-computer-use，配置已启用但当前工具列表未注入该入口。不得把旧入口拒绝推广为所有Computer Use不可用，也不绕过工具访问限制。
 9. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
 
@@ -58,6 +58,14 @@ native_datum已接入执行端：辅助线→两线平面→两次求交→关�
 ### 后续种子引用核对
 
 只读SPA读回原法线Point引用成功：其坐标与原300mm偏置面到A面的最短距离落点完全一致（差0mm）；这定位了几何角色，尚未证明原“点.4”的历史生成机制。未来夹具流程已调整为对称面→距离参考→原点/轴系，种子引用SurfaceExtremum而非独立坐标点。当前未保存夹具内已接通该引用，球半径2→3mm使种子点同步变化。首次连接暴露测试球面原来依赖生产轴系的环；已恢复旧引用、将球面改绑独立FixtureSphereAxis后接通，未删除生产特征。当前轴系总数2（夹具1、生产1），其余生产特征保留；保存重开及持久流程消费仍待完成。证据追加到migration/native-datum-progress.json，不覆盖较早的单轴系试验事实。
+
+## 真实输入基准恢复点
+
+生产design_inputs操作仅向空Part导入显式绑定的点/曲线/曲面，逐项核对位置、长度/面积，冻结输入来源由哈希管理；不带入原轮圈或基准。真实样件六输入已导入并重建对称面、距离参考、原点和轴系。复杂A面返回多个极值：现按独立SPA最短距离筛选唯一候选并关联提取ClosestSurfacePoint，并列候选仍拒绝。原辅助平面允许非共面两线，新流程沿用从原件读回的明确设置，不把合成夹具的严格共面条件推广到真实流程。
+
+最终Part4含六个输入、四个几何图形集、一个生产轴系，PartBody无实体特征；原点与原件差1.0942358130705543e-12mm。参考偏置300→310→300mm使距离112.34114236983174→122.34114236983174→112.34114236983174mm，原点不变；测试扰动不是业务范围。来源未修改，失败及恢复报告在runs/native-basis-inputs-20261205-175707，索引migration/native-basis-inputs.json。
+
+reference_basis四步流程已登记：design_inputs→symmetry→reference_distance→origin，末步保留确认；偏置改参保留前两步。43项相关单元、依赖恢复、版本及服务契约测试通过，未重跑全套测试或打包。保存重开、HTTP整链消费、完整CAS检查及轮圈生成仍未完成，不把内存技术成功记为DS通过。本轮只读许可证设置为DemoMode=False、已选数量0、默认数量194；这不是已授予许可证状态或保存根因的证明。已询问用户许可证勾选及Folder Current状态，尚待回复，未改许可或文档环境。
 
 ## 收口条件
 

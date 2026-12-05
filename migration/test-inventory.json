@@ -326,7 +326,32 @@
         "test_line_limits_and_axis_orientation_are_validated",
         "test_multiple_distinct_intersections_are_not_silently_reduced",
         "test_duplicate_topological_vertices_are_one_geometric_point",
-        "test_reference_distance_requires_explicit_side_and_positive_offset"
+        "test_reference_distance_requires_explicit_side_and_positive_offset",
+        "test_multiple_extrema_select_only_unique_global_minimum",
+        "test_tied_minima_and_wrong_extremum_side_are_rejected"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_design_inputs.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "输入几何位置/尺度保持及绑定契约",
+      "test_functions": [
+        "test_curve_direction_reversal_preserves_geometry",
+        "test_location_scale_or_family_change_rejected",
+        "test_invalid_bindings_rejected_before_document_access"
+      ],
+      "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_basis_flow.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "设计输入隔离、上游种子消费与偏置重跑范围",
+      "test_functions": [
+        "test_basis_uses_only_isolated_design_inputs_and_upstream_seed",
+        "test_offset_change_retains_import_and_symmetry"
       ],
       "real_cad_acceptance": false
     }

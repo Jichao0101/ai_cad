@@ -1,0 +1,98 @@
+{
+  "scope": "Real sample six design inputs isolated into a new Part; B10 native creation only, no inherited rim or original basis",
+  "source": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step2-create Rim-R19(quankejian).CATPart",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "reports": [
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/result.json",
+      "sha256": "8e6d08181303b0771f985c3627eb5fa7fa23c70a571f46a626679549da5dae00"
+    },
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/extremum-diagnosis.json",
+      "sha256": "548d34cd47b485fb3c9d48f62ca215e3ff73c8ff0687d8c3366804c20c735dbc"
+    },
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/recovery-result.json",
+      "sha256": "271d1900c967d9477d78b60448420c03ab1be8b6bc0d4b8614be9af0694cb658"
+    },
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/origin-result.json",
+      "sha256": "89b79bc1f918ab8f127bdc2f852b8d23a08f437567d02e0b23d206253e783969"
+    },
+    {
+      "path": "runs/native-basis-inputs-20261205-175707/update-result.json",
+      "sha256": "30863da18b5fe51cebc4463dcbcbd38c1f760a1560abdc9064d2529ada2df0a6"
+    }
+  ],
+  "counts": {
+    "input_shapes": 6,
+    "hybrid_bodies": 4,
+    "axis_systems": 1,
+    "solid_shapes": 0
+  },
+  "origin_difference_mm": 1.0942358130705543e-12,
+  "datum": {
+    "origin_mm": [
+      12.228700272012803,
+      -2.4357445706468863e-09,
+      5.068704653236039
+    ],
+    "x": [
+      -1.3827406749986782e-06,
+      -3.797905339718722e-11,
+      -0.999999999999044
+    ],
+    "y": [
+      -1.2042461191907311e-14,
+      1.0,
+      -3.797905338057193e-11
+    ],
+    "z": [
+      0.999999999999044,
+      1.1989946009988538e-14,
+      -1.3827406749986782e-06
+    ],
+    "origin_error_mm": 2.4357445706468863e-09,
+    "orthogonality_error": 4.553667997427465e-25,
+    "up_to_date": 1,
+    "origin_reference": "OriginPoint",
+    "y_reference": "SymmetryPlane",
+    "z_reference": "管柱轴线",
+    "origin_type": 0,
+    "x_type": 0,
+    "y_type": 2,
+    "z_type": 0
+  },
+  "distance_mm": {
+    "default": 112.34114236983174,
+    "perturbed": 122.34114236983174,
+    "restored": 112.34114236983174
+  },
+  "frozen_input_scope": "Four supplied feature points, column curve and A surface; no source feature-history generation or full B00 CAS acceptance",
+  "failures_and_recovery": [
+    "Fresh MainBody.HybridBodies returns None; empty-target validation corrected.",
+    "A-surface extremum returned multiple points; select one globally closest candidate by independent SPA distance, reject ties.",
+    "Original auxiliary plane permits noncoplanar lines. Match its explicit setting; preserve the synthetic strict policy separately."
+  ],
+  "copy_check": "Point coordinates, curve samples/length, surface COG/area unchanged; not a mathematical full-topology equivalence proof",
+  "source_unchanged": true,
+  "live_documents": [
+    "Part1.CATPart",
+    "Part4.CATPart"
+  ],
+  "workflow": "src/ai_cad/steering_wheel/workflows/reference_basis_flow.json",
+  "pending": [
+    "save/reopen",
+    "HTTP workflow consumption",
+    "complete raw input acquisition and CAS validation",
+    "rim generation",
+    "engineering/DS checks"
+  ],
+  "environment_readback": {
+    "demo_mode": false,
+    "selected_license_count": 0,
+    "default_license_count": 194,
+    "diagnosis": "Read-only observations; not proof of missing granted license or SaveAs root cause. User asked to check Licensing and Folder Current."
+  },
+  "ds_status": "not_evaluated"
+}

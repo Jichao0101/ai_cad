@@ -4,6 +4,8 @@
 
 | 文件 | 类别 | 保护的行为与限制 |
 |---|---|---|
+| [test_basis_flow.py](test_basis_flow.py) | workflow_contract | 只从六个设计输入生成基准、消费上游最近点、偏置改参保留输入和对称面 |
+| [test_design_inputs.py](test_design_inputs.py) | unit | 导入前后位置/尺度变化拒绝、曲线反向和绑定契约；不替代真实复制验收 |
 | [test_application_service.py](test_application_service.py) | service_contract | 认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身 |
 | [test_armature_chain.py](test_armature_chain.py) | workflow_contract | 同运行辐板供辐条消费、阶段确认和失效范围 |
 | [test_capability_catalog.py](test_capability_catalog.py) | catalog | 148步映射、证据维度和实现/测试引用解析 |

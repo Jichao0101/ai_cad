@@ -14,7 +14,7 @@ from . import coverage
 from . import surface_spoke
 from . import reference_baffle
 from . import reference_spoke, reference_spoke_bridges
-from . import native_symmetry, native_datum
+from . import native_symmetry, native_datum, design_inputs
 
 
 def read(path):
@@ -62,11 +62,26 @@ def execute(folder, step, parameters, inputs, path):
         result['source_sha256']=source['sha256']
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={k:result[k] for k in ['radius_mm','source_radius_mm','radial_inset_mm']}
+    elif step['operation']=='design_inputs':
+        if app is None:app=cad_session.connect()
+        source=inputs['source'];bindings=source['input_manifest']['objects']
+        if set(parameters)!={'bindings'}:raise ValueError('Design input step requires explicit bindings only')
+        selected={name:bindings[binding] for name,binding in parameters['bindings'].items()}
+        original=app.Documents.Open(str((folder/source['file']).resolve()))
+        doc=None
+        try:
+            doc=app.Documents.Add('Part')
+            measured=design_inputs.create(original,doc,selected)
+            path=path.with_suffix('.CATPart')
+            doc.SaveAs(str(path.resolve()))
+        finally:
+            if doc is not None:doc.Close()
+            original.Close()
     elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance'}:
         if app is None:app=cad_session.connect()
         source=inputs['source']
         if step['operation']=='native_symmetry':
-            bindings=source['input_manifest']['objects']
+            bindings=parameters['object_paths'] if 'object_paths' in parameters else source['input_manifest']['objects']
             pairs=[[bindings[name] for name in pair] for pair in parameters['point_pairs']]
             column=bindings[parameters['column_binding']]
         elif step['operation']=='native_datum':

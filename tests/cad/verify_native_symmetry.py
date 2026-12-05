@@ -54,7 +54,7 @@ def main():
                                          {'collection': 'HybridShapes', 'name': 'SymmetryPlane'}],
         'column_path': objects['Column'],
         'seed_path': [{'collection': 'HybridBodies', 'name': 'B10_ReferenceDistance'},
-                      {'collection': 'HybridShapes', 'name': 'SurfaceExtremum'}],
+                      {'collection': 'HybridShapes', 'name': 'ClosestSurfacePoint'}],
         'bottom_path': [{'collection': 'HybridBodies', 'name': 'Inputs'}, {'collection': 'HybridShapes', 'name': 'BottomSurface'}],
         'line_limits_mm': [-50, 50], 'allow_non_coplanar': False, 'positive_y': [0, 1, 0], 'positive_z': [0, 0, 1]}
     distance_parameters = {'plane_path': datum_parameters['symmetry_path'],

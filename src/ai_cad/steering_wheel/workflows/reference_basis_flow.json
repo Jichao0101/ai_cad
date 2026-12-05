@@ -1,0 +1,336 @@
+{
+  "id": "real-design-inputs-native-basis",
+  "max_attempts": 3,
+  "scope": "Isolated six embedded design inputs; creates B10 only. Full rim and engineering checks remain pending.",
+  "parameters": {
+    "reference_offset_mm": {
+      "default": 300.0,
+      "unit": "mm",
+      "source": "knowledge tree 0027 and source step2 offset 300mm; technical perturbations do not define product design range",
+      "business_range_status": "not_provided"
+    }
+  },
+  "external_objects": {
+    "design_source": {
+      "path": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step2-create Rim-R19(quankejian).CATPart",
+      "sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+      "unit": "mm",
+      "coordinate_system": "design_global",
+      "objects": {
+        "左侧特征点3": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点3"
+          }
+        ],
+        "左侧特征点2": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点2"
+          }
+        ],
+        "左侧特征点1": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点1"
+          }
+        ],
+        "左侧特征点4": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点4"
+          }
+        ],
+        "A面": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "管柱轴线": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "管柱轴线集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "design_inputs",
+      "operation": "design_inputs",
+      "inputs": {
+        "source": "design_source"
+      },
+      "output": "isolated_inputs",
+      "parameters": {
+        "bindings": {
+          "左侧特征点3": "左侧特征点3",
+          "左侧特征点2": "左侧特征点2",
+          "左侧特征点1": "左侧特征点1",
+          "左侧特征点4": "左侧特征点4",
+          "A面": "A面",
+          "管柱轴线": "管柱轴线"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical input import update only; not DS"
+      }
+    },
+    {
+      "id": "symmetry",
+      "operation": "native_symmetry",
+      "inputs": {
+        "source": "isolated_inputs"
+      },
+      "output": "symmetry_part",
+      "parameters": {
+        "object_paths": {
+          "左侧特征点3": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点3"
+            }
+          ],
+          "左侧特征点2": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点2"
+            }
+          ],
+          "左侧特征点1": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点1"
+            }
+          ],
+          "左侧特征点4": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点4"
+            }
+          ],
+          "A面": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "A面"
+            }
+          ],
+          "管柱轴线": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "管柱轴线"
+            }
+          ]
+        },
+        "point_pairs": [
+          [
+            "左侧特征点1",
+            "左侧特征点3"
+          ],
+          [
+            "左侧特征点2",
+            "左侧特征点4"
+          ]
+        ],
+        "column_binding": "管柱轴线",
+        "positive_normal": [
+          0,
+          1,
+          0
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical symmetry update only; not DS"
+      }
+    },
+    {
+      "id": "reference_distance",
+      "operation": "native_reference_distance",
+      "inputs": {
+        "source": "symmetry_part"
+      },
+      "output": "distance_part",
+      "parameters": {
+        "plane_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "offset_mm": {
+          "parameter": "reference_offset_mm"
+        },
+        "reverse_offset": true,
+        "extremum_type": 1
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical reference distance update only; not DS"
+      }
+    },
+    {
+      "id": "origin",
+      "operation": "native_datum",
+      "inputs": {
+        "source": "distance_part"
+      },
+      "output": "basis_part",
+      "parameters": {
+        "symmetry_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "column_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ],
+        "seed_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_ReferenceDistance"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "ClosestSurfacePoint"
+          }
+        ],
+        "bottom_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "line_limits_mm": [
+          -375.0,
+          100.0
+        ],
+        "allow_non_coplanar": true,
+        "positive_y": [
+          0,
+          1,
+          0
+        ],
+        "positive_z": [
+          0.9999999999990441,
+          1.198994600998854e-14,
+          -1.3827406749986782e-06
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical origin and axis update only; not DS"
+      },
+      "requires_confirmation": true
+    }
+  ]
+}

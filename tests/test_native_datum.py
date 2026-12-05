@@ -59,6 +59,21 @@ class NativeDatumTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 native_datum.validate_reference_distance({**parameters, **changes})
 
+    def test_multiple_extrema_select_only_unique_global_minimum(self):
+        first, second = object(), object()
+        plane = MagicMock()
+        plane.GetMinimumDistance.side_effect = [112.3411, 112.3414]
+        with patch.object(native_datum, '_point_candidates', return_value=[([0,0,0], first), ([0,1,0], second)]):
+            self.assertIs(native_datum._minimum_candidate(None, None, plane, 112.3411), first)
+
+    def test_tied_minima_and_wrong_extremum_side_are_rejected(self):
+        for distances in ([112.3411, 112.3411], [487.658, 487.659]):
+            plane = MagicMock()
+            plane.GetMinimumDistance.side_effect = distances
+            with patch.object(native_datum, '_point_candidates', return_value=[([0,0,0], object()), ([0,1,0], object())]):
+                with self.assertRaisesRegex(ValueError, 'unique global minimum'):
+                    native_datum._minimum_candidate(None, None, plane, 112.3411)
+
 
 if __name__ == '__main__':
     unittest.main()
