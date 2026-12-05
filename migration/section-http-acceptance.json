@@ -1,0 +1,48 @@
+{
+  "scope": "Six step real-input HTTP workflow with CAA section offset and local rerun; not full constrained section or DS acceptance",
+  "task_id": "fb0ca57f8cbf46a6a5007c0ea6d4e316",
+  "run_id": "steering-87486535eae8499b9bbd6e0dd2e92c41",
+  "final_revision": 14,
+  "passed": true,
+  "upstream_five_outputs_and_confirmation_unchanged": true,
+  "rerun_steps": [
+    "section9_offset"
+  ],
+  "initial_offset_mm": -6.2,
+  "updated_offset_mm": -6.3,
+  "ds_status": "not_evaluated",
+  "evidence": [
+    {
+      "path": "runs/section-http-20261205/initial.json",
+      "sha256": "00aa0ad9a1e2fbfa5b6d90b57060be9e4b4544a177c4e07d9b5f1d52cab19cdc"
+    },
+    {
+      "path": "runs/section-http-20261205/initial-readback.json",
+      "sha256": "04fe8b3ec62c54d9ced2a97a1913395dc9ce7ed3e1fc4ef4e5b4d5c1ad52b865"
+    },
+    {
+      "path": "runs/section-http-20261205/updated.json",
+      "sha256": "debf130293945cdf2946c09b849ee43ee0a4482b2af88d57d25835e9dbdf8516"
+    },
+    {
+      "path": "runs/section-http-20261205/updated-readback.json",
+      "sha256": "71a8b1e8118eaf89f8c257d438cc4bafb134e59910cfb1ef63606f6dfe97483d"
+    },
+    {
+      "path": "runs/section-http-20261205/final-reports.json",
+      "sha256": "0a3f74de460f3514eb617b91f49a4960e173af918c4ae066424c2f51002fcbaf"
+    },
+    {
+      "path": "runs/section-http-20261205/confirm.json",
+      "sha256": "d9bae22334cc6a9e8dbe68d0f541263caaf19e95075324d8fa6775af282662e2"
+    },
+    {
+      "path": "runs/section-http-20261205/service/fb0ca57f8cbf46a6a5007c0ea6d4e316/runtime/steering-87486535eae8499b9bbd6e0dd2e92c41/section9_offset-f9d01279347844a9a3dc2cda113119d6.CATPart",
+      "sha256": "765b0e1688d81da23af5ff507af77fad6992c484c906c4ef69d59c5cc056a36d"
+    },
+    {
+      "path": "runs/section-http-20261205/service/fb0ca57f8cbf46a6a5007c0ea6d4e316/runtime/steering-87486535eae8499b9bbd6e0dd2e92c41/section9_offset-ae0f8754b58941c79bb6947f4e6d9f42.CATPart",
+      "sha256": "ef3d1b9c479de6e525591a59716ef90bf221c8be7c252d20a9dbd11a63d1a856"
+    }
+  ]
+}
