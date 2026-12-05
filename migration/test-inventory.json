@@ -315,6 +315,20 @@
         "test_cat_env_keeps_original_paths"
       ],
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_native_datum.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "显式方向、交点唯一性及距离构造参数契约；不验证CAD",
+      "test_functions": [
+        "test_missing_or_extra_construction_policy_is_rejected",
+        "test_line_limits_and_axis_orientation_are_validated",
+        "test_multiple_distinct_intersections_are_not_silently_reduced",
+        "test_duplicate_topological_vertices_are_one_geometric_point",
+        "test_reference_distance_requires_explicit_side_and_positive_offset"
+      ],
+      "real_cad_acceptance": false
     }
   ],
   "pending": [

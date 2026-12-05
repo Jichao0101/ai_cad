@@ -9,3 +9,5 @@ support/steering_cli.py只供原跨进程恢复、确认和导出测试调用，
 迁移按实际模块调用、测试断言及输入路径登记于migration/cad-script-move.json；修复了verify_steering_retry对已拆出runtime.baffle的引用。verify_v5_line和reset_v5_part仍分别负责创建并保持可见、恢复自己生成的空Part。verify_automatic_cli仍会构建手套箱并测试打包，只有需要该验收时才执行。
 
 本次只核对语法、引用、路径和服务描述契约，没有重新执行这些CAD脚本，不将静态迁移记作真实几何通过。
+
+`verify_native_symmetry.py`现包含对称面、原点/轴系和距离参考的连续夹具流程。首次输入SaveAs失败后未重跑全流程；同一未保存Part内的生产函数创建/改参证据见`migration/native-symmetry-progress.json`与`migration/native-datum-progress.json`。须先解决保存问题再执行保存重开验收；不能将单函数实测记为持久流程消费。

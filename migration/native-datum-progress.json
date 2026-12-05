@@ -1,0 +1,323 @@
+{
+  "scope": "B10 knowledge tree 0027/0029/0030-0034; synthetic native associative features, in memory only",
+  "implementation": "src/ai_cad/steering_wheel/native_datum.py",
+  "runtime_operations": [
+    "native_datum",
+    "native_reference_distance"
+  ],
+  "reports": [
+    {
+      "path": "runs/native-symmetry-20261205-164908/origin-result.json",
+      "sha256": "3cd6ab68f485af284ed02cb18bc3aa0a467050567ffc8dde258c1b2aa9c021d3",
+      "result": {
+        "fixture_only": true,
+        "creation_and_parent_update_passed": true,
+        "initial": {
+          "origin_mm": [
+            0.0,
+            5.0,
+            -5.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "updated": {
+          "origin_mm": [
+            0.0,
+            5.0,
+            -8.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "parameters": {
+          "symmetry_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B10_AssociativeSymmetry"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "SymmetryPlane"
+            }
+          ],
+          "column_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "Inputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "Column"
+            }
+          ],
+          "seed_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "Inputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "OriginSeed"
+            }
+          ],
+          "bottom_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "Inputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "BottomSurface"
+            }
+          ],
+          "line_limits_mm": [
+            -50,
+            50
+          ],
+          "allow_non_coplanar": false,
+          "positive_y": [
+            0,
+            1,
+            0
+          ],
+          "positive_z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "save_reopen": "pending CATIA save access issue",
+        "ds_status": "not_evaluated"
+      }
+    },
+    {
+      "path": "runs/native-symmetry-20261205-164908/rotation-result.json",
+      "sha256": "d38e6890aff533bcd80dc44cb9288583f2119649acdbb8743e83b4ef0b80a31e",
+      "result": {
+        "fixture_only": true,
+        "direction_association_passed": true,
+        "before": {
+          "origin_mm": [
+            0.0,
+            5.0,
+            -8.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "after": {
+          "origin_mm": [
+            -4.618802153517004,
+            5.0,
+            -8.0
+          ],
+          "x": [
+            0.8660254037844388,
+            0.0,
+            -0.49999999999999994
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.49999999999999994,
+            0.0,
+            0.8660254037844388
+          ],
+          "origin_error_mm": 0.0,
+          "orthogonality_error": 0.0,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "Column",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0
+        },
+        "axis_count": 1,
+        "save_reopen": "pending",
+        "ds_status": "not_evaluated"
+      }
+    },
+    {
+      "path": "runs/native-symmetry-20261205-164908/distance-result.json",
+      "sha256": "56fdf579f3a2b49aeed9b435e86dc53cc244d9a1ef24184fa3516b99b23ccf61",
+      "result": {
+        "fixture_only": true,
+        "creation_and_parent_update_passed": true,
+        "wrong_extremum_rejected": {
+          "type": 1,
+          "line_mm": 47.0,
+          "minimum_mm": 43.0
+        },
+        "recovered_by": "existing SurfaceExtremum.ExtremumType = 0",
+        "initial": {
+          "minimum_distance_mm": 43.000000000000014,
+          "line_length_mm": 43.000000000000014,
+          "maximum_residual_mm": 0.0,
+          "surface_point_mm": [
+            4.999999999999999,
+            -8.0,
+            8.660254037844387
+          ],
+          "plane_point_mm": [
+            5.000000000000002,
+            35.000000000000014,
+            8.660254037844396
+          ],
+          "offset_mm": 30.0,
+          "up_to_date": 1,
+          "line_parents": [
+            "SurfaceExtremum",
+            "PlaneProjection"
+          ]
+        },
+        "updated": {
+          "minimum_distance_mm": 53.000000000000014,
+          "line_length_mm": 53.000000000000014,
+          "maximum_residual_mm": 0.0,
+          "surface_point_mm": [
+            4.999999999999999,
+            -8.0,
+            8.660254037844387
+          ],
+          "plane_point_mm": [
+            5.000000000000002,
+            45.000000000000014,
+            8.660254037844396
+          ],
+          "offset_mm": 40.0,
+          "up_to_date": 1,
+          "line_parents": [
+            "SurfaceExtremum",
+            "PlaneProjection"
+          ]
+        },
+        "parameters": {
+          "plane_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B10_AssociativeSymmetry"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "SymmetryPlane"
+            }
+          ],
+          "surface_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "Inputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "DistanceSurface"
+            }
+          ],
+          "offset_mm": 30.0,
+          "reverse_offset": false,
+          "extremum_type": 0
+        },
+        "save_reopen": "pending CATIA save issue",
+        "ds_status": "not_evaluated"
+      }
+    }
+  ],
+  "source_interfaces": [
+    "D:/catia/MecModInterfaces/PublicInterfaces/CATIAAxisSystem.idl",
+    "D:/catia/CATGSMIDLItf/PublicGenerated/win_b64/CATIAHybridShapeFactory.h"
+  ],
+  "source_part_observations": {
+    "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+    "normal_type": "HybridShapeLinePtDir",
+    "normal_point_display_name": "点.4",
+    "normal_direction_reference": "对称面",
+    "origin_intersection_support": "A面",
+    "step2_axis_system_count": 0,
+    "binding_gap": "Unique HybridBodies/HybridShapes traversal found no 点.4; real seed identity unresolved, not replaced by a coordinate."
+  },
+  "equivalence_boundary": "Extremum -> normal projection -> line is an associated equivalent distance construction, checked against SPA minimum distance. Not proof of the original measurement feature mechanism or arbitrary surface clearance.",
+  "pending": [
+    "seed derivation from real A surface",
+    "real input chain",
+    "save/reopen",
+    "persisted runtime consumption",
+    "engineering checks"
+  ],
+  "save_blocker": "CATIA SaveAs E_FAIL: 您没有权限来执行此操作. Existing unsaved Part1 retained; no repeated SaveAs or ACL changes.",
+  "unit_tests": "5 new native datum contract tests passed; no real CAD acceptance from mocks",
+  "ds_status": "not_evaluated"
+}

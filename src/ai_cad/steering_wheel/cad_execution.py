@@ -14,7 +14,7 @@ from . import coverage
 from . import surface_spoke
 from . import reference_baffle
 from . import reference_spoke, reference_spoke_bridges
-from . import native_symmetry
+from . import native_symmetry, native_datum
 
 
 def read(path):
@@ -62,17 +62,28 @@ def execute(folder, step, parameters, inputs, path):
         result['source_sha256']=source['sha256']
         path=path.with_suffix('.json');path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
         measured={k:result[k] for k in ['radius_mm','source_radius_mm','radial_inset_mm']}
-    elif step['operation']=='native_symmetry':
+    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance'}:
         if app is None:app=cad_session.connect()
-        source=inputs['source'];bindings=source['input_manifest']['objects']
-        pairs=[[bindings[name] for name in pair] for pair in parameters['point_pairs']]
-        column=bindings[parameters['column_binding']]
+        source=inputs['source']
+        if step['operation']=='native_symmetry':
+            bindings=source['input_manifest']['objects']
+            pairs=[[bindings[name] for name in pair] for pair in parameters['point_pairs']]
+            column=bindings[parameters['column_binding']]
+        elif step['operation']=='native_datum':
+            native_datum.validate(parameters)
+        else:
+            native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
         doc=app.Documents.Open(str(path))
         try:
             if Path(doc.FullName).resolve()!=path.resolve():
                 raise ValueError('CATIA returned a different open document')
-            measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
+            if step['operation']=='native_symmetry':
+                measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
+            elif step['operation']=='native_datum':
+                measured=native_datum.create(doc,parameters)
+            else:
+                measured=native_datum.create_reference_distance(doc,parameters)
             doc.Save()
         finally:doc.Close()
     elif step['operation']=='symmetry_points':

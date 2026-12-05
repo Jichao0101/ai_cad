@@ -38,7 +38,7 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 3. tests现有22文件/94方法分类保留；40个显式CAD脚本移入tests/cad，旧直接CLI仅供support内历史机制测试，生产入口统一clients/cli.py。修复verify_steering_retry中失效的runtime.baffle引用；描述用例改为真实HTTP客户端契约。手套箱开发驱动/策略归入examples，5个调查/早期重建脚本原样归档。证据migration/cad-script-move.json。
 4. 三个登记流程已迁入src/ai_cad/steering_wheel/workflows；clients/workflows.json、测试和包数据同步。18个旧项目文件移动前后哈希一致，历史说明/请求/独立源定义归archive/legacy-steering-project。原基线path-map无pending_classification；旧生成包归档及实际部署验收仍待收口。快照白名单仅含50个运行所需源文件，移除旧CLI/调查/测试，未实际打包。证据migration/steering-layout-move.json；12项受影响单元/服务/目录测试通过，未重跑完整94项或真实CAD。
 5. 按能力目录补关联基准、真实轮圈及校核能力。6点引用/符号、偏心距中心身份、区域最小截面/拔模和中性面派生缺口保留；可做不依赖争议值的操作，不自定DS通过。
-6. CAA验证工程在C:/Users/Jichao/.codex/visualizations/2026/12/05/01a24418-0a3a-7783-8040-0ea543dc413c/caa-validation。已复用R32/RADE B32/VS2019 14.29；SDK临时选10.0.19041.0（不声称完整官方矩阵）。clients/caa为源码，runs/caa-plugin-20261205/build为构建运行目录。独立CATEnv保留原路径，新增方向盘图标与CATGraphicPath，当前图标刷新待重启验收。
+6. CAA验证工程在C:/Users/Jichao/.codex/visualizations/2026/12/05/01a24418-0a3a-7783-8040-0ea543dc413c/caa-validation。已复用R32/RADE B32/VS2019 14.29；SDK临时选10.0.19041.0（不声称完整官方矩阵）。clients/caa为源码，runs/caa-plugin-20261205/build为构建运行目录。独立CATEnv保留原路径，新增方向盘图标与CATGraphicPath；25572已用新资源启动，图标显示及按钮点击仍待验收，不为刷新图标再次重启未保存模型。
 7. 当前CATIA PID 25572，原25224已退出后才启动新宿主；服务PID 36388尚在，但执行代码已变化，新任务前必须重启服务。原31404会话的七份保存件及恢复记录保持原证据。本轮Part1.CATPart是未保存技术夹具，不可在未处理保存失败前重启或丢弃。
 8. 文件系统已切为full access，脚本读写D:/ai_cad成功。旧@oai/sky仍在激活CATIA前返回not approved to use cnext；用户指出另一入口mcp__cua_repl.js来自unified-computer-use，配置已启用但当前工具列表未注入该入口。不得把旧入口拒绝推广为所有Computer Use不可用，也不绕过工具访问限制。
 9. 用户授权后续开发验证跳过肉眼检查，可用user-authorized-automatic-technical-confirmation，仍绑定revision和指纹，不伪称人工检查，不替代正式SOR/DS确认。
@@ -48,6 +48,12 @@ clients/model_cli.py替代dev/qwen_steering_acceptance.py。src/ai_cad/model_ada
 新增native_symmetry基础步骤，对应0021–0026；原Part实测对称面为Plane2Lines，父项为中点连线及管柱轴线。生产实现用原生点线引用，复用现有点对校验，拒绝不共面的管柱；未导入案例代码、未改变运行状态归属。合成夹具六特征创建、父点Y平移0→5mm后的关联更新及特征数量不变已实测；目录仅将creation/parameter_update标为限定夹具sample_verified。
 
 tests/cad/verify_native_symmetry.py首次SaveAs报权限错误，运行尚未进入新工序；在同一未保存Part1上继续调用生产构造，结果在runs/native-symmetry-20261205-164908/unsaved-result.json。保存到Updated.CATPart和短路径均失败；用户已关闭提示。目录ACL/进程用户/受限SID检查未发现阻止写入的依据，未改权限。所有脚本调用已终止，没有后台未知建模。保存重开、运行时实际消费、真实输入及DS仍未完成；不得把内存更新成功当成完整通过。证据索引migration/native-symmetry-progress.json。
+
+## 关联原点与距离参考恢复点
+
+native_datum已接入执行端：辅助线→两线平面→两次求交→关联AxisSystem；另有偏置面→极值点→正投影→关联距离线。几何函数不管理运行状态或文档生命周期。两者仅在合成夹具内实测：底部支撑-5→-8mm使原点同步；父点绕Y转30°后轴向同步，仍只有一个原生轴系。距离分支初选错极值侧得到47mm而SPA最小距离为43mm，检查拒绝；将现有极值类型1改0后通过，偏置30→40mm使最小距离43→53mm，四个特征数量不变。数值仅为测试夹具，不是业务参数或DS阈值。索引migration/native-datum-progress.json内保存原报告路径、SHA256与小型结果快照。
+
+原step2核对的法线是LinePtDir，Point.DisplayName为“点.4”，方向引用对称面；原点交线与A面相交。本次对HybridBodies/HybridShapes唯一遍历未找到“点.4”，真实种子身份尚待解析，不以猜测坐标替代。该只读脚本已失败退出且关闭原件，没有未知后台调用。未重新运行完整CAD测试或SaveAs，当前Part1仍须保留。新增5项及目录/流程/恢复/版本共27项相关测试通过，未重跑全量测试。保存重开、真实输入、持久流程消费和DS仍未完成；扩展CAD测试脚本准备好但未宣称通过。
 
 ## 收口条件
 
