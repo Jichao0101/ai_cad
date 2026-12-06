@@ -3,7 +3,7 @@
 调用者传入已解析参数和阶段资产；返回实际输出路径和测量值。
 同一调用拥有其COM引用，不能将这些对象传到其他线程。
 """
-import json, math, shutil
+import hashlib, json, math, shutil
 from pathlib import Path
 from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
@@ -109,6 +109,7 @@ def execute(folder, step, parameters, inputs, path):
         else:
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
+        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
         doc=app.Documents.Open(str(path))
         try:
             if Path(doc.FullName).resolve()!=path.resolve():
@@ -136,6 +137,10 @@ def execute(folder, step, parameters, inputs, path):
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             doc.Save()
+            # 本分支必定新增特征；Saved=True及Save返回均不能证明磁盘已更新。
+            # 文件变化仅为必要条件，不替代各工序的保存重开几何验收。
+            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
+                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
         finally:doc.Close()
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()
