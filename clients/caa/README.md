@@ -42,7 +42,7 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 3. 界面注册：CreateCommands/CreateToolbars日志及可见按钮证据。
 4. 命令执行：实际点击按钮，验证回调和面板/服务结果。
 
-当前migration/caa-integration.json证明前两项；第三项已有回调日志，按钮可见尚未确认；第四项受桌面工具CATIA访问权限限制而待验收。没有把StartCommand、独立面板或CLI执行当实际点击，也没有重跑业务模型冒充插件贯通。来源及基础工程记录在migration/caa-baseline.json。
+历史migration/caa-integration.json只证明前两项，当时第三、四项未完成；后续实际按钮及流程验收见本文末节。没有把StartCommand、独立面板或CLI执行当实际点击，也没有重跑业务模型冒充插件贯通。来源及基础工程记录在migration/caa-baseline.json。
 
 prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。AiCadSketchInspect.exe已编译；批处理Create_Session返回0x80004005，尚未读取来源Part，不登记为可用服务操作。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。
 
@@ -85,3 +85,12 @@ Python执行端通过`ai_cad.native_bridge.read_offsets`和`create_section_offse
 标准V5中“视图→工具栏”已列出并勾选AI CAD；切换隐藏后右侧空白段消失，证明工具栏已登记，不能继续归因为DLL未加载。右上齿轮是CATIA欢迎按钮，不是AI CAD。已核对运行目录方向盘BMP有效、CATRsc命令名匹配；发现生成器漏加resources/graphic/icons，现已补齐，同时保留graphic及宿主原路径。依据为IBM CATIA支持记录HE01485：https://www.ibm.com/support/pages/apar/HE01485；命令资源格式另参考https://maruf.ca/files/caadoc/CAAAfrTechArticles/CAAAfrI18NHeader.htm。
 
 此修改仅修复启动配置。当前宿主仍使用修改前环境，尚未证明图标显示或按钮实际执行；重新生成独立CATEnv并从标准设置副本启动后验收。无需重新编译DLL，不应删除现有CATSettings或重置许可配置。历史四关口状态仍保留，不能把路径检查当界面验收。
+
+
+## 插件按钮与23步实际流程验收（2026-12-06）
+
+补入graphic/icons后，用新的独立CATEnv和标准设置副本重启同一DLL，方向盘图标已显示于右侧欢迎齿轮下方。实际鼠标点击触发callback及panel_started，面板显示标准V5 PID5104、已保存目标文档和服务已连接。没有以StartCommand或独立CLI替代按钮验收。旧会话所有文档先保存并记录哈希，未保存到绝对路径的Product1另存到本次runs保留。
+
+由插件面板提交reference_generated_armature，默认23步revision32完成，自动技术确认按既有用户授权执行；随后仍通过面板将baffle_thickness_mm从8.4改9.0，同任务revision45完成。前16步产物记录完全保留，7步下游重建；两份最终件重开体积278836.167982/286357.066211mm³，改厚后原生中性面偏置7.5mm。全Body包络距离0mm不代表工程检查通过，DS仍not_evaluated。索引migration/plugin-flow-acceptance.json绑定报告、产物、请求日志和配置证据。
+
+这关闭本机四项插件开发链路及默认骨架/改厚技术演示；不关闭任意CAS、知识树剩余能力、区域工程检查、发泡或正式环境要求。当前运行使用runs/plugin-icon-20261206/host和service；恢复时重新核对进程，凭据只在connection.json，不纳入提交。改动代码或固定JSON后本任务只读。

@@ -427,3 +427,12 @@ reference_generated_armature现为23步。新HTTP任务e6e3dad359e84219b2705a93f
 ## 插件空白工具栏的配置修复（2026-12-06）
 
 UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，确认不是未登记；齿轮仍为CATIA欢迎按钮。源码和已加载运行目录CATRsc、CATNls及方向盘22×22BMP均存在。有限联网查到IBM HE01485要求CATGraphicPath含icons目录（非normal）；configure.py原来仅加graphic，现补graphic/icons并保留全部宿主原路径。当前进程环境未重载，图标实际可见与按钮执行仍未验收，不重复编译或打包。下一次标准V5受控重启生成新CATEnv验证路径修复，并指向新服务connection；旧启动器仍指向历史rim-baffle服务，不可直接提交。
+
+
+## 实际插件点击及23步改厚贯通（2026-12-06，当前恢复点）
+
+保存旧会话10份文档并记录session-before.json，其中原未落盘Product1另存preserved-Product1.CATProduct。正常退出PID28940，复用DLL、复制标准设置到新的独立CATEnv，补graphic/icons并指向新服务。标准V5现PID5104（恢复时重新核对），启动session39749；旧service8015已停止，新service87207运行。方向盘图标可见，Computer Use实际点击后日志callback/panel_started，面板连接服务成功。四项插件开发链路已闭合，替代旧图标/按钮未验收判断；没有重新编译打包。
+
+面板实际提交任务f7c94fa1106e4a7cb8f5e7653d7a22b8，运行steering-40ee6a84f39644678c3a2378ce4b50f0，默认23步revision32完成；同面板提交单参baffle_thickness_mm=9，revision45完成。前16步产物记录完全相同，7步下游改建，两次最终件均关闭重开：278836.167982/286357.066211mm³；后者厚度9、中性面7.5。包络距离仍0mm，DS未评估。监视session39751/46167均正常结束；客户端自动技术确认按用户既有授权绑定每次报告。索引migration/plugin-flow-acceptance.json保存全部证据哈希，不含连接凭据。
+
+当前保持9mm完整骨架和面板打开，原绑定Assembly9Recovered也保持打开。此结果替代上一轮“完整23步改厚未实测”，不扩大为任意CAS/DS。下一步同步知识库1.8.7之后及能力0052的派生关系证据，再按知识树补完整辅助面域消费者和区域测量，避免回头重复已通过主线。不要清空临时进度：总体P3/P4、完整SOR、发泡及正式部署仍未完成。

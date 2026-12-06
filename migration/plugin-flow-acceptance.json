@@ -1,0 +1,291 @@
+{
+  "scope": "Actual CAA toolbar click launches bound panel; panel submits and confirms 23-step flow and single thickness change; technical acceptance only",
+  "pid": 5104,
+  "task_id": "f7c94fa1106e4a7cb8f5e7653d7a22b8",
+  "run_id": "steering-40ee6a84f39644678c3a2378ce4b50f0",
+  "default_revision": 32,
+  "updated_revision": 45,
+  "icon_visible": true,
+  "actual_button_clicked": true,
+  "retained_step_count": 16,
+  "rebuilt_step_count": 7,
+  "ds_status": "not_evaluated",
+  "evidence": [
+    {
+      "path": "runs/plugin-icon-20261206/default-readback.json",
+      "sha256": "db146de0505713670018895e366b6c1d4c8825918c03971161c6c7a725eb9baa"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/default-state.json",
+      "sha256": "97c94dad4db99f4d1953be100df1701362fe6797daed1cbb55f6cbe305bc6d28"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/host/addin-trace.log",
+      "sha256": "b2c7f2571feef159b22b849cd8db3554b2a54814632854f88a5a445eb1c66b41"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/host/AICAD.txt",
+      "sha256": "1d4ab2af324de74016beb19bd0e1d065da4950b8897dbf5c4765656b675d5190"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/host/client-journals/6e2a1ae2678937f4adeb.json",
+      "sha256": "4a685636b64669411d50190dc952c3ae40acbba8836c9914fca5fa41dea75e3b"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/host/settings-seed.json",
+      "sha256": "2dce1796cd1b0af17878f1f4a3f8351c046e81ea2f1d8451f2d1cb38a8d09a73"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_assembly-2b90755df3094f4b960b583a4dd8e278.CATPart",
+      "sha256": "b20ba9e4cc8b46e51abdccbf6d5ded79e2c3ea6b23cc6193947357b22d37d9d2"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_assembly-aab37d3d61cb44bf9f4d39dbee322860.CATPart",
+      "sha256": "bfe3b7b8a02debc8341921d63d5c4d8e9cc9e5945fbbcf844bf37c6de58e4aa4"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_profile-596b4bbab359402c82d4311d20619458.CATPart",
+      "sha256": "9a84a075e4166ea9abe5a9e92cff4055ac781aaf4bb5d290dfa801ea3fadbf08"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_profile-e8da354b354f41c09b19cf4acede9b06.CATPart",
+      "sha256": "4b6e57246250e1a2835f99b31db49ddd663d93f32e60fca09843957840c93903"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_solid-15fa8906f23641d2b420a790649fdd5c.CATPart",
+      "sha256": "3c7477d86af552be5bc76b512241f760d0e8c5e8309b8aa5e581913798d21e43"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/baffle_solid-caba58c9dec9453a9de1cf01907a09d4.CATPart",
+      "sha256": "e9eb409cbe9bd3513fc941103ca36cd12f318d778bbdad40027a570bb8ca81d8"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_assembly-4b05dec9d6cd3c96afd779a9d2e9ee8df528c9204d9e27b1445af99139f19985.json",
+      "sha256": "4b05dec9d6cd3c96afd779a9d2e9ee8df528c9204d9e27b1445af99139f19985"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_assembly-763f07ebf5843a4b7eaa4bf06db545635670a3c5657b3ebfed0d7884011b50f3.json",
+      "sha256": "763f07ebf5843a4b7eaa4bf06db545635670a3c5657b3ebfed0d7884011b50f3"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_profile-847e8abdf2d07b824b430b9d8c704027c98797528bd0505b8d14da684dfca2ed.json",
+      "sha256": "847e8abdf2d07b824b430b9d8c704027c98797528bd0505b8d14da684dfca2ed"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_profile-e04ae031f383797e419d4d586a3da3f58463d712ccc49a58ca2ea625fe593799.json",
+      "sha256": "e04ae031f383797e419d4d586a3da3f58463d712ccc49a58ca2ea625fe593799"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_solid-3a14a6b6922c33e3bb8134feff22fddcb0a72d36e3c857d87ac3c4a090a70054.json",
+      "sha256": "3a14a6b6922c33e3bb8134feff22fddcb0a72d36e3c857d87ac3c4a090a70054"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-baffle_solid-6a2c4cd190dbf36020de8bc7dba45f463dbc900716868976778722a7ccd26550.json",
+      "sha256": "6a2c4cd190dbf36020de8bc7dba45f463dbc900716868976778722a7ccd26550"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-design_inputs-e370fb3df1cf090556b08d90016cc3c0658cfd0addb02300418fac64015ee51c.json",
+      "sha256": "e370fb3df1cf090556b08d90016cc3c0658cfd0addb02300418fac64015ee51c"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-origin-da8df9565b34d2ac5572874038af08909c60d28387d6ce343ae2bb883d5299af.json",
+      "sha256": "da8df9565b34d2ac5572874038af08909c60d28387d6ce343ae2bb883d5299af"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-reference_distance-752c9cce587f11d6013489f88fab0eeb7232f6c2d776fe5b7cb3f5ae6c84f819.json",
+      "sha256": "752c9cce587f11d6013489f88fab0eeb7232f6c2d776fe5b7cb3f5ae6c84f819"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-rim_bridges-e8f4052fce15dc1fe820c84f04cdc40ce086ca0932456c75bcc7a3c2c9993e57.json",
+      "sha256": "e8f4052fce15dc1fe820c84f04cdc40ce086ca0932456c75bcc7a3c2c9993e57"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-rim_end_sections-d07ea14ce3f8adeee8094aba3836d69957f27e47ab8b1bd8d49f83870cb0c462.json",
+      "sha256": "d07ea14ce3f8adeee8094aba3836d69957f27e47ab8b1bd8d49f83870cb0c462"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-rim_finish-189a73ef8bab9fcae449a3ef1d43982bee3162355e1e14d34334ac7e0003ae07.json",
+      "sha256": "189a73ef8bab9fcae449a3ef1d43982bee3162355e1e14d34334ac7e0003ae07"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-rim_guides-85d3507ab823fc8353171c07021395811e704c34d19c34fae9c27d0f8b47ed94.json",
+      "sha256": "85d3507ab823fc8353171c07021395811e704c34d19c34fae9c27d0f8b47ed94"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-rim_segments-b729ad92d1c737dc7811ef6f7bad001c072e2d4871d5f9423167e8d3023e5dab.json",
+      "sha256": "b729ad92d1c737dc7811ef6f7bad001c072e2d4871d5f9423167e8d3023e5dab"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section12_offsets-79fcc5a262d73e17b0ca3a652e9a2b05e5913fa72d0914b61115b94a96ae0716.json",
+      "sha256": "79fcc5a262d73e17b0ca3a652e9a2b05e5913fa72d0914b61115b94a96ae0716"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section12_profile-d460c8f44feabcdd08ccd89e2a0e5005a92b3620d60a83658cfb33878aa3834e.json",
+      "sha256": "d460c8f44feabcdd08ccd89e2a0e5005a92b3620d60a83658cfb33878aa3834e"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section6_offsets-433e1903707070ab68f5c22b7cf42334f0a5c359707fa97f93d0fae44c3b0e32.json",
+      "sha256": "433e1903707070ab68f5c22b7cf42334f0a5c359707fa97f93d0fae44c3b0e32"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section6_profile-de0d2a428ed2af881a00a9a6c9c60f1eabb4660faecc702845ab69871f6cad55.json",
+      "sha256": "de0d2a428ed2af881a00a9a6c9c60f1eabb4660faecc702845ab69871f6cad55"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section9_offset-e756312c03ff99b35134a7b070209f46a09b2c99f47326414c4196bbca043c96.json",
+      "sha256": "e756312c03ff99b35134a7b070209f46a09b2c99f47326414c4196bbca043c96"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section9_profile-67b48b2141786b448c747c9f4df605af845cadfa8792370c3d7285fea723718a.json",
+      "sha256": "67b48b2141786b448c747c9f4df605af845cadfa8792370c3d7285fea723718a"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-section_sources-24afc975b92aa27103a90a451e21847ff94286534a01c0a23f78626ed8bef757.json",
+      "sha256": "24afc975b92aa27103a90a451e21847ff94286534a01c0a23f78626ed8bef757"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_assembly-3843fcebba7aae1a6d79e7fa03c8a78eea72d08dee96ea9c9962bf484ab6f443.json",
+      "sha256": "3843fcebba7aae1a6d79e7fa03c8a78eea72d08dee96ea9c9962bf484ab6f443"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_assembly-aaed0f938384f4e4c6a3628ff9c1e2987b79119098d0cf830528931382015eec.json",
+      "sha256": "aaed0f938384f4e4c6a3628ff9c1e2987b79119098d0cf830528931382015eec"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_bridges-5c622b99bba3305c1f6d742dbead77b0b04ac9afe77ca86867c470d96e55718b.json",
+      "sha256": "5c622b99bba3305c1f6d742dbead77b0b04ac9afe77ca86867c470d96e55718b"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_bridges-d6d4bf28bdc901a72befb91bdde340c4dc23212be2dc26c116ac6641e09df0c7.json",
+      "sha256": "d6d4bf28bdc901a72befb91bdde340c4dc23212be2dc26c116ac6641e09df0c7"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_locators-58c2be21ba816176d2fa46940ab56addb93cedca331b7e1fa66acffb5a8eeba2.json",
+      "sha256": "58c2be21ba816176d2fa46940ab56addb93cedca331b7e1fa66acffb5a8eeba2"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-spoke_locators-d51b8175ae0e2bb7939e30eb3986ef963134485470dd18c8172c29301a165a48.json",
+      "sha256": "d51b8175ae0e2bb7939e30eb3986ef963134485470dd18c8172c29301a165a48"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/checks-symmetry-44ca795946842c172097bc3ffd407470bef198f309e5dc1d6445304c073337d2.json",
+      "sha256": "44ca795946842c172097bc3ffd407470bef198f309e5dc1d6445304c073337d2"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/design_inputs-4bb8691e71f144819bcc6f25501b9ef3.CATPart",
+      "sha256": "7098fd856858f0da41eda0e8a403c1be2f4abb45f497429af5c9a05a02acbe71"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/input-405dc5af5dca43d794a1860384c8e38c.CATPart",
+      "sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/input-9c6fc86dc68c4ed3bbc43cdf11aa8162.CATPart",
+      "sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/origin-9d6a7cfd8c2945ac9b0bdd341cb9a568.CATPart",
+      "sha256": "61c8274399e0700f8c0d0d504329f6ffb6e504f573d7988f443525fddaf7071c"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/reference_distance-6567bd43f2b8458a97da921a8563b171.CATPart",
+      "sha256": "b5d91f2f4660d974335e4d0799699ccd3fc8212461c210bb83b7eda26d54f9af"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_bridges-3af2901ffee64a209a4b9f99601950ac.CATPart",
+      "sha256": "e3b91787de949c1c828acd480b05ab58e140f1939ae07a437440338f997f8172"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_end_sections-832b02c9ea284fa5b17e25907c73a062.CATPart",
+      "sha256": "37344a3147997d5fcd1a6a55bcd609bf0999e68ea9e925eec5fe973c1ae7613f"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_finish-65c8e7024bd446b79f1c0bd6028f559f.CATPart",
+      "sha256": "d5044afdd7320c93a2910f3e80de670382eaf2297772c1eea7b74fd1e04e7dee"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_guides-5f1db8fdba5b4dfe8b8edafa53e54801.CATPart",
+      "sha256": "9ebafc3a76ef37edeaab05231df4ab2aa655f17560035fd981dc270fee61efb0"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_segments-74fcd399b9964587a404425d2058084d.CATPart",
+      "sha256": "fcef68c3a1b76ae22b025c20c354ec4c4b77a4d1337353068665ae76aa230206"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section12_offsets-a2fa3b5636244d04998f76d2aa1673f4.CATPart",
+      "sha256": "aae32afefded58851e70039b65e544e25f1a447dc33577fc58790c6f71640346"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section12_profile-08e1a87b934f42398077d9305bf9e9a0.CATPart",
+      "sha256": "657f8e473ef19b0bd4feb9358beb4e8f0093de6f86c556f7a8ed6af3a49bdd76"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section6_offsets-818a82d1d9c34131992abcd90cf0b363.CATPart",
+      "sha256": "02a5777f37cdfc36749f835af35992f9be1534bc0b4ca2e17112d1049ea690e2"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section6_profile-7651d30634ae4d20934f3303691792e9.CATPart",
+      "sha256": "f8f58ae784b667ea71ce35917cafbfce6d4e271339362595c96116231846667b"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section9_offset-0fc08c36b769488aa559416c9f5c8c73.CATPart",
+      "sha256": "8b08bad01fd1190a8950559c367f4bc200b46ea5ef8db01ac1fa70de9fbf6986"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section9_profile-c3daf863844745fc8596a3f811ca679e.CATPart",
+      "sha256": "3561cf191483d610da667a471ec82c9540925090a8a54c411ebe1e9c4cb2ad36"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/section_sources-314a0f46fd564db5800ecae3b319adcb.CATPart",
+      "sha256": "df6f36f2194ffbd38c59a6f45628099a6a3d4c10a8ade1193c71fac4cfd8baff"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_assembly-459b163f0b1e4ef6b71bd714ec512faf.CATPart",
+      "sha256": "e3abc3945331735b88ebaff33c63f69a4d72fc2a148363a86d8add5fbd2c0eb5"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_assembly-f2f05157486d4277a40fc2f370f1d51a.CATPart",
+      "sha256": "1171fc6a1444d3fd56eb0fd90878d2fbd0c7beaa758d1727e20d6be02f6e8ea8"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_bridges-16f94296a5d947b6b651df51cdc86b1d.CATPart",
+      "sha256": "d86d59bb16cf8036b6f23ae630a317389e6ff198073dddbe4db48354d25a1915"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_bridges-6f39097bd750446085136ed08873f61e.CATPart",
+      "sha256": "30017befe7ef0c5c9c7aabe730b3c048b9191da469cadcfd3f5e8dafdc99e8a8"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_locators-7549c5bf8232460a83967615409ca4a4.CATPart",
+      "sha256": "1dd7345c7c2cdee0a5bf3b113f09fc4010431541dde3139376b5ac4a9db08426"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/spoke_locators-d136da35b1db4668a37d998bc756f674.CATPart",
+      "sha256": "855b2f97ebbc8dc28877747ec53c2c33bde6203417c4063f18bb8be8b4d2eba8"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/switch_clearance-678aed44af3e44ed9fb62982c483b369.json",
+      "sha256": "f9ff2942afb766ddfbcc23453762d7d6da0a540d47ac1fc38ccf788f2d09ed8b"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/switch_clearance-b0117b8f117b454da285ad416c9884a1.json",
+      "sha256": "5ea56a1c11f2528842fb3c562b34be6dbcb4d73db6d1fd2bdf9055fe16f17cdb"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/symmetry-9b35befbcfe943c3b0d15379532f93b9.CATPart",
+      "sha256": "ac7f313b2bc90ba4f83e5cad2800acbb298043e1f39ae23531d3e1a893e3833f"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/session-before.json",
+      "sha256": "cb589fbf352859c243fc7f59a4e04d14325617698c93c6b193638c72e43277e5"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/updated-readback.json",
+      "sha256": "5619c319aba6ac7c030bc5b80a5f66b44e109f88b69e876a9d9c22085e4cc0d1"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/updated-state.json",
+      "sha256": "b90cd0fc55b9a7e74f21832b4d9f1fd453f4032ae13132fe48f7ae6fa3a12815"
+    }
+  ]
+}

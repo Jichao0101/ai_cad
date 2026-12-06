@@ -176,3 +176,6 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 当前工序检查统一使用 `checks` 列表，每项明确 `id`、`measurement`、`source`、`version` 和 `unit`。旧单项 `check` 不再接受或自动转换；旧运行只读保留，新代码创建新任务。运行状态中的 `state.check` 是失败报告字段，职责不同，保持不变。
 
 辐板参数 `baffle_thickness_mm` 驱动中性面偏置（样件底部预留3mm＋半厚）及双向Pad半厚，两者均保留CATIA原生公式；不再接受独立plane_offset_mm。厚度变化从辐板轮廓开始重建下游，上游轮圈保留。默认8.4mm和9mm三步保存重开通过；原生参数8.4→9mm后，偏置7.2→7.5mm、半厚4.2→4.5mm、草图法向移动0.3mm已验证。9mm组合遇到同源文档标识冲突，关闭已保存默认副本后从实体继续完成。完整23步HTTP改厚尚未实测。证据见 `migration/baffle-derived-thickness.json`。
+
+
+当前插件已通过实际按钮验收：修正图标搜索路径并重载标准V5后，方向盘图标可见，点击打开绑定宿主/文档的任务面板。面板提交23步默认骨架并在同任务改厚8.4→9.0mm均完成；前16步保留、7步下游重建，保存重开通过。证据见 `migration/plugin-flow-acceptance.json`，细节见 `clients/caa/README.md`。这替代上文插件点击及23步改厚未实测的当前判断，早期证据保留原范围；DS、完整知识树能力和正式环境仍未完成。
