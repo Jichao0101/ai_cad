@@ -1,7 +1,7 @@
 {
   "id": "real-design-inputs-rim-guides",
   "max_attempts": 3,
-  "scope": "Real inputs → basis → guides → 9 oclock offset and constrained profile. 12/6 profiles and full rim solids remain incomplete.",
+  "scope": "Real design inputs → basis → guides → associated 9/12/6 offsets and constrained profiles. Full rim, upstream topology changes, Q05 and DS remain incomplete.",
   "parameters": {
     "reference_offset_mm": {
       "default": 300.0,
@@ -25,6 +25,18 @@
       "default": 13.0,
       "unit": "mm",
       "source": "Source step2 9 oclock constraint 偏移.178; sample width, not approved design range",
+      "business_range_status": "not_provided"
+    },
+    "section12_width_mm": {
+      "default": 13.0,
+      "unit": "mm",
+      "source": "Source step2 12 oclock constraint 偏移.100; technical sample width",
+      "business_range_status": "not_provided"
+    },
+    "section6_width_mm": {
+      "default": 13.0,
+      "unit": "mm",
+      "source": "Source step2 6 oclock constraint 偏移.100; technical sample width",
       "business_range_status": "not_provided"
     }
   },
@@ -651,6 +663,139 @@
         "measurement": "up_to_date",
         "minimum": 1,
         "source": "Technical 25 constraints, closed endpoints and actual width; not DS"
+      }
+    },
+    {
+      "id": "section_sources",
+      "operation": "section_sources",
+      "inputs": {
+        "source": "section9_profile_part"
+      },
+      "output": "section_sources_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "plane_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical current selected edges only; upstream topology update not qualified; not DS"
+      }
+    },
+    {
+      "id": "section12_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section_sources_part"
+      },
+      "output": "section12_offsets_part",
+      "parameters": {
+        "clock": "12",
+        "axis_path": [
+          {
+            "collection": "AxisSystems",
+            "name": "B10_AssociativeAxis"
+          }
+        ],
+        "offsets_mm": [
+          -6.2,
+          -6.2,
+          -6.2,
+          -6.2,
+          6.2
+        ]
+      },
+      "check": {
+        "measurement": "offset_count",
+        "minimum": 5,
+        "maximum": 5,
+        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
+      }
+    },
+    {
+      "id": "section12_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section12_offsets_part"
+      },
+      "output": "section12_profile_part",
+      "parameters": {
+        "clock": "12",
+        "width_mm": {
+          "parameter": "section12_width_mm"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical solved closed non-self-intersecting profile only; not DS"
+      }
+    },
+    {
+      "id": "section6_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section12_profile_part"
+      },
+      "output": "section6_offsets_part",
+      "parameters": {
+        "clock": "6",
+        "axis_path": [
+          {
+            "collection": "AxisSystems",
+            "name": "B10_AssociativeAxis"
+          }
+        ],
+        "offsets_mm": [
+          -6.2,
+          6.2,
+          -6.2,
+          6.2,
+          -6.2
+        ]
+      },
+      "check": {
+        "measurement": "offset_count",
+        "minimum": 5,
+        "maximum": 5,
+        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
+      }
+    },
+    {
+      "id": "section6_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section6_offsets_part"
+      },
+      "output": "section6_profile_part",
+      "parameters": {
+        "clock": "6",
+        "width_mm": {
+          "parameter": "section6_width_mm"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical solved closed non-self-intersecting profile only; not DS"
       }
     }
   ]

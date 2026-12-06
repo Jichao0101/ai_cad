@@ -14,9 +14,8 @@ def _specification(clock):
 
 def create(document, clock, width_mm):
     """消费已有定位投影/偏置草图，建立共享端点的闭合轮廓和原驱动约束。"""
+    validate({'clock':clock,'width_mm':width_mm})
     spec = _specification(clock)
-    if type(width_mm) not in (int, float) or not math.isfinite(width_mm) or width_mm <= 0:
-        raise ValueError('Width must be positive finite millimetres')
     part = document.Part
     container = part.HybridBodies.Item('B30_Section'+clock)
     sketch = container.HybridSketches.Item('Section'+clock+'Offsets')
@@ -79,6 +78,14 @@ def create(document, clock, width_mm):
         sketch.CloseEdition()
     part.UpdateObject(sketch)
     return measure(document, clock)
+
+
+def validate(parameters):
+    if set(parameters) != {'clock','width_mm'} or parameters['clock'] not in ('12','6'):
+        raise ValueError('Section profile requires clock and width_mm')
+    value = parameters['width_mm']
+    if type(value) not in (int,float) or not math.isfinite(value) or value <= 0:
+        raise ValueError('Width must be positive finite millimetres')
 
 
 def _polygon_area(vertices):

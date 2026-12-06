@@ -1,0 +1,55 @@
+"""12/6点定位草图及五条关联内部偏置工序；保存与恢复由执行端管理。"""
+import math
+from pathlib import Path
+
+from ai_cad import native_bridge
+from .inputs import resolve_object
+from . import cad_frame
+
+
+def validate(parameters):
+    if set(parameters) != {'clock', 'axis_path', 'offsets_mm'} or parameters['clock'] not in ('12','6'):
+        raise ValueError('Internal section requires clock, axis_path and offsets_mm')
+    if not isinstance(parameters['axis_path'], list) or not parameters['axis_path']:
+        raise ValueError('Explicit section axis path required')
+    values = parameters['offsets_mm']
+    if (not isinstance(values, list) or len(values) != 5
+            or any(type(v) not in (int,float) or not math.isfinite(v) or v == 0 for v in values)):
+        raise ValueError('Exactly five finite nonzero signed offsets required')
+
+
+def create(document, parameters, report_dir):
+    validate(parameters)
+    part = document.Part
+    clock = parameters['clock']
+    axis = resolve_object(part, parameters['axis_path'])
+    sources = [resolve_object(part, [{'collection':'HybridBodies','name':'B30_SectionSources'},
+                                    {'collection':'HybridShapes','name':f'Section{clock}Source{i}'}]) for i in range(1,6)]
+    name = 'B30_Section'+clock
+    if any(part.HybridBodies.Item(i).Name == name for i in range(1,part.HybridBodies.Count+1)):
+        raise ValueError('Section container already exists; do not replay')
+    container = part.HybridBodies.Add()
+    container.Name = name
+    sketch = container.HybridSketches.Add(part.CreateReferenceFromObject(part.OriginElements.PlaneXY))
+    sketch.Name = 'Section'+clock+'Offsets'
+    for index,(source,value) in enumerate(zip(sources,parameters['offsets_mm']),1):
+        rows = native_bridge.create_internal_section_offset(document,Path(report_dir)/str(index),
+            sketch=sketch.Name,source=source.Name,axis=axis.Name,offset_mm=value)
+    part.UpdateObject(sketch)
+    offsets = [r for r in rows if r.get('record') == 'offset' and r['sketch']['alias'] == sketch.Name]
+    if len(offsets) != 5:
+        raise ValueError('Internal section did not produce exactly five offsets')
+    spa = document.GetWorkbench('SPAWorkbench')
+    curves = []
+    for source,value in zip(sources,parameters['offsets_mm']):
+        matching = [r for r in offsets if r['reference']['alias'] == source.Name+'_Projection']
+        if len(matching) != 1 or abs(matching[0]['internal_value']-value/1000) > 1e-12:
+            raise ValueError('Internal offset reference or value changed during construction')
+        curve = sketch.GeometricElements.Item(matching[0]['geometry']['alias'])
+        length = float(spa.GetMeasurable(part.CreateReferenceFromObject(curve)).Length)
+        if not math.isfinite(length) or length <= 0:
+            raise ValueError('Invalid internal offset curve length')
+        curves.append({'source':source.Name,'offset_mm':value,'length_mm':length})
+    if not part.IsUpToDate(sketch):
+        raise ValueError('Internal section is not up to date')
+    return {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}

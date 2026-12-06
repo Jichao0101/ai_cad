@@ -14,11 +14,10 @@ def digest(path):
 
 
 def execution_signature():
-    """记录执行模块版本，供所有续跑入口校验。"""
+    """记录执行代码及固定JSON定义版本，供所有续跑入口校验。"""
     package=Path(__file__).resolve().parents[1]
-    files={str(path.relative_to(package)):digest(path) for path in sorted(package.rglob('*.py'))}
-    catalog=package/'capabilities.json'
-    if catalog.exists():files['capabilities.json']=digest(catalog)
+    paths=sorted(path for pattern in ('*.py','*.json') for path in package.rglob(pattern))
+    files={str(path.relative_to(package)):digest(path) for path in paths}
     return hashlib.sha256(json.dumps(files,sort_keys=True).encode()).hexdigest()
 
 
@@ -145,7 +144,7 @@ def start(definition,parameters,root):
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')
-        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','rim_guides','section_offset','section_profile','design_inputs','native_symmetry','native_datum','native_reference_distance','native_guide','surface_guide','publish_references','place','reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly','reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:raise ValueError('Operation not implemented: '+step['operation'])
+        if step['operation'] not in {'datum','baffle','rim_segment','rim_bridge','spline_segment','combine','subtract','spoke','surface_spoke','surface_spoke_demo','mirror','clearance','coverage','solid_domains','edge_fillet','column_axis','plane_surface','circular_profile','symmetry_points','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles','design_inputs','native_symmetry','native_datum','native_reference_distance','native_guide','surface_guide','publish_references','place','reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly','reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:raise ValueError('Operation not implemented: '+step['operation'])
         if type(step.get('requires_confirmation',False)) is not bool:raise ValueError('requires_confirmation must be boolean')
         if step['operation']=='surface_spoke_demo' and definition.get('fixture_only') is not True:
             raise ValueError('Surface spoke demo is restricted to fixture_only workflows')

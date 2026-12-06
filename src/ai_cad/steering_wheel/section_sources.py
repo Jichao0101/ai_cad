@@ -1,7 +1,7 @@
 """12/6点截面的关联源曲线；选择器绑定已核对样件，不是任意CAS识别器。
 
 消费本运行A面及对称面，生成截线并提取其实际边。文档与流程状态归调用方。
-默认创建/重开已验证；截面平面移动可能使边拓扑引用失效，尚未登记为工作流工序。
+默认创建/重开已验证；截面平面移动可能使边拓扑引用失效，不能视为上游拓扑改参已通过。
 """
 import json
 import math
@@ -11,6 +11,13 @@ from .inputs import resolve_object
 from .rim_guides import _topology, _match_edge, _editable_edge_name, _values
 
 CONTAINER = 'B30_SectionSources'
+
+
+def validate(parameters):
+    if set(parameters) != {'surface_path','plane_path'}:
+        raise ValueError('Section sources require surface_path and plane_path')
+    if any(not isinstance(parameters[key],list) or not parameters[key] for key in parameters):
+        raise ValueError('Explicit section source paths required')
 
 
 def create(document, surface_path, plane_path):

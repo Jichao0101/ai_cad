@@ -14,7 +14,7 @@ from . import coverage
 from . import surface_spoke
 from . import reference_baffle
 from . import reference_spoke, reference_spoke_bridges
-from . import native_symmetry, native_datum, design_inputs, rim_guides, section_offset, section_profile
+from . import native_symmetry, native_datum, design_inputs, rim_guides, section_offset, section_profile, section_sources, section_pair_offsets, section_pair_profiles
 
 
 def read(path):
@@ -77,7 +77,7 @@ def execute(folder, step, parameters, inputs, path):
         finally:
             if doc is not None:doc.Close()
             original.Close()
-    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile'}:
+    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles'}:
         if app is None:app=cad_session.connect()
         source=inputs['source']
         if step['operation']=='native_symmetry':
@@ -92,6 +92,12 @@ def execute(folder, step, parameters, inputs, path):
             section_offset.validate(parameters)
         elif step['operation']=='section_profile':
             section_profile.validate(parameters)
+        elif step['operation']=='section_sources':
+            section_sources.validate(parameters)
+        elif step['operation']=='section_pair_offsets':
+            section_pair_offsets.validate(parameters)
+        elif step['operation']=='section_pair_profiles':
+            section_pair_profiles.validate(parameters)
         else:
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
@@ -109,6 +115,12 @@ def execute(folder, step, parameters, inputs, path):
                 measured=section_offset.create(doc,parameters,path.with_suffix('.native'))
             elif step['operation']=='section_profile':
                 measured=section_profile.build(doc,parameters)
+            elif step['operation']=='section_sources':
+                measured=section_sources.create(doc,parameters['surface_path'],parameters['plane_path'])
+            elif step['operation']=='section_pair_offsets':
+                measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'))
+            elif step['operation']=='section_pair_profiles':
+                measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             doc.Save()
