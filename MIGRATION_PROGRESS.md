@@ -306,3 +306,14 @@ Diff审计：只新增CAD工序模块与真实CAD验收脚本，复用既有扫�
 下一有限方案：本地IDL及接口文档支持闭合截面由CATIA生成闭合点、ModifySectionCurve返回关联闭合点（https://pycatia.readthedocs.io/en/0.9.4/api/pycatia/hybrid_shape_interfaces/hybrid_shape_loft.html）。先验证是否可取得并调整到同一实际顶点，不省略闭合点对应或将坐标点替代关联引用。AddNewLoft的HybridShape与原件HybridShapeLoft可表达相同设置；此前“不同路径”的表述仅指默认设置不充分，尚无证据证明必须绕开ShapeFactory。
 
 Diff审计：新增草案无调用方、无服务协议或状态变化；危险BRep顶点字符串转换已移除。资料检索与两次调用均针对轮圈主线障碍，没有修改许可或全局环境。剩余目标不缩小，桥接及后续裁剪/镜像仍待继续。
+
+
+## 两处关联轮圈桥接通过（2026-12-06，当前恢复点）
+
+本轮解除上节闭合点引用障碍。Nothing在pywin32中直接传None；显式VARIANT包装报本地类型转换错。空闭合点的首段更新成功，但末段更新失败且原生返回闭合点不完整，未将自动方案算通过。官方本地HybridShapeFactory.idl明确AddNewPointCoordWithReference接受顶点参照；使用零偏移将搜索顶点转换成持久关联点后成功。无BRep字符串重写、无冻结坐标或取消原耦合/切向约束。两处均采用四个明确关联点从干净上游重新构造，生产measure核对PtRef、零偏移、Loft实际闭合点、截面引用/方向及原设置。
+
+13mm初始体积48772.018341115116mm³，6点宽改14后49285.93518025609mm³；两份保存重开通过，6点闭合点跟随变化，另外三点不变。与参考件单独桥接对照，第一段体积9953.604251对9953.719726mm³、面积6647.232773对6647.225138mm²；第二段体积9540.537660对9540.642264mm³、面积6384.235584对6384.228392mm²。未声明完全几何等价、全域连续性或DS通过。此前自动/显式混合试验体积45491.063858mm³不作为验收模型。
+
+证据migration/rim-bridges-acceptance.json替代rim-bridges-progress.json当前pending判断，原失败事实保留并双向指明替代。能力目录0113/0114构造/重开记sample_verified，仅0114另有宽度更新证据；工作流和工程检查保持pending。当前标准V5 PID30484打开已保存runs/rim-bridges-20261206/verified/Bridges14.CATPart，服务未启动。下一步按本运行轴系XOZ裁剪及镜像，再接入连续流程；Q04/Q05、拓扑稳定性与DS仍未关闭。
+
+Diff审计：保留原桥接操作边界，闭合点适配由原生工厂完成；_loft仅封装重开后AnyObject到官方HybridShapeLoft的接口查询，未增加业务状态或新服务协议。旧失败字符串转换已移除；样件坐标仅用于选择已有顶点，距离分离判据不是业务尺寸范围，也不宣称任意CAS适配。新增真实验收脚本tests/cad/verify_reference_rim_bridges.py。

@@ -1390,9 +1390,19 @@
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "bridge",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/cad/verify_reference_rim_bridges.py",
+          "scope": "Real rim bridges, associated closing points, width update and reopen"
+        }
+      ],
       "requirement_ids": [
         "0113",
         "0114"
@@ -7136,27 +7146,38 @@
       "feature_name": "12点9点轮圈桥接段",
       "capability": "solid_loft",
       "stage": "K30",
-      "static_coverage": "通用能力",
-      "gap": "接口存在；截面起点、切向、引导与真实连续性待接通",
+      "static_coverage": "局部实测",
+      "gap": "关联端面/闭合点Loft创建与保存重开已通过；末段宽度改参通过。全轮圈裁剪/镜像、连续流程、连续性及DS仍待完成",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "bridge",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "scope": "Two real sample bridges with calculated closing-face tangent; section6 width13→14 only; not full rim/DS",
+          "evidence": [
+            "migration/rim-bridges-acceptance.json"
+          ]
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "scope": "Two real sample bridges with calculated closing-face tangent; section6 width13→14 only; not full rim/DS",
+          "evidence": [
+            "migration/rim-bridges-acceptance.json"
+          ]
         },
         "workflow_consumption": {
           "status": "pending",
@@ -7175,27 +7196,41 @@
       "feature_name": "9点6点轮圈桥接段",
       "capability": "solid_loft",
       "stage": "K30",
-      "static_coverage": "通用能力",
-      "gap": "接口存在；截面起点、切向、引导与真实连续性待接通",
+      "static_coverage": "局部实测",
+      "gap": "关联端面/闭合点Loft创建与保存重开已通过；末段宽度改参通过。全轮圈裁剪/镜像、连续流程、连续性及DS仍待完成",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "bridge",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "scope": "Two real sample bridges with calculated closing-face tangent; section6 width13→14 only; not full rim/DS",
+          "evidence": [
+            "migration/rim-bridges-acceptance.json"
+          ]
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "scope": "Two real sample bridges with calculated closing-face tangent; section6 width13→14 only; not full rim/DS",
+          "evidence": [
+            "migration/rim-bridges-acceptance.json"
+          ]
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "scope": "Two real sample bridges with calculated closing-face tangent; section6 width13→14 only; not full rim/DS",
+          "evidence": [
+            "migration/rim-bridges-acceptance.json"
+          ]
         },
         "workflow_consumption": {
           "status": "pending",

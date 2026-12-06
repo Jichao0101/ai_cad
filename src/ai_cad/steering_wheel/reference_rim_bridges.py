@@ -1,7 +1,6 @@
-"""未登记的轮圈桥接草案；闭合点引用尚未通过真实CAD验收。
+"""轮圈桥接：零偏移关联闭合点、端面计算切向和原件耦合设置。
 
-当前AddSectionToLoft拒绝搜索顶点引用，不得将本模块加入生产工作流。
-保留端面切向、耦合和方向设置，供继续解决关联闭合点后验收。
+仅操作调用者文档；不拥有保存、任务或业务检查状态。
 """
 import json
 import math
@@ -54,7 +53,7 @@ def create(document):
             boundary = shapes.Item(end['name']+'_Boundary')
             face = shapes.Item(end['name']+'_Face')
             ends.append((part.CreateReferenceFromObject(boundary), end['orientation'],
-                         _closing_vertex(document, boundary, end['corner_hint_mm']), face.Elem))
+                         _closing_vertex(document, boundary, end['corner_hint_mm']), face.Elem, end['name']))
         inputs.append((spec['name'], ends))
     for name, ends in inputs:
         part.InWorkObject = body
@@ -64,8 +63,13 @@ def create(document):
         loft.SectionCoupling = 3
         loft.Relimitation = 1
         loft.CanonicalDetection = 2
-        for boundary, orientation, point, _ in ends:
-            loft.AddSectionToLoft(boundary, orientation, point)
+        for boundary, orientation, vertex, _, end_name in ends:
+            # 原生工厂将搜索顶点解析为持久关联引用；零偏移不是冻结坐标点。
+            point = part.HybridShapeFactory.AddNewPointCoordWithReference(0.0, 0.0, 0.0, vertex)
+            point.Name = end_name+'_ClosingPoint'
+            part.HybridBodies.Item(rim_end_sections.CONTAINER).AppendHybridShape(point)
+            part.UpdateObject(point)
+            loft.AddSectionToLoft(boundary, orientation, part.CreateReferenceFromObject(point))
         loft.SetStartFaceForClosing(ends[0][3])
         loft.SetEndFaceForClosing(ends[1][3])
         loft.CompStartSectionTangent = 1
@@ -75,13 +79,24 @@ def create(document):
     return measure(document)
 
 
+def _loft(feature):
+    """重开后Shapes返回AnyObject，按官方接口查询原生Loft，避免依赖瞬时包装类型。"""
+    import pythoncom
+    import pywintypes
+    import win32com.client
+    return win32com.client.Dispatch(feature._oleobj_.QueryInterface(
+        pywintypes.IID('{8cd8dac4-103d-0000-0280-020e60000000}'), pythoncom.IID_IDispatch))
+
+
 def measure(document):
+    import pythoncom
+    import win32com.client
     part = document.Part
     body = part.Bodies.Item(reference_rim.BODY)
     settings = {}
     for spec in _specification():
         feature = body.Shapes.Item(spec['name'])
-        loft = feature.HybridShape
+        loft = _loft(feature)
         values = {key: getattr(loft, key) for key in ('SectionCoupling', 'CompStartSectionTangent',
                   'CompEndSectionTangent', 'Relimitation', 'CanonicalDetection', 'Context', 'BooleanOperation')}
         if values != dict(SectionCoupling=3, CompStartSectionTangent=1, CompEndSectionTangent=1,
@@ -92,4 +107,31 @@ def measure(document):
         settings[spec['name']] = values
     result = reference_rim.measure(document)
     result['bridges'] = settings
+    shapes = part.HybridBodies.Item(rim_end_sections.CONTAINER).HybridShapes
+    spa = document.GetWorkbench('SPAWorkbench')
+    points = {}
+    for spec in _specification():
+        loft = _loft(body.Shapes.Item(spec['name']))
+        for rank, end in enumerate(spec['ends'], 1):
+            point = shapes.Item(end['name']+'_ClosingPoint')
+            offsets = [point.X.Value, point.Y.Value, point.Z.Value]
+            actual = _values(spa.GetMeasurable(part.CreateReferenceFromObject(point)), 'GetPoint', 3)
+            source = _values(spa.GetMeasurable(point.PtRef), 'GetPoint', 3)
+            if offsets != [0.0, 0.0, 0.0] or math.dist(actual, source) > 1e-6 or not part.IsUpToDate(point):
+                raise ValueError('Closing point is not associated at zero offset')
+            curve = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_DISPATCH, None)
+            orientation = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0)
+            closing = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_DISPATCH, None)
+            loft._oleobj_.Invoke(loft._oleobj_.GetIDsOfNames('GetSectionFromLoft'),
+                                0, 1, 0, rank, curve, orientation, closing)
+            if (not closing.value or orientation.value != end['orientation']
+                    or win32com.client.Dispatch(curve.value).DisplayName != end['name']+'_Boundary'):
+                raise ValueError('Loft section reference or orientation mismatch')
+            closing_ref = win32com.client.Dispatch(closing.value)
+            if math.dist(_values(spa.GetMeasurable(closing_ref), 'GetPoint', 3), actual) > 1e-6:
+                raise ValueError('Loft does not consume the associated closing point')
+            points[end['name']] = {'offset_mm': offsets, 'coordinates_mm': actual,
+                                   'source_reference': point.PtRef.DisplayName,
+                                   'loft_closing_reference': closing_ref.DisplayName}
+    result['closing_points'] = points
     return result

@@ -1,0 +1,45 @@
+{
+  "scope": "Two sample rim bridges with zero-offset associated vertex points and calculated end tangents; not complete rim or DS",
+  "supersedes_current_pending": "migration/rim-bridges-progress.json",
+  "creation": true,
+  "parameter_update": {
+    "section6_width_mm": [
+      13,
+      14
+    ]
+  },
+  "save_reopen": true,
+  "loft_consumes_all_four_associated_closing_points": true,
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "evidence": [
+    {
+      "path": "runs/rim-bridges-20261206/verified/result.json",
+      "sha256": "a28b931700459c4ae793fa670fc7d71ddd4d9e90f55213bf0cfe27c89c5f9a9d"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/verified/references.json",
+      "sha256": "7caf9b2ecb8e89a907497d00690fcc2cfabaa48083814cd629d8793a00b381c7"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/verified/Bridges13.CATPart",
+      "sha256": "377c80eb1db6da73df08d08ecd7fd78004f711da31f24b67bf7dbb9433cd0057"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/verified/Bridges14.CATPart",
+      "sha256": "0e12831e5acfa156704375def816508d2bd15f10dd59f557eb57425c0fa697de"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/source-volumes.json",
+      "sha256": "72a48e5b34abfa7de9a533818c4906f85845b1ad7c4e048df7e87a681b9c179a"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/native-closing/two-bridges.json",
+      "sha256": "a852dbe8b31e95bd59c94b907c4ea556a017b0c8e75bdd8a47e1581c08dddfb1"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/native-closing/associated-point.json",
+      "sha256": "91f57e144aff99c37fff03d848b0e2ce957f9943b4451aa6487ba0ec02f17c1d"
+    }
+  ]
+}
