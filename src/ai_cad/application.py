@@ -204,8 +204,11 @@ class Application:
                 if state and state["status"] in {"waiting_confirmation", "completed"}:
                     steps = {step["id"]: step for step in state["flow"]["steps"]}
                     if state["completed"]:
-                        record = state["outputs"][steps[state["completed"][-1]]["output"]]
-                        if record["file"].lower().endswith(".catpart"):
+                        # 最后一步可为测量报告；展示最近生成的CAD产物，不把报告当零件。
+                        record = next((state["outputs"][steps[key]["output"]]
+                                       for key in reversed(state["completed"])
+                                       if state["outputs"][steps[key]["output"]]["file"].lower().endswith(".catpart")), None)
+                        if record is not None:
                             folder = self._directory(task_id) / "runtime" / state["run_id"]
                             path = folder / record["file"]
                             if runtime.digest(path) != record["sha256"]:

@@ -7,6 +7,8 @@ def expand_spoke_layouts(definition):
     result=deepcopy(definition)
     expanded=[]
     for step in result['steps']:
+        if 'check' in step:
+            raise ValueError('Legacy check is unsupported; migrate to checks')
         if step['operation']!='spoke_layout':
             expanded.append(step);continue
         config=step['parameters'];prefix=step['id']
@@ -44,7 +46,7 @@ def expand_spoke_layouts(definition):
                               'output':step['output'],'parameters':{}})
         else:
             generated[-1]['id']=prefix;generated[-1]['output']=step['output']
-        for key in ('check','checks','requires_confirmation'):
+        for key in ('checks','requires_confirmation'):
             if key in step:generated[-1][key]=deepcopy(step[key])
         expanded.extend(generated)
     result['steps']=expanded
@@ -211,7 +213,7 @@ def describe(definition):
     ordered=ordered_steps(definition);completed=[step['id'] for step in ordered]
     steps=[]
     for step in ordered:
-        summary={key:deepcopy(step[key]) for key in ('id','operation','inputs','output','check','checks','requires_confirmation') if key in step}
+        summary={key:deepcopy(step[key]) for key in ('id','operation','inputs','output','checks','requires_confirmation') if key in step}
         bindings={}
         for name,path in _binding_paths(step['parameters']):bindings.setdefault(name,[]).append(path)
         summary['parameter_bindings']=bindings

@@ -73,7 +73,7 @@ class ConfirmationTests(unittest.TestCase):
         folder,state=runtime.start(self.definition,{},self.root)
         state.pop('pending_confirmation')
         step=copy.deepcopy(self.definition['steps'][0])
-        step['check']={'measurement':'distance','minimum':2,'source':'fixture only'}
+        step['checks']=[{'id':'distance','measurement':'distance','minimum':2,'source':'fixture only','version':'1','unit':'mm'}]
         state['outputs']['basis']['measurements']['distance']=1
         self.assertFalse(runtime.stage_gate(folder,state,step))
         self.assertEqual(state['status'],'check_failed')

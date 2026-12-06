@@ -32,9 +32,9 @@ class CheckTests(unittest.TestCase):
         for step in variants:
             with self.subTest(step=step),self.assertRaises(ValueError):checks.rules_for(step)
 
-    def test_legacy_rule_remains_supported(self):
-        result=checks.evaluate({'check':{'measurement':'v','minimum':2,'source':'legacy fixture'}},{'v':1})
-        self.assertFalse(result[0]['passed'])
+    def test_legacy_rule_is_rejected(self):
+        with self.assertRaisesRegex(ValueError,'Legacy check'):
+            checks.evaluate({'check':{'measurement':'v','minimum':2,'source':'legacy fixture'}},{'v':1})
 
     def test_reports_preserve_failed_attempt_and_bind_output(self):
         with tempfile.TemporaryDirectory() as name:

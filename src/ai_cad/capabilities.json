@@ -2259,11 +2259,11 @@
       "capability": "explicit_input",
       "stage": "K00",
       "static_coverage": "输入/组织",
-      "gap": "包络仍缺主链消费者；输入变化须失效相关构造和检查",
+      "gap": "已作为冻结环境输入由完整骨架最小距离测量消费；仍缺环境驱动布局/边界决策及业务间隙判据。零距离不等于穿透量或DS结论。",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/inputs.py",
-          "symbol": "load",
+          "path": "src/ai_cad/steering_wheel/clearance.py",
+          "symbol": "measure",
           "role": "implementation_reference"
         }
       ],
@@ -2281,8 +2281,11 @@
           "evidence": []
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/switch-environment-consumption.json"
+          ],
+          "scope": "23步HTTP中完整结果Body对显式开关曲面的无符号距离及最近点；仅测量，不含布局决策或业务判据"
         },
         "engineering_check": {
           "status": "pending",

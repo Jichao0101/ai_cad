@@ -86,6 +86,25 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.wait(request["request_id"])["phase"], "rejected_or_failed")
         self.assertIsNone(self.application.inspect(request["request_id"])["state"])
 
+    def test_final_measurement_report_keeps_latest_cad_result_presented(self):
+        self.application.workflows['basis']['steps'].append({
+            'id':'distance','operation':'clearance','inputs':{'first':'basis','second':'basis'},
+            'output':'distance_report','parameters':{}})
+        def execute(folder,step,parameters,inputs,path):
+            path=path.with_suffix('.CATPart' if step['id']=='datum' else '.json')
+            path.write_bytes(b'fixture only')
+            return path,{}
+        with patch('ai_cad.application.runtime.cad_execution.execute',side_effect=execute), patch(
+                'ai_cad.application.runtime.cad_execution.present',return_value={'shown':True}) as present:
+            request=self.request();self.application.submit(request)
+            receipt=self.wait(request['request_id'])
+            self.assertEqual(receipt['phase'],'returned')
+            present.assert_called_once()
+            self.assertEqual(present.call_args.args[0].suffix,'.CATPart')
+            state=self.application.inspect(request['request_id'])['state']
+            self.assertEqual(state['completed'],['datum','distance'])
+            self.assertEqual(state['ds_status'],'not_evaluated')
+
     def test_confirmation_and_stale_revision(self):
         self.application.workflows["basis"]["steps"][0]["requires_confirmation"] = True
         request = self.request()

@@ -16,8 +16,9 @@ def measure(app,first_path,second_path,object_paths=(None,None)):
             else:
                 body=doc.Part.MainBody
                 if body.Shapes.Count<1:raise ValueError('Clearance input has no solid feature; supply an explicit object binding for surface inputs')
-                feature=body.Shapes.Item(body.Shapes.Count)
-                objects.append({'body':body.Name,'feature':feature.Name})
+                # 镜像等末特征可能只含增量半体；默认必须测量完整结果Body。
+                feature=body
+                objects.append({'body':body.Name,'feature':feature.Name,'scope':'whole_body'})
             references.append(doc.Part.CreateReferenceFromObject(feature))
         measurable=documents[0].GetWorkbench('SPAWorkbench').GetMeasurable(references[0])
         distance=float(measurable.GetMinimumDistance(references[1]))

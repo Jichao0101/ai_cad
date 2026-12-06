@@ -1,7 +1,7 @@
 {
   "id": "real-design-inputs-generated-armature",
   "max_attempts": 3,
-  "scope": "Six design inputs through generated rim, baffle, three locators and curved bridges. Environment consumers and engineering/DS acceptance remain incomplete.",
+  "scope": "23-step sample armature generation and whole-body switch-envelope distance measurement. No business clearance threshold or DS acceptance; environment-driven layout decisions remain pending.",
   "parameters": {
     "reference_offset_mm": {
       "default": 300.0,
@@ -144,6 +144,28 @@
           }
         ]
       }
+    },
+    "switch_environment": {
+      "path": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step4-create spokes-R19.CATPart",
+      "sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+      "unit": "mm",
+      "coordinate_system": "design_global",
+      "objects": {
+        "switch_envelope": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "开关包络集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "开关包络"
+          }
+        ]
+      }
     }
   },
   "steps": [
@@ -164,11 +186,16 @@
           "管柱轴线": "管柱轴线"
         }
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "technical input import update only; not DS"
-      }
+      "checks": [
+        {
+          "id": "design_inputs-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "technical input import update only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "symmetry",
@@ -257,11 +284,16 @@
           0
         ]
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "technical symmetry update only; not DS"
-      }
+      "checks": [
+        {
+          "id": "symmetry-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "technical symmetry update only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "reference_distance",
@@ -297,11 +329,16 @@
         "reverse_offset": true,
         "extremum_type": 1
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "technical reference distance update only; not DS"
-      }
+      "checks": [
+        {
+          "id": "reference_distance-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "technical reference distance update only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "origin",
@@ -367,12 +404,17 @@
           -1.3827406749986782e-06
         ]
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "technical origin and axis update only; not DS"
-      },
-      "requires_confirmation": true
+      "requires_confirmation": true,
+      "checks": [
+        {
+          "id": "origin-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "technical origin and axis update only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "rim_guides",
@@ -609,11 +651,16 @@
           }
         }
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "technical native guide update; not DS"
-      }
+      "checks": [
+        {
+          "id": "rim_guides-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "technical native guide update; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "section9_offset",
@@ -643,11 +690,16 @@
           "parameter": "section9_offset_mm"
         }
       },
-      "check": {
-        "measurement": "curve_length_mm",
-        "minimum": 1e-06,
-        "source": "Technical nonempty curve check only; not DS or approved product range"
-      }
+      "checks": [
+        {
+          "id": "section9_offset-curve_length_mm",
+          "measurement": "curve_length_mm",
+          "minimum": 1e-06,
+          "source": "Technical nonempty curve check only; not DS or approved product range",
+          "version": "1",
+          "unit": "mm"
+        }
+      ]
     },
     {
       "id": "section9_profile",
@@ -671,11 +723,16 @@
           "parameter": "section9_width_mm"
         }
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "Technical 25 constraints, closed endpoints and actual width; not DS"
-      }
+      "checks": [
+        {
+          "id": "section9_profile-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "Technical 25 constraints, closed endpoints and actual width; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "section_sources",
@@ -706,11 +763,16 @@
           }
         ]
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "Technical current selected edges only; upstream topology update not qualified; not DS"
-      }
+      "checks": [
+        {
+          "id": "section_sources-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "Technical current selected edges only; upstream topology update not qualified; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "section12_offsets",
@@ -735,12 +797,17 @@
           6.2
         ]
       },
-      "check": {
-        "measurement": "offset_count",
-        "minimum": 5,
-        "maximum": 5,
-        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
-      }
+      "checks": [
+        {
+          "id": "section12_offsets-offset_count",
+          "measurement": "offset_count",
+          "minimum": 5,
+          "maximum": 5,
+          "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval",
+          "version": "1",
+          "unit": "count"
+        }
+      ]
     },
     {
       "id": "section12_profile",
@@ -755,11 +822,16 @@
           "parameter": "section12_width_mm"
         }
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "Technical solved closed non-self-intersecting profile only; not DS"
-      }
+      "checks": [
+        {
+          "id": "section12_profile-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "Technical solved closed non-self-intersecting profile only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "section6_offsets",
@@ -784,12 +856,17 @@
           -6.2
         ]
       },
-      "check": {
-        "measurement": "offset_count",
-        "minimum": 5,
-        "maximum": 5,
-        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
-      }
+      "checks": [
+        {
+          "id": "section6_offsets-offset_count",
+          "measurement": "offset_count",
+          "minimum": 5,
+          "maximum": 5,
+          "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval",
+          "version": "1",
+          "unit": "count"
+        }
+      ]
     },
     {
       "id": "section6_profile",
@@ -804,11 +881,16 @@
           "parameter": "section6_width_mm"
         }
       },
-      "check": {
-        "measurement": "up_to_date",
-        "minimum": 1,
-        "source": "Technical solved closed non-self-intersecting profile only; not DS"
-      }
+      "checks": [
+        {
+          "id": "section6_profile-up_to_date",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "source": "Technical solved closed non-self-intersecting profile only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        }
+      ]
     },
     {
       "id": "rim_segments",
@@ -818,11 +900,16 @@
       },
       "output": "rim_segments_part",
       "parameters": {},
-      "check": {
-        "measurement": "volume_mm3",
-        "minimum": 0,
-        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
-      }
+      "checks": [
+        {
+          "id": "rim_segments-volume_mm3",
+          "measurement": "volume_mm3",
+          "minimum": 0,
+          "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+          "version": "1",
+          "unit": "mm3"
+        }
+      ]
     },
     {
       "id": "rim_end_sections",
@@ -832,12 +919,17 @@
       },
       "output": "rim_end_sections_part",
       "parameters": {},
-      "check": {
-        "measurement": "end_count",
-        "minimum": 4,
-        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
-        "maximum": 4
-      }
+      "checks": [
+        {
+          "id": "rim_end_sections-end_count",
+          "measurement": "end_count",
+          "minimum": 4,
+          "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+          "maximum": 4,
+          "version": "1",
+          "unit": "count"
+        }
+      ]
     },
     {
       "id": "rim_bridges",
@@ -847,11 +939,16 @@
       },
       "output": "rim_bridges_part",
       "parameters": {},
-      "check": {
-        "measurement": "volume_mm3",
-        "minimum": 0,
-        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
-      }
+      "checks": [
+        {
+          "id": "rim_bridges-volume_mm3",
+          "measurement": "volume_mm3",
+          "minimum": 0,
+          "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+          "version": "1",
+          "unit": "mm3"
+        }
+      ]
     },
     {
       "id": "rim_finish",
@@ -861,11 +958,16 @@
       },
       "output": "rim_finish_part",
       "parameters": {},
-      "check": {
-        "measurement": "volume_mm3",
-        "minimum": 0,
-        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
-      }
+      "checks": [
+        {
+          "id": "rim_finish-volume_mm3",
+          "measurement": "volume_mm3",
+          "minimum": 0,
+          "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+          "version": "1",
+          "unit": "mm3"
+        }
+      ]
     },
     {
       "id": "baffle_profile",
@@ -3154,6 +3256,19 @@
         }
       ],
       "requires_confirmation": true
+    },
+    {
+      "id": "switch_clearance",
+      "operation": "clearance",
+      "inputs": {
+        "first": "step4_part",
+        "second": "switch_environment"
+      },
+      "output": "switch_clearance_report",
+      "parameters": {
+        "second_binding": "switch_envelope"
+      },
+      "scope": "Unsigned whole-armature distance to supplied switch surface; no business clearance threshold supplied, measurement only. Does not prove layout compliance or penetration depth."
     }
   ]
 }

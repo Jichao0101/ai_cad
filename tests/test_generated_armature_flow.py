@@ -11,15 +11,15 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.steps=flow.ordered_steps(self.definition)
 
     def test_all_spoke_steps_consume_generated_predecessors(self):
-        self.assertEqual(len(self.steps),22)
-        self.assertEqual(set(self.definition['external_objects']),{'design_source'})
+        self.assertEqual(len(self.steps),23)
+        self.assertEqual(set(self.definition['external_objects']),{'design_source','switch_environment'})
         for index in range(19,22):
             self.assertEqual(self.steps[index]['inputs']['source'],self.steps[index-1]['output'])
         self.assertEqual([s['id'] for s in self.steps if s.get('requires_confirmation')],['origin','baffle_assembly','spoke_assembly'])
 
     def test_tension_change_retains_twenty_upstream_steps(self):
         plan=flow.rebuild_plan(self.definition,{'first_spline_start_tension'},[s['id'] for s in self.steps])
-        self.assertEqual(plan['execute'],['spoke_bridges','spoke_assembly'])
+        self.assertEqual(plan['execute'],['spoke_bridges','spoke_assembly','switch_clearance'])
         self.assertEqual(len(plan['retained']),20)
 
     def test_locator_specs_have_no_legacy_support_fallback(self):
@@ -32,3 +32,10 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('source_face_pairs',parameters['middle']['boundary'])
         self.assertNotIn('a_face_pairs',parameters['baffle']['boundary_sources'])
         self.assertIn('profile_lines',parameters['rim'])
+
+    def test_switch_measurement_consumes_final_armature_without_invented_limit(self):
+        step=self.steps[-1]
+        self.assertEqual(step['inputs'],{'first':self.steps[-2]['output'],'second':'switch_environment'})
+        self.assertEqual(step['parameters']['second_binding'],'switch_envelope')
+        self.assertNotIn('check',step)
+        self.assertNotIn('checks',step)
