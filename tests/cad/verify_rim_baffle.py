@@ -16,16 +16,14 @@ def main():
     app=cad_session.connect()
     assert len(cad_session.application_processes(app.FullName))==1
     source=args.input.resolve();folder=args.output.resolve();folder.mkdir(parents=True,exist_ok=False)
-    definition=json.loads((Path(cad_execution.__file__).parent/'workflows/reference_armature_flow.json').read_text(encoding='utf-8'))
-    specification=copy.deepcopy(definition['steps'][0]['parameters'])
-    specification.pop('plane_reference');specification.pop('frame')
-    specification['upstream_bindings']={'axis_path':[{'collection':'AxisSystems','name':'B10_AssociativeAxis'}],
-        'surface_path':[{'collection':'HybridBodies','name':'B00_DesignInputs'},{'collection':'HybridShapes','name':'A面'}]}
-    assembly={'upstream_bindings':{'rim_path':[{'collection':'Bodies','name':'B40_Rim'}],'mirror_name':'RimXOZMirror'}}
+    definition=json.loads((Path(cad_execution.__file__).parent/'workflows/reference_rim_baffle_flow.json').read_text(encoding='utf-8'))
+    steps=definition['steps'][-3:]
+    specification=copy.deepcopy(steps[0]['parameters'])
+    assembly=steps[2]['parameters']
     original_hash=hashlib.sha256(source.read_bytes()).hexdigest()
     report={'passed':False,'source':str(source),'source_sha256':original_hash,'steps':[]}
     try:
-        for step,parameters in zip(definition['steps'][:3],[specification,specification,assembly]):
+        for step,parameters in zip(steps,[specification,specification,assembly]):
             output,measured=cad_execution.execute(folder,step,parameters,{'source':{'file':str(source)}},folder/(step['id']+'.CATPart'))
             assert all(item['passed'] for item in checks.evaluate(step, measured))
             doc=app.Documents.Open(str(output));part=doc.Part

@@ -118,7 +118,7 @@ returned仅表示调用已返回，建模是否完成以task中的state.status�
 
 真实样件的函数构造和参考偏置改参已有内存证据，见`migration/native-basis-inputs.json`；标准版保存对照及包含该基准的reference_rim_guides五步HTTP保存重开均已通过，证据见`migration/standard-rim-guides-acceptance.json`。不能将其视为已接通完整轮圈或DS检查，也不能用该基准流程替代下面已有的连续链证据。
 
-服务登记的`reference_armature`以真实step2作为唯一外部阶段件，顺序生成辐板轮廓、实体和组合，经阶段确认后，以该运行的step3_part构造三个辐条定位体、两组曲面桥接及最终组合。它仍继承step2的轮圈与基准，不是从CAS开始的全骨架生成。
+已撤下服务登记、仅供历史追溯的`reference_armature`以真实step2作为唯一外部阶段件，顺序生成辐板轮廓、实体和组合，经阶段确认后，以该运行的step3_part构造三个辐条定位体、两组曲面桥接及最终组合。它仍继承step2的轮圈与基准，不是从CAS开始的全骨架生成。
 
 该流程保留辐板、辐条两处确认门槛。`draft_second_angle_deg`从辐板实体开始使下游失效；`first_spline_start_tension`只使桥接及最终组合失效。实际HTTP验证已完成0.8→0.9张力改参，辐板和定位体文件及哈希不变；证据索引为`migration/armature-chain-acceptance.json`。旧分阶段流程暂保留为对照回归入口，后续分类归档；不能把旧step3输入替换回这条连续链。
 
@@ -131,7 +131,7 @@ returned仅表示调用已返回，建模是否完成以task中的state.status�
 先启动上面的服务，在CATIA保留唯一实例和已保存打开的工作文档。准备`runs/binding.json`，字段为当前CNEXT进程的整数`pid`及工作文档绝对路径`document`。以下命令使用服务登记的真实辐板流程：
 
 ```powershell
-python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数读回检查失败后改为9度，继续同一任务，不改变检查条件。" --connection runs/service/connection.json --workflow reference_baffle --binding runs/binding.json --session runs/model/session.json --allow-cloud --auto-confirm-technical
+python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数读回检查失败后改为9度，继续同一任务，不改变检查条件。" --connection runs/service/connection.json --workflow reference_rim_baffle --binding runs/binding.json --session runs/model/session.json --allow-cloud --auto-confirm-technical
 ```
 
 这是已授权的技术恢复候选，90度不是批准的工程设计值。`--auto-confirm-technical`仅在获得开发验证授权时启用，回执如实记为自动技术确认。默认停在确认阶段；技术错误和缺输入也会停止模型提参，并返回宿主处理信息。
@@ -155,4 +155,4 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 
 `reference_rim_baffle`登记十九步：从六设计输入生成轮圈，再消费该运行轮圈、A面和关联轴系生成辐板轮廓、实体及组合。`upstream_bindings`明确新链对象路径；原step2子流程继续保留其原绑定。新链不使用AxisSystem.2固定编号或原件绝对草图坐标，中性面由关联管柱方向/原点建基面后偏置，草图坐标在创建时从本运行轴系推导。全局原点/方向在已有草图上任意修改的关联行为尚未验证。
 
-十九步HTTP默认构建、保存重开和同任务单侧拔模10→9°通过；前十七项输出不变，仅重建辐板实体和组合。最终读回10°/9°、体积205281.753072mm³，证据为`migration/rim-baffle-acceptance.json`。工程检查及DS仍未评估。现有`reference_armature`仍是历史阶段件起跑的辐板→辐条链，下一步迁移其辐条轴系、引导和组合引用后接入新链，不能以旧链通过替代新链验收。
+十九步HTTP默认构建、保存重开和同任务单侧拔模10→9°通过；前十七项输出不变，仅重建辐板实体和组合。最终读回10°/9°、体积205281.753072mm³，证据为`migration/rim-baffle-acceptance.json`。工程检查及DS仍未评估。归档的`reference_armature`是历史阶段件起跑的辐板→辐条验证数据，不再作为服务入口，下一步迁移其辐条轴系、引导和组合引用后接入新链，不能以旧链通过替代新链验收。

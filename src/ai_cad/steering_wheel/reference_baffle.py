@@ -1,4 +1,4 @@
-"""消费样件轴系、A面及轮圈构造辐板，兼容历史step2与本运行生成链。"""
+"""消费本运行轴系、A面及轮圈构造辐板，不接收原阶段件的固定引用。"""
 
 import re
 
@@ -11,48 +11,40 @@ from .datum import dot, unit
 def create_profile(doc, specification):
     """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
     part = doc.Part
-    bindings = specification.get('upstream_bindings')
+    bindings = specification['upstream_bindings']
     factory = part.HybridShapeFactory
-    if bindings is not None:
-        if set(bindings) != {'axis_path', 'surface_path'}:
-            raise ValueError('Baffle bindings require axis_path and surface_path')
-        if 'plane_reference' in specification or 'frame' in specification:
-            raise ValueError('Bound baffle must derive its plane and frame from upstream')
-        axis = resolve_object(part, bindings['axis_path'])
-        surface = resolve_object(part, bindings['surface_path'])
-        origin = _values(axis, 'GetOrigin', 3)
-        x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis', 'GetYAxis', 'GetZAxis')]
-        if not part.IsUpToDate(axis) or axis.OriginType != 0 or axis.ZAxisType != 0:
-            raise ValueError('Baffle requires an updated geometric origin and positive column direction')
-        # 新链保留旧辐板工序的容器命名，供已有实体/辐条步骤消费；不复制阶段成品。
-        roots = [part.HybridBodies.Item(i) for i in range(1, part.HybridBodies.Count+1)
-                 if part.HybridBodies.Item(i).Name == '工作界面']
-        if len(roots) > 1:
-            raise ValueError('Ambiguous baffle support root')
-        root = roots[0] if roots else part.HybridBodies.Add()
-        root.Name = '工作界面'
-        if any(root.HybridBodies.Item(i).Name == '2.辐板结构创建' for i in range(1,root.HybridBodies.Count+1)):
-            raise ValueError('Baffle profile already exists; do not replay')
-        support = root.HybridBodies.Add()
-        base = factory.AddNewPlaneNormal(axis.ZAxisDirection, axis.OriginPoint)
-        base.Name = '辐板关联XY基面'
-        support.AppendHybridShape(base)
-        part.UpdateObject(base)
-        plane_ref = part.CreateReferenceFromObject(base)
-        values = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(plane_ref), 'GetPlane', 9)
-        a, b = values[3:6], values[6:9]
-        normal = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
-        if abs(abs(dot(normal, z))-1) > 1e-8 or abs(dot([v-o for v,o in zip(values[:3],origin)],z)) > 1e-6:
-            raise ValueError('Baffle base plane does not match upstream axis XY')
-        reverse = dot(normal, z) < 0
-        frame = [o + specification['plane_offset_mm']*v for o,v in zip(origin,z)] + y + [-v for v in x]
-    else:
-        axis = resolve_object(part, [{'collection': 'AxisSystems', 'name': '基准坐标系'}])
-        support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
-        plane_ref = part.CreateReferenceFromBRepName(specification['plane_reference'], axis)
-        surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
-        frame = specification['frame']
-        reverse = False
+    if set(bindings) != {'axis_path', 'surface_path'}:
+        raise ValueError('Baffle bindings require axis_path and surface_path')
+    if 'plane_reference' in specification or 'frame' in specification:
+        raise ValueError('Bound baffle must derive its plane and frame from upstream')
+    axis = resolve_object(part, bindings['axis_path'])
+    surface = resolve_object(part, bindings['surface_path'])
+    origin = _values(axis, 'GetOrigin', 3)
+    x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis', 'GetYAxis', 'GetZAxis')]
+    if not part.IsUpToDate(axis) or axis.OriginType != 0 or axis.ZAxisType != 0:
+        raise ValueError('Baffle requires an updated geometric origin and positive column direction')
+    # 新链保留旧辐板工序的容器命名，供已有实体/辐条步骤消费；不复制阶段成品。
+    roots = [part.HybridBodies.Item(i) for i in range(1, part.HybridBodies.Count+1)
+             if part.HybridBodies.Item(i).Name == '工作界面']
+    if len(roots) > 1:
+        raise ValueError('Ambiguous baffle support root')
+    root = roots[0] if roots else part.HybridBodies.Add()
+    root.Name = '工作界面'
+    if any(root.HybridBodies.Item(i).Name == '2.辐板结构创建' for i in range(1,root.HybridBodies.Count+1)):
+        raise ValueError('Baffle profile already exists; do not replay')
+    support = root.HybridBodies.Add()
+    base = factory.AddNewPlaneNormal(axis.ZAxisDirection, axis.OriginPoint)
+    base.Name = '辐板关联XY基面'
+    support.AppendHybridShape(base)
+    part.UpdateObject(base)
+    plane_ref = part.CreateReferenceFromObject(base)
+    values = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(plane_ref), 'GetPlane', 9)
+    a, b = values[3:6], values[6:9]
+    normal = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
+    if abs(abs(dot(normal, z))-1) > 1e-8 or abs(dot([v-o for v,o in zip(values[:3],origin)],z)) > 1e-6:
+        raise ValueError('Baffle base plane does not match upstream axis XY')
+    reverse = dot(normal, z) < 0
+    frame = [o + specification['plane_offset_mm']*v for o,v in zip(origin,z)] + y + [-v for v in x]
     support.Name = '2.辐板结构创建'
     part.InWorkObject = support
     plane = factory.AddNewPlaneOffset(plane_ref, specification['plane_offset_mm'], reverse)
@@ -195,13 +187,13 @@ def create_solid(doc, sketch, specification):
     return body
 
 
-def assemble_and_mirror(doc, body, bindings=None):
+def assemble_and_mirror(doc, body, bindings):
     """复用输入轮圈的实际镜像面，先组合半轮圈/辐板，再整体镜像。"""
     part = doc.Part
-    if bindings is not None and set(bindings) != {'rim_path', 'mirror_name'}:
+    if set(bindings) != {'rim_path', 'mirror_name'}:
         raise ValueError('Baffle assembly requires rim_path and mirror_name')
-    rim = resolve_object(part, bindings['rim_path']) if bindings else part.Bodies.Item('轮圈')
-    previous_mirror = rim.Shapes.Item(bindings['mirror_name'] if bindings else '使用XOZ平面镜像轮圈实体')
+    rim = resolve_object(part, bindings['rim_path'])
+    previous_mirror = rim.Shapes.Item(bindings['mirror_name'])
     plane = previous_mirror.MirroringPlane
     selection = doc.Selection
     selection.Clear()

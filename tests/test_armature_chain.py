@@ -5,9 +5,10 @@ from ai_cad.steering_wheel import flow
 
 
 class ArmatureChainTests(unittest.TestCase):
+    """历史定义保护依赖语义；当前可执行入口另按注册表验证。"""
     def setUp(self):
         root = Path(__file__).resolve().parents[1]
-        self.definition = json.loads((root / 'src/ai_cad/steering_wheel/workflows/reference_armature_flow.json').read_text(encoding='utf-8'))
+        self.definition = json.loads((root / 'archive/steering_workflows/reference_armature_flow.json').read_text(encoding='utf-8'))
         self.steps = flow.ordered_steps(self.definition)
 
     def test_spokes_consume_this_run_baffle_with_both_confirmation_gates(self):
@@ -42,6 +43,19 @@ class ArmatureChainTests(unittest.TestCase):
         self.assertEqual(plan['execute'], ['baffle_solid', 'baffle_assembly'])
         self.assertEqual(len(plan['retained']), 17)
         self.assertEqual([s['id'] for s in steps if s.get('requires_confirmation')], ['origin', 'baffle_assembly'])
+
+    def test_stage_file_workflows_are_not_service_entries(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root/'clients/workflows.json').read_text())['workflows']
+        self.assertFalse(set(registry) & {'reference_baffle','reference_spoke','reference_armature'})
+        for filename in registry.values():
+            definition=json.loads((root/'clients'/filename).resolve().read_text(encoding='utf-8'))
+            flow.ordered_steps(definition)
+            for step in definition['steps']:
+                if step['operation'].startswith('reference_baffle_'):
+                    self.assertIn('upstream_bindings',step['parameters'])
+                    self.assertNotIn('plane_reference',step['parameters'])
+                    self.assertNotIn('frame',step['parameters'])
 
 
 if __name__ == '__main__':

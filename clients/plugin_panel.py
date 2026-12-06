@@ -138,7 +138,7 @@ def main():
             status.set("请求未完成：" + value + "；可查询原请求，勿重复建模")
         elif "capabilities" in value:
             workflow["values"] = list(value["capabilities"])
-            workflow.set("reference_baffle" if "reference_baffle" in value["capabilities"] else next(iter(value["capabilities"])))
+            workflow.set("reference_rim_baffle" if "reference_rim_baffle" in value["capabilities"] else next(iter(value["capabilities"])))
             status.set("服务已连接；参数与检查由登记流程约束")
             if client.record: window.after(200, poll)
         elif "reports" in value:

@@ -1,5 +1,32 @@
 """按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
 from . import cad_frame
+from .inputs import resolve_object
+from .native_datum import _values
+from .datum import dot, unit
+
+
+def _sketch_support(doc, specification):
+    """解析新生成链的关联支撑并验证草图方向，不兼容原件固定BRep。"""
+    part = doc.Part
+    if 'plane_reference' in specification or 'frame' in specification:
+        raise ValueError('Bound spoke sketch cannot also supply a frozen frame or BRep')
+    binding = specification['support_binding']
+    if set(binding) != {'axis_path', 'plane_path', 'frame_axes'} or binding['frame_axes'] not in [['y','z'],['y','-x']]:
+        raise ValueError('Unsupported spoke support binding')
+    axis = resolve_object(part, binding['axis_path'])
+    plane = resolve_object(part, binding['plane_path'])
+    if not part.IsUpToDate(axis) or not part.IsUpToDate(plane):
+        raise ValueError('Spoke support is not up to date')
+    origin = _values(axis, 'GetOrigin', 3)
+    x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis','GetYAxis','GetZAxis')]
+    vertical, normal = (z, x) if binding['frame_axes']==['y','z'] else ([-v for v in x], z)
+    reference = part.CreateReferenceFromObject(plane)
+    values = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(reference), 'GetPlane', 9)
+    a, b = values[3:6], values[6:9]
+    measured_normal = unit([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]])
+    if abs(abs(dot(normal,measured_normal))-1)>1e-8 or abs(dot([p-o for p,o in zip(values[:3],origin)],normal))>1e-6:
+        raise ValueError('Spoke support plane disagrees with bound axis')
+    return reference, origin+y+vertical
 
 
 def assemble_spokes(doc):
@@ -636,20 +663,12 @@ def create_baffle_blank(doc, specification):
 def create_middle_blank(doc, specification):
     """保留源轴系引用及五个草图约束，不将最终定位体复制为结果体。"""
     part = doc.Part
-    selection = doc.Selection
-    selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axes = [selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-            if selection.Item2(i).Value.Name == '基准坐标系']
-    selection.Clear()
-    if len(axes) != 1:
-        raise ValueError('Expected one source 基准坐标系')
+    plane, frame = _sketch_support(doc, specification)
     support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
     support.Name = '4.辐条结构创建'
-    plane = part.CreateReferenceFromBRepName(specification['plane_reference'], axes[0])
     sketch = support.HybridSketches.Add(plane)
     sketch.Name = '中间段草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    cad_frame.set_verified(sketch, frame)
     drawing = sketch.OpenEdition()
     try:
         line = drawing.CreateLine(*specification['start_mm'], *specification['end_mm'])
@@ -705,11 +724,9 @@ def create_middle_cut(doc, specification):
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     selection = doc.Selection
     selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
-    surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
+    plane, frame = _sketch_support(doc, specification)
+    surface = (resolve_object(part, specification['surface_path']) if 'surface_path' in specification
+               else part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面'))
     selection.Add(surface)
     selection.Search('Topology.CGMEdge,sel')
     edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
@@ -721,10 +738,9 @@ def create_middle_cut(doc, specification):
         if len(matches) != 1:
             raise ValueError(f'Expected one source A-face edge for {pair}, found {len(matches)}')
         references.append(matches[0])
-    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(
-        specification['plane_reference'], axis))
+    sketch = support.HybridSketches.Add(plane)
     sketch.Name = '中间段边界草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    cad_frame.set_verified(sketch, frame)
     drawing = sketch.OpenEdition()
     try:
         for reference in references:
@@ -795,13 +811,12 @@ def create_middle_draft(doc, specification):
     body = part.Bodies.Item('辐条中间段')
     selection = doc.Selection
     selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
     definition = specification['draft']
-    direction = part.HybridShapeFactory.AddNewDirection(
-        part.CreateReferenceFromBRepName(definition['extrude_direction_reference'], axis))
+    axis = resolve_object(part, specification['support_binding']['axis_path'])
+    direction_support = resolve_object(part, definition['extrude_direction_path'])
+    direction_ref = part.CreateReferenceFromObject(direction_support)
+    pulling = [-v for v in unit(_values(axis, 'GetZAxis', 3))]
+    direction = part.HybridShapeFactory.AddNewDirection(direction_ref)
     plane = part.HybridShapeFactory.AddNewExtrude(
         part.CreateReferenceFromObject(support.HybridSketches.Item('中间段草绘图')),
         definition['extrude_begin_mm'], definition['extrude_end_mm'], direction)
@@ -816,7 +831,6 @@ def create_middle_draft(doc, specification):
     measurable._oleobj_.Invoke(measurable._oleobj_.GetIDsOfNames('GetPlane'), 0, 1, 0, coordinates)
     origin, u, v = coordinates.value[:3], coordinates.value[3:6], coordinates.value[6:9]
     normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
-    pulling = definition['pulling_direction']
     if sum(normal[i] * pulling[i] for i in range(3)) > 0:
         normal = [-value for value in normal]
     empty = part.CreateReferenceFromName('')

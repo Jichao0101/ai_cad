@@ -1,0 +1,5 @@
+# 已撤下的阶段件流程
+
+按用户要求不再兼容原step2/step3执行入口。三个JSON保持原字节，只用于历史契约测试和已核实的样件构造参数追溯；不得重新加入clients/workflows.json。
+
+迁移路径与SHA256见migration/retired-stage-workflows.json。当前可运行入口为reference_basis、reference_rim_guides和reference_rim_baffle。辐条迁移尚未完成，历史试验通过不等于它已接入新链。

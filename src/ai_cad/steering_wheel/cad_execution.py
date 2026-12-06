@@ -215,7 +215,7 @@ def execute(folder, step, parameters, inputs, path):
                     sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')
                     body=reference_baffle.create_solid(doc,sketch,parameters)
                 else:
-                    reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters.get('upstream_bindings'))
+                    reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters['upstream_bindings'])
                     publications.prepare_display(doc)
                     body=part.MainBody
                 measurable=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))

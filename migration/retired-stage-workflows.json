@@ -1,0 +1,20 @@
+{
+  "reason": "User requires no legacy implementation compatibility; archived workflows are historical reference only, not service entries.",
+  "files": [
+    {
+      "from": "src/ai_cad/steering_wheel/workflows/reference_baffle_flow.json",
+      "to": "archive/steering_workflows/reference_baffle_flow.json",
+      "sha256": "920ee4353a8c07bebda995805f9801c092e13e20bddddc9536cbaaea82afacf6"
+    },
+    {
+      "from": "src/ai_cad/steering_wheel/workflows/reference_spoke_flow.json",
+      "to": "archive/steering_workflows/reference_spoke_flow.json",
+      "sha256": "87093379195bb3c32abf7488ca2ae65d9c2c04813e2991063386fb4985c46ec9"
+    },
+    {
+      "from": "src/ai_cad/steering_wheel/workflows/reference_armature_flow.json",
+      "to": "archive/steering_workflows/reference_armature_flow.json",
+      "sha256": "2baceda7937ffec8a6b4731518a8de653efc19a20ca9ee40c5f4f88de165aa6f"
+    }
+  ]
+}

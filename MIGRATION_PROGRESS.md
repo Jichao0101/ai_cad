@@ -369,3 +369,15 @@ migration/rim-http-acceptance.json绑定31项证据及默认/改参产物；与r
 回归：原辐板3项、骨架依赖3项（含新十九步）、保存契约3项通过；原检查条件均保留并用于新产物，不以数值贴近原件作为DS通过。新增tests/cad/verify_rim_baffle.py可显式复现独立三步。Diff审计新增可选绑定参数和一个登记流程，无新服务端点/helper类型；旧绑定用于仍有效的历史子流程，非失效回退。新流程包含明确十九步，不伪称辐条已迁移。
 
 临时服务session35065已停止，CATIA标准V5 PID30484保持最终组合打开；恢复须核对实际会话。验收后仅更新模块说明文字导致代码签名变化，旧任务只读。下一步迁移reference_spoke的原轴系/工作界面下旧引导路径与组合引用，再接同运行辐条；十九步当前事实需下一轮按门禁增量同步知识库1.8.5之后。KB最近提交a54210c记录前一轮十六步，不把未同步部分误读为实现回退。总体P3/P4、插件点击、工程规则与DS未完成。
+
+## 兼容分支清理与辐条方向阻塞（2026-12-06，当前恢复点）
+
+用户明确旧实现只是流程测试，无须兼容，并要求清理已完成实现的兼容分支。辐板create_profile现只接收upstream_bindings，不再搜索原“基准坐标系”或接受原plane_reference/frame；assemble_and_mirror绑定参数改为必填，删除原“轮圈”名称回退。已通过的新十九步路径的构造行为不变。插件面板默认入口同步为reference_rim_baffle。
+
+reference_baffle/reference_spoke/reference_armature三个旧阶段件流程撤下clients/workflows.json，原字节移至archive/steering_workflows，迁移哈希清单为migration/retired-stage-workflows.json。旧契约测试明确从归档数据读取，只保护历史依赖语义，不能充当可执行CAD入口；新的注册表测试防止旧流程重新暴露。CAD辐板验证脚本改用当前十九步定义；旧架构目录README全文先归档再重写为三条当前入口。未删除历史验收或原件。未完成的辐条其余函数仍有待迁移原引用，但没有登记为新链可用入口。
+
+辐条本轮仅推进中间定位段。_sketch_support集中核对显式平面/轴系并推导草图帧；中间段构造、切除及拔模不再走旧轴系BRep回退。两次有限真实尝试均在SetAbsoluteAxisData方向核对被拒绝，未创建中间段实体：实际纵轴与预期相反，横轴也有约2.7e-5偏差。第二次零偏移反向面尝试没有消除问题，已删除该无效候选分支，失败工作件/报告保留。没有放宽cad_frame检查或反向改业务尺寸。migration/generated-spoke-progress.json绑定两次证据，不能记为创建通过。
+
+下一有依据路径是复用已在轮圈截面验证的CATISketchPositioning（AiCadSectionOffset.cpp现有SetSupportMode/References、SetOriginMode/References和方向设置），为新辐条提供原生定位草图；不再重复滑动草图SetAbsoluteAxisData试验，不回退原件BRep。源A面选边、其余两个定位体和桥接仍待接入，原包络/工程检查未关闭。当前临时服务未运行，已保存并关闭两个失败工作副本，CATIA恢复显示此前十九步10°/9°成功组合，未重新建模。
+
+本轮10项回归通过（历史/当前依赖4、历史辐板规则3、保存契约3）；三份归档JSON逐字节哈希一致，diff检查通过。守门审计：新增一个私有草图支撑解析边界复用既有值读取函数，无新状态owner/服务协议；已完成的辐板兼容分支和无效翻面分支删除。旧函数尚未转换部分属于明确未完成工作，不作为隐式fallback使用。总体目标不变，下一轮继续主线的原生定位支持。

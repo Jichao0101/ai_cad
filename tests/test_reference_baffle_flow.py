@@ -9,7 +9,7 @@ from ai_cad.steering_wheel import checks, flow, runtime
 class ReferenceBaffleFlowTest(unittest.TestCase):
     def setUp(self):
         self.definition = json.loads((Path(__file__).resolve().parents[1] /
-            'src/ai_cad/steering_wheel/workflows/reference_baffle_flow.json').read_text(encoding='utf-8'))
+            'archive/steering_workflows/reference_baffle_flow.json').read_text(encoding='utf-8'))
 
     def test_second_angle_preserves_profile_and_rebuilds_downstream(self):
         plan = flow.rebuild_plan(self.definition, {'draft_second_angle_deg'}, ['profile', 'solid'])
