@@ -215,3 +215,10 @@ reference_rim_guides登记定义追加第六步section9_offset，新参数sectio
 用户要求保存当前零件及进度后重启，现所有打开文档均已保存；已另存字节一致的恢复副本：runs/profile-http-20261205/restart-checkpoint/Steering_Section9_Width14.CATPart。该目录resume.json记录原运行路径、SHA256及已保存文档清单。原执行器产物未重命名或改写。已停止本轮空闲服务进程41360/25676，无待执行CAD任务，CATIA保留成功模型供查看。
 
 重启后先读README标准V5约束与clients/caa/README.md，通过已验证环境runs/caa-positioned-section-20261205/host/launch.cmd启动标准V5（其中旧服务连接配置已失效，须重新生成/指向新服务后再使用插件面板）。核对实际PID及目标文档，不复用39344或旧HTTP端口/凭据。恢复副本与原产物二选一打开，避免相同内部标识冲突。现有运行按原代码签名保留，不隐式续跑；下一主线为12/6点内部样条/偏置及轮圈Rib/Loft。完整轮圈、插件点击、工程检查/DS仍未完成。
+
+
+## 重启后恢复通过（2026-12-06，当前恢复点）
+
+启动时无CNEXT；旧launch.cmd的direnv目录尾反斜杠导致CATSTART找不到环境，已修正生成器及本次启动文件为`%~dp0.`。标准V5 PID13200已启动，检查点Steering_Section9_Width14.CATPart已打开并完整读回，与重启前measurements一致，SHA256不变。默认空Product1保留，未改原运行产物，未启动服务或续跑旧任务。证据migration/restart-20261206.json；旧PID39344及服务连接仍不可复用。
+
+下一步继续知识树0048/0050的12/6点截面；已读取原只读报告，内部偏置引用冻结样条，仍需确认其生成来源，不能套用9点外部求交或用离散折线替代。Q05符号冲突保持待确认，完整轮圈和DS未完成。

@@ -72,7 +72,8 @@ def main():
     lines = [line for line in body.splitlines() if line.partition("=")[0] not in overrides]
     lines.extend(name + "=" + value for name, value in overrides.items())
     (output / "AICAD.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    command = '@echo off\r\n"' + str(args.catia.resolve() / "code/bin/CATSTART.exe") + '" -run CNEXT -env AICAD -direnv "%~dp0" -nowindow\r\n'
+    # %~dp0以反斜杠结尾；追加点避免原生命令将其与闭引号一起误解析。
+    command = '@echo off\r\n"' + str(args.catia.resolve() / "code/bin/CATSTART.exe") + '" -run CNEXT -env AICAD -direnv "%~dp0." -nowindow\r\n'
     (output / "launch.cmd").write_bytes(command.encode("utf-8"))
     print(str(output / "launch.cmd"))
 

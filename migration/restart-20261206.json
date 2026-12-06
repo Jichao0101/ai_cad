@@ -1,0 +1,15 @@
+{
+  "scope": "Standard V5 restart and existing section checkpoint readback; not new section construction",
+  "passed": true,
+  "evidence": {
+    "path": "runs/restart-20261206/readback.json",
+    "sha256": "a886a9f2d29e8590c6aa6561d83269d5e970f581178a2476c518a779a1de2cf9"
+  },
+  "launcher_fix": "-direnv \"%~dp0.\"",
+  "pending": [
+    "12/6 sections",
+    "full rim",
+    "plugin click acceptance",
+    "engineering checks / DS"
+  ]
+}
