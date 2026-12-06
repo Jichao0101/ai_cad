@@ -4097,36 +4097,43 @@
       "feature_name": "12点轮圈断面草图",
       "capability": "constrained_sketch",
       "stage": "K20",
-      "static_coverage": "待适配",
-      "gap": "现有简单截面不是原复杂截面；需约束驱动性及Q04/Q05，6点符号冲突未解",
+      "static_coverage": "局部实测",
+      "gap": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "rectangle",
-          "role": "implementation_reference"
-        },
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "circle",
+          "path": "src/ai_cad/steering_wheel/section_pair_profiles.py",
+          "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/section-pair-profiles-acceptance.json"
+          ],
+          "scope": "12点样件宽度技术扰动，约束/保存重开验证；非业务范围"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4141,36 +4148,43 @@
       "feature_name": "9点轮圈断面草图",
       "capability": "constrained_sketch",
       "stage": "K20",
-      "static_coverage": "待适配",
-      "gap": "现有简单截面不是原复杂截面；需约束驱动性及Q04/Q05，6点符号冲突未解",
+      "static_coverage": "局部实测",
+      "gap": "本运行A面求交偏置上的9点闭合约束截面；非简单圆/矩形替代；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "rectangle",
-          "role": "implementation_reference"
-        },
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "circle",
+          "path": "src/ai_cad/steering_wheel/section_profile.py",
+          "symbol": "build",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行A面求交偏置上的9点闭合约束截面；非简单圆/矩形替代；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/section9-profile-acceptance.json"
+          ],
+          "scope": "9点宽度13→14mm技术扰动与保存重开；非业务范围"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行A面求交偏置上的9点闭合约束截面；非简单圆/矩形替代；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行A面求交偏置上的9点闭合约束截面；非简单圆/矩形替代；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4185,36 +4199,43 @@
       "feature_name": "6点轮圈断面草图",
       "capability": "constrained_sketch",
       "stage": "K20",
-      "static_coverage": "待适配",
-      "gap": "现有简单截面不是原复杂截面；需约束驱动性及Q04/Q05，6点符号冲突未解",
+      "static_coverage": "局部实测",
+      "gap": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "rectangle",
-          "role": "implementation_reference"
-        },
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "circle",
+          "path": "src/ai_cad/steering_wheel/section_pair_profiles.py",
+          "symbol": "create",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/section-pair-profiles-acceptance.json"
+          ],
+          "scope": "6点宽度技术扰动和保存重开；Q04/Q05未关闭"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行关联投影/偏置上的复杂约束截面；12/6点，Q04/Q05及任意CAS仍未解决；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4404,7 +4425,7 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4414,20 +4435,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4443,7 +4473,7 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4453,20 +4483,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4482,7 +4521,7 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4492,20 +4531,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4521,7 +4569,7 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4531,20 +4579,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4560,7 +4617,7 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4570,20 +4627,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4599,30 +4665,39 @@
       "capability": "constrained_sketch",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
-          "symbol": "create_baffle_cut",
+          "symbol": "create_baffle_boundary",
           "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4638,7 +4713,7 @@
       "capability": "line",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4650,9 +4725,10 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/armature-chain-acceptance.json"
+            "migration/armature-chain-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "当前step2输入的连续辐板/辐条流程；原生拓扑顶点关联中性线，重开长度50mm，并由轮圈段中性扫掠面/拔模消费；不代表其他构造形式或DS。"
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
@@ -4661,16 +4737,18 @@
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/armature-chain-acceptance.json"
+            "migration/armature-chain-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "当前step2输入的连续辐板/辐条流程；原生拓扑顶点关联中性线，重开长度50mm，并由轮圈段中性扫掠面/拔模消费；不代表其他构造形式或DS。"
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
           "status": "sample_verified",
           "evidence": [
-            "migration/armature-chain-acceptance.json"
+            "migration/armature-chain-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "当前step2输入的连续辐板/辐条流程；原生拓扑顶点关联中性线，重开长度50mm，并由轮圈段中性扫掠面/拔模消费；不代表其他构造形式或DS。"
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4686,7 +4764,7 @@
       "capability": "surface_sweep",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4696,20 +4774,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4725,7 +4812,7 @@
       "capability": "surface_extrude",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4735,20 +4822,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -4764,7 +4860,7 @@
       "capability": "surface_extrude",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -4774,20 +4870,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5106,7 +5211,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5116,20 +5221,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5145,7 +5259,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5155,20 +5269,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5184,7 +5307,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5194,20 +5317,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5223,7 +5355,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5233,20 +5365,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5262,7 +5403,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5272,20 +5413,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5301,7 +5451,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5311,20 +5461,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5340,7 +5499,7 @@
       "capability": "surface_join",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "gap": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5350,20 +5509,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5418,7 +5586,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5428,20 +5596,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5457,7 +5634,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5467,20 +5644,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5496,7 +5682,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5506,20 +5692,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5535,7 +5730,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5545,20 +5740,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5574,7 +5778,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5584,20 +5788,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5613,7 +5826,7 @@
       "capability": "fill",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "局部曲面构造有证据；不是全域连续性/厚度或DS验收",
+      "gap": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5623,20 +5836,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前定位体真实边界及切向支撑上的Fill；不包含工程厚度、间隙或任意拓扑适配；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -5652,7 +5874,7 @@
       "capability": "surface_join",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "gap": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -5662,20 +5884,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前六张Fill及实际端面形成Join并实体化；切向提取+Join等效方法边界保留；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -7004,13 +7235,8 @@
       "capability": "rib",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
+      "gap": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "sweep",
-          "role": "implementation_reference"
-        },
         {
           "path": "src/ai_cad/steering_wheel/reference_rim.py",
           "symbol": "create",
@@ -7021,9 +7247,10 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
@@ -7032,13 +7259,17 @@
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -7054,13 +7285,8 @@
       "capability": "rib",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
+      "gap": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "sweep",
-          "role": "implementation_reference"
-        },
         {
           "path": "src/ai_cad/steering_wheel/reference_rim.py",
           "symbol": "create",
@@ -7071,9 +7297,10 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
@@ -7082,13 +7309,17 @@
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -7104,13 +7335,8 @@
       "capability": "rib",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
+      "gap": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
-        {
-          "path": "src/ai_cad/steering_wheel/sections.py",
-          "symbol": "sweep",
-          "role": "implementation_reference"
-        },
         {
           "path": "src/ai_cad/steering_wheel/reference_rim.py",
           "symbol": "create",
@@ -7121,9 +7347,10 @@
         "creation": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "sample_verified",
@@ -7135,13 +7362,17 @@
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/rim-segments-acceptance.json"
+            "migration/rim-segments-acceptance.json",
+            "migration/generated-armature-http-acceptance.json"
           ],
-          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "本运行三截面及引导消费生成原生Rib；不继承原轮圈；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -7772,7 +8003,7 @@
       "capability": "rib",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7782,20 +8013,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -7928,7 +8168,7 @@
       "capability": "pad",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7938,20 +8178,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -8006,7 +8255,7 @@
       "capability": "draft",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -8016,20 +8265,32 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-middle-spoke-acceptance.json"
+          ],
+          "scope": "中间段第二侧拔模10→9°技术扰动及重开；非区域拔模工程检查"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -8084,7 +8345,7 @@
       "capability": "pad",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -8094,20 +8355,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",
@@ -8162,7 +8432,7 @@
       "capability": "draft",
       "stage": "K50",
       "static_coverage": "局部实测",
-      "gap": "技术更新/约束或角度读回有证据；Pocket/Draft存在等效方法差异；Q02/Q03及环境校核未闭环",
+      "gap": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；上游拓扑变化、业务范围和相应工程检查未关闭",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -8172,20 +8442,32 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-side-locators-acceptance.json"
+          ],
+          "scope": "辐板侧定位段第二侧拔模10→9°技术扰动及重开；非DS批准"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/generated-armature-http-acceptance.json"
+          ],
+          "scope": "当前样件定位段构造，关联本运行轴系/截面/A面；不包含环境驱动选型或工程验收；22步HTTP生成及最终保存重开消费，不代表独立每项参数扰动"
         },
         "engineering_check": {
           "status": "pending",

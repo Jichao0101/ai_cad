@@ -370,7 +370,7 @@ migration/rim-http-acceptance.json绑定31项证据及默认/改参产物；与r
 
 临时服务session35065已停止，CATIA标准V5 PID30484保持最终组合打开；恢复须核对实际会话。验收后仅更新模块说明文字导致代码签名变化，旧任务只读。下一步迁移reference_spoke的原轴系/工作界面下旧引导路径与组合引用，再接同运行辐条；十九步当前事实需下一轮按门禁增量同步知识库1.8.5之后。KB最近提交a54210c记录前一轮十六步，不把未同步部分误读为实现回退。总体P3/P4、插件点击、工程规则与DS未完成。
 
-## 兼容分支清理与辐条方向阻塞（2026-12-06，当前恢复点）
+## 兼容分支清理与辐条方向阻塞（2026-12-06历史阶段；后续见文末）
 
 用户明确旧实现只是流程测试，无须兼容，并要求清理已完成实现的兼容分支。辐板create_profile现只接收upstream_bindings，不再搜索原“基准坐标系”或接受原plane_reference/frame；assemble_and_mirror绑定参数改为必填，删除原“轮圈”名称回退。已通过的新十九步路径的构造行为不变。插件面板默认入口同步为reference_rim_baffle。
 
@@ -381,3 +381,14 @@ reference_baffle/reference_spoke/reference_armature三个旧阶段件流程撤�
 下一有依据路径是复用已在轮圈截面验证的CATISketchPositioning（AiCadSectionOffset.cpp现有SetSupportMode/References、SetOriginMode/References和方向设置），为新辐条提供原生定位草图；不再重复滑动草图SetAbsoluteAxisData试验，不回退原件BRep。源A面选边、其余两个定位体和桥接仍待接入，原包络/工程检查未关闭。当前临时服务未运行，已保存并关闭两个失败工作副本，CATIA恢复显示此前十九步10°/9°成功组合，未重新建模。
 
 本轮10项回归通过（历史/当前依赖4、历史辐板规则3、保存契约3）；三份归档JSON逐字节哈希一致，diff检查通过。守门审计：新增一个私有草图支撑解析边界复用既有值读取函数，无新状态owner/服务协议；已完成的辐板兼容分支和无效翻面分支删除。旧函数尚未转换部分属于明确未完成工作，不作为隐式fallback使用。总体目标不变，下一轮继续主线的原生定位支持。
+
+
+## 二十二步样件骨架与知识库同步（2026-12-06，当前恢复点）
+
+原生定位已解决滑动草图方向问题；三个定位段、两组曲面桥接及组合均改为消费本运行生成的轴系/截面/轮圈/辐板。旧面编号通过当前输入几何身份核对后绑定实际边；无旧阶段成品或固定草图坐标兜底。细分证据见generated-middle-spoke、generated-side-locators、generated-bridges三个acceptance索引。早期方向失败和旧阶段件证据保留，但不再是当前阻塞或可运行入口。
+
+当前登记reference_generated_armature共22步。HTTP任务7d4b5b9ab41d46ef9618dc5d5f41ceb3，运行steering-4d05ba8419914dffb781f4e893cb87b8，默认revision31、张力0.9后revision37完成。前20步文件/哈希不变，仅桥接及组合重跑；两份最终件重开体积278836.167982/278703.459301mm³。migration/generated-armature-http-acceptance.json绑定41项证据；代码e95c30a。服务展示阶段一次确认409经同请求/同revision重交处理，没有重放建模。
+
+知识库提交19328b8已更新实施步骤1.8.6、两个总览及结构审计；开发方案已有用户改动未纳入。知识库lint的24个问题来自限定扫描范围及既有历史路径，不扩展全库修复。能力目录本次按工程语义补截面、定位和桥接的实际消费证据；没有统一把参数维度或DS置为通过，Pocket/提取等原生形式差异仍需单独审计。
+
+恢复时核对实际进程，勿根据历史PID重启。当前标准V5保持更新后的骨架打开；临时服务曾由session76451启动，连接仅在runs/generated-armature-http-20261206/service/connection.json，禁止打印凭据。修改代码/固定JSON后旧任务只读，不直接续跑。下一步按知识树缺口补开关/底罩等环境消费者及工程测量，另验插件按钮实际点击；Q04/Q05、上游拓扑变化、平台附件、CAE/发泡和正式环境仍未关闭。总体目标未完成，临时进度不能清空。
