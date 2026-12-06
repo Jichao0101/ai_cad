@@ -368,9 +368,19 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/cad/verify_rim_end_sections.py",
+          "scope": "Real cap extraction, closed boundary and 6-point width update/save reopen"
+        }
+      ],
       "requirement_ids": [
         "0007",
         "0008",
@@ -1338,9 +1348,19 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/cad/verify_rim_end_sections.py",
+          "scope": "Real cap extraction, closed boundary and 6-point width update/save reopen"
+        }
+      ],
       "requirement_ids": [
         "0110",
         "0112",
@@ -6322,8 +6342,8 @@
       "feature_name": "边界.1",
       "capability": "boundary",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6334,20 +6354,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6366,8 +6397,8 @@
       "feature_name": "提取.5",
       "capability": "extract",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6378,20 +6409,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6410,8 +6452,8 @@
       "feature_name": "边界.2",
       "capability": "boundary",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6422,20 +6464,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6454,8 +6507,8 @@
       "feature_name": "提取.6",
       "capability": "extract",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6466,20 +6519,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6498,8 +6562,8 @@
       "feature_name": "边界.3",
       "capability": "boundary",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6510,20 +6574,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6542,8 +6617,8 @@
       "feature_name": "提取.7",
       "capability": "extract",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6554,20 +6629,31 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6586,8 +6672,8 @@
       "feature_name": "边界.4",
       "capability": "boundary",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6598,20 +6684,34 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6630,8 +6730,8 @@
       "feature_name": "提取.8",
       "capability": "extract",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "端面与闭合边界须对应本次生成轮圈，不能直接沿用旧BRep编号",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6642,20 +6742,34 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_boundary",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
           "status": "pending",

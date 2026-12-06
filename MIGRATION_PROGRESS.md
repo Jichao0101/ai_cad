@@ -284,3 +284,12 @@ README及登记流程说明已更新当前范围。Diff审计保留既有操作�
 证据migration/rim-segments-acceptance.json；能力目录仅0102/0103/0106构造和重开记sample_verified，0106额外记录宽度更新，其余维度保持pending。未把组合体积读回推广为单段几何等价。下一步以本次Rib端面提取与闭合边界构建两处桥接，再裁剪/镜像，接入服务；完整轮圈、拓扑更新、Q04/Q05及DS仍未通过。
 
 Diff审计：只新增CAD工序模块与真实CAD验收脚本，复用既有扫掠；没有新服务接口、状态归属或失败恢复策略。没有替代旧实现或删除历史路径；新模块不反向依赖手套箱案例。
+
+
+## 轮圈桥接端面/边界关联生成（2026-12-06，当前恢复点）
+
+新增rim_end_sections，按实际截面面积与引导端点所在平面唯一匹配四个Rib端盖，再从本次搜索结果生成可编辑引用、非传播Extract及BoundaryOfSurface。没有沿用原件BRep编号。四处面积、周长、闭合性及更新状态保存重开通过；6点宽14→13后面积减少3.3mm²、周长减少2mm，其余三处保持不变，重开一致。当前标准V5打开已保存runs/rim-solid-20261206/end-sections/EndSections13.CATPart。服务未启动。证据migration/rim-end-sections-acceptance.json，能力目录仅这八个原步号相应轴记sample_verified，未宣布桥接或工程验收。
+
+参考件桥接的Shapes默认返回AnyObject，按本地官方IDL接口GUID查询后读回HybridShapeLoft。实际SectionCoupling=3、CompStart/EndSectionTangent=1、Context=0、BooleanOperation=2；四个ClosingFace对应Rib1末端→Rib2首端及Rib2末端→Rib3首端。两桥接截面方向分别(1,-1)、(-1,1)。外部切向面getter失败，而GetFacesForClosing返回原生端面，说明应按封闭面计算切向，不能直接用通用AddNewLoft默认路径代替。原件未保存修改；bridge-source.json保留读回与可选getter失败。下一步按该语义建立两段HybridShapeLoft，闭合点按本运行边界几何对应，不复制原顶点编号。
+
+本轮Diff审计：新增CAD层局部端面构造/读回，无新服务协议或状态；不改已有Rib和通用Loft实现。动态选择器仅覆盖当前样件及已测宽度扰动，不宣称任意CAS或上游拓扑变化可用。验收脚本已归入tests/cad。
