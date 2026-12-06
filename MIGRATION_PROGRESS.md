@@ -328,3 +328,14 @@ Diff审计：保留原桥接操作边界，闭合点适配由原生工厂完成�
 证据migration/rim-finish-acceptance.json绑定创建、两次数值断言诊断和最终两变体读回。能力0115三项技术轴记sample_verified，工作流/工程检查pending。下一步把Rib→端面边界→关联Loft→裁剪镜像接入reference_rim_guides登记流程，执行一次从六输入的连续验收，不能把目前分段文件验证宣称完整连续骨架已通过。完整骨架组合、上游拓扑稳定性、Q04/Q05及DS仍未完成。
 
 Diff审计：新增CAD内部基础步骤和实测脚本，不改变服务协议/状态归属；使用轴系关联支撑而非新增固定面。未改原源件；数值判据修订有独立半体积/重心与官方说明依据，失败事实原样保留。
+
+
+## 十六步登记与保存状态待恢复（2026-12-06，当前恢复点）
+
+统一CAD执行端已接入reference_rim、rim_end_sections、reference_rim_bridges、rim_finish，流程追加四步。空参数强制校验，继续复用Part快照/打开/保存/关闭边界，不新增服务协议或状态。端面读回包装为end_count加详细end_sections；实体使用volume_mm3数值检查，避免bool更新标记被检查器拒绝。6点宽度变化失效section6_profile及四个下游，前十一项保留。12项工序/依赖、1项执行签名、8项服务测试通过，共21项。
+
+实际HTTP新任务8406fa4c3de64ec0b31e6151971a9bcc，服务runs/rim-http-20261206/service，绑定标准V5 PID30484和Rim14.CATPart。任务已terminal execution_error，完成design_inputs/symmetry后reference_distance报B10_AssociativeSymmetry不存在。重开上一产物只有B00容器；受控复现显示新建特征后Document.Saved仍True，Save前后SHA256相同，磁盘没有B10。尚未证明原因是热启动模态框或其他宿主状态，不将其归因于许可。没有重复提交完整任务或覆盖原失败产物。
+
+一次SaveAs同路径核对正在等待“文件已存在，是否覆盖”对话框，目标仅runs/rim-http-20261206/save-check/Symmetry.CATPart。当前exec session9252仍待返回，不重复调用。Computer Use读到该框以及后面的“热启动：是否恢复以前会话数据”；按刷新重选重试一次后仍两次报failed to activate captured window，已停止UI输入并请求用户先确认覆盖测试副本、再对热启动选否。标准V5仍运行；尚未关闭这些框，不能声明SaveAs成功、环境恢复或十六步通过。
+
+服务session30939仍运行但任务已停止；connection凭据仅在runs，不提交。恢复时先收取9252结果及核对窗口，再决定新任务/代码修复；历史任务依签名只读要求处理。migration/rim-http-progress.json保存本轮证据与待返回状态。README和登记流程说明区分十六步当前接线与十二步历史通过事实。下一主线仍为十六步真实连续验收和6点宽度局部重跑，然后接完整骨架，不缩小目标为独立工序通过。

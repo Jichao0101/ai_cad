@@ -16,6 +16,11 @@ from . import reference_baffle
 from . import reference_spoke, reference_spoke_bridges
 from . import native_symmetry, native_datum, design_inputs, rim_guides, section_offset, section_profile, section_sources, section_pair_offsets, section_pair_profiles
 
+from . import reference_rim, rim_end_sections, reference_rim_bridges, rim_finish
+
+_RIM_OPERATIONS = {'reference_rim': reference_rim, 'rim_end_sections': rim_end_sections,
+                   'reference_rim_bridges': reference_rim_bridges, 'rim_finish': rim_finish}
+
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
@@ -77,7 +82,7 @@ def execute(folder, step, parameters, inputs, path):
         finally:
             if doc is not None:doc.Close()
             original.Close()
-    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles'}:
+    elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles', *_RIM_OPERATIONS}:
         if app is None:app=cad_session.connect()
         source=inputs['source']
         if step['operation']=='native_symmetry':
@@ -98,6 +103,9 @@ def execute(folder, step, parameters, inputs, path):
             section_pair_offsets.validate(parameters)
         elif step['operation']=='section_pair_profiles':
             section_pair_profiles.validate(parameters)
+        elif step['operation'] in _RIM_OPERATIONS:
+            if parameters:
+                raise ValueError('Rim construction consumes upstream parameters only')
         else:
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
@@ -121,6 +129,10 @@ def execute(folder, step, parameters, inputs, path):
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'))
             elif step['operation']=='section_pair_profiles':
                 measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
+            elif step['operation'] in _RIM_OPERATIONS:
+                measured=_RIM_OPERATIONS[step['operation']].create(doc)
+                if step['operation']=='rim_end_sections':
+                    measured={'end_count':len(measured),'end_sections':measured}
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             doc.Save()

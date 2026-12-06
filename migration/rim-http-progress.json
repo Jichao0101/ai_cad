@@ -1,0 +1,31 @@
+{
+  "scope": "Sixteen-step registered workflow; real HTTP acceptance pending",
+  "task_id": "8406fa4c3de64ec0b31e6151971a9bcc",
+  "status": "execution_error",
+  "failed_step": "reference_distance",
+  "completed_steps": [
+    "design_inputs",
+    "symmetry"
+  ],
+  "persistence_observation": "Symmetry created and measured in memory, Saved remained true, Save left file hash unchanged; reopened container absent",
+  "pending_call": "SaveAs on own save-check/Symmetry.CATPart; process session 9252 awaiting overwrite dialog",
+  "ui_observation": "Overwrite confirmation plus underlying warm-start recovery modal; two Computer Use activation failures; user action requested",
+  "evidence": [
+    {
+      "path": "runs/rim-http-20261206/start.json",
+      "sha256": "436413c3cfd3f127daf030c5ebec8b441c567b37b3e01f0e4b3fcfe286266f90"
+    },
+    {
+      "path": "runs/rim-http-20261206/observed.json",
+      "sha256": "f39d91a6982a3a64d7222cb2146f4a811d6cc064f31f7f433d213980dc6beb39"
+    },
+    {
+      "path": "runs/rim-http-20261206/symmetry-structure.json",
+      "sha256": "4336eab47eb1c81ced0888cda8fcb2ef0550530c24ba1fd17fbcbb7d47c816c8"
+    },
+    {
+      "path": "runs/rim-http-20261206/save-check/result.json",
+      "sha256": "0c46a9d43f0bd4d902bbfb3dc0563fe83848580a98d8cb021de858b2ad0ba99a"
+    }
+  ]
+}

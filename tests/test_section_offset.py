@@ -12,7 +12,7 @@ class SectionOffsetTests(unittest.TestCase):
         steps = flow.ordered_steps(definition)
         self.assertEqual(steps[-1]['inputs']['source'], steps[-2]['output'])
         plan = flow.rebuild_plan(definition, {'section9_offset_mm'}, [s['id'] for s in steps])
-        self.assertEqual(plan['execute'], ['section9_offset', 'section9_profile', 'section_sources', 'section12_offsets', 'section12_profile', 'section6_offsets', 'section6_profile'])
+        self.assertEqual(plan['execute'], ['section9_offset', 'section9_profile', 'section_sources', 'section12_offsets', 'section12_profile', 'section6_offsets', 'section6_profile', 'rim_segments', 'rim_end_sections', 'rim_bridges', 'rim_finish'])
         self.assertEqual(plan['retained'], [s['id'] for s in steps[:5]])
         params = flow.resolve(next(s for s in steps if s['id']=='section9_offset')['parameters'], {'section9_offset_mm': -6.2})
         section_offset.validate(params)

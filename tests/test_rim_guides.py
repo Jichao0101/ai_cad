@@ -39,7 +39,7 @@ class RimGuideTests(unittest.TestCase):
         steps=flow.ordered_steps(self.definition)
         self.assertEqual(steps[-1]['inputs']['source'],steps[-2]['output'])
         plan=flow.rebuild_plan(self.definition,{'guide_extension_mm'},[s['id'] for s in steps])
-        self.assertEqual(plan['execute'],['rim_guides', 'section9_offset', 'section9_profile', 'section_sources', 'section12_offsets', 'section12_profile', 'section6_offsets', 'section6_profile'])
+        self.assertEqual(plan['execute'],['rim_guides', 'section9_offset', 'section9_profile', 'section_sources', 'section12_offsets', 'section12_profile', 'section6_offsets', 'section6_profile', 'rim_segments', 'rim_end_sections', 'rim_bridges', 'rim_finish'])
         self.assertIn('origin',plan['retained'])
 
     def test_editable_reference_keeps_limits_and_excludes_search_suffix(self):

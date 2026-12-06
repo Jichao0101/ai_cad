@@ -7,13 +7,13 @@ from ai_cad.steering_wheel import flow, section_pair_offsets
 
 
 class SectionPairProfileTests(unittest.TestCase):
-    def test_last_section_width_reruns_only_its_profile(self):
+    def test_section_width_reruns_profile_and_solid_consumers(self):
         definition = json.loads((Path(profiles.__file__).parent/'workflows/reference_rim_guides_flow.json').read_text(encoding='utf-8'))
         steps = flow.ordered_steps(definition)
         plan = flow.rebuild_plan(definition, {'section6_width_mm'}, [s['id'] for s in steps])
-        self.assertEqual(plan['execute'], ['section6_profile'])
+        self.assertEqual(plan['execute'], ['section6_profile', 'rim_segments', 'rim_end_sections', 'rim_bridges', 'rim_finish'])
         self.assertEqual(len(plan['retained']), 11)
-        self.assertEqual(steps[-1]['inputs']['source'], 'section6_offsets_part')
+        self.assertEqual(next(s for s in steps if s['id']=='section6_profile')['inputs']['source'], 'section6_offsets_part')
         for invalid in ([6.2]*4, [0]*5, [True]*5, [float('nan')]*5):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 section_pair_offsets.validate({'clock':'6','axis_path':[{}],'offsets_mm':invalid})

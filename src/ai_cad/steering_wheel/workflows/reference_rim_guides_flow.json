@@ -1,7 +1,7 @@
 {
   "id": "real-design-inputs-rim-guides",
   "max_attempts": 3,
-  "scope": "Real design inputs → basis → guides → associated 9/12/6 offsets and constrained profiles. Full rim, upstream topology changes, Q05 and DS remain incomplete.",
+  "scope": "Real six inputs → associative basis/guides/three profiles → Rib/end boundaries/Loft → XOZ split and mirror. Full armature, topology variants, Q04/Q05 and DS remain incomplete. Sixteen-step integration awaiting real HTTP acceptance.",
   "parameters": {
     "reference_offset_mm": {
       "default": 300.0,
@@ -796,6 +796,63 @@
         "measurement": "up_to_date",
         "minimum": 1,
         "source": "Technical solved closed non-self-intersecting profile only; not DS"
+      }
+    },
+    {
+      "id": "rim_segments",
+      "operation": "reference_rim",
+      "inputs": {
+        "source": "section6_profile_part"
+      },
+      "output": "rim_segments_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
+      }
+    },
+    {
+      "id": "rim_end_sections",
+      "operation": "rim_end_sections",
+      "inputs": {
+        "source": "rim_segments_part"
+      },
+      "output": "rim_end_sections_part",
+      "parameters": {},
+      "check": {
+        "measurement": "end_count",
+        "minimum": 4,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+        "maximum": 4
+      }
+    },
+    {
+      "id": "rim_bridges",
+      "operation": "reference_rim_bridges",
+      "inputs": {
+        "source": "rim_end_sections_part"
+      },
+      "output": "rim_bridges_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
+      }
+    },
+    {
+      "id": "rim_finish",
+      "operation": "rim_finish",
+      "inputs": {
+        "source": "rim_bridges_part"
+      },
+      "output": "rim_finish_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
       }
     }
   ]
