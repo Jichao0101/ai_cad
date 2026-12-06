@@ -317,3 +317,14 @@ Diff审计：新增草案无调用方、无服务协议或状态变化；危险B
 证据migration/rim-bridges-acceptance.json替代rim-bridges-progress.json当前pending判断，原失败事实保留并双向指明替代。能力目录0113/0114构造/重开记sample_verified，仅0114另有宽度更新证据；工作流和工程检查保持pending。当前标准V5 PID30484打开已保存runs/rim-bridges-20261206/verified/Bridges14.CATPart，服务未启动。下一步按本运行轴系XOZ裁剪及镜像，再接入连续流程；Q04/Q05、拓扑稳定性与DS仍未关闭。
 
 Diff审计：保留原桥接操作边界，闭合点适配由原生工厂完成；_loft仅封装重开后AnyObject到官方HybridShapeLoft的接口查询，未增加业务状态或新服务协议。旧失败字符串转换已移除；样件坐标仅用于选择已有顶点，距离分离判据不是业务尺寸范围，也不宣称任意CAS适配。新增真实验收脚本tests/cad/verify_reference_rim_bridges.py。
+
+
+## 轮圈关联裁剪及镜像通过（2026-12-06，当前恢复点）
+
+新增rim_finish，复用本运行轴系Y方向的关联支撑面，先核对其与XOZ重合，再保留轴系负Y侧。原件SplitSide=1，但本次SymmetryPlane法向与原轴系面相反，故选0；没有硬复制原BRep或固定坐标平面。裁剪后重心在负Y侧，再用同面镜像。14mm变体整件体积96823.429053mm³，改13mm后95827.932950mm³，两份保存重开一致。当前标准V5 PID30484显示已保存runs/rim-finish-20261206/Rim14.CATPart。服务未启动。
+
+首次采用绝对1e-5mm³求和阈值失败，改1e-8相对阈值后13mm变体仍失败，记录未删除。分别读回左右半体积几乎相等，但整体与两半之和差14mm为0.00034、13mm为-0.00642mm³。联网核对CATIA Exact Measurement说明，其面积/体积计算有相对容差（文档描述1%），不能要求浮点严格可加。本技术验证固定更严格的1ppm体积求和差，另独立检查两半体积绝对差1e-5mm³、对称重心1e-5mm，保留残差字段；不是DS间隙/截面/拔模条件，也不以此证明无所有几何缺陷。来源https://catia-v5-help.anarkia333data.center/online/cfyugmeasure_C2/cfyugmeasureunderstanding.htm。
+
+证据migration/rim-finish-acceptance.json绑定创建、两次数值断言诊断和最终两变体读回。能力0115三项技术轴记sample_verified，工作流/工程检查pending。下一步把Rib→端面边界→关联Loft→裁剪镜像接入reference_rim_guides登记流程，执行一次从六输入的连续验收，不能把目前分段文件验证宣称完整连续骨架已通过。完整骨架组合、上游拓扑稳定性、Q04/Q05及DS仍未完成。
+
+Diff审计：新增CAD内部基础步骤和实测脚本，不改变服务协议/状态归属；使用轴系关联支撑而非新增固定面。未改原源件；数值判据修订有独立半体积/重心与官方说明依据，失败事实原样保留。

@@ -1,0 +1,50 @@
+{
+  "scope": "Sample rim associative XOZ split and solid mirror; not complete armature or DS",
+  "creation": true,
+  "save_reopen": true,
+  "parameter_update": {
+    "section6_width_mm": [
+      14,
+      13
+    ]
+  },
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "numerical_checks": {
+    "half_volume_absolute_tolerance_mm3": 1e-05,
+    "sum_relative_tolerance": 1e-06,
+    "symmetry_cog_tolerance_mm": 1e-05,
+    "source": "https://catia-v5-help.anarkia333data.center/online/cfyugmeasure_C2/cfyugmeasureunderstanding.htm",
+    "scope": "Technical regression thresholds, not business design tolerances"
+  },
+  "evidence": [
+    {
+      "path": "runs/rim-finish-20261206/planes.json",
+      "sha256": "7d9fc54315f5964d6397503d153515a296ee8650081c29672f7b2782a7514059"
+    },
+    {
+      "path": "runs/rim-finish-20261206/result.json",
+      "sha256": "f3d90e589e44f69eac17dc9c939ebf411a24ae702f551293eb3f70b154c3a24c"
+    },
+    {
+      "path": "runs/rim-finish-20261206/volume-diagnosis.json",
+      "sha256": "8e54a49ec6e6079c919201d57ddd2828223661bb38077880820d358991c98e55"
+    },
+    {
+      "path": "runs/rim-finish-20261206/updated-volume-diagnosis.json",
+      "sha256": "c1b14c51c9a042162422246927e35dbedd51d936f72b0b831dd3abd4729a39ec"
+    },
+    {
+      "path": "runs/rim-finish-20261206/accepted-result.json",
+      "sha256": "a4fa286c969e1c0cdbf2fc7b0d9a24c6cb5afd7e1221b1aa8cda221e7c10b29e"
+    },
+    {
+      "path": "runs/rim-finish-20261206/Rim13.CATPart",
+      "sha256": "88f45bcc2f1c4e6afc01b3fd5ac50cc1a7fee50a384c85babac289dc855e420c"
+    },
+    {
+      "path": "runs/rim-finish-20261206/Rim14.CATPart",
+      "sha256": "ef81aa66bfec7c6a83a6de9f394ffe32dbe4cad346e50a30f44281a769cd6d31"
+    }
+  ]
+}

@@ -1427,9 +1427,19 @@
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_split",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_finish.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/cad/verify_rim_finish.py",
+          "scope": "Associated split/mirror with width update/save reopen"
+        }
+      ],
       "requirement_ids": [
         "0115"
       ]
@@ -7249,27 +7259,41 @@
       "feature_name": "使用XOZ平面修剪12点6点位置超出的轮圈实体",
       "capability": "solid_split",
       "stage": "K30",
-      "static_coverage": "待适配",
-      "gap": "历史接口可复用；真实裁剪面、保留侧及关联更新待验证",
+      "static_coverage": "局部实测",
+      "gap": "本运行关联XOZ裁剪及镜像创建、宽度联动和重开通过；轴系方向/任意CAS变体、登记流程与DS待完成",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
           "symbol": "create_split",
           "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_finish.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-finish-acceptance.json"
+          ],
+          "scope": "Sample negative-Y split and mirror; 6-point width14→13 only, numerical checks are not DS criteria"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-finish-acceptance.json"
+          ],
+          "scope": "Sample negative-Y split and mirror; 6-point width14→13 only, numerical checks are not DS criteria"
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-finish-acceptance.json"
+          ],
+          "scope": "Sample negative-Y split and mirror; 6-point width14→13 only, numerical checks are not DS criteria"
         },
         "workflow_consumption": {
           "status": "pending",
