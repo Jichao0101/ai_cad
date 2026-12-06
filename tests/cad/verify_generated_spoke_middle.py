@@ -18,13 +18,18 @@ def main():
     for spec,axes in [(specification,['y','z']),(specification['boundary'],['y','-x'])]:
         spec.pop('frame');spec.pop('plane_reference');spec['support_binding']={'axis_path':axis,'frame_axes':axes}
     specification['boundary']['surface_path']=[{'collection':'HybridBodies','name':'B00_DesignInputs'},{'collection':'HybridShapes','name':'A面'}]
+    edge_definition=json.loads((Path(__file__).parent/'fixtures/middle_source_edges.json').read_text(encoding='utf-8'))
+    specification['boundary'].pop('source_face_pairs')
+    specification['boundary']['source_edge_bindings']=edge_definition['source_edge_bindings']
     specification['draft'].pop('extrude_direction_reference');specification['draft'].pop('pulling_direction');specification['draft']['extrude_direction_path']=yz
     (folder/'specification.json').write_text(json.dumps(specification,ensure_ascii=False,indent=2),encoding='utf-8')
     source=args.input.resolve();original_hash=hashlib.sha256(source.read_bytes()).hexdigest();output=folder/'Middle.CATPart';shutil.copyfile(source,output)
     app=cad_session.connect();assert len(cad_session.application_processes(app.FullName))==1
-    doc=app.Documents.Open(str(output));assert Path(doc.FullName).resolve()==output
+    if any(app.Documents.Item(i).Name==output.name for i in range(1,app.Documents.Count+1)):
+        raise ValueError('Close the saved Middle.CATPart validation document before opening a same-lineage copy')
     report={'passed':False,'source':str(source),'source_sha256':original_hash,'stages':[]}
     try:
+        doc=app.Documents.Open(str(output));assert Path(doc.FullName).resolve()==output
         for name,operation,spec in [('blank',reference_spoke.create_middle_blank,specification),('cut',reference_spoke.create_middle_cut,specification['boundary']),('draft',reference_spoke.create_middle_draft,specification)]:
             operation(doc,spec);doc.Part.Update();body=doc.Part.Bodies.Item('辐条中间段')
             volume=doc.GetWorkbench('SPAWorkbench').GetMeasurable(doc.Part.CreateReferenceFromObject(body)).Volume*1e9

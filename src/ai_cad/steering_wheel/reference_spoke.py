@@ -729,13 +729,31 @@ def create_middle_cut(doc, specification):
     selection.Search('Topology.CGMEdge,sel')
     edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
     selection.Clear()
-    references = []
-    for pair in specification['source_face_pairs']:
-        matches = [edge for edge in edges
-                   if all(f'GSMBiDim.1;{face})' in edge.DisplayName for face in pair)]
-        if len(matches) != 1:
-            raise ValueError(f'Expected one source A-face edge for {pair}, found {len(matches)}')
-        references.append(matches[0])
+    # 签名识别固定版本输入；构造仍引用实际边，不能以坐标线代替关联投影。
+    # 同一顶点有多条邻边，因此核对首/中/末三点及长度，不采用最近边。
+    bindings = specification['source_edge_bindings']
+    if 'source_face_pairs' in specification or len(bindings) != 2:
+        raise ValueError('Exactly two current-input edge bindings required; legacy face IDs are unsupported')
+    candidates = [[] for _ in bindings]
+    spa = doc.GetWorkbench('SPAWorkbench')
+    for edge in edges:
+        measured = spa.GetMeasurable(edge)
+        samples = _values(measured, 'GetPointsOnCurve', 9)
+        points = [samples[i:i+3] for i in (0,3,6)]
+        for index, binding in enumerate(bindings):
+            expected = binding['samples_mm']
+            if len(expected) != 9:
+                raise ValueError('Edge binding requires three 3D samples')
+            targets = [expected[i:i+3] for i in (0,3,6)]
+            error = min(max(math.dist(a,b) for a,b in zip(points,order))
+                        for order in (targets,targets[::-1]))
+            if error <= 1e-5 and abs(measured.Length-binding['length_mm']) <= 1e-5:
+                candidates[index].append(edge)
+    if any(len(matches) != 1 for matches in candidates):
+        raise ValueError('Source A-face edge binding is missing or ambiguous: '+str([len(m) for m in candidates]))
+    references = [matches[0] for matches in candidates]
+    if references[0].DisplayName == references[1].DisplayName:
+        raise ValueError('Boundary requires two distinct A-face edges')
     sketch = _create_positioned_sketch(doc, support, '中间段边界草绘图', specification)
     drawing = sketch.OpenEdition()
     try:

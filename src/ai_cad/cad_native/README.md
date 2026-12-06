@@ -7,7 +7,7 @@
 - 草图偏置读取：读取关联源、有符号单位值及投影/求交模式。
 - 外部求交偏置：在空草图内关联真实轴系、原点和方向，创建面求交偏置。
 - 内部曲线偏置：在ZX定位草图内创建关联投影和内部偏置。
-- 空草图定位：复用同一定位实现，支持YZ（Y/Z）及XY（Y/−X）方向，不附带创建偏置。中间段YZ毛坯已在标准V5中保存重开验证；当前中间段切除仍因源A面边身份未迁移而失败，XY切除和后续拔模尚未完成验证。
+- 空草图定位：复用同一定位实现，支持YZ（Y/Z）及XY（Y/−X）方向，不附带创建偏置。中间段YZ毛坯、XY关联切除及双侧拔模已在标准V5中保存重开验证，第二侧拔模10°→9°改参读回通过。完整辐条尚未接入连续服务流程。
 
 当前创建调用必须提供明确对象身份，不回退到历史阶段文件、旧BRep支撑或固定坐标。原生操作不承担完整业务验收；报告结束不代表工程检查通过。失败后先检查产物，不自动重放。
 
@@ -19,6 +19,6 @@
 
 ## 验证依据
 
-既有偏置证据见`migration/caa-positioned-section-acceptance.json`和`migration/internal-section-offset-acceptance.json`；它们记录此前版本结果，不自动证明新DLL的全部回归。当前定位及未完成工序见`migration/generated-spoke-progress.json`，毛坯保存重开、宿主和DLL路径见`runs/spoke-middle-native-20261206/blank-readback.json`。共用定位实现更新后的两类偏置创建仍需实际回归，不沿用旧版本结论。
+既有偏置证据见`migration/caa-positioned-section-acceptance.json`和`migration/internal-section-offset-acceptance.json`；它们记录此前版本结果，不自动证明新DLL的全部回归。当前中间段证据见`migration/generated-middle-spoke-acceptance.json`，未完成工序见`migration/generated-spoke-progress.json`，毛坯保存重开、宿主和DLL路径见`runs/spoke-middle-native-20261206/blank-readback.json`。共用定位实现更新后的两类偏置创建仍需实际回归，不沿用旧版本结论。
 
 早期独立读取会话失败事实保留于`migration/caa-sketch-offset-progress.json`。它是历史调查证据，不能覆盖上述当前宿主调用状态。

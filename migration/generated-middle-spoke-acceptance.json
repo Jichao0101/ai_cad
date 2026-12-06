@@ -1,0 +1,58 @@
+{
+  "scope": "Middle spoke on generated rim+baffle output; not full spoke or DS acceptance",
+  "creation": true,
+  "parameter_update": true,
+  "save_reopen": true,
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "default_volume_mm3": 5755.438089363906,
+  "updated_volume_mm3": 5765.9445667078535,
+  "second_draft_angle_deg": [
+    10,
+    9
+  ],
+  "edge_binding": "Unique three-point and length match in current A-face; real associated projection, no frozen geometry construction",
+  "limitation": "Identity signatures apply to this unchanged input; changed CAS requires explicit rebinding, not nearest-edge substitution",
+  "evidence": [
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/parameter-update.json",
+      "sha256": "acc3480a008caa696e7282f10f6d85f8d2df9d37ff1bb66c24d556175036bbb3"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/result.json",
+      "sha256": "18ccc6a39f6773424c406b63653ffa477a75244a7eb284212fcdc79ceeef9b29"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/specification.json",
+      "sha256": "37cd70eb9a1050cfeeb822292988c61a2426000120592d02f6309c3471e18f6f"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/Middle.position/中间段草绘图/offsets.jsonl",
+      "sha256": "68b2e1f915c52d111d47666ef23686e977fac55d4b14f36a5233dd70367daa0a"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/Middle.position/中间段边界草绘图/offsets.jsonl",
+      "sha256": "ffa76b46602efb685fe6a930f4c27c74999d60d76c3a33cb9768d9b70b45fc0f"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/Middle.CATPart",
+      "sha256": "14a25979c975ab7432081d459f5eb576ccebd88ff56fe83b074596d5511e0273"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206-b/Middle_Draft9.CATPart",
+      "sha256": "7615750f6f761e104daa4354a3e3b7eef6fcd2b6ae143a7d7f65946d782b6a9a"
+    },
+    {
+      "path": "tests/cad/fixtures/middle_source_edges.json",
+      "sha256": "978a058c47203b79ddc01c2d6d9901331e1029635ca7c785ce78ee024d08a925"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/source-edge-identity.json",
+      "sha256": "0df33389f23c88a26aadd10b7ce2c24fcfe390734b8d4bbc81ad99cbc113ec8a"
+    },
+    {
+      "path": "runs/spoke-middle-associated-20261206/open-failure.json",
+      "sha256": "7ed06f0e6f04fc89559799e02986d0330e4f0e6d1e4e1a0db857723933ee3f1f"
+    }
+  ]
+}
