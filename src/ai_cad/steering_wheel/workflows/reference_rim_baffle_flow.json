@@ -44,6 +44,12 @@
       "unit": "deg",
       "source": "step3 辐板拔模 Angle2=10deg; manual values for flow validation only",
       "business_range_status": "not_provided"
+    },
+    "baffle_thickness_mm": {
+      "default": 8.4,
+      "unit": "mm",
+      "source": "reference sample thickness; neutral offset = bottom reserve + thickness/2",
+      "business_range_status": "not_provided"
     }
   },
   "external_objects": {
@@ -949,7 +955,6 @@
       },
       "output": "profile_part",
       "parameters": {
-        "plane_offset_mm": 7.2,
         "foam_offset_mm": -3.0,
         "vertices_mm": [
           [
@@ -982,7 +987,9 @@
         "width_mm": 65.0,
         "source": "Armature-Safety-step3-create base-R19.CATPart",
         "scope": "default reference sample; not approved engineering ranges",
-        "thickness_mm": 8.4,
+        "thickness_mm": {
+          "parameter": "baffle_thickness_mm"
+        },
         "edge_radius_mm": 5.0,
         "draft_angle_deg": 10.0,
         "draft_second_angle_deg": 10.0,
@@ -1003,7 +1010,8 @@
               "name": "A面"
             }
           ]
-        }
+        },
+        "bottom_reserved_thickness_mm": 3.0
       },
       "checks": [
         {
@@ -1025,7 +1033,6 @@
       },
       "output": "solid_part",
       "parameters": {
-        "plane_offset_mm": 7.2,
         "foam_offset_mm": -3.0,
         "vertices_mm": [
           [
@@ -1058,7 +1065,9 @@
         "width_mm": 65.0,
         "source": "Armature-Safety-step3-create base-R19.CATPart",
         "scope": "default reference sample; not approved engineering ranges",
-        "thickness_mm": 8.4,
+        "thickness_mm": {
+          "parameter": "baffle_thickness_mm"
+        },
         "edge_radius_mm": 5.0,
         "draft_angle_deg": 10.0,
         "draft_second_angle_deg": {
@@ -1081,7 +1090,8 @@
               "name": "A面"
             }
           ]
-        }
+        },
+        "bottom_reserved_thickness_mm": 3.0
       },
       "checks": [
         {

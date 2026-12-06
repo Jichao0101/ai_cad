@@ -1,0 +1,54 @@
+{
+  "scope": "Default and 9mm profile/solid/assembly save-reopen; native in-place thickness update; not full 23-step HTTP acceptance",
+  "default_passed": true,
+  "changed_thickness_passed": true,
+  "changed_attempt_status": "assembly_recovered_after_saved_default_closed",
+  "source_sha256": "581333354a2a676851d5116d2377870000350641b63f736cd8fbff93ddc11281",
+  "evidence": [
+    {
+      "path": "runs/baffle-derived-default-20261206/result.json",
+      "sha256": "6ade72ae75ff9330e4b1e6c61ba6d9b9d620f241fdff1fb33bbd96ed7333e2ec"
+    },
+    {
+      "path": "D:/ai_cad/runs/baffle-derived-default-20261206/baffle_profile.CATPart",
+      "sha256": "d0c663b29823d460eb7c696844377da7cc7eabe662f5fff5c31679a92d1ea2c5"
+    },
+    {
+      "path": "D:/ai_cad/runs/baffle-derived-default-20261206/baffle_solid.CATPart",
+      "sha256": "be2a9e235ca319f9ae7b82cca49f12409bf1851d443a48d983a3e308674f19ad"
+    },
+    {
+      "path": "D:/ai_cad/runs/baffle-derived-default-20261206/baffle_assembly.CATPart",
+      "sha256": "f7d946e2c3c430f4eada8cd0f6c5f1bb5d60efedf8dc2ad8e2cd0ec93092d479"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/result.json",
+      "sha256": "e0662edac853aa01e846c91dec0b9bca39e96154ca53394d2985c850dcbd23e2"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/assembly-continuation.json",
+      "sha256": "1226ab0b1ee3d5c17f7b74123cf18c4315aeb3c936315def9007c9cfef030286"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/native-update.json",
+      "sha256": "14769f238d18a7e38ea80f20d123ea13c0e7175cfac8bbe39330f4bde88d4c2a"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/baffle_profile.CATPart",
+      "sha256": "ca25cc3e021f3281cb26c77ac3d379bad6fd39e8726d77a1c3a43aacedaf1823"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/baffle_solid.CATPart",
+      "sha256": "ef6dea21a3cc23be276a36860dd7837ba97a74841fb3d7db685e7f9bf25ab1d0"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/Assembly9Recovered.CATPart",
+      "sha256": "b189c95b2c587e0a8bd907aab4098f86a7f63b46a287dcfe4a523c23eb141eab"
+    },
+    {
+      "path": "runs/baffle-derived-thickness9-20261206/NativeThicknessUpdate.CATPart",
+      "sha256": "b5afd83f375057a9718806af7806ec149792fbe590dac7857946f3efdb007334"
+    }
+  ],
+  "native_update_passed": true
+}

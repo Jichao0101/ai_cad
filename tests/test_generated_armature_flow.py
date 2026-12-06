@@ -39,3 +39,13 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(step['parameters']['second_binding'],'switch_envelope')
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
+
+    def test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers(self):
+        plan=flow.rebuild_plan(self.definition,{'baffle_thickness_mm'},[s['id'] for s in self.steps])
+        self.assertEqual(plan['retained'],[s['id'] for s in self.steps[:16]])
+        self.assertEqual(plan['execute'],[s['id'] for s in self.steps[16:]])
+        for step in self.steps[16:18]:
+            spec=flow.resolve(step['parameters'],{'baffle_thickness_mm':9.0,'draft_second_angle_deg':10})
+            self.assertNotIn('plane_offset_mm',spec)
+            self.assertEqual(spec['thickness_mm'],9.0)
+            self.assertEqual(spec['bottom_reserved_thickness_mm'],3.0)

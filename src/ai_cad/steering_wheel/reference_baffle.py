@@ -1,5 +1,6 @@
 """消费本运行轴系、A面及轮圈构造辐板，不接收原阶段件的固定引用。"""
 
+import math
 import re
 
 from . import cad_frame
@@ -11,6 +12,14 @@ from .datum import dot, unit
 def create_profile(doc, specification):
     """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
     part = doc.Part
+    if 'plane_offset_mm' in specification:
+        raise ValueError('Neutral offset is derived; plane_offset_mm is unsupported')
+    thickness = specification['thickness_mm']
+    reserve = specification['bottom_reserved_thickness_mm']
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+           for v in (thickness, reserve)) or thickness <= 0 or reserve < 0:
+        raise ValueError('Baffle thickness must be positive and bottom reserve nonnegative finite mm')
+    neutral_offset = reserve + thickness / 2
     bindings = specification['upstream_bindings']
     factory = part.HybridShapeFactory
     if set(bindings) != {'axis_path', 'surface_path'}:
@@ -44,12 +53,19 @@ def create_profile(doc, specification):
     if abs(abs(dot(normal, z))-1) > 1e-8 or abs(dot([v-o for v,o in zip(values[:3],origin)],z)) > 1e-6:
         raise ValueError('Baffle base plane does not match upstream axis XY')
     reverse = dot(normal, z) < 0
-    frame = [o + specification['plane_offset_mm']*v for o,v in zip(origin,z)] + y + [-v for v in x]
+    frame = [o + neutral_offset*v for o,v in zip(origin,z)] + y + [-v for v in x]
     support.Name = '2.辐板结构创建'
     part.InWorkObject = support
-    plane = factory.AddNewPlaneOffset(plane_ref, specification['plane_offset_mm'], reverse)
+    plane = factory.AddNewPlaneOffset(plane_ref, neutral_offset, reverse)
     support.AppendHybridShape(plane)
     plane.Name = '辐板中性面'
+    thickness_parameter = part.Parameters.CreateDimension('AiCad_BaffleThickness', 'LENGTH', 0.)
+    thickness_parameter.ValuateFromString(format(thickness, '.17g') + 'mm')
+    reserve_parameter = part.Parameters.CreateDimension('AiCad_BaffleBottomReserve', 'LENGTH', 0.)
+    reserve_parameter.ValuateFromString(format(reserve, '.17g') + 'mm')
+    name = part.Parameters.GetNameToUseInRelation
+    part.Relations.CreateFormula('AiCad_BaffleNeutralOffset', '', plane.Offset,
+                                 name(reserve_parameter) + ' + ' + name(thickness_parameter) + ' / 2')
     part.Update()
     intersection = factory.AddNewIntersection(part.CreateReferenceFromObject(surface),
                                               part.CreateReferenceFromObject(plane))
@@ -106,12 +122,17 @@ def create_profile(doc, specification):
 def create_solid(doc, sketch, specification):
     """按原半侧轮廓生成对称厚度、四边圆角和底边侧面拔模。"""
     part = doc.Part
+    thickness_parameter = part.Parameters.Item('AiCad_BaffleThickness')
+    if not math.isclose(thickness_parameter.Value, specification['thickness_mm'], abs_tol=1e-9, rel_tol=0):
+        raise ValueError('Baffle thickness differs from upstream profile; rebuild profile first')
     body = part.Bodies.Add()
     body.Name = '辐板'
     part.InWorkObject = body
     pad = part.ShapeFactory.AddNewPad(sketch, specification['thickness_mm'] / 2)
     pad.IsSymmetric = True
     pad.Name = '凸台.1'
+    part.Relations.CreateFormula('AiCad_BaffleHalfThickness', '', pad.FirstLimit.Dimension,
+                                 part.Parameters.GetNameToUseInRelation(thickness_parameter) + ' / 2')
     part.Update()
     selection = doc.Selection
     selection.Add(body)
