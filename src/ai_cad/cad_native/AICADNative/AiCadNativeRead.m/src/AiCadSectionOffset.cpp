@@ -1,4 +1,4 @@
-// 外部面求交偏置的CAD原子实现；文档/空草图由执行端准备，保存及检查仍归执行端。
+﻿// 关联草图定位及偏置的CAD原子实现；文档/空草图由执行端准备，保存及检查仍归执行端。
 #define AICAD_NATIVE_READ_BUILD
 #include "AiCadSketchRead.h"
 #include "CATDocument.h"
@@ -27,11 +27,9 @@ static void Require(HRESULT result, const char *operation)
 {
  if(FAILED(result))throw std::runtime_error(operation);
 }
-static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &targetAlias,
-                             const CATUnicodeString &sourceAlias, const CATUnicodeString &axisAlias, double offsetMm, bool internal)
+static CATISpecObject_var FindUnique(CATDocument *document, const CATUnicodeString &name)
 {
- if(!document||!std::isfinite(offsetMm)||offsetMm==0)
-  throw std::runtime_error("Explicit document and nonzero finite offset required");
+ if(!document)throw std::runtime_error("Explicit document required");
  CATInit_var init(document);
  if(init==NULL_var)throw std::runtime_error("Part initialization unavailable");
  CATBaseUnknown *root=init->GetRootContainer("CATIPrtContainer");
@@ -41,22 +39,25 @@ static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &t
  CATIDescendants_var descendants(container->GetPart());
  if(descendants==NULL_var)throw std::runtime_error("Part descendants unavailable");
  CATListValCATISpecObject_var objects;descendants->GetAllChildren("CATISpecObject",objects);
- CATISpecObject_var source=NULL_var,target=NULL_var,axisSpec=NULL_var;int sources=0,targets=0,axes=0;
+ CATISpecObject_var found=NULL_var;int count=0;
  for(int i=1;i<=objects.Size();++i) {
-  CATIAlias_var alias(objects[i]);if(alias==NULL_var)continue;
-  if(alias->GetAlias()==sourceAlias) {source=objects[i];++sources;}
-  if(alias->GetAlias()==targetAlias) {target=objects[i];++targets;}
-  if(alias->GetAlias()==axisAlias) {axisSpec=objects[i];++axes;}
+  CATIAlias_var alias(objects[i]);
+  if(alias!=NULL_var&&alias->GetAlias()==name) {found=objects[i];++count;}
  }
- if(sources!=1||targets!=1||axes!=1)throw std::runtime_error("Source and target aliases must be unique in Part");
- CATISketch_var sketch(target);CATI2DWFFactory_var factory(target);
- if(sketch==NULL_var||factory==NULL_var||sketch->InEdition()||(!internal&&!sketch->IsEmpty()))
-  throw std::runtime_error("Target must be an empty closed sketch");
- // 9点使用YZ，12/6点使用ZX；支撑和方向仍关联本运行轴系。
+ if(count!=1)throw std::runtime_error("Native object alias must be unique in Part");
+ return found;
+}
+
+static void PositionSketch(const CATISpecObject_var &target, const CATISpecObject_var &axisSpec, int mode)
+{
+ if(mode<0||mode>2)throw std::runtime_error("Unsupported axis plane mode");
+ CATISketch_var sketch(target);
+ if(sketch==NULL_var||sketch->InEdition())throw std::runtime_error("Closed sketch required");
+ // mode: 0=YZ (Y/Z), 1=ZX (X/Z), 2=XY (Y/-X).
  CATIMf3DAxisSystem_var axis(axisSpec);
  if(axis==NULL_var)throw std::runtime_error("Named axis has no native axis interface");
  CATIBRepAccess_var plane;
- Require(axis->GetPlaneBRepAccess(internal?CATAxisSystemYNumber:CATAxisSystemXNumber,plane),"Axis YZ plane unavailable");
+ Require(axis->GetPlaneBRepAccess(mode==2?CATAxisSystemZNumber:(mode==1?CATAxisSystemYNumber:CATAxisSystemXNumber),plane),"Axis YZ plane unavailable");
  CATIFeaturize_var featurize(plane);
  if(featurize==NULL_var)throw std::runtime_error("Axis plane featurization unavailable");
  CATISpecObject_var support=featurize->FeaturizeF(MfNoDuplicateFeature|MfPermanentBody);
@@ -66,7 +67,7 @@ static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &t
  if(positioning==NULL_var)throw std::runtime_error("Sketch positioning unavailable");
  CATIBRepAccess_var originAccess,yAccess;
  Require(axis->GetOriginPointBRepAccess(originAccess),"Axis origin topology unavailable");
- Require(axis->GetAxisBRepAccess(internal?CATAxisSystemZNumber:CATAxisSystemYNumber,yAccess),"Axis Y topology unavailable");
+ Require(axis->GetAxisBRepAccess(mode==1?CATAxisSystemZNumber:CATAxisSystemYNumber,yAccess),"Axis Y topology unavailable");
  CATIFeaturize_var originFeature(originAccess),yFeature(yAccess);
  if(originFeature==NULL_var||yFeature==NULL_var)throw std::runtime_error("Axis reference featurization unavailable");
  CATISpecObject_var originRef=originFeature->FeaturizeF(MfNoDuplicateFeature|MfPermanentBody);
@@ -80,7 +81,7 @@ static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &t
  Require(positioning->SetOriginReferences(origins),"Set positioned origin failed");
  Require(positioning->SetOrientationMode(CATSktOrtParallelToALine),"Set positioned direction mode failed");
  Require(positioning->SetOrientationReferences(directions),"Set positioned direction failed");
- Require(positioning->SetOrientationDirection(internal?CATSktDirVertical:CATSktDirHorizontal),"Set horizontal direction failed");
+ Require(positioning->SetOrientationDirection(mode==1?CATSktDirVertical:CATSktDirHorizontal),"Set horizontal direction failed");
  HRESULT supportStatus,originStatus,directionStatus;
  Require(positioning->EvalPosition(supportStatus,originStatus,directionStatus),"Evaluate positioning failed");
  Require(supportStatus,"Positioned support invalid");Require(originStatus,"Positioned origin invalid");
@@ -92,18 +93,32 @@ static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &t
  double o[3],vx[3],vy[3],vz[3];origin.GetCoord(o);x.GetCoord(vx);y.GetCoord(vy);
  for(int k=0;k<3;++k)vz[k]=vx[(k+1)%3]*vy[(k+2)%3]-vx[(k+2)%3]*vy[(k+1)%3];
  double actualO[3],actualU[3],actualV[3];Require(sketch->GetAxisData(actualO,actualU,actualV),"Read sketch axis failed");
- // ZX以X/Z为水平/垂直轴。只调整定位属性方向，不写死空间坐标。
- if(internal) {
-  double alignment=0;for(int k=0;k<3;++k)alignment+=actualU[k]*vx[k];
-  if(alignment < -0.999999) {
-   Require(positioning->ReverseHDirection(),"Reverse positioned horizontal failed");
-   Require(positioning->EvalPosition(supportStatus,originStatus,directionStatus),"Reevaluate ZX position failed");
-   Require(supportStatus,"ZX support invalid");Require(originStatus,"ZX origin invalid");Require(directionStatus,"ZX direction invalid");
-   target->Update();Require(sketch->GetAxisData(actualO,actualU,actualV),"Read ZX sketch axis failed");
-  }
- }
- for(int k=0;k<3;++k)if(std::abs(actualO[k]-o[k])>1e-7||std::abs(actualU[k]-(internal?vx[k]:vy[k]))>1e-7||std::abs(actualV[k]-vz[k])>1e-7)
+ // 仅反转定位属性，保持原点及轴向的几何关联；有限一次调整后严格读回。
+ double alignU=0,alignV=0;
+ for(int k=0;k<3;++k)alignU+=actualU[k]*(mode==1?vx[k]:vy[k]);
+ if(alignU < -0.999999)Require(positioning->ReverseHDirection(),"Reverse positioned horizontal failed");
+ Require(positioning->EvalPosition(supportStatus,originStatus,directionStatus),"Reevaluate horizontal position failed");
+ Require(supportStatus,"Support invalid");Require(originStatus,"Origin invalid");Require(directionStatus,"Direction invalid");
+ target->Update();Require(sketch->GetAxisData(actualO,actualU,actualV),"Read adjusted sketch axis failed");
+ for(int k=0;k<3;++k)alignV+=actualV[k]*(mode==2?-vx[k]:vz[k]);
+ if(alignV < -0.999999)Require(positioning->ReverseVDirection(),"Reverse positioned vertical failed");
+ Require(positioning->EvalPosition(supportStatus,originStatus,directionStatus),"Reevaluate vertical position failed");
+ Require(supportStatus,"Support invalid");Require(originStatus,"Origin invalid");Require(directionStatus,"Direction invalid");
+ target->Update();Require(sketch->GetAxisData(actualO,actualU,actualV),"Read final sketch axis failed");
+ for(int k=0;k<3;++k)if(std::abs(actualO[k]-o[k])>1e-7||std::abs(actualU[k]-(mode==1?vx[k]:vy[k]))>1e-7||std::abs(actualV[k]-(mode==2?-vx[k]:vz[k]))>1e-7)
   throw std::runtime_error("Native axis plane sketch frame mismatch");
+}
+
+static void CreateSectionOffset(CATDocument *document, const CATUnicodeString &targetAlias,
+                             const CATUnicodeString &sourceAlias, const CATUnicodeString &axisAlias, double offsetMm, bool internal)
+{
+ if(!document||!std::isfinite(offsetMm)||offsetMm==0)
+  throw std::runtime_error("Explicit document and nonzero finite offset required");
+ CATISpecObject_var source=FindUnique(document,sourceAlias),target=FindUnique(document,targetAlias),axisSpec=FindUnique(document,axisAlias);
+ CATISketch_var sketch(target);CATI2DWFFactory_var factory(target);
+ if(sketch==NULL_var||factory==NULL_var||sketch->InEdition()||(!internal&&!sketch->IsEmpty()))
+  throw std::runtime_error("Target must be an empty closed sketch");
+ PositionSketch(target,axisSpec,internal?1:0);
  CATUnicodeString projectedAlias=sourceAlias+"_Projection";
  if(internal) {
   CATListValCATI2DWFGeometry_var components;Require(sketch->GetComponents("CATI2DWFGeometry",components),"Read target geometry failed");
@@ -153,4 +168,14 @@ void AiCadCreateInternalSectionOffset(CATDocument *document, const CATUnicodeStr
  const CATUnicodeString &sourceAlias, const CATUnicodeString &axisAlias, double offsetMm)
 {
  CreateSectionOffset(document,targetAlias,sourceAlias,axisAlias,offsetMm,true);
+}
+
+void AiCadPositionSketch(CATDocument *document, const CATUnicodeString &targetAlias,
+ const CATUnicodeString &axisAlias, bool xyPlane)
+{
+ CATISpecObject_var target=FindUnique(document,targetAlias),axis=FindUnique(document,axisAlias);
+ CATISketch_var sketch(target);
+ if(sketch==NULL_var||sketch->InEdition()||!sketch->IsEmpty())
+  throw std::runtime_error("Positioning requires an empty closed sketch");
+ PositionSketch(target,axis,xyPlane?2:0);
 }

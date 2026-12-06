@@ -113,3 +113,26 @@ class NativeBridgeTests(unittest.TestCase):
             with self.subTest(change=change), patch.object(native_bridge, '_invoke', return_value=[dict(row, **change)]):
                 with self.assertRaises(ValueError):
                     native_bridge.create_internal_section_offset(self.document, self.root/'rejected', **arguments)
+
+    def test_positioning_uses_its_own_arguments_without_creating_offset(self):
+        def report(command):
+            rows=[{'record':'host','pid':123},{'record':'sketch_position','plane':'YZ'},
+                  {'record':'completion','complete':True,'offset_count':0}]
+            Path(self.values[1]).write_text('\n'.join(json.dumps(row) for row in rows))
+        self.app.StartCommand.side_effect=report
+        native_bridge.position_sketch(self.document,self.root/'position',sketch='中间段草绘图',axis='本次轴系',plane='YZ')
+        self.assertEqual(self.values[2:],('中间段草绘图','本次轴系','YZ'))
+        self.app.StartCommand.assert_called_once_with('AI CAD position sketch')
+        code=self.app.SystemService.Evaluate.call_args.args[0]
+        self.assertIn('AI_CAD_POSITION_PLANE',code)
+        self.assertNotIn('AI_CAD_OFFSET_MM',code)
+
+    def test_positioning_rejects_missing_or_wrong_completion_evidence(self):
+        for rows in ([],[{'record':'sketch_position','plane':'XY'}]):
+            with patch.object(native_bridge,'_invoke',return_value=rows), self.assertRaisesRegex(ValueError,'requested plane'):
+                native_bridge.position_sketch(self.document,self.root/'invalid',sketch='Sketch',axis='Axis',plane='YZ')
+
+    def test_unsupported_plane_never_dispatches(self):
+        with self.assertRaises(ValueError):
+            native_bridge.position_sketch(self.document,self.root/'invalid',sketch='Sketch',axis='Axis',plane='arbitrary')
+        self.app.StartCommand.assert_not_called()

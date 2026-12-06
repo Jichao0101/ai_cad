@@ -12,7 +12,7 @@ def read_report(path, returncode, expected_host_pid=None):
         rows = rows[1:]
     if not rows or rows[-1].get('record') != 'completion' or rows[-1].get('complete') is not True:
         raise ValueError('Native sketch report is incomplete: ' + str(rows[-1].get('error', 'missing completion') if rows else 'empty report'))
-    if any(row.get('record') not in {'sketch', 'offset'} for row in rows[:-1]):
+    if any(row.get('record') not in {'sketch', 'offset', 'sketch_position'} for row in rows[:-1]):
         raise ValueError('Unexpected native record or early completion')
     offsets = [row for row in rows[:-1] if row['record'] == 'offset']
     if type(rows[-1].get('offset_count')) is not int or rows[-1]['offset_count'] != len(offsets):

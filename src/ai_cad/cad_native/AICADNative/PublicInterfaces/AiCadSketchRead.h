@@ -21,3 +21,7 @@ AICAD_NATIVE_READ_API void AiCadCreateSectionOffset(CATDocument *document,
 AICAD_NATIVE_READ_API void AiCadCreateInternalSectionOffset(CATDocument *document,
     const CATUnicodeString &targetAlias, const CATUnicodeString &sourceAlias,
     const CATUnicodeString &axisAlias, double offsetMm);
+
+// 仅定位空草图：false=YZ(Y/Z)，true=XY(Y/-X)；不创建偏置或写死空间坐标。
+AICAD_NATIVE_READ_API void AiCadPositionSketch(CATDocument *document,
+    const CATUnicodeString &targetAlias, const CATUnicodeString &axisAlias, bool xyPlane);

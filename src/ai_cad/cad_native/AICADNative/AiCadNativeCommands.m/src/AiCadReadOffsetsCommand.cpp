@@ -1,4 +1,4 @@
-// 宿主内只读命令：借用当前文档，不创建会话、不打开/关闭/修改来源。
+﻿// 宿主内原生命令：借用当前文档执行读取或构造，不创建会话、不打开/关闭文档。
 #include "CATStateCommand.h"
 #include "CATCreateExternalObject.h"
 #include "CATFrmEditor.h"
@@ -87,3 +87,23 @@ class AiCadInternalOffsetCommand:public AiCadSectionOffsetCommand
  virtual ~AiCadInternalOffsetCommand() {}
 };
 CATCreateClass(AiCadInternalOffsetCommand);
+
+// 辐条定位不附带偏置创建；共享宿主绑定及一次性报告语义。
+class AiCadPositionSketchCommand:public AiCadReadOffsetsCommand
+{
+ protected:
+ virtual int Run(CATDocument *document, std::ostream &report)
+ {
+  std::wstring target=Env(L"AI_CAD_POSITION_SKETCH"),axis=Env(L"AI_CAD_POSITION_AXIS"),plane=Env(L"AI_CAD_POSITION_PLANE");
+  if(target.empty()||axis.empty()||(plane!=L"XY"&&plane!=L"YZ"))
+   throw std::runtime_error("Explicit sketch, axis and XY/YZ plane required");
+  CATUnicodeString targetName,axisName;targetName.BuildFromWChar(target.c_str());axisName.BuildFromWChar(axis.c_str());
+  AiCadPositionSketch(document,targetName,axisName,plane==L"XY");
+  report<<"{\"record\":\"sketch_position\",\"plane\":\""<<(plane==L"XY"?"XY":"YZ")<<"\"}"<<std::endl;
+  return AiCadDescribeOffsets(document,report);
+ }
+ public:
+ AiCadPositionSketchCommand():AiCadReadOffsetsCommand("AiCadPositionSketchCommand") {}
+ virtual ~AiCadPositionSketchCommand() {}
+};
+CATCreateClass(AiCadPositionSketchCommand);

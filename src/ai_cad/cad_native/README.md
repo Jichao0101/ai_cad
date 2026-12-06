@@ -1,7 +1,24 @@
 # CAA补充操作
 
-本目录存放CAD适配层所需的原生C++源码，和客户端插件职责分开。当前AICADNative只实现指定Part的草图偏置读取器：独立只读会话中获取关联源、带单位的偏置值、转角与外部投影/求交模式。它不编排工序、不管理任务状态、不连接交互宿主，也不包含偏置创建功能。Python包发现排除此CAA工程，原生生成物由隔离构建目录管理。
+本目录实现串行CAD执行端需要的原生操作，不编排设计流程、不管理任务或文档保存。Python通过`native_bridge.py`向当前唯一的标准CATIA V5宿主发送固定命令；命令核对文档身份，返回带宿主PID和结束记录的JSONL报告。独立读取程序的早期会话实验不再作为当前调用入口，也不作为失败时的备用路径。
 
-`clients/caa/prepare_build.py`和build.cmd负责构建两个框架。源码以带BOM的UTF-8保存，避免本机编译器默认936代码页误解析中文注释。产物为win_b64/code/bin/AiCadSketchInspect.exe；参数为输入CATPart和不存在的报告路径。报告采用逐行JSON，末条complete=true且进程正常退出才表示读取结束；它不代表指定业务对象一定存在或已经通过工程检查。程序拒绝覆盖既有报告，来源文档按只读打开，禁止保存。
+## 当前操作与边界
 
-显式集成入口为`tests/cad/inspect_native_sketch_offsets.py`，参数为`--source`、`--runtime`、`--run-dir`、`--base-env`。运行目录必须为新目录；它生成独立CATEnv、保留CATIA搜索路径、记录原调用PID并核对来源前后哈希。超时后观察原进程，不自动重放。当前仅构建与已有文件保护已通过，Create_Session返回0x80004005；完整读取、对象引用身份和偏置创建均待验证。证据索引为migration/caa-sketch-offset-progress.json，不作为生产可用入口。
+- 草图偏置读取：读取关联源、有符号单位值及投影/求交模式。
+- 外部求交偏置：在空草图内关联真实轴系、原点和方向，创建面求交偏置。
+- 内部曲线偏置：在ZX定位草图内创建关联投影和内部偏置。
+- 空草图定位：复用同一定位实现，支持YZ（Y/Z）及XY（Y/−X）方向，不附带创建偏置。中间段YZ毛坯已在标准V5中保存重开验证；当前中间段切除仍因源A面边身份未迁移而失败，XY切除和后续拔模尚未完成验证。
+
+当前创建调用必须提供明确对象身份，不回退到历史阶段文件、旧BRep支撑或固定坐标。原生操作不承担完整业务验收；报告结束不代表工程检查通过。失败后先检查产物，不自动重放。
+
+## 构建与运行
+
+`clients/caa/prepare_build.py`及`build.cmd`构建客户端和原生框架。C++源码使用UTF-8 BOM，生成物放入隔离构建目录。使用保留CATIA原有路径的独立CATEnv启动标准V5；不得由独立会话创建或COM Dispatch启动学生版。更新DLL后须核对宿主实际加载路径，再运行CAD验证。
+
+本次构建目录为`runs/caa-spoke-position-20261206/build/win_b64`。构建、宿主加载、界面注册、按钮实际执行分别验收，直接原生命令调用不能替代插件按钮验收。
+
+## 验证依据
+
+既有偏置证据见`migration/caa-positioned-section-acceptance.json`和`migration/internal-section-offset-acceptance.json`；它们记录此前版本结果，不自动证明新DLL的全部回归。当前定位及未完成工序见`migration/generated-spoke-progress.json`，毛坯保存重开、宿主和DLL路径见`runs/spoke-middle-native-20261206/blank-readback.json`。共用定位实现更新后的两类偏置创建仍需实际回归，不沿用旧版本结论。
+
+早期独立读取会话失败事实保留于`migration/caa-sketch-offset-progress.json`。它是历史调查证据，不能覆盖上述当前宿主调用状态。

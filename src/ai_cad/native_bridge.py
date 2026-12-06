@@ -22,6 +22,30 @@ ConfigureNative = Array(env("AI_CAD_NATIVE_DOCUMENT"), env("AI_CAD_NATIVE_REPORT
  env("AI_CAD_OFFSET_AXIS"), env("AI_CAD_OFFSET_MM"))
 End Function'''
 
+_configure_position = '''Function ConfigureNative(document, report, sketch, axis, plane)
+Dim shell, env
+Set shell = CreateObject("WScript.Shell")
+Set env = shell.Environment("PROCESS")
+env("AI_CAD_NATIVE_DOCUMENT") = document
+env("AI_CAD_NATIVE_REPORT") = report
+env("AI_CAD_POSITION_SKETCH") = sketch
+env("AI_CAD_POSITION_AXIS") = axis
+env("AI_CAD_POSITION_PLANE") = plane
+ConfigureNative = Array(env("AI_CAD_NATIVE_DOCUMENT"), env("AI_CAD_NATIVE_REPORT"), _
+ env("AI_CAD_POSITION_SKETCH"), env("AI_CAD_POSITION_AXIS"), env("AI_CAD_POSITION_PLANE"))
+End Function'''
+
+
+def position_sketch(document, run_dir, *, sketch, axis, plane):
+    """绑定空草图的关联支撑和坐标方向；不创建偏置，失败不重放。"""
+    if (plane not in {'XY', 'YZ'} or not all(isinstance(v,str) and v and '\0' not in v for v in (sketch,axis))):
+        raise ValueError('Explicit sketch, axis and XY/YZ plane required')
+    rows = _invoke(document, run_dir, 'AI CAD position sketch', (sketch,axis,plane), configure=_configure_position)
+    positions = [row for row in rows if row.get('record')=='sketch_position']
+    if len(positions)!=1 or positions[0].get('plane')!=plane:
+        raise ValueError('Native positioning did not report the requested plane')
+    return rows
+
 
 def read_offsets(document, run_dir):
     """只读当前绑定宿主中的指定文档，返回含引用和有符号值的原生报告。"""
@@ -77,7 +101,7 @@ def _offset_arguments(sketch, source, axis, offset_mm):
     return (sketch, source, axis, str(float(offset_mm)))
 
 
-def _invoke(document, run_dir, command, arguments):
+def _invoke(document, run_dir, command, arguments, *, configure=_configure):
     # 与服务单worker一致；拒绝同进程并发覆盖宿主命令参数。
     if not _command_lock.acquire(blocking=False):
         raise RuntimeError("Native CAD command is busy")
@@ -95,7 +119,7 @@ def _invoke(document, run_dir, command, arguments):
         report = run / "offsets.jsonl"
         values = (str(path), str(report), *arguments)
         # 参数作为VARIANT传递，不插入脚本文本；中文不经过CATEnv的ANSI解析。
-        actual = app.SystemService.Evaluate(_configure, 0, "ConfigureNative", values)
+        actual = app.SystemService.Evaluate(configure, 0, "ConfigureNative", values)
         # SystemService.Environ可能保留启动值；读取实际写入的Windows进程环境。
         if not isinstance(actual, (tuple, list)) or tuple(actual) != values:
             raise RuntimeError("Native command arguments did not round-trip")

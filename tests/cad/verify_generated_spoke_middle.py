@@ -15,9 +15,8 @@ def main():
     specification=copy.deepcopy(parameters['middle'])
     axis=[{'collection':'AxisSystems','name':'B10_AssociativeAxis'}]
     yz=[{'collection':'HybridBodies','name':'B10_AssociativeOrigin'},{'collection':'HybridShapes','name':'AuxiliaryPlane'}]
-    xy=[{'collection':'HybridBodies','name':'工作界面'},{'collection':'HybridBodies','name':'2.辐板结构创建'},{'collection':'HybridShapes','name':'辐板关联XY基面'}]
-    for spec,plane,axes in [(specification,yz,['y','z']),(specification['boundary'],xy,['y','-x'])]:
-        spec.pop('frame');spec.pop('plane_reference');spec['support_binding']={'axis_path':axis,'plane_path':plane,'frame_axes':axes}
+    for spec,axes in [(specification,['y','z']),(specification['boundary'],['y','-x'])]:
+        spec.pop('frame');spec.pop('plane_reference');spec['support_binding']={'axis_path':axis,'frame_axes':axes}
     specification['boundary']['surface_path']=[{'collection':'HybridBodies','name':'B00_DesignInputs'},{'collection':'HybridShapes','name':'A面'}]
     specification['draft'].pop('extrude_direction_reference');specification['draft'].pop('pulling_direction');specification['draft']['extrude_direction_path']=yz
     (folder/'specification.json').write_text(json.dumps(specification,ensure_ascii=False,indent=2),encoding='utf-8')

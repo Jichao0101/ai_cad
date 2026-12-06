@@ -2,31 +2,34 @@
 from . import cad_frame
 from .inputs import resolve_object
 from .native_datum import _values
-from .datum import dot, unit
+from .datum import unit
 
 
-def _sketch_support(doc, specification):
-    """解析新生成链的关联支撑并验证草图方向，不兼容原件固定BRep。"""
+def _create_positioned_sketch(doc, support, name, specification):
+    """以宿主原生定位属性绑定轴系平面/原点/方向，再核对实际草图帧。"""
+    from pathlib import Path
+    from ai_cad import native_bridge
     part = doc.Part
     if 'plane_reference' in specification or 'frame' in specification:
         raise ValueError('Bound spoke sketch cannot also supply a frozen frame or BRep')
     binding = specification['support_binding']
-    if set(binding) != {'axis_path', 'plane_path', 'frame_axes'} or binding['frame_axes'] not in [['y','z'],['y','-x']]:
+    if set(binding) != {'axis_path', 'frame_axes'} or binding['frame_axes'] not in [['y','z'],['y','-x']]:
         raise ValueError('Unsupported spoke support binding')
     axis = resolve_object(part, binding['axis_path'])
-    plane = resolve_object(part, binding['plane_path'])
-    if not part.IsUpToDate(axis) or not part.IsUpToDate(plane):
-        raise ValueError('Spoke support is not up to date')
+    if not part.IsUpToDate(axis):
+        raise ValueError('Spoke axis is not up to date')
     origin = _values(axis, 'GetOrigin', 3)
     x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis','GetYAxis','GetZAxis')]
-    vertical, normal = (z, x) if binding['frame_axes']==['y','z'] else ([-v for v in x], z)
-    reference = part.CreateReferenceFromObject(plane)
-    values = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(reference), 'GetPlane', 9)
-    a, b = values[3:6], values[6:9]
-    measured_normal = unit([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]])
-    if abs(abs(dot(normal,measured_normal))-1)>1e-8 or abs(dot([p-o for p,o in zip(values[:3],origin)],normal))>1e-6:
-        raise ValueError('Spoke support plane disagrees with bound axis')
-    return reference, origin+y+vertical
+    plane = 'YZ' if binding['frame_axes']==['y','z'] else 'XY'
+    expected = origin+y+(z if plane=='YZ' else [-v for v in x])
+    sketch = support.HybridSketches.Add(part.CreateReferenceFromObject(part.OriginElements.PlaneXY))
+    sketch.Name = name
+    native_bridge.position_sketch(doc, Path(doc.FullName).with_suffix('.position')/name,
+                                  sketch=name,axis=axis.Name,plane=plane)
+    actual = cad_frame.read(sketch)
+    if any(abs(a-b)>1e-7 for a,b in zip(expected,actual)):
+        raise ValueError('Native spoke sketch frame disagrees with current axis')
+    return sketch
 
 
 def assemble_spokes(doc):
@@ -663,12 +666,9 @@ def create_baffle_blank(doc, specification):
 def create_middle_blank(doc, specification):
     """保留源轴系引用及五个草图约束，不将最终定位体复制为结果体。"""
     part = doc.Part
-    plane, frame = _sketch_support(doc, specification)
     support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
     support.Name = '4.辐条结构创建'
-    sketch = support.HybridSketches.Add(plane)
-    sketch.Name = '中间段草绘图'
-    cad_frame.set_verified(sketch, frame)
+    sketch = _create_positioned_sketch(doc, support, '中间段草绘图', specification)
     drawing = sketch.OpenEdition()
     try:
         line = drawing.CreateLine(*specification['start_mm'], *specification['end_mm'])
@@ -724,9 +724,7 @@ def create_middle_cut(doc, specification):
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     selection = doc.Selection
     selection.Clear()
-    plane, frame = _sketch_support(doc, specification)
-    surface = (resolve_object(part, specification['surface_path']) if 'surface_path' in specification
-               else part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面'))
+    surface = resolve_object(part, specification['surface_path'])
     selection.Add(surface)
     selection.Search('Topology.CGMEdge,sel')
     edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
@@ -738,9 +736,7 @@ def create_middle_cut(doc, specification):
         if len(matches) != 1:
             raise ValueError(f'Expected one source A-face edge for {pair}, found {len(matches)}')
         references.append(matches[0])
-    sketch = support.HybridSketches.Add(plane)
-    sketch.Name = '中间段边界草绘图'
-    cad_frame.set_verified(sketch, frame)
+    sketch = _create_positioned_sketch(doc, support, '中间段边界草绘图', specification)
     drawing = sketch.OpenEdition()
     try:
         for reference in references:

@@ -1,8 +1,8 @@
 {
-  "scope": "Generated-chain middle spoke migration; blocked by sketch orientation, not accepted",
+  "scope": "Generated-chain middle spoke: native positioned blank saved/reopened; source A-face edge binding blocks cut/draft",
   "status": "pending",
-  "attempts": 2,
-  "next_action": "Reuse existing CAA CATISketchPositioning for explicit axis-plane/origin/direction; no legacy BRep fallback",
+  "attempts": 3,
+  "next_action": "Replace historical A-face numeric identity with explicit current-input edge binding, then verify cut/draft; no legacy source fallback",
   "evidence": [
     {
       "path": "runs/spoke-middle-bound-20261206/result.json",
@@ -27,6 +27,33 @@
     {
       "path": "runs/spoke-middle-oriented-20261206/Middle.CATPart",
       "sha256": "dbd4c9fb340bde1fd1676d6ef12a22530affe44c935e60ea76aef1f73088c207"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/result.json",
+      "sha256": "9cca01e57c03c071ef5154ba27300f25202328e2c96adf55233684a3bd20c1b6"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/specification.json",
+      "sha256": "7ec4af052c8a012f3e4adacb55ba215c09c828ae5e125abd4ffa1d84b9e2b511"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/Middle.CATPart",
+      "sha256": "0275e4365244940898e65e107f2906d6310f6dbf82fef15369aa65ce92a3735b"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/blank-readback.json",
+      "sha256": "9424d562099668aa576eb0c12365570166123239992625e67c684f81eec035dd"
+    },
+    {
+      "path": "runs/spoke-middle-native-20261206/Middle.position/中间段草绘图/offsets.jsonl",
+      "sha256": "68b2e1f915c52d111d47666ef23686e977fac55d4b14f36a5233dd70367daa0a"
     }
-  ]
+  ],
+  "native_positioning": {
+    "build": "compiled_linked",
+    "host": "standard CATIA V5, matching three DLL paths verified",
+    "blank_save_reopen": "passed",
+    "xy_cut": "not_reached",
+    "offset_creation_regression": "pending on rebuilt shared positioning implementation"
+  }
 }
