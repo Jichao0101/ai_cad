@@ -1,0 +1,159 @@
+{
+  "scope": "Six design inputs through generated rim and baffle, nineteen-step HTTP and draft rerun; not spokes or DS",
+  "task_id": "0eb0372af46e4896bfe0b1dceb905e74",
+  "run_id": "steering-2d840d2fcca0475eb750625de584a0f6",
+  "revision": 32,
+  "execution_signature": "b0a426a8734e7eea4b0d38b100f97ce1f880b32b9c536ae097f6656adb790a62",
+  "status": "completed",
+  "parameter_change": {
+    "draft_second_angle_deg": [
+      10,
+      9
+    ]
+  },
+  "retained_upstream_steps": 17,
+  "rebuilt_steps": [
+    "baffle_solid",
+    "baffle_assembly"
+  ],
+  "save_reopen": true,
+  "engineering_check": "not_evaluated",
+  "limitations": [
+    "Source-specific topology",
+    "Spoke bindings not migrated",
+    "Sketch frame derived at creation; arbitrary in-place upstream transform not verified",
+    "Q04/Q05 and DS unresolved"
+  ],
+  "evidence": [
+    {
+      "path": "runs/rim-baffle-http-20261206/start.json",
+      "sha256": "9d57d3a04b1be55ecb2b2ed2fa0dfe338b11f7ca69e5b98223ccd50c7a3a59d7"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/default-state.json",
+      "sha256": "e38cdb891d0e4139a855e1f5272dbfced146cae8e67a32542014722a2c7f83cd"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/default-readback.json",
+      "sha256": "c0dcc17e1fa7f3a1b05481e79e39e100d992c7e335e9bfc0a1a62f759948eb66"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/resume.json",
+      "sha256": "4e01126b36beaf215c638e36d282557ce5475a542758a52826315e3621d1cc1f"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/updated-state.json",
+      "sha256": "2d9ef8590ef66f0a28e2f38d506e4e1dc944d67b9ce1302c4505780b99b59bbd"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/updated-readback.json",
+      "sha256": "7b486bc7bb69f3b88ac482849d181048dbb4fd80765000f16ed2c7a4024f7f8d"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/confirm-24.json",
+      "sha256": "9559e505e1081609cdca0219d051c6ecbc0a45df5664f6603d7cf46edc8c9c8c"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/confirm-30.json",
+      "sha256": "36bfc1547f2449e9315ece8777e49b289c111eea780d416ba05cf5a00d27802d"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/confirm-7.json",
+      "sha256": "13aff68b13456c553f4bdef624f5999fb366114b83b5a1606c068934a38a05dc"
+    },
+    {
+      "path": "runs/rim-baffle-20261206/result.json",
+      "sha256": "d7db0f8d8a0ca8bf57fb8536c384c5e58aea5b409a4bea5dcbba64d18bf8b7b3"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/input-ad38697139df44d7b71adc64ce777035.CATPart",
+      "sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/design_inputs-60d7e460b57b4acf955d507aefbba98c.CATPart",
+      "sha256": "17674fd4dc86fbeb3698a2075f34bab79a4a1dbb1b2c9505eaa7fd1c5d03d68c"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/symmetry-9ffa86dac0ce4ba1bc5247598b64c0c5.CATPart",
+      "sha256": "b649ddebe388bae9b581c5d2171c91a6c8af270895376c659363c51d19a21b75"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/reference_distance-39174a2446074ac6b848a26495e58430.CATPart",
+      "sha256": "83541c175d70763ac23e7902e3a9b2499afbf578ad83a944d8b56a174457b51e"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/origin-3eba8276ad8d4016b50ec8b44962ab18.CATPart",
+      "sha256": "d0b6c147c834cb9d9fa6c4cce536a1810d6ae4732817361930394f786d89ec44"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/rim_guides-d24511f8abdc47dda617ac8de2516614.CATPart",
+      "sha256": "a95586e427011bbfadda383a27fad36e1f59fea57fd332170bd5549b0bfc0a37"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section9_offset-a8e7f9c57bc742a2ad96d2dee7cd2e28.CATPart",
+      "sha256": "903f18308d164be5a5cb88a214b74a36dcf009e92062bd7b3a264976bd67b54c"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section9_profile-922e488bc13b4151a0a879fb031ea7fb.CATPart",
+      "sha256": "62eebd71cd3dfbc963f0a6c740aebdbc81a1619d006b7d88c37991264f2c372d"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section_sources-cdda7dde40894d0dbd2b8876730d673a.CATPart",
+      "sha256": "1b2957acdf1afb6076e75a553b865133acdfed9dd58731a8e117c34b2d0de6bc"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section12_offsets-ba71eff8e0074be18cca8da91d3a156b.CATPart",
+      "sha256": "52e9fca6b549c7d990307eeaa9dcbce5ae0f8517d8b424f18d1786295144a05a"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section12_profile-0b2aeafa603649acbd84a6297a391454.CATPart",
+      "sha256": "65a0c0064b13fa289c409f2572c27d0e43af65afcc9e0f7fe36edfd3d06c0e21"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section6_offsets-b02359100e024f169a659e305d97109e.CATPart",
+      "sha256": "1c35cf5375fda9ca15557cd7845a6b57034391e6fe9d870b9f5130e9849458cd"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/section6_profile-15afcca72e214e94a6eb6ef8765fcc16.CATPart",
+      "sha256": "dea6843f9bd948a4c8ccabf9c753ee8656fa4f4d6ac1e34502bf46186ea60d1c"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/rim_segments-9f2739bdde0c4532a1de62ec50e6bebb.CATPart",
+      "sha256": "e2b7129b9e103835395d779cb18e36ad21e9a898abeb41627c871f005337cb35"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/rim_end_sections-028c36f2921f4cad8f9cfa2a68cfd086.CATPart",
+      "sha256": "e17528a10064500b57750e0685074505b3f82cd1c8f36f769a6a91b5e678202a"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/rim_bridges-84e555e40bdc4669a3d9690f9d71bd68.CATPart",
+      "sha256": "f57cebf39475ac4c3892097e381835d9600be1f35de2a0cb9d10218e3be14467"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/rim_finish-7dfb4c0ac367413ca0a792a15fdeece1.CATPart",
+      "sha256": "1d022f2767657db6b3810154479ec64742059f8463286aac6b869fd9594c5498"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/baffle_profile-e7fe4d333b99401f8b226a1d38294858.CATPart",
+      "sha256": "9f90179c72e5d54bb7a313dea5f147f5ade227fa368d77557882be7849b8d095"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/baffle_solid-c2a2609d5d0e4497866ba368195f6e3d.CATPart",
+      "sha256": "61767b15d69fadeedaf87c763b05c167f6949a1c7ac28c21429a0c2b0386cbde"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/baffle_assembly-02de28987ae1458db9ee8bb9b71ed420.CATPart",
+      "sha256": "3dad938a7969267f4f6905f404e2ea06e5275c6f8eea988af78f2420a10c7a43"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/baffle_solid-ed8693ecf6dc44b980f225be4ef10b4e.CATPart",
+      "sha256": "f79cc9dab89f9e128c03a31bdf0f2f890f2594e8790782010f99640d91cc0637"
+    },
+    {
+      "path": "runs/rim-baffle-http-20261206/service/0eb0372af46e4896bfe0b1dceb905e74/runtime/steering-2d840d2fcca0475eb750625de584a0f6/baffle_assembly-b02b1aac7a9e490d895db275621620fd.CATPart",
+      "sha256": "f8405b3974a0b8569dce866ca5f398946d44c0390be8bfe669803c8d7c6a926e"
+    }
+  ],
+  "old_run_read_only": true,
+  "post_validation_change": "Module docstrings updated to describe both input routes; no geometric behavior change. Service stopped; do not resume under a new code signature."
+}

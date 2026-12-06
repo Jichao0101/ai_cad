@@ -357,3 +357,15 @@ session9252 本轮再次轮询仍运行，原 SaveAs 对话框等待未解除；
 migration/rim-http-acceptance.json绑定31项证据及默认/改参产物；与rim-http-progress.json建立替代关系，保留旧失败事实。README当前十六步说明已同步。生产流程JSON的scope仍保留执行时的待验证描述以保持本运行签名，当前验收结论由独立证据索引记录；下一次生产修改后旧任务只读，勿隐式续跑。服务连接凭据仅在runs，不提交。
 
 本轮只证明样件轮圈连续生成与局部重跑；全骨架同运行接通、输入拓扑稳定性、Q04/Q05及区域截面/拔模/间隙工程检查仍未完成。下一步将本证据按知识库门禁同步到实施与验收及总览，审计能力目录的工作流证据，再接通骨架下游，不扩展孤立探针。代码已实现保存无效拒绝，真实流程验证复用现有接口，无新增抽象或状态归属变化。
+
+## 本运行轮圈到辐板贯通（2026-12-06，当前恢复点）
+
+本轮按P3迁移reference_baffle输入边界，增加显式upstream_bindings：新链消费B10_AssociativeAxis和B00_DesignInputs/A面，关联管柱方向和原点生成XY等效基面，核对法向后偏置7.2mm。草图帧从当前轴系计算，保留样件轮廓、-3mm偏置、厚8.4mm、圆角5mm和双侧拔模。未编造业务范围。AddNewPlaneNormal接口有限查证来源：https://pycatia.readthedocs.io/en/latest/api/pycatia/hybrid_shape_interfaces/hybrid_shape_factory.html；本机标准V5实际创建/保存重开通过。草图帧在创建时推导；未声称任意原地改动上游后全部定位约束均已验证。
+
+组合直接复用原镜像的真实面引用，移除其镜像后组合半轮圈/辐板，再整体镜像；不再从DisplayName和原轴系编号重构面引用。新轮圈为B40_Rim，显式设为MainBody。删除了旧组合中仅为BRep重建而存在的轴系搜索；旧入口保留，因为reference_baffle/reference_armature仍使用历史step2。实体拔模方向和选面半空间改读实际草图帧，不再依赖原件坐标。执行端辐板分支加入与轮圈相同的Save无字节变化拒绝，未增加重试。
+
+独立三步及新的reference_rim_baffle十九步HTTP均通过，任务0eb0372af46e4896bfe0b1dceb905e74，运行steering-2d840d2fcca0475eb750625de584a0f6。默认revision26，体积205215.433665mm³；同任务第二侧角度10→9后revision32，体积205281.753072mm³。两份最终件保存重开读回一致，前十七项记录不变，仅solid/assembly重建；两阶段按用户授权自动技术确认。初次读取组合件时顶层Bodies.Item找不到已被Assemble收纳的辐板，改为唯一名称Body搜索后读回，不重建模型或改变构造。migration/rim-baffle-acceptance.json绑定32项证据。
+
+回归：原辐板3项、骨架依赖3项（含新十九步）、保存契约3项通过；原检查条件均保留并用于新产物，不以数值贴近原件作为DS通过。新增tests/cad/verify_rim_baffle.py可显式复现独立三步。Diff审计新增可选绑定参数和一个登记流程，无新服务端点/helper类型；旧绑定用于仍有效的历史子流程，非失效回退。新流程包含明确十九步，不伪称辐条已迁移。
+
+临时服务session35065已停止，CATIA标准V5 PID30484保持最终组合打开；恢复须核对实际会话。验收后仅更新模块说明文字导致代码签名变化，旧任务只读。下一步迁移reference_spoke的原轴系/工作界面下旧引导路径与组合引用，再接同运行辐条；十九步当前事实需下一轮按门禁增量同步知识库1.8.5之后。KB最近提交a54210c记录前一轮十六步，不把未同步部分误读为实现回退。总体P3/P4、插件点击、工程规则与DS未完成。

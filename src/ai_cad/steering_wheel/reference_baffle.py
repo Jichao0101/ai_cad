@@ -1,32 +1,64 @@
-"""从真实step2基线重建step3辐板；仅处理本样件的已核实构造关系。"""
+"""消费样件轴系、A面及轮圈构造辐板，兼容历史step2与本运行生成链。"""
 
 import re
 
 from . import cad_frame
+from .inputs import resolve_object
+from .native_datum import _values
+from .datum import dot, unit
 
 
 def create_profile(doc, specification):
     """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
     part = doc.Part
-    selection = doc.Selection
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    try:
-        axes = [selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系']
-    finally:
-        selection.Clear()
-    if len(axes) != 1:
-        raise ValueError('Expected one source 基准坐标系')
-    support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
+    bindings = specification.get('upstream_bindings')
+    factory = part.HybridShapeFactory
+    if bindings is not None:
+        if set(bindings) != {'axis_path', 'surface_path'}:
+            raise ValueError('Baffle bindings require axis_path and surface_path')
+        if 'plane_reference' in specification or 'frame' in specification:
+            raise ValueError('Bound baffle must derive its plane and frame from upstream')
+        axis = resolve_object(part, bindings['axis_path'])
+        surface = resolve_object(part, bindings['surface_path'])
+        origin = _values(axis, 'GetOrigin', 3)
+        x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis', 'GetYAxis', 'GetZAxis')]
+        if not part.IsUpToDate(axis) or axis.OriginType != 0 or axis.ZAxisType != 0:
+            raise ValueError('Baffle requires an updated geometric origin and positive column direction')
+        # 新链保留旧辐板工序的容器命名，供已有实体/辐条步骤消费；不复制阶段成品。
+        roots = [part.HybridBodies.Item(i) for i in range(1, part.HybridBodies.Count+1)
+                 if part.HybridBodies.Item(i).Name == '工作界面']
+        if len(roots) > 1:
+            raise ValueError('Ambiguous baffle support root')
+        root = roots[0] if roots else part.HybridBodies.Add()
+        root.Name = '工作界面'
+        if any(root.HybridBodies.Item(i).Name == '2.辐板结构创建' for i in range(1,root.HybridBodies.Count+1)):
+            raise ValueError('Baffle profile already exists; do not replay')
+        support = root.HybridBodies.Add()
+        base = factory.AddNewPlaneNormal(axis.ZAxisDirection, axis.OriginPoint)
+        base.Name = '辐板关联XY基面'
+        support.AppendHybridShape(base)
+        part.UpdateObject(base)
+        plane_ref = part.CreateReferenceFromObject(base)
+        values = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(plane_ref), 'GetPlane', 9)
+        a, b = values[3:6], values[6:9]
+        normal = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
+        if abs(abs(dot(normal, z))-1) > 1e-8 or abs(dot([v-o for v,o in zip(values[:3],origin)],z)) > 1e-6:
+            raise ValueError('Baffle base plane does not match upstream axis XY')
+        reverse = dot(normal, z) < 0
+        frame = [o + specification['plane_offset_mm']*v for o,v in zip(origin,z)] + y + [-v for v in x]
+    else:
+        axis = resolve_object(part, [{'collection': 'AxisSystems', 'name': '基准坐标系'}])
+        support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
+        plane_ref = part.CreateReferenceFromBRepName(specification['plane_reference'], axis)
+        surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
+        frame = specification['frame']
+        reverse = False
     support.Name = '2.辐板结构创建'
     part.InWorkObject = support
-    factory = part.HybridShapeFactory
-    plane_ref = part.CreateReferenceFromBRepName(specification['plane_reference'], axes[0])
-    plane = factory.AddNewPlaneOffset(plane_ref, specification['plane_offset_mm'], False)
+    plane = factory.AddNewPlaneOffset(plane_ref, specification['plane_offset_mm'], reverse)
     support.AppendHybridShape(plane)
     plane.Name = '辐板中性面'
     part.Update()
-    surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
     intersection = factory.AddNewIntersection(part.CreateReferenceFromObject(surface),
                                               part.CreateReferenceFromObject(plane))
     support.AppendHybridShape(intersection)
@@ -40,7 +72,7 @@ def create_profile(doc, specification):
     part.Update()
     sketch = support.HybridSketches.Add(part.CreateReferenceFromObject(plane))
     sketch.Name = '辐板草绘面'
-    cad_frame.set_verified(sketch, specification['frame'])
+    cad_frame.set_verified(sketch, frame)
     drawing = sketch.OpenEdition()
     try:
         projected = drawing.CreateProjection(part.CreateReferenceFromObject(offset))
@@ -119,7 +151,8 @@ def create_solid(doc, sketch, specification):
         raise ValueError(f'Expected one bottom profile side face; found {len(bottom)}')
     plane = part.HybridBodies.Item('工作界面').HybridBodies.Item(
         '2.辐板结构创建').HybridShapes.Item('辐板中性面')
-    u, v = specification['frame'][3:6], specification['frame'][6:9]
+    frame = cad_frame.read(sketch)
+    u, v = frame[3:6], frame[6:9]
     pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]),
                -(u[0]*v[1]-u[1]*v[0])]
     neutral = part.CreateReferenceFromObject(plane)
@@ -147,7 +180,7 @@ def create_solid(doc, sketch, specification):
         center = win32com.client.VARIANT(
             pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 3)
         measurable._oleobj_.Invoke(measurable._oleobj_.GetIDsOfNames('GetCOG'), 0, 1, 0, center)
-        side = sum((center.value[i] - specification['frame'][i]) * -pulling[i] for i in range(3))
+        side = sum((center.value[i] - frame[i]) * -pulling[i] for i in range(3))
         if side > 0:
             candidates.append(face)
     if len(candidates) != 1:
@@ -162,30 +195,26 @@ def create_solid(doc, sketch, specification):
     return body
 
 
-def assemble_and_mirror(doc, body):
-    """沿用step2真实镜像平面，按step3顺序组合半轮圈/辐板后统一镜像。"""
+def assemble_and_mirror(doc, body, bindings=None):
+    """复用输入轮圈的实际镜像面，先组合半轮圈/辐板，再整体镜像。"""
     part = doc.Part
-    rim = part.Bodies.Item('轮圈')
-    previous_mirror = rim.Shapes.Item('使用XOZ平面镜像轮圈实体')
-    plane_name = previous_mirror.MirroringPlane.DisplayName
+    if bindings is not None and set(bindings) != {'rim_path', 'mirror_name'}:
+        raise ValueError('Baffle assembly requires rim_path and mirror_name')
+    rim = resolve_object(part, bindings['rim_path']) if bindings else part.Bodies.Item('轮圈')
+    previous_mirror = rim.Shapes.Item(bindings['mirror_name'] if bindings else '使用XOZ平面镜像轮圈实体')
+    plane = previous_mirror.MirroringPlane
     selection = doc.Selection
     selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axes = [selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-            if selection.Item2(i).Value.Name == '基准坐标系']
-    selection.Clear()
-    if len(axes) != 1:
-        raise ValueError('Expected one source 基准坐标系 for mirror plane')
     selection.Add(previous_mirror)
     selection.Delete()
     selection.Clear()
     part.Update()
-    part.InWorkObject = part.MainBody
+    part.MainBody = rim
+    part.InWorkObject = rim
     assembly = part.ShapeFactory.AddNewAssemble(body)
     assembly.Name = 'Assemble.辐板'
     part.Update()
     part.InWorkObject = part.MainBody
-    plane = part.CreateReferenceFromBRepName(plane_name, axes[0])
     mirror = part.ShapeFactory.AddNewMirror(plane)
     mirror.Name = '使用XOZ平面镜像轮圈实体'
     part.Update()

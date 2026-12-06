@@ -199,6 +199,7 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation'] in {'reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
         doc=app.Documents.Open(str(path))
         if Path(doc.FullName).resolve()!=path.resolve():
             raise ValueError('CATIA returned a different open document')
@@ -214,7 +215,7 @@ def execute(folder, step, parameters, inputs, path):
                     sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')
                     body=reference_baffle.create_solid(doc,sketch,parameters)
                 else:
-                    reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'))
+                    reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters.get('upstream_bindings'))
                     publications.prepare_display(doc)
                     body=part.MainBody
                 measurable=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))
@@ -229,6 +230,8 @@ def execute(folder, step, parameters, inputs, path):
                                     draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
                                                                    for a,b in zip(actual,requested)))
             doc.Save()
+            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
+                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
         finally:doc.Close()
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
         if app is None:app=cad_session.connect()

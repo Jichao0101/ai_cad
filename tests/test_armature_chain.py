@@ -27,6 +27,22 @@ class ArmatureChainTests(unittest.TestCase):
         self.assertIn('spoke_locators', draft['invalidated'])
         self.assertIn('spoke_assembly', draft['invalidated'])
 
+    def test_generated_rim_baffle_chain_uses_upstream_geometry(self):
+        root = Path(__file__).resolve().parents[1]
+        definition = json.loads((root / 'src/ai_cad/steering_wheel/workflows/reference_rim_baffle_flow.json').read_text(encoding='utf-8'))
+        steps = flow.ordered_steps(definition)
+        self.assertEqual(len(steps), 19)
+        self.assertEqual(set(definition['external_objects']), {'design_source'})
+        profile = steps[16]
+        self.assertEqual(profile['inputs']['source'], steps[15]['output'])
+        self.assertNotIn('plane_reference', profile['parameters'])
+        self.assertNotIn('frame', profile['parameters'])
+        self.assertEqual(profile['parameters']['upstream_bindings']['axis_path'][0]['name'], 'B10_AssociativeAxis')
+        plan = flow.rebuild_plan(definition, {'draft_second_angle_deg'}, [s['id'] for s in steps])
+        self.assertEqual(plan['execute'], ['baffle_solid', 'baffle_assembly'])
+        self.assertEqual(len(plan['retained']), 17)
+        self.assertEqual([s['id'] for s in steps if s.get('requires_confirmation')], ['origin', 'baffle_assembly'])
+
 
 if __name__ == '__main__':
     unittest.main()
