@@ -1,0 +1,37 @@
+{
+  "scope": "12/6 constrained sample contours on associated projection/offset sketches; no full rim or DS",
+  "creation": true,
+  "width_parameter_update": true,
+  "save_reopen": true,
+  "workflow_consumption": false,
+  "upstream_topology_update": false,
+  "engineering_check": "not_evaluated",
+  "source_default_maximum_error_mm": {
+    "12": 0.0,
+    "6": 5.684341886080802e-14
+  },
+  "constraint_counts": {
+    "12": 24,
+    "6": 23
+  },
+  "constraints_scope": "Original contour driving constraints; native offsets own their generated auxiliaries; original frozen-curve fixed constraints are not copied. 12 oclock measured distance retained as mode=1.",
+  "initial_bad_branch_rejected": true,
+  "evidence": [
+    {
+      "path": "runs/section-pair-profiles-20261206/accepted-result.json",
+      "sha256": "87f327f214ab9a2cf9abbb7a0ccbe465a705128d6d520ed45e4d9755589f4a27"
+    },
+    {
+      "path": "runs/section-pair-profiles-20261206/initial-branch-mismatch.json",
+      "sha256": "fbafad664a698d13ce5dd6c2d706c420cab6d306f1ef93b503a0df6bef083c43"
+    },
+    {
+      "path": "runs/section-pair-profiles-20261206/ProfilesWidth14.CATPart",
+      "sha256": "0a6fa4e62e41a0fd73a0d02e0cd22f6384063e153424ba033c44c3631b5902e8"
+    },
+    {
+      "path": "runs/section-pair-profiles-20261206/ProfilesWidth13.CATPart",
+      "sha256": "19de27c500dcf1c2132922f1f15a155d1f1bc860bc3d5bee84f9e8109e5598b8"
+    }
+  ]
+}
