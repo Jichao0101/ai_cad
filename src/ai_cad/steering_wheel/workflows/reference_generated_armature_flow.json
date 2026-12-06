@@ -1,0 +1,3159 @@
+{
+  "id": "real-design-inputs-generated-armature",
+  "max_attempts": 3,
+  "scope": "Six design inputs through generated rim, baffle, three locators and curved bridges. Environment consumers and engineering/DS acceptance remain incomplete.",
+  "parameters": {
+    "reference_offset_mm": {
+      "default": 300.0,
+      "unit": "mm",
+      "source": "knowledge tree 0027 and source step2 offset 300mm; technical perturbations do not define product design range",
+      "business_range_status": "not_provided"
+    },
+    "guide_extension_mm": {
+      "default": 5.0,
+      "unit": "mm",
+      "business_range_status": "not_provided",
+      "source": "knowledge tree 0039/0040 and source step2; test perturbation is not a business design range"
+    },
+    "section9_offset_mm": {
+      "default": -6.2,
+      "unit": "mm",
+      "source": "Native source step2 9 oclock intersection offset; migration/caa-host-command-acceptance.json",
+      "business_range_status": "not_provided"
+    },
+    "section9_width_mm": {
+      "default": 13.0,
+      "unit": "mm",
+      "source": "Source step2 9 oclock constraint 偏移.178; sample width, not approved design range",
+      "business_range_status": "not_provided"
+    },
+    "section12_width_mm": {
+      "default": 13.0,
+      "unit": "mm",
+      "source": "Source step2 12 oclock constraint 偏移.100; technical sample width",
+      "business_range_status": "not_provided"
+    },
+    "section6_width_mm": {
+      "default": 13.0,
+      "unit": "mm",
+      "source": "Source step2 6 oclock constraint 偏移.100; technical sample width",
+      "business_range_status": "not_provided"
+    },
+    "draft_second_angle_deg": {
+      "default": 10,
+      "unit": "deg",
+      "source": "step3 辐板拔模 Angle2=10deg; manual values for flow validation only",
+      "business_range_status": "not_provided"
+    },
+    "first_spline_start_tension": {
+      "default": 0.8,
+      "unit": "ratio",
+      "source": "step4 样条线.1 首端张力=0.8；手动试验不代表业务范围",
+      "business_range_status": "not_provided"
+    }
+  },
+  "external_objects": {
+    "design_source": {
+      "path": "D:\\ai_cad_requirements\\streering_wheel\\Armature-Safety-step2-create Rim-R19(quankejian).CATPart",
+      "sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+      "unit": "mm",
+      "coordinate_system": "design_global",
+      "objects": {
+        "左侧特征点3": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点3"
+          }
+        ],
+        "左侧特征点2": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点2"
+          }
+        ],
+        "左侧特征点1": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点1"
+          }
+        ],
+        "左侧特征点4": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "左侧特征点4"
+          }
+        ],
+        "A面": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "A面集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "管柱轴线": [
+          {
+            "collection": "HybridBodies",
+            "name": "输入"
+          },
+          {
+            "collection": "HybridBodies",
+            "name": "管柱轴线集合"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "id": "design_inputs",
+      "operation": "design_inputs",
+      "inputs": {
+        "source": "design_source"
+      },
+      "output": "isolated_inputs",
+      "parameters": {
+        "bindings": {
+          "左侧特征点3": "左侧特征点3",
+          "左侧特征点2": "左侧特征点2",
+          "左侧特征点1": "左侧特征点1",
+          "左侧特征点4": "左侧特征点4",
+          "A面": "A面",
+          "管柱轴线": "管柱轴线"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical input import update only; not DS"
+      }
+    },
+    {
+      "id": "symmetry",
+      "operation": "native_symmetry",
+      "inputs": {
+        "source": "isolated_inputs"
+      },
+      "output": "symmetry_part",
+      "parameters": {
+        "object_paths": {
+          "左侧特征点3": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点3"
+            }
+          ],
+          "左侧特征点2": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点2"
+            }
+          ],
+          "左侧特征点1": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点1"
+            }
+          ],
+          "左侧特征点4": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "左侧特征点4"
+            }
+          ],
+          "A面": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "A面"
+            }
+          ],
+          "管柱轴线": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "管柱轴线"
+            }
+          ]
+        },
+        "point_pairs": [
+          [
+            "左侧特征点1",
+            "左侧特征点3"
+          ],
+          [
+            "左侧特征点2",
+            "左侧特征点4"
+          ]
+        ],
+        "column_binding": "管柱轴线",
+        "positive_normal": [
+          0,
+          1,
+          0
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical symmetry update only; not DS"
+      }
+    },
+    {
+      "id": "reference_distance",
+      "operation": "native_reference_distance",
+      "inputs": {
+        "source": "symmetry_part"
+      },
+      "output": "distance_part",
+      "parameters": {
+        "plane_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "offset_mm": {
+          "parameter": "reference_offset_mm"
+        },
+        "reverse_offset": true,
+        "extremum_type": 1
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical reference distance update only; not DS"
+      }
+    },
+    {
+      "id": "origin",
+      "operation": "native_datum",
+      "inputs": {
+        "source": "distance_part"
+      },
+      "output": "basis_part",
+      "parameters": {
+        "symmetry_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ],
+        "column_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "管柱轴线"
+          }
+        ],
+        "seed_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_ReferenceDistance"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "ClosestSurfacePoint"
+          }
+        ],
+        "bottom_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "line_limits_mm": [
+          -375.0,
+          100.0
+        ],
+        "allow_non_coplanar": true,
+        "positive_y": [
+          0,
+          1,
+          0
+        ],
+        "positive_z": [
+          0.9999999999990441,
+          1.198994600998854e-14,
+          -1.3827406749986782e-06
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical origin and axis update only; not DS"
+      },
+      "requires_confirmation": true
+    },
+    {
+      "id": "rim_guides",
+      "operation": "rim_guides",
+      "inputs": {
+        "source": "basis_part"
+      },
+      "output": "rim_guides_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "guides": {
+          "twelve": {
+            "edges": [
+              {
+                "length_mm": 49.94913247145249,
+                "samples_mm": [
+                  108.21901269999998,
+                  1.0459798444853083e-06,
+                  185.93476059999995,
+                  108.21900635312494,
+                  -24.897061102000634,
+                  185.3988468249999,
+                  108.21898459999996,
+                  -49.88863901999998,
+                  183.80141229999995
+                ]
+              },
+              {
+                "length_mm": 97.81438847593827,
+                "samples_mm": [
+                  108.21898459999996,
+                  -49.88863901999998,
+                  183.80141229999995,
+                  108.21882836562499,
+                  -96.85819031125,
+                  172.05861662812495,
+                  108.21842159999996,
+                  -134.63752849999986,
+                  141.17470929999988
+                ]
+              },
+              {
+                "length_mm": 34.26842423120909,
+                "samples_mm": [
+                  108.21842159999996,
+                  -134.63752849999986,
+                  141.17470929999988,
+                  108.21823033107796,
+                  -145.57972513779913,
+                  128.03594215541574,
+                  108.21802420000002,
+                  -155.37287790000005,
+                  113.94591310000006
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": {
+              "boundary_end": 0,
+              "length_mm": {
+                "parameter": "guide_extension_mm"
+              },
+              "continuity": 1,
+              "assemble": true
+            },
+            "cuts": [
+              {
+                "ratio": 0.6,
+                "reverse": false,
+                "orientation": 1
+              }
+            ]
+          },
+          "nine": {
+            "edges": [
+              {
+                "length_mm": 51.4816504732536,
+                "samples_mm": [
+                  108.21795777053237,
+                  -156.92063942976858,
+                  112.7947403402041,
+                  108.21762663184396,
+                  -169.1604521248659,
+                  89.9357866435093,
+                  108.21728719999997,
+                  -178.28440869999991,
+                  66.10482416999996
+                ]
+              },
+              {
+                "length_mm": 62.28094218912075,
+                "samples_mm": [
+                  108.21728719999997,
+                  -178.28440869999991,
+                  66.10482416999996,
+                  108.21683664999996,
+                  -185.42083735624993,
+                  34.95856195609374,
+                  108.21639959999995,
+                  -187.65863619999996,
+                  4.773871225000014
+                ]
+              },
+              {
+                "length_mm": 119.6459784310878,
+                "samples_mm": [
+                  108.21639959999995,
+                  -187.65863619999996,
+                  4.773871225000014,
+                  108.21556911383247,
+                  -179.52662913453187,
+                  -52.450610281553026,
+                  108.21476637628497,
+                  -154.02918981895226,
+                  -108.33789787131911
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": null,
+            "cuts": [
+              {
+                "ratio": 0.2,
+                "reverse": false,
+                "orientation": -1
+              },
+              {
+                "ratio": 0.8,
+                "reverse": false,
+                "orientation": 1
+              }
+            ]
+          },
+          "six": {
+            "edges": [
+              {
+                "length_mm": 28.971996032529518,
+                "samples_mm": [
+                  108.21497020000004,
+                  -152.55748760000006,
+                  -109.29493720000002,
+                  108.21453890210556,
+                  -144.06605212239762,
+                  -121.04773067206625,
+                  108.21436890000004,
+                  -134.7306777000001,
+                  -132.0979026
+                ]
+              },
+              {
+                "length_mm": 96.1040217472337,
+                "samples_mm": [
+                  108.21436890000004,
+                  -134.7306777000001,
+                  -132.0979026,
+                  108.21400910703126,
+                  -98.22804207804685,
+                  -160.18752535390624,
+                  108.2138539,
+                  -49.856557049999964,
+                  -170.50407719999995
+                ]
+              },
+              {
+                "length_mm": 49.91650298906684,
+                "samples_mm": [
+                  108.2138539,
+                  -49.856557049999964,
+                  -170.50407719999995,
+                  108.21382850625001,
+                  -24.877361454844134,
+                  -172.093797146875,
+                  108.21382050000003,
+                  -1.2277730321468798e-11,
+                  -172.6230638
+                ]
+              }
+            ],
+            "constraint": {
+              "propagation": 3,
+              "complementary": false,
+              "federated": false,
+              "distance_threshold": 0.1,
+              "angular_threshold": 0.5,
+              "curvature_threshold": 0.98,
+              "distance_active": false,
+              "angular_active": false,
+              "curvature_active": false
+            },
+            "extension": {
+              "boundary_end": 1,
+              "length_mm": {
+                "parameter": "guide_extension_mm"
+              },
+              "continuity": 1,
+              "assemble": true
+            },
+            "cuts": [
+              {
+                "ratio": 0.6,
+                "reverse": true,
+                "orientation": -1
+              }
+            ]
+          }
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "technical native guide update; not DS"
+      }
+    },
+    {
+      "id": "section9_offset",
+      "operation": "section_offset",
+      "inputs": {
+        "source": "rim_guides_part"
+      },
+      "output": "section9_offset_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "axis_path": [
+          {
+            "collection": "AxisSystems",
+            "name": "B10_AssociativeAxis"
+          }
+        ],
+        "offset_mm": {
+          "parameter": "section9_offset_mm"
+        }
+      },
+      "check": {
+        "measurement": "curve_length_mm",
+        "minimum": 1e-06,
+        "source": "Technical nonempty curve check only; not DS or approved product range"
+      }
+    },
+    {
+      "id": "section9_profile",
+      "operation": "section_profile",
+      "inputs": {
+        "source": "section9_offset_part"
+      },
+      "output": "section9_profile_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "width_mm": {
+          "parameter": "section9_width_mm"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical 25 constraints, closed endpoints and actual width; not DS"
+      }
+    },
+    {
+      "id": "section_sources",
+      "operation": "section_sources",
+      "inputs": {
+        "source": "section9_profile_part"
+      },
+      "output": "section_sources_part",
+      "parameters": {
+        "surface_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B00_DesignInputs"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "A面"
+          }
+        ],
+        "plane_path": [
+          {
+            "collection": "HybridBodies",
+            "name": "B10_AssociativeSymmetry"
+          },
+          {
+            "collection": "HybridShapes",
+            "name": "SymmetryPlane"
+          }
+        ]
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical current selected edges only; upstream topology update not qualified; not DS"
+      }
+    },
+    {
+      "id": "section12_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section_sources_part"
+      },
+      "output": "section12_offsets_part",
+      "parameters": {
+        "clock": "12",
+        "axis_path": [
+          {
+            "collection": "AxisSystems",
+            "name": "B10_AssociativeAxis"
+          }
+        ],
+        "offsets_mm": [
+          -6.2,
+          -6.2,
+          -6.2,
+          -6.2,
+          6.2
+        ]
+      },
+      "check": {
+        "measurement": "offset_count",
+        "minimum": 5,
+        "maximum": 5,
+        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
+      }
+    },
+    {
+      "id": "section12_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section12_offsets_part"
+      },
+      "output": "section12_profile_part",
+      "parameters": {
+        "clock": "12",
+        "width_mm": {
+          "parameter": "section12_width_mm"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical solved closed non-self-intersecting profile only; not DS"
+      }
+    },
+    {
+      "id": "section6_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section12_profile_part"
+      },
+      "output": "section6_offsets_part",
+      "parameters": {
+        "clock": "6",
+        "axis_path": [
+          {
+            "collection": "AxisSystems",
+            "name": "B10_AssociativeAxis"
+          }
+        ],
+        "offsets_mm": [
+          -6.2,
+          6.2,
+          -6.2,
+          6.2,
+          -6.2
+        ]
+      },
+      "check": {
+        "measurement": "offset_count",
+        "minimum": 5,
+        "maximum": 5,
+        "source": "Technical native offset count only; Q05 unresolved; values follow Part and H44/L44, not business sign approval"
+      }
+    },
+    {
+      "id": "section6_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section6_offsets_part"
+      },
+      "output": "section6_profile_part",
+      "parameters": {
+        "clock": "6",
+        "width_mm": {
+          "parameter": "section6_width_mm"
+        }
+      },
+      "check": {
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "source": "Technical solved closed non-self-intersecting profile only; not DS"
+      }
+    },
+    {
+      "id": "rim_segments",
+      "operation": "reference_rim",
+      "inputs": {
+        "source": "section6_profile_part"
+      },
+      "output": "rim_segments_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
+      }
+    },
+    {
+      "id": "rim_end_sections",
+      "operation": "rim_end_sections",
+      "inputs": {
+        "source": "rim_segments_part"
+      },
+      "output": "rim_end_sections_part",
+      "parameters": {},
+      "check": {
+        "measurement": "end_count",
+        "minimum": 4,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS",
+        "maximum": 4
+      }
+    },
+    {
+      "id": "rim_bridges",
+      "operation": "reference_rim_bridges",
+      "inputs": {
+        "source": "rim_end_sections_part"
+      },
+      "output": "rim_bridges_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
+      }
+    },
+    {
+      "id": "rim_finish",
+      "operation": "rim_finish",
+      "inputs": {
+        "source": "rim_bridges_part"
+      },
+      "output": "rim_finish_part",
+      "parameters": {},
+      "check": {
+        "measurement": "volume_mm3",
+        "minimum": 0,
+        "source": "Technical generated feature measurement only; geometric checks in CAD module; not DS"
+      }
+    },
+    {
+      "id": "baffle_profile",
+      "operation": "reference_baffle_profile",
+      "inputs": {
+        "source": "rim_finish_part"
+      },
+      "output": "profile_part",
+      "parameters": {
+        "plane_offset_mm": 7.2,
+        "foam_offset_mm": -3.0,
+        "vertices_mm": [
+          [
+            0.0,
+            45.0
+          ],
+          [
+            -36.39477562077098,
+            45.0
+          ],
+          [
+            -65.00000000000001,
+            21.163641577732108
+          ],
+          [
+            -65.0,
+            -43.6279085333733
+          ],
+          [
+            -39.71432204842278,
+            -65.99999999999973
+          ],
+          [
+            -4.0535809051777385e-14,
+            -65.99999999999999
+          ]
+        ],
+        "top_mm": 45.0,
+        "bottom_mm": 66.0,
+        "width_mm": 65.0,
+        "source": "Armature-Safety-step3-create base-R19.CATPart",
+        "scope": "default reference sample; not approved engineering ranges",
+        "thickness_mm": 8.4,
+        "edge_radius_mm": 5.0,
+        "draft_angle_deg": 10.0,
+        "draft_second_angle_deg": 10.0,
+        "upstream_bindings": {
+          "axis_path": [
+            {
+              "collection": "AxisSystems",
+              "name": "B10_AssociativeAxis"
+            }
+          ],
+          "surface_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "A面"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "constraints_solved",
+          "measurement": "unsatisfied_constraints",
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "count",
+          "source": "CATIA constraint solution/update status; technical geometry check, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "baffle_solid",
+      "operation": "reference_baffle_solid",
+      "inputs": {
+        "source": "profile_part"
+      },
+      "output": "solid_part",
+      "parameters": {
+        "plane_offset_mm": 7.2,
+        "foam_offset_mm": -3.0,
+        "vertices_mm": [
+          [
+            0.0,
+            45.0
+          ],
+          [
+            -36.39477562077098,
+            45.0
+          ],
+          [
+            -65.00000000000001,
+            21.163641577732108
+          ],
+          [
+            -65.0,
+            -43.6279085333733
+          ],
+          [
+            -39.71432204842278,
+            -65.99999999999973
+          ],
+          [
+            -4.0535809051777385e-14,
+            -65.99999999999999
+          ]
+        ],
+        "top_mm": 45.0,
+        "bottom_mm": 66.0,
+        "width_mm": 65.0,
+        "source": "Armature-Safety-step3-create base-R19.CATPart",
+        "scope": "default reference sample; not approved engineering ranges",
+        "thickness_mm": 8.4,
+        "edge_radius_mm": 5.0,
+        "draft_angle_deg": 10.0,
+        "draft_second_angle_deg": {
+          "parameter": "draft_second_angle_deg"
+        },
+        "upstream_bindings": {
+          "axis_path": [
+            {
+              "collection": "AxisSystems",
+              "name": "B10_AssociativeAxis"
+            }
+          ],
+          "surface_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B00_DesignInputs"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "A面"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "solid_updated",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean-as-integer",
+          "source": "CATIA constraint solution/update status; technical geometry check, not business DS",
+          "version": "1"
+        },
+        {
+          "id": "draft_parameters_applied",
+          "measurement": "draft_parameter_mismatches",
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "count",
+          "source": "Requested native draft angles must equal readback, numerical tolerance 1e-9 deg; execution consistency, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "baffle_assembly",
+      "operation": "reference_baffle_assembly",
+      "inputs": {
+        "source": "solid_part"
+      },
+      "output": "step3_part",
+      "parameters": {
+        "upstream_bindings": {
+          "rim_path": [
+            {
+              "collection": "Bodies",
+              "name": "B40_Rim"
+            }
+          ],
+          "mirror_name": "RimXOZMirror"
+        }
+      },
+      "checks": [
+        {
+          "id": "assembly_updated",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean-as-integer",
+          "source": "CATIA constraint solution/update status; technical geometry check, not business DS",
+          "version": "1"
+        }
+      ],
+      "requires_confirmation": true
+    },
+    {
+      "id": "spoke_locators",
+      "operation": "reference_spoke_locators",
+      "inputs": {
+        "source": "step3_part"
+      },
+      "output": "locator_part",
+      "parameters": {
+        "baffle_width_mm": 60.0,
+        "middle": {
+          "source": "step4 中间段草绘图 / 凸台.2",
+          "start_mm": [
+            -130.0,
+            64.0
+          ],
+          "end_mm": [
+            -112.19934885022508,
+            46.44617367512094
+          ],
+          "position_u_mm": 130.0,
+          "position_v_mm": 64.0,
+          "angle_deg": 44.6,
+          "length_mm": 25.0,
+          "pad_half_length_mm": 120.0,
+          "wall_1_mm": 4.0,
+          "wall_2_mm": 4.0,
+          "boundary": {
+            "anchor_uv_mm": [
+              [
+                -133.95680220087138,
+                22.91971419250117
+              ],
+              [
+                -130.07062059860104,
+                -36.863364235979724
+              ]
+            ],
+            "lines": [
+              {
+                "name": "直线.1",
+                "start": [
+                  -140.0,
+                  7.919714192501171
+                ],
+                "end": [
+                  -95.0,
+                  7.919714192501171
+                ],
+                "report": 4,
+                "construction": false
+              },
+              {
+                "name": "直线.2",
+                "start": [
+                  -95.0,
+                  7.919714192501171
+                ],
+                "end": [
+                  -95.0,
+                  -21.86336423597971
+                ],
+                "report": 3,
+                "construction": false
+              },
+              {
+                "name": "直线.3",
+                "start": [
+                  -95.0,
+                  -21.86336423597971
+                ],
+                "end": [
+                  -140.0,
+                  -21.863364235979706
+                ],
+                "report": 2,
+                "construction": false
+              },
+              {
+                "name": "直线.4",
+                "start": [
+                  -140.0,
+                  -21.863364235979706
+                ],
+                "end": [
+                  -140.0,
+                  7.919714192501171
+                ],
+                "report": 1,
+                "construction": false
+              }
+            ],
+            "inner_u_mm": 95.0,
+            "outer_u_mm": 140.0,
+            "edge_clearance_mm": 15.0,
+            "pocket_depth_mm": 120.0,
+            "support_binding": {
+              "axis_path": [
+                {
+                  "collection": "AxisSystems",
+                  "name": "B10_AssociativeAxis"
+                }
+              ],
+              "frame_axes": [
+                "y",
+                "-x"
+              ]
+            },
+            "surface_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B00_DesignInputs"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "A面"
+              }
+            ],
+            "source_edge_bindings": [
+              {
+                "samples_mm": [
+                  93.83521643999983,
+                  -133.95679219999977,
+                  27.98830567999995,
+                  84.60901434062497,
+                  -109.34529543937496,
+                  28.322867740624986,
+                  75.40926886999996,
+                  -84.72205600999995,
+                  28.484243439999986
+                ],
+                "length_mm": 52.57251461432931
+              },
+              {
+                "samples_mm": [
+                  86.54614816000003,
+                  -84.36227168000008,
+                  -30.45140418000002,
+                  95.20730132828128,
+                  -107.32647780015625,
+                  -31.082095306562508,
+                  103.72970420000001,
+                  -130.07062059999996,
+                  -31.794786099999993
+                ],
+                "length_mm": 48.85027000677918
+              }
+            ]
+          },
+          "draft": {
+            "angle_deg": 10.0,
+            "extrude_begin_mm": 100.0,
+            "extrude_end_mm": 100.0,
+            "extrude_direction_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B10_AssociativeOrigin"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "AuxiliaryPlane"
+              }
+            ]
+          },
+          "support_binding": {
+            "axis_path": [
+              {
+                "collection": "AxisSystems",
+                "name": "B10_AssociativeAxis"
+              }
+            ],
+            "frame_axes": [
+              "y",
+              "z"
+            ]
+          }
+        },
+        "baffle": {
+          "elements": [
+            {
+              "name": "直线.1",
+              "type": "Line2D",
+              "ReportName": 1,
+              "Construction": false,
+              "start": [
+                -86.21320343559643,
+                28.413203435596433
+              ],
+              "end": [
+                -67.92893218813452,
+                10.12893218813455
+              ],
+              "start_name": "点.1",
+              "end_name": "点.21"
+            },
+            {
+              "name": "点.1",
+              "type": "Point2D",
+              "ReportName": 2,
+              "Construction": true,
+              "coordinates": [
+                -86.21320343559643,
+                28.413203435596433
+              ]
+            },
+            {
+              "name": "直线.2",
+              "type": "Line2D",
+              "ReportName": 3,
+              "Construction": false,
+              "start": [
+                -60.85786437626905,
+                7.200000000000018
+              ],
+              "end": [
+                -50.0,
+                7.2
+              ],
+              "start_name": "点.22",
+              "end_name": "点.4"
+            },
+            {
+              "name": "点.4",
+              "type": "Point2D",
+              "ReportName": 4,
+              "Construction": true,
+              "coordinates": [
+                -50.0,
+                7.2
+              ]
+            },
+            {
+              "name": "点.6",
+              "type": "Point2D",
+              "Construction": true,
+              "coordinates": [
+                -65.0,
+                7.2
+              ]
+            },
+            {
+              "name": "圆.1",
+              "type": "Circle2D",
+              "ReportName": 6,
+              "Construction": false,
+              "center": [
+                -60.85786437626905,
+                17.20000000000002
+              ],
+              "radius": 10.0,
+              "start": [
+                -67.92893218813452,
+                10.12893218813455
+              ],
+              "end": [
+                -60.85786437626905,
+                7.200000000000018
+              ],
+              "start_name": "点.21",
+              "end_name": "点.22"
+            },
+            {
+              "name": "点.21",
+              "type": "Point2D",
+              "Construction": true,
+              "coordinates": [
+                -67.92893218813452,
+                10.12893218813455
+              ]
+            },
+            {
+              "name": "点.22",
+              "type": "Point2D",
+              "Construction": true,
+              "coordinates": [
+                -60.85786437626905,
+                7.200000000000018
+              ]
+            },
+            {
+              "name": "点.23",
+              "type": "Point2D",
+              "Construction": true,
+              "coordinates": [
+                -60.85786437626905,
+                17.200000000000003
+              ]
+            }
+          ],
+          "constraints": [
+            {
+              "name": "相合.492",
+              "type": 2,
+              "mode": 0,
+              "refs": [
+                "直线.1",
+                "点.6"
+              ]
+            },
+            {
+              "name": "偏移.490",
+              "type": 1,
+              "mode": 0,
+              "refs": [
+                "点.1",
+                "点.6"
+              ],
+              "Dimension": 30.0
+            },
+            {
+              "name": "偏移.437",
+              "type": 1,
+              "mode": 0,
+              "refs": [
+                "直线.2",
+                "横向"
+              ],
+              "Dimension": 7.2
+            },
+            {
+              "name": "平行.435",
+              "type": 8,
+              "mode": 0,
+              "refs": [
+                "直线.2",
+                "横向"
+              ]
+            },
+            {
+              "name": "相切.494",
+              "type": 4,
+              "mode": 0,
+              "refs": [
+                "圆.1",
+                "直线.1"
+              ]
+            },
+            {
+              "name": "角度.505",
+              "type": 6,
+              "mode": 0,
+              "refs": [
+                "直线.2",
+                "直线.1"
+              ],
+              "Dimension": 45.0,
+              "Orientation": 0,
+              "Side": 1,
+              "AngleSector": 3
+            },
+            {
+              "name": "相切.495",
+              "type": 4,
+              "mode": 0,
+              "refs": [
+                "圆.1",
+                "直线.2"
+              ]
+            },
+            {
+              "name": "偏移.439",
+              "type": 1,
+              "mode": 0,
+              "refs": [
+                "点.6",
+                "纵向"
+              ],
+              "Dimension": 65.0
+            },
+            {
+              "name": "相合.493",
+              "type": 2,
+              "mode": 0,
+              "refs": [
+                "直线.2",
+                "点.6"
+              ]
+            },
+            {
+              "name": "偏移.491",
+              "type": 1,
+              "mode": 0,
+              "refs": [
+                "点.6",
+                "点.4"
+              ],
+              "Dimension": 15.0
+            },
+            {
+              "name": "半径.496",
+              "type": 14,
+              "mode": 0,
+              "refs": [
+                "圆.1"
+              ],
+              "Dimension": 10.0
+            }
+          ],
+          "source": "step4 辐板段草绘图 / 凸台.3",
+          "pad_half_length_mm": 120.0,
+          "wall_1_mm": 4.2,
+          "wall_2_mm": 4.2,
+          "boundary_sources": {
+            "baffle_width_mm": 60.0,
+            "baffle_profile_reports": [
+              2,
+              3,
+              4
+            ],
+            "a_anchor_uv_mm": [
+              [
+                -83.96261081089013,
+                23.41819928352265
+              ],
+              [
+                -83.58208994865177,
+                -35.52248167891118
+              ]
+            ],
+            "status": "linked boundary and retention intersection verified before draft",
+            "edge_clearance_mm": 15.0,
+            "pocket_depth_mm": 120.0,
+            "curves": [
+              {
+                "name": "直线.1",
+                "type": "Line2D",
+                "ReportName": 9,
+                "Construction": false,
+                "start": [
+                  -100.00000000000001,
+                  5.358975691074154
+                ],
+                "end": [
+                  -68.26351822333069,
+                  10.954973701063468
+                ],
+                "start_name": "点.1",
+                "end_name": "点.155"
+              },
+              {
+                "name": "直线.2",
+                "type": "Line2D",
+                "ReportName": 7,
+                "Construction": false,
+                "start": [
+                  -40.0,
+                  42.41719170075924
+                ],
+                "end": [
+                  -40.0,
+                  -65.7970015600982
+                ],
+                "start_name": "点.26",
+                "end_name": "点.49"
+              },
+              {
+                "name": "直线.3",
+                "type": "Line2D",
+                "ReportName": 5,
+                "Construction": false,
+                "start": [
+                  -72.39527733499604,
+                  -22.26361939254229
+                ],
+                "end": [
+                  -100.0,
+                  -17.39616199172761
+                ],
+                "start_name": "点.100",
+                "end_name": "点.4"
+              },
+              {
+                "name": "直线.4",
+                "type": "Line2D",
+                "ReportName": 4,
+                "Construction": false,
+                "start": [
+                  -100.0,
+                  -17.39616199172761
+                ],
+                "end": [
+                  -100.00000000000001,
+                  5.358975691074154
+                ],
+                "start_name": "点.4",
+                "end_name": "点.1"
+              },
+              {
+                "name": "圆.2",
+                "type": "Circle2D",
+                "ReportName": 6,
+                "Construction": false,
+                "center": [
+                  -75.0,
+                  -37.03573568772542
+                ],
+                "radius": 15.0,
+                "start": [
+                  -72.39527733499604,
+                  -22.26361939254229
+                ],
+                "end": [
+                  -60.0,
+                  -37.03573568772542
+                ],
+                "start_name": "点.100",
+                "end_name": "点.101"
+              },
+              {
+                "name": "圆.3",
+                "type": "Circle2D",
+                "ReportName": 10,
+                "Construction": false,
+                "center": [
+                  -70.0,
+                  20.803051231185552
+                ],
+                "radius": 10.0,
+                "start": [
+                  -68.26351822333069,
+                  10.954973701063468
+                ],
+                "end": [
+                  -60.0,
+                  20.803051231185556
+                ],
+                "start_name": "点.155",
+                "end_name": "点.156"
+              }
+            ],
+            "support_binding": {
+              "axis_path": [
+                {
+                  "collection": "AxisSystems",
+                  "name": "B10_AssociativeAxis"
+                }
+              ],
+              "frame_axes": [
+                "y",
+                "-x"
+              ]
+            },
+            "source_edge_bindings": [
+              {
+                "source_pair": [
+                  545,
+                  631
+                ],
+                "samples_mm": [
+                  75.12603299527109,
+                  -83.96255929217789,
+                  28.486748166656046,
+                  74.54131282374999,
+                  -82.42738757687499,
+                  28.683150262031244,
+                  73.98729606999996,
+                  -81.12168491999999,
+                  29.522109499999992
+                ],
+                "length_mm": 3.32307841311242
+              },
+              {
+                "source_pair": [
+                  648,
+                  650
+                ],
+                "samples_mm": [
+                  85.29973753999995,
+                  -80.68854991999996,
+                  -31.528740819999996,
+                  85.74038248335937,
+                  -82.12115454851562,
+                  -30.739967650468756,
+                  86.25377421999991,
+                  -83.58208554999996,
+                  -30.453879619999952
+                ],
+                "length_mm": 3.281069724257804
+              }
+            ],
+            "source_profile_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "工作界面"
+              },
+              {
+                "collection": "HybridBodies",
+                "name": "2.辐板结构创建"
+              },
+              {
+                "collection": "HybridSketches",
+                "name": "辐板草绘面"
+              }
+            ],
+            "surface_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B00_DesignInputs"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "A面"
+              }
+            ]
+          },
+          "draft": {
+            "begin_mm": 100.0,
+            "end_mm": 100.0,
+            "angle_deg": 10.0,
+            "extrude_direction_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B10_AssociativeOrigin"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "AuxiliaryPlane"
+              }
+            ]
+          },
+          "support_binding": {
+            "axis_path": [
+              {
+                "collection": "AxisSystems",
+                "name": "B10_AssociativeAxis"
+              }
+            ],
+            "frame_axes": [
+              "y",
+              "z"
+            ]
+          }
+        },
+        "rim": {
+          "source": "step4 轮圈段草绘图 / 肋.4",
+          "vertices_mm": [
+            [
+              -171.14956131054282,
+              100.49999999999977
+            ],
+            [
+              -168.3198511713311,
+              100.49999999999977
+            ],
+            [
+              -166.50000000000014,
+              95.49999999999994
+            ],
+            [
+              -167.3432450082144,
+              89.50000000000045
+            ],
+            [
+              -170.18718601175786,
+              89.50000000000045
+            ]
+          ],
+          "top_offset_mm": 2.0,
+          "bottom_offset_mm": 2.0,
+          "boundary": {
+            "elements": [
+              {
+                "name": "绝对轴",
+                "type": "Axis2D"
+              },
+              {
+                "name": "直线.1",
+                "type": "Line2D",
+                "ReportName": 4,
+                "Construction": false,
+                "start": [
+                  -193.18516525781365,
+                  51.763809020504155
+                ],
+                "end": [
+                  -144.88887394336024,
+                  38.82285676537812
+                ],
+                "start_name": "点.7",
+                "end_name": "点.27"
+              },
+              {
+                "name": "点.1",
+                "type": "Point2D",
+                "Construction": true,
+                "coordinates": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "name": "直线.2",
+                "type": "Line2D",
+                "ReportName": 2,
+                "Construction": false,
+                "start": [
+                  -144.88887394336024,
+                  -38.822856765378155
+                ],
+                "end": [
+                  -193.18516525781365,
+                  -51.763809020504205
+                ],
+                "start_name": "点.42",
+                "end_name": "点.55"
+              },
+              {
+                "name": "圆.1",
+                "type": "Circle2D",
+                "ReportName": 3,
+                "Construction": false,
+                "start": [
+                  -144.88887394336024,
+                  38.82285676537812
+                ],
+                "end": [
+                  -144.88887394336024,
+                  -38.822856765378155
+                ],
+                "start_name": "点.27",
+                "end_name": "点.42",
+                "center": [
+                  0.0,
+                  0.0
+                ],
+                "radius": 150.0,
+                "extents": [
+                  2.8797932657906435,
+                  3.4033920413889427
+                ]
+              },
+              {
+                "name": "圆.2",
+                "type": "Circle2D",
+                "ReportName": 1,
+                "Construction": false,
+                "start": [
+                  -193.18516525781365,
+                  51.763809020504155
+                ],
+                "end": [
+                  -193.18516525781365,
+                  -51.763809020504205
+                ],
+                "start_name": "点.7",
+                "end_name": "点.55",
+                "center": [
+                  0.0,
+                  0.0
+                ],
+                "radius": 200.0,
+                "extents": [
+                  2.879793265790644,
+                  3.4033920413889427
+                ]
+              },
+              {
+                "name": "点.7",
+                "type": "Point2D",
+                "Construction": true,
+                "coordinates": [
+                  -193.18516525781365,
+                  51.763809020504155
+                ]
+              },
+              {
+                "name": "点.27",
+                "type": "Point2D",
+                "Construction": true,
+                "coordinates": [
+                  -144.88887394336024,
+                  38.82285676537812
+                ]
+              },
+              {
+                "name": "点.42",
+                "type": "Point2D",
+                "Construction": true,
+                "coordinates": [
+                  -144.88887394336024,
+                  -38.822856765378155
+                ]
+              },
+              {
+                "name": "点.55",
+                "type": "Point2D",
+                "Construction": true,
+                "coordinates": [
+                  -193.18516525781365,
+                  -51.763809020504205
+                ]
+              }
+            ],
+            "constraints": [
+              {
+                "name": "相合.445",
+                "type": 2,
+                "mode": 0,
+                "refs": [
+                  "点.1",
+                  "原点"
+                ]
+              },
+              {
+                "name": "相合.452",
+                "type": 2,
+                "mode": 0,
+                "refs": [
+                  "原点",
+                  "直线.2"
+                ]
+              },
+              {
+                "name": "相合.444",
+                "type": 2,
+                "mode": 0,
+                "refs": [
+                  "点.1",
+                  "横向"
+                ]
+              },
+              {
+                "name": "初始设置15°",
+                "type": 6,
+                "mode": 0,
+                "refs": [
+                  "直线.1",
+                  "横向"
+                ],
+                "Dimension": 15.0,
+                "AngleSector": 0,
+                "Orientation": 0,
+                "Side": 0
+              },
+              {
+                "name": "初始设置15°.Renamed",
+                "type": 6,
+                "mode": 0,
+                "refs": [
+                  "横向",
+                  "直线.2"
+                ],
+                "Dimension": 15.0,
+                "AngleSector": 1,
+                "Orientation": 1,
+                "Side": 0
+              },
+              {
+                "name": "相合.451",
+                "type": 2,
+                "mode": 0,
+                "refs": [
+                  "点.1",
+                  "直线.1"
+                ]
+              },
+              {
+                "name": "半径.449",
+                "type": 14,
+                "mode": 0,
+                "refs": [
+                  "圆.2"
+                ],
+                "Dimension": 200.0
+              },
+              {
+                "name": "半径.450",
+                "type": 14,
+                "mode": 0,
+                "refs": [
+                  "圆.1"
+                ],
+                "Dimension": 150.0
+              }
+            ],
+            "depth_mm": 120.0,
+            "support_binding": {
+              "axis_path": [
+                {
+                  "collection": "AxisSystems",
+                  "name": "B10_AssociativeAxis"
+                }
+              ],
+              "frame_axes": [
+                "y",
+                "-x"
+              ]
+            }
+          },
+          "draft": {
+            "begin_mm": -25.0,
+            "end_mm": 25.0,
+            "angle_deg": 20.0,
+            "axis_path": [
+              {
+                "collection": "AxisSystems",
+                "name": "B10_AssociativeAxis"
+              }
+            ],
+            "guide_path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B30_RimGuides"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "nine_Trimmed"
+              }
+            ]
+          },
+          "support_binding": {
+            "axis_path": [
+              {
+                "collection": "AxisSystems",
+                "name": "B10_AssociativeAxis"
+              }
+            ],
+            "frame_axes": [
+              "y",
+              "z"
+            ]
+          },
+          "source_profile_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B30_Section9"
+            },
+            {
+              "collection": "HybridSketches",
+              "name": "Section9Offset"
+            }
+          ],
+          "profile_lines": {
+            "upper_outer": "Section9_直线.6",
+            "lower_outer": "Section9_直线.7",
+            "inner": "Section9_直线.9",
+            "top": "Section9_直线.5",
+            "bottom": "Section9_直线.8"
+          },
+          "guide_path": [
+            {
+              "collection": "HybridBodies",
+              "name": "B30_RimGuides"
+            },
+            {
+              "collection": "HybridShapes",
+              "name": "nine_Trimmed"
+            }
+          ]
+        }
+      },
+      "checks": [
+        {
+          "id": "locators_updated",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean-as-integer",
+          "source": "CATIA native update state; execution consistency, not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "spoke_bridges",
+      "operation": "reference_spoke_bridges",
+      "inputs": {
+        "source": "locator_part"
+      },
+      "output": "bridge_part",
+      "parameters": {
+        "source": "step4 bridge-source-definitions.json",
+        "groups": [
+          {
+            "name": "辐条轮圈段与中间段之间的桥接段",
+            "splines": [
+              {
+                "name": "样条线.1",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      112.72809215418927,
+                      -163.57676411437194,
+                      -36.87763665416571
+                    ],
+                    "curve_samples_mm": [
+                      112.728696433859,
+                      -168.3196514830911,
+                      4.802808145324953,
+                      112.72821884046398,
+                      -165.368000357761,
+                      -28.08733727966635,
+                      112.72775647945677,
+                      -156.72143508170592,
+                      -60.037943257807704
+                    ],
+                    "tension": {
+                      "parameter": "first_spline_start_tension"
+                    },
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      1.4068331496211787e-05,
+                      -0.22270401974987325,
+                      0.9748861058551046
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      79.07677561543355,
+                      -127.19138778881072,
+                      -15.788864028967367
+                    ],
+                    "curve_samples_mm": [
+                      79.07677561543355,
+                      -127.19138778881072,
+                      -15.788864028967367,
+                      70.29986245300232,
+                      -118.29106221392338,
+                      -15.78885189311056,
+                      61.52294929057109,
+                      -109.39073663903605,
+                      -15.788839757253758
+                    ],
+                    "tension": 1.2,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529945023,
+                      0.7120260459909855,
+                      9.708685426897596e-07
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.2",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      107.72807059202206,
+                      -161.40404182388332,
+                      -38.17951005292914
+                    ],
+                    "curve_samples_mm": [
+                      107.72869647337743,
+                      -166.4998022545749,
+                      4.805540625368863,
+                      107.72822107357793,
+                      -163.57656364973815,
+                      -27.76511036746718,
+                      107.72776555617747,
+                      -155.0124782140195,
+                      -59.41231119556533
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      1.4005059463851881e-05,
+                      -0.23171981293101332,
+                      0.9727825697960848
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      76.22867004055193,
+                      -130.00000000086723,
+                      -16.79474807318981
+                    ],
+                    "curve_samples_mm": [
+                      76.22867004055192,
+                      -130.00000000086723,
+                      -16.794748073189787,
+                      67.45175687800187,
+                      -121.09967442609708,
+                      -16.794735937332984,
+                      58.674843715451836,
+                      -112.19934885132692,
+                      -16.794723801476177
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.702153053004008,
+                      0.7120260459816117,
+                      9.708685431153481e-07
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.3",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      101.72810205572607,
+                      -162.713309734897,
+                      -36.26947198543619
+                    ],
+                    "curve_samples_mm": [
+                      101.72869645152994,
+                      -167.34304619913442,
+                      4.804285953136637,
+                      101.72822266136549,
+                      -164.40282276633073,
+                      -27.935544001810754,
+                      101.72776294057502,
+                      -155.80430162894154,
+                      -59.70218591903957
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      1.4115054123804467e-05,
+                      -0.22063896233930763,
+                      0.9753555495810742
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      73.38056724751117,
+                      -132.80861221277203,
+                      -15.788856152856138
+                    ],
+                    "curve_samples_mm": [
+                      73.38056724751117,
+                      -132.808612212772,
+                      -15.788856152856138,
+                      64.60365408507995,
+                      -123.90828663788469,
+                      -15.7888440170413,
+                      55.826740922648725,
+                      -115.00796106299735,
+                      -15.788831881226457
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529945037,
+                      0.7120260459909843,
+                      9.708651903528333e-07
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.4",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      101.72929911237759,
+                      -162.59637181946195,
+                      46.37527901704115
+                    ],
+                    "curve_samples_mm": [
+                      101.72949580907371,
+                      -158.89405146273486,
+                      60.04371674076542,
+                      101.72910062463828,
+                      -165.21046000175264,
+                      32.73422154496507,
+                      101.72869645152994,
+                      -167.34304619913433,
+                      4.804285953136574
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -1.4101305695668763e-05,
+                      -0.2244726848372316,
+                      -0.9744803813125835
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      73.38060564802068,
+                      -132.80861221171727,
+                      11.982446311521315
+                    ],
+                    "curve_samples_mm": [
+                      73.38060564802068,
+                      -132.80861221171727,
+                      11.982446311521315,
+                      64.60369248558946,
+                      -123.90828663682997,
+                      11.982458447420083,
+                      55.82677932315824,
+                      -115.00796106194264,
+                      11.98247058331885
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529945045,
+                      0.7120260459909834,
+                      9.708719035383923e-07
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.5",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      107.72932718195635,
+                      -161.27873113414714,
+                      48.28307837095111
+                    ],
+                    "curve_samples_mm": [
+                      107.729492160784,
+                      -158.08918587630586,
+                      59.79212725649499,
+                      107.72910163841901,
+                      -164.37825328321782,
+                      32.59744414905263,
+                      107.72869647337733,
+                      -166.49980225457475,
+                      4.805540625368945
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -1.3924630915520099e-05,
+                      -0.23574673386585943,
+                      -0.971814528229376
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      76.22871122282591,
+                      -129.9999999997361,
+                      12.988330355262597
+                    ],
+                    "curve_samples_mm": [
+                      76.22871122282591,
+                      -129.99999999973613,
+                      12.988330355262622,
+                      67.45179806027585,
+                      -121.09967442496595,
+                      12.988342491119427,
+                      58.6748848977258,
+                      -112.19934885019579,
+                      12.988354626976232
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530530040091,
+                      0.7120260459816107,
+                      9.70868542116142e-07
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.6",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条轮圈段",
+                    "position_mm": [
+                      112.72930681791193,
+                      -163.45811895852913,
+                      46.98299553670334
+                    ],
+                    "curve_samples_mm": [
+                      112.72950002653113,
+                      -159.82613650243542,
+                      60.33506569743314,
+                      112.72910279985373,
+                      -166.1769814518004,
+                      32.87476913210275,
+                      112.72869643385884,
+                      -168.31965148309092,
+                      4.802808145324935
+                    ],
+                    "tension": 0.8,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -1.4116800090977014e-05,
+                      -0.2265450358671248,
+                      -0.9740006912341898
+                    ]
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      79.07681401594307,
+                      -127.19138778775601,
+                      11.982438436219546
+                    ],
+                    "curve_samples_mm": [
+                      79.07681401594307,
+                      -127.191387787756,
+                      11.982438436219546,
+                      70.29990085351184,
+                      -118.29106221286867,
+                      11.982450572076349,
+                      61.52298769108061,
+                      -109.39073663798133,
+                      11.982462707933156
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529944973,
+                      0.7120260459909906,
+                      9.708685474452188e-07
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fills": [
+              {
+                "name": "填充.3",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.1"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.2"
+                  }
+                ]
+              },
+              {
+                "name": "填充.4",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.3"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.2"
+                  }
+                ]
+              },
+              {
+                "name": "填充.5",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": false,
+                    "continuity": 0
+                  },
+                  {
+                    "body": "辐条轮圈段",
+                    "support": false,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.4"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.3"
+                  }
+                ]
+              },
+              {
+                "name": "填充.6",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.4"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.5"
+                  }
+                ]
+              },
+              {
+                "name": "填充.7",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.6"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.5"
+                  }
+                ]
+              },
+              {
+                "name": "填充.8",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条轮圈段",
+                    "support": false,
+                    "continuity": 0
+                  },
+                  {
+                    "body": "辐条轮圈段",
+                    "support": false,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.6"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.1"
+                  }
+                ]
+              }
+            ],
+            "join": {
+              "elements": [
+                "填充.3",
+                "填充.4",
+                "填充.5",
+                "填充.6",
+                "填充.7",
+                "填充.8",
+                "辐条轮圈段内侧面",
+                "辐条中间段上端面"
+              ],
+              "Deviation": 0.001,
+              "AngularToleranceMode": false,
+              "AngularTolerance": 0.5,
+              "Connex": true,
+              "Manifold": false,
+              "TangencyContinuity": false,
+              "Simplify": false,
+              "SuppressMode": false,
+              "FederationPropagation": 0,
+              "HealingMode": false
+            }
+          },
+          {
+            "name": "辐条辐板段与中间段之间的桥接段",
+            "splines": [
+              {
+                "name": "样条线.7",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      61.522949290571106,
+                      -109.39073663903605,
+                      -15.788839757253761
+                    ],
+                    "curve_samples_mm": [
+                      79.07677561543355,
+                      -127.19138778881072,
+                      -15.788864028967367,
+                      70.29986245300232,
+                      -118.29106221392338,
+                      -15.78885189311056,
+                      61.52294929057109,
+                      -109.39073663903605,
+                      -15.788839757253758
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529944997,
+                      0.7120260459909882,
+                      9.708685443757048e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      43.611725496854305,
+                      -83.2433549553457,
+                      -14.234820526442679
+                    ],
+                    "curve_samples_mm": [
+                      32.763645678227704,
+                      -72.39527778170213,
+                      -16.147615752832042,
+                      38.18768558754101,
+                      -77.81931636852391,
+                      -15.191218139637359,
+                      43.611725496854305,
+                      -83.2433549553457,
+                      -14.234820526442679
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.701674005637641,
+                      0.7016738345552155,
+                      -0.1237231575454157
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.8",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      58.67484371545185,
+                      -112.19934885132693,
+                      -16.7947238014762
+                    ],
+                    "curve_samples_mm": [
+                      76.22867004055192,
+                      -130.00000000086723,
+                      -16.794748073189787,
+                      67.45175687800187,
+                      -121.09967442609708,
+                      -16.794735937332984,
+                      58.674843715451836,
+                      -112.19934885132692,
+                      -16.794723801476177
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530530040051,
+                      0.7120260459816146,
+                      9.708685443888478e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      40.64187629210726,
+                      -86.21320343602345,
+                      -14.75848083519207
+                    ],
+                    "curve_samples_mm": [
+                      40.64187629210726,
+                      -86.21320343602345,
+                      -14.758480835192055,
+                      33.73291155733407,
+                      -79.30424038593243,
+                      -15.976707876606124,
+                      26.823946822560877,
+                      -72.39527733584143,
+                      -17.19493491802019
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7016740142445146,
+                      0.7016738431483048,
+                      -0.12372305999884216
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.9",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      55.826740922648725,
+                      -115.00796106299735,
+                      -15.788831881226457
+                    ],
+                    "curve_samples_mm": [
+                      73.38056724751117,
+                      -132.808612212772,
+                      -15.788856152856138,
+                      64.60365408507995,
+                      -123.90828663788469,
+                      -15.7888440170413,
+                      55.826740922648725,
+                      -115.00796106299735,
+                      -15.788831881226457
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529944997,
+                      0.7120260459909882,
+                      9.70865187203387e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      37.67203007601848,
+                      -89.18305191727043,
+                      -13.120268249454483
+                    ],
+                    "curve_samples_mm": [
+                      37.67203007601849,
+                      -89.18305191727043,
+                      -13.120268249454483,
+                      28.529892223301907,
+                      -80.04091629359166,
+                      -14.732260780392796,
+                      19.387754370585323,
+                      -70.8987806699129,
+                      -16.344253311331105
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7016740142372235,
+                      0.7016738431549288,
+                      -0.12372306000262452
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.10",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      55.82677932315823,
+                      -115.00796106194264,
+                      11.98247058331885
+                    ],
+                    "curve_samples_mm": [
+                      73.38060564802068,
+                      -132.80861221171727,
+                      11.982446311521315,
+                      64.60369248558946,
+                      -123.90828663682997,
+                      11.982458447420083,
+                      55.82677932315824,
+                      -115.00796106194264,
+                      11.98247058331885
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529944997,
+                      0.7120260459909882,
+                      9.708719014414413e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      37.67206373287943,
+                      -89.18305191634599,
+                      11.220420899150135
+                    ],
+                    "curve_samples_mm": [
+                      37.67206373287943,
+                      -89.18305191634599,
+                      11.220420899150135,
+                      28.52993033814223,
+                      -80.04091629255392,
+                      12.832438711743492,
+                      19.387796943405025,
+                      -70.89878066876186,
+                      14.44445652433685
+                    ],
+                    "tension": 1.0,
+                    "inversion": 1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7016736720810864,
+                      0.7016738431646922,
+                      0.12372500041113339
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.11",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      58.67488489772582,
+                      -112.19934885019579,
+                      12.988354626976207
+                    ],
+                    "curve_samples_mm": [
+                      76.22871122282591,
+                      -129.99999999973613,
+                      12.988330355262622,
+                      67.45179806027585,
+                      -121.09967442496595,
+                      12.988342491119427,
+                      58.6748848977258,
+                      -112.19934885019579,
+                      12.988354626976232
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530530040051,
+                      0.7120260459816146,
+                      9.708685443888478e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      40.64191447887444,
+                      -86.21320343550335,
+                      12.85862527129115
+                    ],
+                    "curve_samples_mm": [
+                      40.64191447887445,
+                      -86.21320343550333,
+                      12.85862527129116,
+                      31.66707406093408,
+                      -77.23836082920891,
+                      14.441144579919722,
+                      22.692233642993713,
+                      -68.2635182229145,
+                      16.023663888548285
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7016736720774281,
+                      0.7016738431679713,
+                      0.12372500041328455
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "样条线.12",
+                "spline_type": 0,
+                "closed": 0,
+                "points": [
+                  {
+                    "body": "辐条中间段",
+                    "position_mm": [
+                      61.52298769108061,
+                      -109.39073663798133,
+                      11.982462707933156
+                    ],
+                    "curve_samples_mm": [
+                      79.07681401594307,
+                      -127.191387787756,
+                      11.982438436219546,
+                      70.29990085351184,
+                      -118.29106221286867,
+                      11.982450572076349,
+                      61.52298769108061,
+                      -109.39073663798133,
+                      11.982462707933156
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7021530529944997,
+                      0.7120260459909882,
+                      9.708685443757048e-07
+                    ]
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "position_mm": [
+                      43.611762235966076,
+                      -83.2433549543366,
+                      12.334956749620279
+                    ],
+                    "curve_samples_mm": [
+                      25.616620052742814,
+                      -65.24820838349862,
+                      15.508011493734697,
+                      34.61419114435444,
+                      -74.24578166891762,
+                      13.921484121677487,
+                      43.61176223596607,
+                      -83.24335495433661,
+                      12.334956749620279
+                    ],
+                    "tension": 1.0,
+                    "inversion": -1,
+                    "continuity": 1,
+                    "spline_tangent": [
+                      -0.7016736720810797,
+                      0.7016738431647049,
+                      0.1237250004111002
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fills": [
+              {
+                "name": "填充.9",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.7"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.8"
+                  }
+                ]
+              },
+              {
+                "name": "填充.10",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "spline": "样条线.8"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.9"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  }
+                ]
+              },
+              {
+                "name": "填充.11",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "spline": "样条线.9"
+                  },
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.10"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  }
+                ]
+              },
+              {
+                "name": "填充.12",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.11"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.10"
+                  }
+                ]
+              },
+              {
+                "name": "填充.13",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.11"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.12"
+                  }
+                ]
+              },
+              {
+                "name": "填充.14",
+                "continuity": 1,
+                "tolerant_mode": 2,
+                "bounds": [
+                  {
+                    "body": "辐条中间段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.12"
+                  },
+                  {
+                    "body": "辐条辐板段",
+                    "support": true,
+                    "continuity": 0
+                  },
+                  {
+                    "spline": "样条线.7"
+                  }
+                ]
+              }
+            ],
+            "join": {
+              "elements": [
+                "填充.9",
+                "填充.10",
+                "填充.11",
+                "填充.12",
+                "填充.13",
+                "填充.14",
+                "辐条中间段下端面",
+                "辐条辐板段上端面"
+              ],
+              "Deviation": 0.001,
+              "AngularToleranceMode": false,
+              "AngularTolerance": 0.5,
+              "Connex": true,
+              "Manifold": false,
+              "TangencyContinuity": false,
+              "Simplify": false,
+              "SuppressMode": false,
+              "FederationPropagation": 0,
+              "HealingMode": false
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "id": "bridges_updated",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean-as-integer",
+          "source": "CATIA native update state; execution consistency, not business DS",
+          "version": "1"
+        },
+        {
+          "id": "tensions_applied",
+          "measurement": "tension_parameter_mismatches",
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "count",
+          "source": "Requested native spline tensions must equal readback within 1e-9; not business DS",
+          "version": "1"
+        }
+      ]
+    },
+    {
+      "id": "spoke_assembly",
+      "operation": "reference_spoke_assembly",
+      "inputs": {
+        "source": "bridge_part"
+      },
+      "output": "step4_part",
+      "parameters": {},
+      "checks": [
+        {
+          "id": "assembly_updated",
+          "measurement": "up_to_date",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean-as-integer",
+          "source": "CATIA native update state; execution consistency, not business DS",
+          "version": "1"
+        }
+      ],
+      "requires_confirmation": true
+    }
+  ]
+}

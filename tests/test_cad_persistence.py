@@ -46,3 +46,19 @@ class CadPersistenceTests(unittest.TestCase):
             raise OSError('save denied')
         with self.assertRaisesRegex(OSError, 'save denied'):
             self.run_step(fail)
+
+    def test_spoke_assembly_cannot_complete_with_unchanged_saved_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory);source=folder/'source.CATPart';source.write_bytes(b'upstream')
+            output=folder/'assembly.CATPart';doc=Mock();doc.FullName=str(output)
+            doc.Part.IsUpToDate.return_value=True
+            measured=doc.GetWorkbench.return_value.GetMeasurable.return_value
+            measured.Volume=1.;measured.Area=2.
+            app=Mock();app.Documents.Open.return_value=doc
+            with patch.object(cad_execution.cad_session,'connect',return_value=app), patch.object(
+                    cad_execution.reference_spoke,'assemble_spokes'), patch.object(
+                    cad_execution.publications,'prepare_display'):
+                with self.assertRaisesRegex(RuntimeError,'did not persist new features'):
+                    cad_execution.execute(folder,{'operation':'reference_spoke_assembly'}, {},
+                                          {'source':{'file':source.name}},output)
+            doc.Save.assert_called_once();doc.Close.assert_called_once();doc.SaveAs.assert_not_called()

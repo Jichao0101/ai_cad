@@ -6,10 +6,12 @@
 |---|---|---|
 | reference_basis | 六输入→关联对称、距离参考、原点/轴系 | 已有样件构造和保存证据；不等同CAS工程检查 |
 | reference_rim_guides | 六输入→引导/三截面→完整轮圈，十六步 | HTTP、保存重开及6点宽度局部重跑通过，见migration/rim-http-acceptance.json |
-| reference_rim_baffle | 六输入→轮圈→辐板，十九步 | HTTP、保存重开及双侧拔模参数局部重跑通过，见migration/rim-baffle-acceptance.json；辐条待接入 |
+| reference_rim_baffle | 六输入→轮圈→辐板，十九步 | HTTP、保存重开及双侧拔模参数局部重跑通过，见migration/rim-baffle-acceptance.json；完整骨架见下行 |
+
+| reference_generated_armature | 六输入→轮圈/辐板→三定位段/曲面桥接→镜像组合，二十二步 | HTTP、保存重开及张力局部重跑通过，见migration/generated-armature-http-acceptance.json；工程及DS尚未验收 |
 
 参数缺少业务范围仍不表示业务批准；Q04/Q05、上游拓扑更新、环境消费者及DS尚未关闭。各工序消费同运行上游Part；较早工序改变会使依赖其Part快照的下游失效，不宣称跨分支最小几何更新。
 
 标准V5需加载已验证定位草图和内部偏置命令的CAA DLL。服务、宿主和目标文档须核对；代码或固定JSON变更后旧任务只读。重复请求查询原回执，禁止在未知结果下重放。
 
-此前五/六/七/十二步及保存故障的阶段说明保存在archive/steering_workflows/README-before-retirement.md；验收索引及runs原产物不删除。这些历史范围不覆盖当前完整十九步，也不代表DS通过。
+此前五/六/七/十二步及保存故障的阶段说明保存在archive/steering_workflows/README-before-retirement.md；验收索引及runs原产物不删除。这些历史范围不覆盖当前完整二十二步，也不代表DS通过。

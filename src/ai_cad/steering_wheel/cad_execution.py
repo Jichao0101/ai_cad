@@ -236,6 +236,7 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
         doc=app.Documents.Open(str(path))
         if Path(doc.FullName).resolve()!=path.resolve():
             raise ValueError('CATIA returned a different open document')
@@ -284,6 +285,8 @@ def execute(folder, step, parameters, inputs, path):
                                 measured['first_spline_start_tension']=actual
                 measured['tension_parameter_mismatches']=mismatches
             doc.Save()
+            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
+                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
         finally:doc.Close()
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()

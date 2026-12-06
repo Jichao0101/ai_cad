@@ -1,0 +1,34 @@
+"""新骨架流程的输入闭环和局部失效契约；不以此代替CAD验收。"""
+import json
+import unittest
+from pathlib import Path
+from ai_cad.steering_wheel import flow
+
+
+class GeneratedArmatureFlowTests(unittest.TestCase):
+    def setUp(self):
+        self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        self.steps=flow.ordered_steps(self.definition)
+
+    def test_all_spoke_steps_consume_generated_predecessors(self):
+        self.assertEqual(len(self.steps),22)
+        self.assertEqual(set(self.definition['external_objects']),{'design_source'})
+        for index in range(19,22):
+            self.assertEqual(self.steps[index]['inputs']['source'],self.steps[index-1]['output'])
+        self.assertEqual([s['id'] for s in self.steps if s.get('requires_confirmation')],['origin','baffle_assembly','spoke_assembly'])
+
+    def test_tension_change_retains_twenty_upstream_steps(self):
+        plan=flow.rebuild_plan(self.definition,{'first_spline_start_tension'},[s['id'] for s in self.steps])
+        self.assertEqual(plan['execute'],['spoke_bridges','spoke_assembly'])
+        self.assertEqual(len(plan['retained']),20)
+
+    def test_locator_specs_have_no_legacy_support_fallback(self):
+        parameters=self.steps[19]['parameters']
+        for name,boundary in [('middle','boundary'),('rim','boundary'),('baffle','boundary_sources')]:
+            for spec in [parameters[name],parameters[name][boundary]]:
+                self.assertIn('support_binding',spec)
+                self.assertNotIn('frame',spec)
+                self.assertNotIn('plane_reference',spec)
+        self.assertNotIn('source_face_pairs',parameters['middle']['boundary'])
+        self.assertNotIn('a_face_pairs',parameters['baffle']['boundary_sources'])
+        self.assertIn('profile_lines',parameters['rim'])
