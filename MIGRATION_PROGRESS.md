@@ -293,3 +293,16 @@ Diff审计：只新增CAD工序模块与真实CAD验收脚本，复用既有扫�
 参考件桥接的Shapes默认返回AnyObject，按本地官方IDL接口GUID查询后读回HybridShapeLoft。实际SectionCoupling=3、CompStart/EndSectionTangent=1、Context=0、BooleanOperation=2；四个ClosingFace对应Rib1末端→Rib2首端及Rib2末端→Rib3首端。两桥接截面方向分别(1,-1)、(-1,1)。外部切向面getter失败，而GetFacesForClosing返回原生端面，说明应按封闭面计算切向，不能直接用通用AddNewLoft默认路径代替。原件未保存修改；bridge-source.json保留读回与可选getter失败。下一步按该语义建立两段HybridShapeLoft，闭合点按本运行边界几何对应，不复制原顶点编号。
 
 本轮Diff审计：新增CAD层局部端面构造/读回，无新服务协议或状态；不改已有Rib和通用Loft实现。动态选择器仅覆盖当前样件及已测宽度扰动，不宣称任意CAS或上游拓扑变化可用。验收脚本已归入tests/cad。
+
+
+## 轮圈桥接闭合点受阻与安全恢复（2026-12-06，当前恢复点）
+
+原件四个闭合点与本次端面边界十个实际顶点分别唯一匹配，最大坐标差约2.95e-5mm。新增reference_rim_bridges及固定定义草案，尚未登记到工作流/能力通过项。其设置保持原件耦合3、截面方向、封闭面计算切向及布尔Union；样件坐标仅定位已有顶点，不创建冻结坐标点。
+
+有限两次尝试均未构造成功：首次自行转换搜索WireFVertex字符串，在CreateReferenceFromBRepName处返回0x800706BE并确认CNEXT终止；已移除该转换逻辑。微软资料仅确认该码为RPC调用失败，不能据此推断许可或Windows损坏（https://devblogs.microsoft.com/oldnewthing/20230419-00/?p=108070）。随后按已验证独立CATEnv恢复标准V5，PID30484；使用SelectedElement.Reference原生引用在AddSectionToLoft被拒绝E_FAIL，宿主仍存活。未再重放。两次失败分别保留result.json及recovery/result.json，不能将部分Bridge12To9对象视为创建通过。
+
+本轮已丢弃未保存的局部Loft，重开已保存EndSections13.CATPart，四个端面/边界测量、闭合与Saved状态核对通过。旧Rib和端面证据索引逐项哈希仍一致；服务未启动，当前可查看模型无失败Loft。migration/rim-bridges-progress.json绑定调查和失败/恢复证据。生产工作流不引用草案，完整轮圈仍pending。
+
+下一有限方案：本地IDL及接口文档支持闭合截面由CATIA生成闭合点、ModifySectionCurve返回关联闭合点（https://pycatia.readthedocs.io/en/0.9.4/api/pycatia/hybrid_shape_interfaces/hybrid_shape_loft.html）。先验证是否可取得并调整到同一实际顶点，不省略闭合点对应或将坐标点替代关联引用。AddNewLoft的HybridShape与原件HybridShapeLoft可表达相同设置；此前“不同路径”的表述仅指默认设置不充分，尚无证据证明必须绕开ShapeFactory。
+
+Diff审计：新增草案无调用方、无服务协议或状态变化；危险BRep顶点字符串转换已移除。资料检索与两次调用均针对轮圈主线障碍，没有修改许可或全局环境。剩余目标不缩小，桥接及后续裁剪/镜像仍待继续。

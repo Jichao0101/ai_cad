@@ -1,0 +1,40 @@
+{
+  "status": "pending",
+  "scope": "Real rim bridge closing-vertex reference; no successful Loft creation",
+  "attempts": [
+    {
+      "call": "CreateReferenceFromBRepName",
+      "error": -2147023170,
+      "host_terminated": true
+    },
+    {
+      "call": "AddSectionToLoft",
+      "error": -2147467259,
+      "host_terminated": false
+    }
+  ],
+  "restored_saved_upstream": true,
+  "registered_in_workflow": false,
+  "evidence": [
+    {
+      "path": "runs/rim-solid-20261206/bridge-closing-points.json",
+      "sha256": "84382f340e997c6fe51b4065fb4e3cbd528b5fcb558d70210921bbce14073456"
+    },
+    {
+      "path": "runs/rim-solid-20261206/closing-vertex-match.json",
+      "sha256": "8c7967e35cdb61ed5c836d732830934b6fe595b0ff4faa464ff6f327c3d9f26f"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/result.json",
+      "sha256": "0ac44cf100e8cf5b3874f9f306535aa68a2af7dd91dc83298cbb4c765ab25d11"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/recovery/result.json",
+      "sha256": "fddfaa98afdc2649909ae917ffbc93621f89ac94e299ca3ef3389dc7a14fac07"
+    },
+    {
+      "path": "runs/rim-bridges-20261206/recovery-state.json",
+      "sha256": "e57f8a106c311fa9b58048325832b3805e3123c16211ab858848e5ee92822fcc"
+    }
+  ]
+}
