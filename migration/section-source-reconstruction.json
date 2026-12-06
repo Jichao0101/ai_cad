@@ -1,0 +1,58 @@
+{
+  "scope": "Knowledge-tree 0048/0050 source reconstruction prerequisite; not completed profile creation",
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "knowledge_tree_sha256": "d7462f683b0fcb1b48f4a542845619c8a413d1b10a65fb35511da81b6d232ce2",
+  "same_24_splines_in_both_sketches": true,
+  "new_A_surface_ZX_intersection_edges": 27,
+  "maximum_sample_point_distance_mm": 0.0,
+  "required_source_curves": {
+    "12": [
+      "样条线.12",
+      "样条线.15",
+      "样条线.14",
+      "样条线.13",
+      "样条线.17"
+    ],
+    "6": [
+      "样条线.18",
+      "样条线.19",
+      "样条线.20",
+      "样条线.21",
+      "样条线.23"
+    ]
+  },
+  "limitations": [
+    "Three sampled points and length agreement do not prove full curve equivalence or the original manual operation.",
+    "Diagnostic plane is global ZX; production must use this-run associative symmetry/axis support.",
+    "Do not use same-parameter midpoint distance as curve discrepancy.",
+    "6 oclock Q05 knowledge-tree T44/W44 conflict remains; H44/L44 agrees with Part native sign pattern."
+  ],
+  "next_implementation": [
+    "Build associated intersection from this-run A surface and symmetry support.",
+    "Project uniquely selected section edges into positioned sketches; do not import frozen source splines.",
+    "Create internal 2D offsets with CATI2DWFFactory.CreateOffsetCurve; verify reference and signed parameter.",
+    "Build constrained profiles; validate update and save/reopen before registering workflow."
+  ],
+  "evidence": [
+    {
+      "path": "runs/section-source-20261206/spline-samples.json",
+      "sha256": "dccac2a7a6e390e564d06b7298e028a7741d7b35451f49a457a0dd11eb4b726e"
+    },
+    {
+      "path": "runs/section-source-20261206/intersection.json",
+      "sha256": "ffe2eaced3f3bb9e2cd9e02e4f4e99c70fd710c2478548b451c1af36dadcbd26"
+    },
+    {
+      "path": "runs/section-source-20261206/comparison.json",
+      "sha256": "8d0c799235a32122e6e1675ea4fa3334b27d0dfc4935594a048b22b3522663af"
+    },
+    {
+      "path": "runs/section-source-20261206/distance-comparison.json",
+      "sha256": "0c745fa06cb3de8ac7460dc508a50b652a506e7031b11fed910ba4b6bdc46679"
+    },
+    {
+      "path": "runs/section-source-20261206/IntersectionEvidence.CATPart",
+      "sha256": "317b34e434a60dcddee32e7990ea087787c18de891213c9e290b395d8d584dd2"
+    }
+  ]
+}
