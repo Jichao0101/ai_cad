@@ -21,7 +21,7 @@ python clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv
 & .\runs\my-plugin\host\launch.cmd
 ```
 
-配置只写本次host目录，不改系统全局变量。PATH和CATDLLPath前置插件code/bin，CATDictionaryPath前置code/dictionary，CATMsgCatalogPath前置resources/msgcatalog，CATInstallPath前置win_b64；全部保留CATIA原值。方向盘图标另需CATGraphicPath前置resources/graphic。
+配置只写本次host目录，不改系统全局变量。PATH和CATDLLPath前置插件code/bin，CATDictionaryPath前置code/dictionary，CATMsgCatalogPath前置resources/msgcatalog，CATInstallPath前置win_b64；全部保留CATIA原值。方向盘图标需要CATGraphicPath同时前置resources/graphic和resources/graphic/icons，保留原CATIA路径；不能只配置graphic，也不能把normal直接作为图标搜索根。
 
 `--settings-source`必须是正常V5环境实际使用的CATUserSettingPath（示例按本机桌面快捷方式解析）。生成器逐字节复制根目录CATSettings/CATPreferences到新的独立settings目录，并记录文件哈希；原配置不变。拒绝空设置源及覆盖已有settings目录。独立CATEnv不等于清空原会话设置：此前空目录未继承正常许可选择等配置，出现“CATIA V5用于学生”及保存拒绝；正常设置副本的启动对照已完成SaveAs→改参Save→重开读回。此对照尚未隔离单一设置文件的影响；复制包含Licensing.CATSettings但不改写其内容、不修改许可证服务器或DRM策略，证据见仓库根目录migration/save-entry-diagnosis.json。
 
@@ -78,3 +78,10 @@ Python执行端通过`ai_cad.native_bridge.read_offsets`和`create_section_offse
 ## 重启恢复验证（2026-12-06）
 
 生成的launch.cmd使用`-direnv "%~dp0."`。旧写法`"%~dp0"`展开后以反斜杠紧邻闭引号，实测CATSTART报找不到环境目录；追加点后同一CATEnv成功启动标准V5，无需改许可或设置。恢复模型只打开检查点副本，不同时打开同源原产物。9点截面重启后的25项约束、14mm宽度、90.7813234438363mm²面积及全部顶点与保存记录一致，证据见migration/restart-20261206.json。宿主PID必须重新查询。
+
+
+## 方向盘按钮空白排查（2026-12-06）
+
+标准V5中“视图→工具栏”已列出并勾选AI CAD；切换隐藏后右侧空白段消失，证明工具栏已登记，不能继续归因为DLL未加载。右上齿轮是CATIA欢迎按钮，不是AI CAD。已核对运行目录方向盘BMP有效、CATRsc命令名匹配；发现生成器漏加resources/graphic/icons，现已补齐，同时保留graphic及宿主原路径。依据为IBM CATIA支持记录HE01485：https://www.ibm.com/support/pages/apar/HE01485；命令资源格式另参考https://maruf.ca/files/caadoc/CAAAfrTechArticles/CAAAfrI18NHeader.htm。
+
+此修改仅修复启动配置。当前宿主仍使用修改前环境，尚未证明图标显示或按钮实际执行；重新生成独立CATEnv并从标准设置副本启动后验收。无需重新编译DLL，不应删除现有CATSettings或重置许可配置。历史四关口状态仍保留，不能把路径检查当界面验收。

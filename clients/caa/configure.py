@@ -58,7 +58,7 @@ def main():
     additions = {"PATH": str(runtime / "code/bin"), "CATDLLPath": str(runtime / "code/bin"),
                  "CATDictionaryPath": str(runtime / "code/dictionary"),
                  "CATMsgCatalogPath": str(runtime / "resources/msgcatalog"), "CATInstallPath": str(runtime),
-                 "CATGraphicPath": str(runtime / "resources/graphic")}
+                 "CATGraphicPath": ";".join(str(runtime / name) for name in ("resources/graphic", "resources/graphic/icons"))}
     body = environment_text(args.base_env.read_text(encoding="utf-8-sig"), additions)
     # 独立设置必须继承正常会话配置；空目录会丢失许可选择等启动条件。
     seed = seed_settings(args.settings_source, output / "settings")
