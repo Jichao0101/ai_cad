@@ -1,0 +1,31 @@
+{
+  "scope": "12/6 section input intersection and ten extracts only; no sketches or internal offsets",
+  "creation": true,
+  "save_reopen": true,
+  "upstream_parameter_update": false,
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "limitation": "Moving intersection plane changes topology and invalidates selected edge references; do not treat nonempty saved output as parametric acceptance",
+  "evidence": [
+    {
+      "path": "runs/section-sources-20261206/result.json",
+      "sha256": "c1dd302aed75aa8a0be7b5ec82fd609e716a1decd576ee43522c7c8989af17e9"
+    },
+    {
+      "path": "runs/section-sources-20261206/default-readback.json",
+      "sha256": "6e2c7e6fb6dac40bf2630506bfdd4479cde8b53867219e043214d0d0834a22af"
+    },
+    {
+      "path": "runs/section-sources-20261206/rebind-failure.json",
+      "sha256": "7727c4a7941cb7c6207a8e4e640712e632a15aded532abd3ad5a4ba1557bd004"
+    },
+    {
+      "path": "runs/section-sources-20261206/association-failure.json",
+      "sha256": "b40c8de7d397c1dd73e61ab19917071eb410ef11b30efa1367deba3f0982812b"
+    },
+    {
+      "path": "runs/section-sources-20261206/AssociatedSectionSources.CATPart",
+      "sha256": "010fac657920cddc9a370cbb90d03e67dd1773ac059e35cdb0ece8fdfe04cff1"
+    }
+  ]
+}

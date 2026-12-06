@@ -16,4 +16,4 @@ exclude = ["ai_cad.cad_native*"]
 [tool.setuptools.package-data]
 ai_cad = ["capabilities.json"]
 
-"ai_cad.steering_wheel" = ["workflows/*.json"]
+"ai_cad.steering_wheel" = ["*.json", "workflows/*.json"]

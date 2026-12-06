@@ -231,3 +231,12 @@ reference_rim_guides登记定义追加第六步section9_offset，新参数sectio
 本轮仅为解决主线源曲线来源，使用已生成输入的独立副本创建A面与全局ZX平面的求交，得到27条边。24条原曲线的三点到候选边SPA最短距离均读回0；长度差最大约0.000101mm。同参数采样中点位置可相差0.627mm，因此不能把同参数中点距离直接当曲线偏差。上述有限采样支持从A面重建的路线，不证明完整曲线等价，也不证明原人工操作的全部过程。诊断使用全局ZX，不作为生产关联定位验收。来源Part未修改；中途路径参数类型与拓扑搜索类别错误均在同一工作副本内修正，未重复创建交线。诊断Part已保存并关闭，当前重新打开成功9点检查点。
 
 证据索引migration/section-source-reconstruction.json。下一实施步骤：复用本运行A面与关联对称面求交，唯一选取并投影所需边到定位草图，再用本地官方CATI2DWFFactory::CreateOffsetCurve建立内部偏置，读回引用、方向与有符号参数；然后构造完整约束轮廓并验证改参/重开。不得导入冻结样条替代关联生成，不能将本轮诊断算作12/6截面已实现。未新增生产API或服务状态，未改业务尺寸、DS规则或旧七步验收。当前知识库仍需同步此前七步流程结果，尚未改写其受控事实。
+
+
+## 12/6点关联截线模块（2026-12-06，当前恢复点）
+
+新增section_sources.py及版本绑定的section_sources.json，消费本运行A面与B10关联对称面，重新求交、唯一匹配并提取十条实际边，不复制源Part样条。选择器复用已有rim_guides的长度/三点唯一匹配和实际BRep句柄转换；JSON记录新求交边的几何签名，不是构造坐标。CAD模块不保存文件、不开关文档、不拥有任务状态，尚未接服务流程。初次读回错误属性ElemToExtract，查本地官方CATIAHybridShapeExtract.idl后修正为Elem，无重放构建。十条曲线的长度、采样及父引用保存重开一致，原检查点哈希不变。
+
+上游更新验证未通过：替换求交父面失败；另一次在构造前固定偏置面引用，0→0.1mm技术扰动后求交更新成功，但十个Extract失效。失败记录完整保留，不能将创建与持久化结果升级为上游参数更新通过。公开提取说明提示拓扑命名歧义可能导致错误（https://catia-v5-help.anarkia333data.center/online/cfyug_C2/cfyugextractsubelem.htm），只作为后续定位线索，未证明本例具体歧义根因。没有取消更新检查或自动模糊重绑。失败副本未覆盖默认产物，当前标准V5显示已保存默认AssociatedSectionSources.CATPart。
+
+证据索引migration/section-sources-acceptance.json分别标注creation/save_reopen=true、upstream_parameter_update/workflow_consumption=false、engineering_check=not_evaluated。7项受影响匹配/轮廓测试通过。pyproject补充根级JSON资源，避免section9_profile及本次选择器在安装分发时遗漏；没有重复打包。Diff审计：新增的是CAD内部构造入口及固定样件数据，没有改变服务协议、既有工序或状态所有权；未产生替代旧实现的分支，旧rim_guides继续被原流程使用。完整12/6草图、内部偏置及稳定拓扑更新仍待实现；后续不得以当前失败模式作为可改参能力交付。
