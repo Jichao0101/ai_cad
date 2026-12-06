@@ -30,13 +30,8 @@ def read_offsets(document, run_dir):
 
 def create_section_offset(document, run_dir, *, sketch, source, axis, offset_mm):
     """在空草图内创建关联轴系的求交偏置；失败不重试，产物由调用方核对。"""
-    if not all(isinstance(value, str) and value and "\0" not in value
-               for value in (sketch, source, axis)):
-        raise ValueError("Explicit nonempty sketch, source and axis aliases required")
-    if type(offset_mm) not in (int, float) or not math.isfinite(offset_mm) or offset_mm == 0:
-        raise ValueError("Finite nonzero offset in millimetres required")
-    rows = _invoke(document, run_dir, "AI CAD create section offset",
-                   (sketch, source, axis, str(float(offset_mm))))
+    arguments = _offset_arguments(sketch, source, axis, offset_mm)
+    rows = _invoke(document, run_dir, "AI CAD create section offset", arguments)
     offsets = [row for row in rows if row.get("record") == "offset"
                and row.get("sketch", {}).get("alias") == sketch]
     if len(offsets) != 1:
@@ -52,6 +47,34 @@ def create_section_offset(document, run_dir, *, sketch, source, axis, offset_mm)
             or abs(value - offset_mm / 1000.0) > 1e-12):
         raise ValueError("Native created offset does not match requested reference, mode or value")
     return rows
+
+
+def create_internal_section_offset(document, run_dir, *, sketch, source, axis, offset_mm):
+    """向ZX定位草图添加关联投影及内部偏置；已存在同源投影时原生命令拒绝重放。"""
+    arguments = _offset_arguments(sketch, source, axis, offset_mm)
+    rows = _invoke(document, run_dir, "AI CAD create internal section offset", arguments)
+    offsets = [row for row in rows if row.get("record") == "offset"
+               and row.get("sketch", {}).get("alias") == sketch
+               and row.get("reference", {}).get("alias") == source + "_Projection"]
+    if len(offsets) != 1:
+        raise ValueError("Native internal offset did not report one matching projected reference")
+    offset = offsets[0]
+    value = offset.get("internal_value")
+    if (offset.get("geometry", {}).get("type") != "2DOffsetCurve"
+            or "external_operation_mode" in offset or offset.get("corner_type") != 1
+            or type(value) not in (int, float) or not math.isfinite(value)
+            or abs(value - offset_mm / 1000.0) > 1e-12):
+        raise ValueError("Native internal offset does not match requested type or value")
+    return rows
+
+
+def _offset_arguments(sketch, source, axis, offset_mm):
+    if not all(isinstance(value, str) and value and "\0" not in value
+               for value in (sketch, source, axis)):
+        raise ValueError("Explicit nonempty sketch, source and axis aliases required")
+    if type(offset_mm) not in (int, float) or not math.isfinite(offset_mm) or offset_mm == 0:
+        raise ValueError("Finite nonzero offset in millimetres required")
+    return (sketch, source, axis, str(float(offset_mm)))
 
 
 def _invoke(document, run_dir, command, arguments):

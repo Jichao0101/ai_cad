@@ -1,0 +1,56 @@
+{
+  "scope": "Associated ZX sketch projections and internal 2D offsets for sample 12/6 sections; not closed constrained profiles or full rim",
+  "host_pid": 19108,
+  "standard_v5": true,
+  "creation": true,
+  "offset_parameter_update": true,
+  "save_reopen": true,
+  "upstream_topology_update": false,
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "q05": "unresolved; 6 oclock signs follow Part and knowledge tree H44/L44 for technical reproduction only",
+  "offset_count": 10,
+  "parameter_change_mm": [
+    -6.2,
+    -6.3
+  ],
+  "length_before_mm": 22.116558331051287,
+  "length_after_mm": 21.958956471072,
+  "length_reopened_mm": 21.958956471072,
+  "old_9_command_regression": true,
+  "duplicate_projection_rejected": true,
+  "evidence": [
+    {
+      "path": "runs/caa-internal-section-20261206/result.json",
+      "sha256": "faf0d5150fe5b1ea51707296a18dfc17eaafc4f3dd2961f04234b33558a1cfc1"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/regression.json",
+      "sha256": "5d13766a160a65626a62dd6487ea3b432b93bd2e1ead30419c39954e2b1598b3"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/InternalSection12.CATPart",
+      "sha256": "60a1f5dd220a2b2740a94a7500100f945cf1018e0b7c17326b14c1c457945837"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/InternalSections_Offset63.CATPart",
+      "sha256": "faca1aa6ea1e3712f56bb786e0d1133fe271c655bc3d6b50e741dc37a8ce56af"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/build/mkmk.log",
+      "sha256": "95357f695667707e6a1325796524276b6b61ddd297c33935cd6f479a6b89d2ca"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "0e0e3d1393564a26205a2dca66e1ee8a5c8adc8a1c52f9906e6cda5a40a31781"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/build/win_b64/code/bin/AiCadNativeCommands.dll",
+      "sha256": "02b831119a26634dade2f4735570a18c475e3dfbb881455220388869903858a3"
+    },
+    {
+      "path": "runs/caa-internal-section-20261206/build/win_b64/code/bin/AiCadClient.dll",
+      "sha256": "39b4e36043f4d6a8619b7a6afc9b678a85e53e06800850b9cc4784177241d97d"
+    }
+  ]
+}

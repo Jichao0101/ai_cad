@@ -240,3 +240,14 @@ reference_rim_guides登记定义追加第六步section9_offset，新参数sectio
 上游更新验证未通过：替换求交父面失败；另一次在构造前固定偏置面引用，0→0.1mm技术扰动后求交更新成功，但十个Extract失效。失败记录完整保留，不能将创建与持久化结果升级为上游参数更新通过。公开提取说明提示拓扑命名歧义可能导致错误（https://catia-v5-help.anarkia333data.center/online/cfyug_C2/cfyugextractsubelem.htm），只作为后续定位线索，未证明本例具体歧义根因。没有取消更新检查或自动模糊重绑。失败副本未覆盖默认产物，当前标准V5显示已保存默认AssociatedSectionSources.CATPart。
 
 证据索引migration/section-sources-acceptance.json分别标注creation/save_reopen=true、upstream_parameter_update/workflow_consumption=false、engineering_check=not_evaluated。7项受影响匹配/轮廓测试通过。pyproject补充根级JSON资源，避免section9_profile及本次选择器在安装分发时遗漏；没有重复打包。Diff审计：新增的是CAD内部构造入口及固定样件数据，没有改变服务协议、既有工序或状态所有权；未产生替代旧实现的分支，旧rim_guides继续被原流程使用。完整12/6草图、内部偏置及稳定拓扑更新仍待实现；后续不得以当前失败模式作为可改参能力交付。
+
+
+## 12/6点关联投影及内部偏置通过（2026-12-06，当前恢复点）
+
+新增固定CAA命令AI CAD create internal section offset及Python窄入口create_internal_section_offset。源码共用定位和偏置参数处理，原9点入口语义保持不变；12/6点关联本运行轴系ZX平面、原点和Z方向，按样件X/Z水平/垂直轴检查。ProjectGeometry的iDatum=0保持关联，由实际投影曲线创建CreateOffsetCurve，不导入冻结样条。目标中已有同源投影时拒绝重放；Python核对目标、投影引用、2DOffsetCurve类型、有符号MKS值和完成报告。没有新增服务端点、任务状态或模型任意脚本接口。
+
+本机构建编译/链接通过，已保存全部本轮文档后正常退出旧标准V5并用新CATEnv启动PID19108。DLL实际加载路径为runs/caa-internal-section-20261206/build/win_b64/code/bin。12点五条及6点五条原生内部偏置均创建成功，位置采用知识树及Part已有值；6点按H44/L44及原生Part符号技术复现，不关闭Q05冲突。12点第一偏置-6.2→-6.3mm，长度22.116558331051287→21.958956471072mm，保存重开值与长度一致。重复同源投影被拒绝且几何数不变；共用实现后的原9点求交命令实测长度543.1387610045542mm，未回归。10项桥接/报告契约测试通过。
+
+证据migration/internal-section-offset-acceptance.json区分构造、偏置参数更新、持久化与未完成项。上轮平面移动导致提取边失效的事实继续有效；这次偏置改参成功不代表上游拓扑更新通过。完整12/6约束轮廓、符号方向与原轮廓几何对照、工作流接入、完整轮圈和DS仍未完成。当前打开并保存的是runs/caa-internal-section-20261206/InternalSections_Offset63.CATPart，默认十偏置文件仍在InternalSection12.CATPart。新启动目录的服务连接仍指向旧已停止服务，插件面板不得据此宣称可用；下次接服务须更新连接配置。
+
+Diff审计与清理：共享的参数校验移至私有_offset_arguments，旧入口复用它，未保留重复校验；原外部偏置路径仍保护9点已验证契约，不能删除。新增原生函数/命令属于已批准CAD适配层内部能力；不提升到完整原子能力验收。下一步补12/6完整约束轮廓并核对内部偏置方向，再处理局部重跑/关联更新；未同步知识库受控事实，后续需按写前门禁集中更新已取得证据。

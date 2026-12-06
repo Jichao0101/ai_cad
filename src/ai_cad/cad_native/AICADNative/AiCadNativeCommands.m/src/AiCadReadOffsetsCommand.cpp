@@ -61,6 +61,7 @@ CATCreateClass(AiCadReadOffsetsCommand);
 // 独立写命令，不改变既有只读命令语义；仍使用相同宿主绑定与报告生命周期。
 class AiCadSectionOffsetCommand:public AiCadReadOffsetsCommand
 {
+ bool _internal;
  protected:
  virtual int Run(CATDocument *document, std::ostream &report)
  {
@@ -69,11 +70,20 @@ class AiCadSectionOffsetCommand:public AiCadReadOffsetsCommand
   wchar_t *end=NULL;double offset=wcstod(value.c_str(),&end);
   if(!end||end==value.c_str()||*end)throw std::runtime_error("Invalid offset value");
   CATUnicodeString targetName,sourceName,axisName;axisName.BuildFromWChar(axis.c_str());targetName.BuildFromWChar(target.c_str());sourceName.BuildFromWChar(source.c_str());
-  AiCadCreateSectionOffset(document,targetName,sourceName,axisName,offset);
+  if(_internal)AiCadCreateInternalSectionOffset(document,targetName,sourceName,axisName,offset);
+  else AiCadCreateSectionOffset(document,targetName,sourceName,axisName,offset);
   return AiCadDescribeOffsets(document,report);
  }
  public:
- AiCadSectionOffsetCommand():AiCadReadOffsetsCommand("AiCadSectionOffsetCommand") {}
+ AiCadSectionOffsetCommand(bool internal=false):AiCadReadOffsetsCommand(internal?"AiCadInternalOffsetCommand":"AiCadSectionOffsetCommand"),_internal(internal) {}
  virtual ~AiCadSectionOffsetCommand() {}
 };
 CATCreateClass(AiCadSectionOffsetCommand);
+
+class AiCadInternalOffsetCommand:public AiCadSectionOffsetCommand
+{
+ public:
+ AiCadInternalOffsetCommand():AiCadSectionOffsetCommand(true) {}
+ virtual ~AiCadInternalOffsetCommand() {}
+};
+CATCreateClass(AiCadInternalOffsetCommand);

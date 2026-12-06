@@ -1,4 +1,4 @@
-﻿#include "AiCadAddin.h"
+#include "AiCadAddin.h"
 #include "AiCadTrace.h"
 #include "CATCreateWorkshop.h"
 #include "CATCommandHeader.h"
@@ -15,6 +15,7 @@ void AiCadAddin::CreateCommands()
  new AiCadHeader("AiCadOpen","AiCadClient","AiCadCommand",(void*)0);
  // 原生只读能力由CAD模块执行；客户端仅登记命令，不拥有建模状态。
  new AiCadHeader("AiCadReadOffsets","AiCadNativeCommands","AiCadReadOffsetsCommand",(void*)0);
+ new AiCadHeader("AiCadInternalOffset","AiCadNativeCommands","AiCadInternalOffsetCommand",(void*)0);
  new AiCadHeader("AiCadSectionOffset","AiCadNativeCommands","AiCadSectionOffsetCommand",(void*)0);
 }
 CATCmdContainer *AiCadAddin::CreateToolbars()

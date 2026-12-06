@@ -98,3 +98,18 @@ class NativeBridgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'not active'):
             native_bridge.read_offsets(target, self.root/'request')
         self.app.StartCommand.assert_not_called()
+
+    def test_internal_offset_requires_projected_reference_and_native_type(self):
+        row = {'record': 'offset', 'sketch': {'alias': 'Section12'},
+               'reference': {'alias': 'Curve_Projection'}, 'geometry': {'type': '2DOffsetCurve'},
+               'corner_type': 1, 'internal_value': -0.0062}
+        arguments = dict(sketch='Section12', source='Curve', axis='Axis', offset_mm=-6.2)
+        with patch.object(native_bridge, '_invoke', return_value=[row]) as invoke:
+            native_bridge.create_internal_section_offset(self.document, self.root/'internal', **arguments)
+            self.assertEqual(invoke.call_args.args[2], 'AI CAD create internal section offset')
+        for change in ({'reference': {'alias': 'Other_Projection'}},
+                       {'geometry': {'type': 'OffsetGeometrySet'}},
+                       {'internal_value': -6.2}, {'external_operation_mode': 2}):
+            with self.subTest(change=change), patch.object(native_bridge, '_invoke', return_value=[dict(row, **change)]):
+                with self.assertRaises(ValueError):
+                    native_bridge.create_internal_section_offset(self.document, self.root/'rejected', **arguments)
