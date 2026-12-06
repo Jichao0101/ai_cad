@@ -1,0 +1,42 @@
+{
+  "scope": "Knowledge tree 0102/0103/0106 three Rib segments from this run profiles and guides; not a complete rim or DS acceptance",
+  "source_task": "b81f5fb3ee274ac187ae69d7460bcb12",
+  "creation": true,
+  "save_reopen": true,
+  "parameter_update": {
+    "clock": "6",
+    "width_mm": [
+      13,
+      14
+    ]
+  },
+  "workflow_consumption": false,
+  "engineering_check": "not_evaluated",
+  "limitations": [
+    "Bridge surfaces, endpoint selection, clipping and mirror not implemented here",
+    "Keep-angle used by existing sweep; original mode not proven by missing optional getters",
+    "Upstream topology changes and Q04/Q05 remain unresolved"
+  ],
+  "evidence": [
+    {
+      "path": "runs/rim-solid-20261206/source.json",
+      "sha256": "b077db50ab33b4217f615bee13ef5c11e025c39cb3d0bac620a4560b5be99e31"
+    },
+    {
+      "path": "runs/rim-solid-20261206/verification/result.json",
+      "sha256": "7b8cbc953455402ba0d501ef87fe880b7bca535822166d4de0e668223255d125"
+    },
+    {
+      "path": "runs/rim-solid-20261206/verification/accepted-result.json",
+      "sha256": "7dd4584addb7c0eae432e26bb9223b7b832cb713782a155f49129b80637050b9"
+    },
+    {
+      "path": "runs/rim-solid-20261206/verification/RimSegments13.CATPart",
+      "sha256": "d678520b39271c7748d4d6b81f0867e5e09862f2aec2f4f90209f45ccb9bfa78"
+    },
+    {
+      "path": "runs/rim-solid-20261206/verification/RimSegments14.CATPart",
+      "sha256": "41909682d29eeb77476962aba22c458be611f764919c1eec1a17a0b64d936df7"
+    }
+  ]
+}

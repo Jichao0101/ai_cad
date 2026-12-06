@@ -1085,9 +1085,19 @@
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
           "symbol": "create_rim_blank",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
-      "tests": [],
+      "tests": [
+        {
+          "path": "tests/cad/verify_reference_rim.py",
+          "scope": "Three sample Rib segments and 6-point width update/save reopen; not full rim/DS"
+        }
+      ],
       "requirement_ids": [
         "0102",
         "0103",
@@ -6859,27 +6869,38 @@
       "feature_name": "12点位置轮圈",
       "capability": "rib",
       "stage": "K30",
-      "static_coverage": "通用能力",
-      "gap": "本树真实轮圈仍继承，未证明三段截面/引导完整生成",
+      "static_coverage": "局部实测",
+      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "sweep",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6898,27 +6919,38 @@
       "feature_name": "9点位置轮圈",
       "capability": "rib",
       "stage": "K30",
-      "static_coverage": "通用能力",
-      "gap": "本树真实轮圈仍继承，未证明三段截面/引导完整生成",
+      "static_coverage": "局部实测",
+      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "sweep",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "workflow_consumption": {
           "status": "pending",
@@ -6937,27 +6969,41 @@
       "feature_name": "6点位置轮圈",
       "capability": "rib",
       "stage": "K30",
-      "static_coverage": "通用能力",
-      "gap": "本树真实轮圈仍继承，未证明三段截面/引导完整生成",
+      "static_coverage": "局部实测",
+      "gap": "本运行三截面/引导已生成Rib；保持角度与原件模式完整对照、端面桥接、裁剪、登记流程和工程检查待完成",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/sections.py",
           "symbol": "sweep",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-segments-acceptance.json"
+          ],
+          "scope": "Three sample Rib segments from twelve-step HTTP output; 6-point width13→14 only. No full rim or DS claim."
         },
         "workflow_consumption": {
           "status": "pending",
