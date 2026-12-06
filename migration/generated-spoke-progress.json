@@ -1,8 +1,8 @@
 {
-  "scope": "Generated-chain middle blank/cut/double draft and parameter save/reopen passed; rim/baffle locators and workflow integration pending",
+  "scope": "All three generated-chain locators created, draft-edited, saved/reopened; curved bridges and continuous workflow integration pending",
   "status": "pending",
   "attempts": 3,
-  "next_action": "Migrate rim-side and baffle-side locators onto generated upstream paths, then integrate continuous spoke workflow",
+  "next_action": "Create both curved bridge groups from generated locators, assemble/mirror, then integrate and test service dependency chain",
   "evidence": [
     {
       "path": "runs/spoke-middle-bound-20261206/result.json",
@@ -87,6 +87,58 @@
     {
       "path": "runs/spoke-middle-associated-20261206/open-failure.json",
       "sha256": "7ed06f0e6f04fc89559799e02986d0330e4f0e6d1e4e1a0db857723933ee3f1f"
+    },
+    {
+      "path": "runs/spoke-rim-associated-20261206/result.json",
+      "sha256": "f5800c298c2c9eec7e166c2f3ef0e9bb4f2ef98abf73fc473cc2806555a93d3d"
+    },
+    {
+      "path": "runs/spoke-rim-associated-20261206/specification.json",
+      "sha256": "8f50b06ddcef8c695d8112275595f36da4af2efb241edee02f6084e9cbf1659c"
+    },
+    {
+      "path": "runs/spoke-rim-associated-20261206/Rim.position/轮圈段草绘图/offsets.jsonl",
+      "sha256": "c310d5a29735fd965c2754cd566dfe752d7f4333304e62faa56f959cf7cd6a9c"
+    },
+    {
+      "path": "runs/spoke-rim-associated-20261206/Rim.position/轮圈段边界草绘图/offsets.jsonl",
+      "sha256": "92aa9820cfee70fbd2a53125d3a7630fbcd4eea3a4d5c63f9d204bd37cf3666e"
+    },
+    {
+      "path": "runs/spoke-rim-associated-20261206/Rim.CATPart",
+      "sha256": "5b9a61681d2e509911aa835d39dfef36c6ec3b3984178d9073f6229406ba8f8a"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/parameter-update.json",
+      "sha256": "5b420a6cd1734d0222f1411f1afa21f7a6db913a4adca0f138a805b82d02d3ed"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/result.json",
+      "sha256": "1020246757ca2f63e015f5dc30eb2dd7be86c6a5a6622e6a808790244eb6acaf"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/specification.json",
+      "sha256": "50784f8dc256cb6e646dbaa4ba2faddb11a1ceb87fcdccf06c585a2d96b5c14f"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/Baffle.position/辐板段草绘图/offsets.jsonl",
+      "sha256": "06a6008e49c3a30e59f350a48463eb56de75e235f32fc02e627ee5b9c5246182"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/Baffle.position/辐板段边界草绘图/offsets.jsonl",
+      "sha256": "0044b132e58e6d852fb5b21f50837ca805d125d65712468ffa3fa1f4a46265f1"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/Baffle.CATPart",
+      "sha256": "f048632f29f0ef763a5dd0e06fd6dccee3926d2a75287005ba6e40a064264cce"
+    },
+    {
+      "path": "runs/spoke-baffle-associated-20261206/Locators_Updated.CATPart",
+      "sha256": "16dd89032267b57d9fc89d86f1ec31258e6d158005b53e9e30679bca3b0b98f0"
+    },
+    {
+      "path": "tests/cad/fixtures/baffle_source_edges.json",
+      "sha256": "cc3509a6aae846d1be35c4939d51985b41358347eb7340515a2b6a1914e01d72"
     }
   ],
   "native_positioning": {
@@ -96,5 +148,6 @@
     "xy_cut": "passed with current-input associated A-face edges",
     "offset_creation_regression": "pending on rebuilt shared positioning implementation"
   },
-  "middle_acceptance": "migration/generated-middle-spoke-acceptance.json"
+  "middle_acceptance": "migration/generated-middle-spoke-acceptance.json",
+  "side_locator_acceptance": "migration/generated-side-locators-acceptance.json"
 }

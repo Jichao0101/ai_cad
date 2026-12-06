@@ -75,15 +75,15 @@ def create_rim_draft(doc, specification):
         return list(values.value)
     origin = coordinates(line, 'GetOrigin', 3)
     u = coordinates(line, 'GetDirection', 3)
-    guide = part.HybridBodies.Item('工作界面').HybridBodies.Item(
-        '3.轮圈结构创建').HybridShapes.Item('9点位置引导线（分割后）')
+    guide = resolve_object(part, specification['guide_path'])
     spa = doc.GetWorkbench('SPAWorkbench')
     samples = coordinates(spa.GetMeasurable(part.CreateReferenceFromObject(guide)), 'GetPointsOnCurve', 9)
     v = [samples[i+6]-samples[i] for i in range(3)]
     normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
     length = math.sqrt(sum(value*value for value in normal))
     normal = [value/length for value in normal]
-    pulling = specification['pulling_direction']
+    axis = resolve_object(part, specification['axis_path'])
+    pulling = [-value for value in unit(_values(axis, 'GetZAxis', 3))]
     if sum(normal[i]*pulling[i] for i in range(3)) > 0:
         normal = [-value for value in normal]
     # 用引导线端点弦与中性线拟合选侧方向；不据此声称扫掠面严格为平面。
@@ -149,8 +149,7 @@ def create_rim_neutral(doc, specification):
     line.Name = '辐条轮圈段中性线'
     support.AppendHybridShape(line)
     part.UpdateObject(line)
-    guide = part.CreateReferenceFromObject(work.HybridBodies.Item(
-        '3.轮圈结构创建').HybridShapes.Item('9点位置引导线（分割后）'))
+    guide = part.CreateReferenceFromObject(resolve_object(part, specification['guide_path']))
     sweep = part.HybridShapeFactory.AddNewSweepExplicit(part.CreateReferenceFromObject(line), guide)
     sweep.Name = '辐条轮圈段中性面'
     support.AppendHybridShape(sweep)
@@ -161,16 +160,8 @@ def create_rim_neutral(doc, specification):
 def create_rim_cut(doc, specification):
     """重建原件±15°、R150/R200扇环边界，并以保留域求交切除Rib。"""
     part = doc.Part
-    selection = doc.Selection
-    selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
-    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
-    sketch.Name = '轮圈段边界草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    sketch = _create_positioned_sketch(doc, support, '轮圈段边界草绘图', specification)
     drawing = sketch.OpenEdition()
     ref = part.CreateReferenceFromObject
     try:
@@ -227,31 +218,26 @@ def create_rim_cut(doc, specification):
 
 
 def create_rim_blank(doc, specification):
-    """关联9点轮圈断面边，按源上下偏移闭合轮廓并沿既有引导线创建Rib。"""
+    """关联本运行9点截面边，按上下偏移闭合轮廓并沿本运行引导线创建Rib。"""
     part = doc.Part
-    selection = doc.Selection
-    selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
-    work = part.HybridBodies.Item('工作界面')
-    rim_support = work.HybridBodies.Item('3.轮圈结构创建')
-    source = rim_support.HybridSketches.Item('9点轮圈断面草图')
+    source = resolve_object(part, specification['source_profile_path'])
+    bindings = specification['profile_lines']
+    if set(bindings) != {'upper_outer', 'lower_outer', 'inner', 'top', 'bottom'}:
+        raise ValueError('Rim locator requires five named profile roles')
     source_lines = {}
-    for i in range(1, source.GeometricElements.Count + 1):
-        element = source.GeometricElements.Item(i)
-        if element._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Line2D' and not element.Construction:
-            source_lines[element.ReportName] = element
-    support = work.HybridBodies.Item('4.辐条结构创建')
-    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
-    sketch.Name = '轮圈段草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    for role, name in bindings.items():
+        matches = [source.GeometricElements.Item(i) for i in range(1, source.GeometricElements.Count+1)
+                   if source.GeometricElements.Item(i).Name == name]
+        if len(matches) != 1 or matches[0].Construction:
+            raise ValueError('Expected one non-construction profile edge: '+role)
+        source_lines[role] = matches[0]
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    sketch = _create_positioned_sketch(doc, support, '轮圈段草绘图', specification)
     drawing = sketch.OpenEdition()
     ref = part.CreateReferenceFromObject
     try:
         projections = {}
-        for report in specification['source_profile_reports']:
+        for report in bindings:
             projected = drawing.CreateProjection(ref(source_lines[report]))
             projected.Construction = True
             projections[report] = projected
@@ -264,12 +250,12 @@ def create_rim_blank(doc, specification):
             lines.append(line)
         constraints = sketch.Constraints
         # 用关联端点表达原件三条裁剪/延伸后的投影边。
-        for index, report in [(1, 8), (2, 7), (4, 5)]:
+        for index, report in [(1, 'upper_outer'), (2, 'lower_outer'), (4, 'inner')]:
             for point in [lines[index].StartPoint, lines[index].EndPoint]:
                 constraints.AddBiEltCst(2, ref(point), ref(projections[report]))
         horizontal = sketch.GeometricElements.Item(1).HorizontalReference
-        for index, report, value in [(0, 9, specification['top_offset_mm']),
-                                     (3, 6, specification['bottom_offset_mm'])]:
+        for index, report, value in [(0, 'top', specification['top_offset_mm']),
+                                     (3, 'bottom', specification['bottom_offset_mm'])]:
             constraints.AddBiEltCst(8, ref(lines[index]), ref(horizontal))
             constraints.AddBiEltCst(1, ref(projections[report]), ref(lines[index])).Dimension.Value = value
     finally:
@@ -278,7 +264,7 @@ def create_rim_blank(doc, specification):
     body = part.Bodies.Add()
     body.Name = '辐条轮圈段'
     part.InWorkObject = body
-    guide = rim_support.HybridShapes.Item(specification['guide'])
+    guide = resolve_object(part, specification['guide_path'])
     rib = part.ShapeFactory.AddNewRibFromRef(ref(sketch), ref(guide))
     rib.Name = '肋.4'
     part.Update()
@@ -294,11 +280,10 @@ def create_baffle_draft(doc, specification):
     part = doc.Part
     body = part.Bodies.Item('辐条辐板段')
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
-    frame = specification['frame']
-    u, v = frame[3:6], frame[6:9]
-    normal = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
+    frame = cad_frame.read(support.HybridSketches.Item('辐板段草绘图'))
     definition = specification['draft']
-    direction = part.HybridShapeFactory.AddNewDirectionByCoord(*normal)
+    direction = part.HybridShapeFactory.AddNewDirection(
+        part.CreateReferenceFromObject(resolve_object(part, definition['extrude_direction_path'])))
     surface = part.HybridShapeFactory.AddNewExtrude(
         part.CreateReferenceFromObject(support.HybridSketches.Item('辐板段草绘图')),
         definition['begin_mm'], definition['end_mm'], direction)
@@ -342,7 +327,8 @@ def create_baffle_draft(doc, specification):
         if len(faces) != 4:
             raise ValueError(f'Expected four baffle-side locator draft faces on side {side + 1}')
         part.InWorkObject = body
-        pulling = [value*(-1 if side else 1) for value in definition['pulling_direction']]
+        axis = resolve_object(part, specification['support_binding']['axis_path'])
+        pulling = [value*(1 if side else -1) for value in unit(_values(axis,'GetZAxis',3))]
         draft = part.ShapeFactory.AddNewDraft(faces[0], empty, 0, empty,
                                              *pulling, 0, definition['angle_deg'], 0)
         domain = draft.DraftDomains.Item(1)
@@ -361,34 +347,17 @@ def create_baffle_boundary(doc, specification):
     import pythoncom
     import win32com.client
     part = doc.Part
-    selection = doc.Selection
-    selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
-    source = part.HybridBodies.Item('工作界面').HybridBodies.Item(
-        '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+    source = resolve_object(part, specification['source_profile_path'])
     source_lines = {}
     for i in range(1, source.GeometricElements.Count + 1):
         element = source.GeometricElements.Item(i)
         if element._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Line2D':
             source_lines[element.ReportName] = element
-    surface = part.HybridBodies.Item('输入').HybridBodies.Item('A面集合').HybridShapes.Item('A面')
-    selection.Add(surface)
-    selection.Search('Topology.CGMEdge,sel')
-    edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
-    selection.Clear()
-    a_references = []
-    for pair in specification['a_face_pairs']:
-        matches = [edge for edge in edges if all(f'GSMBiDim.1;{n})' in edge.DisplayName for n in pair)]
-        if len(matches) != 1:
-            raise ValueError(f'Expected one A-face boundary edge for {pair}')
-        a_references.append(matches[0])
+    if 'a_face_pairs' in specification:
+        raise ValueError('legacy face IDs are unsupported')
+    a_references = _bind_surface_edges(doc, resolve_object(part, specification['surface_path']), specification['source_edge_bindings'])
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
-    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(specification['plane_reference'], axis))
-    sketch.Name = '辐板段边界草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    sketch = _create_positioned_sketch(doc, support, '辐板段边界草绘图', specification)
     drawing = sketch.OpenEdition()
     ref = part.CreateReferenceFromObject
     try:
@@ -495,13 +464,19 @@ def update_baffle_width(doc, width_mm=60.0):
     part = doc.Part
     sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
         '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
-    # 新生成件使用语义名称；偏移.403仅为已核实原step3样件的旧名称。
+    # 仅接受当前生成件的语义名称；历史测试件不作为备用输入。
     width_constraints = [sketch.Constraints.Item(i) for i in range(1, sketch.Constraints.Count + 1)
-                         if sketch.Constraints.Item(i).Name in {'辐板宽度', '偏移.403'}]
+                         if sketch.Constraints.Item(i).Name == '辐板宽度']
     if len(width_constraints) != 1:
         raise ValueError('Expected one bound baffle width constraint')
     width_constraints[0].Dimension.Value = width_mm
-    body = part.Bodies.Item('辐板')
+    selection = doc.Selection
+    selection.Clear();selection.Search('Name=辐板,all')
+    matches = [selection.Item2(i).Value for i in range(1,selection.Count2+1)
+               if selection.Item2(i).Value._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Body']
+    selection.Clear()
+    if len(matches)!=1:raise ValueError('Expected one generated baffle Body')
+    body = matches[0]
     fillet = body.Shapes.Item('辐板边缘倒圆角')
     edges = [fillet.ObjectsToFillet.Item(i)
              for i in range(1, fillet.ObjectsToFillet.Count + 1)]
@@ -521,8 +496,7 @@ def update_baffle_width(doc, width_mm=60.0):
                     for i in range(1, body.Shapes.Count + 1)
                     if body.Shapes.Item(i).Name in {'辐板拔模', '辐板拔模第二侧'}}
     first_angle = draft_angles['辐板拔模']
-    # 已核实原step3双侧Draft只暴露一个domain，原样件两侧均为10°。
-    second_angle = draft_angles.get('辐板拔模第二侧', first_angle)
+    second_angle = draft_angles['辐板拔模第二侧']
     # 在既有双侧Draft上追加面不会可靠地更新第二侧，重建为两个标准Draft。
     mirror = part.MainBody.Shapes.Item('使用XOZ平面镜像轮圈实体')
     part.Inactivate(mirror)
@@ -590,17 +564,8 @@ def create_baffle_blank(doc, specification):
     """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
     import math
     part = doc.Part
-    selection = doc.Selection
-    selection.Clear()
-    selection.Search('CATPrtSearch.AxisSystem,all')
-    axis = next(selection.Item2(i).Value for i in range(1, selection.Count2 + 1)
-                if selection.Item2(i).Value.Name == '基准坐标系')
-    selection.Clear()
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
-    sketch = support.HybridSketches.Add(part.CreateReferenceFromBRepName(
-        specification['plane_reference'], axis))
-    sketch.Name = '辐板段草绘图'
-    cad_frame.set_verified(sketch, specification['frame'])
+    sketch = _create_positioned_sketch(doc, support, '辐板段草绘图', specification)
     drawing = sketch.OpenEdition()
     try:
         objects = {}
@@ -715,24 +680,18 @@ def create_middle_blank(doc, specification):
     return body
 
 
-def create_middle_cut(doc, specification):
-    """投影A面两条源边，按端点间距约束建立切除边界，保留原始面依赖。"""
+def _bind_surface_edges(doc, surface, bindings):
+    """按完整几何签名唯一绑定当前输入边，返回真实关联引用。"""
     import math
-    import pythoncom
-    import win32com.client
-    part = doc.Part
-    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     selection = doc.Selection
     selection.Clear()
-    surface = resolve_object(part, specification['surface_path'])
     selection.Add(surface)
     selection.Search('Topology.CGMEdge,sel')
     edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
     selection.Clear()
     # 签名识别固定版本输入；构造仍引用实际边，不能以坐标线代替关联投影。
     # 同一顶点有多条邻边，因此核对首/中/末三点及长度，不采用最近边。
-    bindings = specification['source_edge_bindings']
-    if 'source_face_pairs' in specification or len(bindings) != 2:
+    if len(bindings) != 2:
         raise ValueError('Exactly two current-input edge bindings required; legacy face IDs are unsupported')
     candidates = [[] for _ in bindings]
     spa = doc.GetWorkbench('SPAWorkbench')
@@ -754,6 +713,19 @@ def create_middle_cut(doc, specification):
     references = [matches[0] for matches in candidates]
     if references[0].DisplayName == references[1].DisplayName:
         raise ValueError('Boundary requires two distinct A-face edges')
+    return references
+
+
+def create_middle_cut(doc, specification):
+    """投影A面两条源边，按端点间距约束建立切除边界，保留原始面依赖。"""
+    import math
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    if 'source_face_pairs' in specification:
+        raise ValueError('legacy face IDs are unsupported')
+    references = _bind_surface_edges(doc, resolve_object(part, specification['surface_path']), specification['source_edge_bindings'])
     sketch = _create_positioned_sketch(doc, support, '中间段边界草绘图', specification)
     drawing = sketch.OpenEdition()
     try:

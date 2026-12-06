@@ -7,7 +7,7 @@ from ai_cad import cad_session
 def resolve_object(part,path):
     """逐层匹配名称且要求唯一；不采用FindObjectByName的首个同名结果。"""
     current=part
-    allowed={'Bodies','Shapes','Sketches','HybridBodies','HybridShapes','AxisSystems','Parameters'}
+    allowed={'Bodies','Shapes','Sketches','HybridSketches','HybridBodies','HybridShapes','AxisSystems','Parameters'}
     if not isinstance(path,list) or not path:raise ValueError('Object path must contain collection/name segments')
     for segment in path:
         if segment.get('collection') not in allowed or not isinstance(segment.get('name'),str):
