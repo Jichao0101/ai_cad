@@ -4293,7 +4293,7 @@
       "capability": "plane",
       "stage": "K40",
       "static_coverage": "局部实测",
-      "gap": "样件草图有证据；Q06厚度公式/完整业务间隙仍待绑定",
+      "gap": "样件厚度派生公式、关联更新及保存重开已实测；完整业务间隙和工程规则仍待确认",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_baffle.py",
@@ -4310,22 +4310,30 @@
           "scope": "real baffle subflow only; not from CAS"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
+          ],
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "workflow_consumption": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -4341,7 +4349,7 @@
       "capability": "constrained_sketch",
       "stage": "K40",
       "static_coverage": "局部实测",
-      "gap": "样件草图有证据；Q06厚度公式/完整业务间隙仍待绑定",
+      "gap": "样件厚度派生公式、关联更新及保存重开已实测；完整业务间隙和工程规则仍待确认",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_baffle.py",
@@ -4358,22 +4366,30 @@
           "scope": "real baffle subflow only; not from CAS"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
+          ],
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "workflow_consumption": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -7586,7 +7602,7 @@
       "capability": "pad",
       "stage": "K40",
       "static_coverage": "局部实测",
-      "gap": "有重开及失败恢复；仍需Q03/Q06业务检查",
+      "gap": "样件厚度派生公式、关联更新及保存重开已实测；完整业务间隙和工程规则仍待确认",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_baffle.py",
@@ -7603,22 +7619,30 @@
           "scope": "real baffle subflow only; not from CAS"
         },
         "parameter_update": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
+          ],
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "save_reopen": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "workflow_consumption": {
           "status": "sample_verified",
           "evidence": [
-            "migration/service-acceptance.json"
+            "migration/service-acceptance.json",
+            "migration/baffle-derived-thickness.json",
+            "migration/plugin-flow-acceptance.json"
           ],
-          "scope": "real baffle subflow only; not from CAS"
+          "scope": "Standard V5 sample: thickness 8.4 to 9.0 mm; neutral offset 7.2 to 7.5 mm and symmetric half-thickness 4.2 to 4.5 mm; native formula update/save-reopen and same-task 23-step plugin flow with 16 outputs retained and 7 rebuilt. Not arbitrary CAS or DS acceptance."
         },
         "engineering_check": {
           "status": "pending",
@@ -8839,7 +8863,7 @@
         45
       ],
       "status": "open",
-      "problem": "中性面值未导出，需验证厚度派生公式"
+      "problem": "样件中性面已绑定底部预留厚度＋辐板厚度/2，8.4→9.0 mm原生关联更新及完整流程重跑已验证；业务允许范围与完整间隙规则仍未确认，不据此关闭Q06工程验收。"
     },
     {
       "id": "Q08",
