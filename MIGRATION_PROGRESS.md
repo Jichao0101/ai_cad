@@ -622,3 +622,7 @@ Pocket的IsOuterShape读取同样被本机CATIPrism.h标记Do not use/Not yet im
 ## 迁移清单当前路径校正（2026-12-07）
 
 path-map.json中三条旧阶段流程仍指向已不存在的生产路径，现依据retired-stage-workflows.json核对三个归档文件SHA256后改为archive/steering_workflows，并标记archived_unregistered_stage_workflow；保留previous_current/previous_disposition及替代依据。全部1115条迁移记录的current目标现均存在。这里只证明清单目标可解析，不证明每个文件内容或全部迁移验收完成；历史82项测试结果未改写为本轮结果。未删历史文件、未修改服务登记或CAD行为。
+
+## 宿主绑定契约回归补齐（2026-12-07）
+
+核对application._execute、cad_session.bound_connector及cad_execution入口：任务开始与工序连接通过绑定连接器重新核对标准V5、唯一进程和打开文档路径。未发现需修改该路径的实现缺口。本轮在test_application_service补同一路径多文档拒绝，以及内层CAD异常后恢复外层连接上下文、退出后不泄漏任务连接器的回归；全部10项服务契约测试通过。测试使用COM替身，不是实际多实例CAD验收，也不证明单个工序内部每一次底层COM调用前都重新核对。生产连接和CAD代码均未修改，未重跑或打包。

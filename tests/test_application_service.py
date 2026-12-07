@@ -152,6 +152,11 @@ class ServiceTests(unittest.TestCase):
             with patch.object(cad_session, "application_processes", return_value=[123]):
                 with self.assertRaisesRegex(ValueError, "document"):
                     connector()
+            # 即使路径相同，匹配多个文档也不能任取一个。
+            app.Documents.Count = 2
+            with patch.object(cad_session, "application_processes", return_value=[123]):
+                with self.assertRaisesRegex(ValueError, "ambiguous"):
+                    connector()
 
     def test_changed_code_requires_service_restart(self):
         with patch("ai_cad.application.runtime.execution_signature", return_value="changed"):
@@ -177,6 +182,19 @@ class ServiceTests(unittest.TestCase):
                     cad_session.connect()
                 with self.assertRaisesRegex(ValueError, "standard CATIA V5"):
                     cad_session.bound_connector(binding)()
+
+    def test_failed_inner_session_restores_outer_task_binding(self):
+        outer = SimpleNamespace(Caption="CATIA V5")
+        inner = SimpleNamespace(Caption="CATIA V5")
+        with cad_session.session(lambda: outer):
+            with self.assertRaisesRegex(RuntimeError, "CAD operation failed"):
+                with cad_session.session(lambda: inner):
+                    self.assertIs(cad_session.connect(), inner)
+                    raise RuntimeError("CAD operation failed")
+            self.assertIs(cad_session.connect(), outer)
+        fallback = SimpleNamespace(Caption="CATIA V5")
+        with patch("win32com.client.GetActiveObject", return_value=fallback):
+            self.assertIs(cad_session.connect(), fallback)
 
 
 if __name__ == "__main__":
