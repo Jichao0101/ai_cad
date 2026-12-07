@@ -5998,7 +5998,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "通用能力",
-      "gap": "当前真实轮圈为原阶段资产，不将继承结果计为生成",
+      "gap": "本运行轮圈已由设计输入生成；当前直接以B40_Rim为主Body，不存在具名Assemble.轮圈，知识树该原生组合形式仍须明确并补齐，不能以生成轮圈替代此项。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/combine.py",
@@ -6037,7 +6037,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "局部组合有效；尚未将本运行输出接到真实辐条输入",
+      "gap": "23步样件链已由本运行轮圈接通辐板/辐条，保存件存在有效Assemble.辐板、Assemble.辐条及最终Mirror；逐项参数与工程检查仍需独立证据，不覆盖任意输入适配。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_baffle.py",
@@ -6085,7 +6085,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "23步样件链已由本运行轮圈接通辐板/辐条，保存件存在有效Assemble.辐板、Assemble.辐条及最终Mirror；逐项参数与工程检查仍需独立证据，不覆盖任意输入适配。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -6124,8 +6124,13 @@
       "capability": "mirror",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "23步样件链已由本运行轮圈接通辐板/辐条，保存件存在有效Assemble.辐板、Assemble.辐条及最终Mirror；逐项参数与工程检查仍需独立证据，不覆盖任意输入适配。",
       "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "assemble_and_mirror",
+          "role": "implementation_reference"
+        },
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
           "symbol": "assemble_spokes",
@@ -7814,7 +7819,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7853,7 +7858,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7892,7 +7897,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7931,7 +7936,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7970,7 +7975,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "有样件证据；镜像适用范围及跨辐板真实链未闭环",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",

@@ -559,3 +559,11 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 surface_offset.create现在要求执行器提供native_run_dir，在已保存绑定文档中通过既有宿主CAA命令显式设置并读回Constant后才UpdateObject。没有保留COM默认-1类型的兼容分支；原生失败不重试、不继续更新，未完成特征由执行器处理。异常面仍仅接受显式引用，SuppressMode=false。未引入无效果的固定偏差参数或模板依赖。
 
 19项原子/原生桥/报告测试通过。实际调用更新后的原子构造AtomicOffset1/2，面积45572.916622057906/4540.259736163623mm²，保存重开一致，类型读回记录保存在atomic-reopened。证据migration/auxiliary-offset-atom-constant.json。原件残差仍未解决，未将0145–0148或DS检查提升为完成，生产选区仍缺业务规则。本轮修复落实已证实的原生类型差异；后续推进其他确定能力时保留该等效性待完成项。
+
+## 组合能力目录的过时缺口更正（2026-12-07）
+
+重新读取23步default-state/default-readback及当前构造源码，并在标准V5打开哈希1171fc6a…6e8ea8对应保存件，核对主Body中Assemble.辐板、Assemble.辐条和最终Mirror均存在且UpToDate。只是只读检查，未重建或保存历史任务。记录migration/generated-assembly-catalog-review.json保留9项修改前后及证据哈希。
+
+capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已更正，0133补实际创建镜像的reference_baffle.assemble_and_mirror入口。验收轴状态全部保持不变，4项目录契约测试通过。顶层Bodies不枚举被布尔吸收Body内的五个Assemble，不能用这次检查宣布其逐项原生验证完成。
+
+确认一个仍需处理的工序差异：0116要求Assemble.轮圈，当前流程直接以生成的B40_Rim作为主Body，没有具名轮圈组合；已明确保留该缺口，不把轮圈生成完成等同该原子形式已完成。下一步优先核对知识树0116与后续组合的语义，确定是否须建立独立骨架主Body接收轮圈，以及对既有输入路径和镜像位置的影响，之后实施；不补空操作凑步骤数。
