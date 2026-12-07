@@ -637,3 +637,10 @@ path-map.json中三条旧阶段流程仍指向已不存在的生产路径，现�
 检查交付入口时发现build_steering_package.package_files只收Python、capabilities及登记流程JSON，漏掉section_profile、section_pair_profiles、section_sources和reference_rim_bridges在运行时直接读取的四份固定JSON。已按明确白名单补section9_profile.json、section_pair_profiles.json、section_sources.json、reference_rim_bridges.json；未扩大为任意JSON收录，未生成包或重复压缩。新增开发包清单回归通过，同时检查旧阶段流程和runs/archive/examples不进入白名单。package-data原已包含这些JSON，问题发生在开发包复制阶段。
 
 clients/PACKAGE_README.md原SDK/RADE暂缺表述改为实际边界：源码仓本机插件链路已验证，但开发包目前不包含插件DLL、原生CAA运行库和CATEnv部署；含原生调用的流程不能仅靠该包独立运行。此次修复补Python运行资源，不宣称完整部署交付完成。生产流程代码、状态契约和CAD产物均未改变。
+
+
+## 开发包可选原生插件清单（2026-12-07）
+
+补齐plugin_panel.py和独立CATEnv配置工具的交付白名单。build_steering_package新增显式--native-runtime选项，仅从指定win_b64收录AiCadClient/AiCadNativeRead/AiCadNativeCommands三个DLL、AICADClient字典、三份文字资源及方向盘图标，共8文件；缺项或路径越界在创建交付目录之前拒绝。产物映射到native/win_b64，文件哈希纳入现有manifest，并注明native_runtime_included与本包宿主未验收状态。默认不收录原生二进制，不复制CATIA系统库、设置或连接凭据。
+
+两项白名单测试通过；本机surface-offset-settings-20261207/build/win_b64的8项均存在。已补包内配置和标准V5启动说明。没有创建开发包、压缩包或重启CATIA，完整包内启动和目标环境部署仍待验收；此变更不提升CAD能力或DS状态。

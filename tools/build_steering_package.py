@@ -9,7 +9,8 @@ def package_files(root):
     root=Path(root)
     selected=list((root/'src/ai_cad').rglob('*.py'))
     selected += [root/name for name in ['pyproject.toml','requirements.txt','src/ai_cad/capabilities.json',
-        'clients/cli.py','clients/workflows.json','tools/check_steering_install.py',
+        'clients/cli.py','clients/plugin_panel.py','clients/caa/configure.py',
+        'clients/workflows.json','tools/check_steering_install.py',
         'skills/steering-wheel-design/SKILL.md']]
     selected += [root/'src/ai_cad/steering_wheel'/name for name in (
         'section9_profile.json', 'section_pair_profiles.json',
@@ -22,18 +23,42 @@ def package_files(root):
     return sorted(set(selected))
 
 
+def native_files(runtime):
+    """仅收录本项目插件产物；CATIA系统库由目标标准V5安装提供。"""
+    runtime = Path(runtime).resolve(strict=True)
+    names = [
+        'code/bin/AiCadClient.dll', 'code/bin/AiCadNativeRead.dll',
+        'code/bin/AiCadNativeCommands.dll', 'code/dictionary/AICADClient.dico',
+        'resources/msgcatalog/AiCadHeader.CATRsc',
+        'resources/msgcatalog/AiCadHeader.CATNls',
+        'resources/msgcatalog/AiCadAddin.CATNls',
+        'resources/graphic/icons/normal/I_AiCadSteeringWheel.bmp',
+    ]
+    for name in names:
+        source = runtime / name
+        if not source.is_file() or not source.resolve().is_relative_to(runtime):
+            raise ValueError('Native runtime file missing or outside runtime: '+name)
+    return [(runtime/name, Path('native/win_b64')/name) for name in names]
+
+
 def main():
     root=Path(__file__).resolve().parents[1]
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--zip',action='store_true',help='Also create a ZIP containing only manifest-listed files')
+    parser.add_argument('--native-runtime',type=Path,
+                        help='Explicit matching built win_b64 directory; only project DLLs and resources are included')
     args=parser.parse_args()
     target=(args.output or root/'delivery'/datetime.now().strftime('steering-wheel-dev-%Y%m%d-%H%M%S')).resolve()
     if target==root or root.is_relative_to(target):raise ValueError('Output must not contain repository root')
     selected=package_files(root)
+    native = native_files(args.native_runtime) if args.native_runtime else []
     target.mkdir(parents=True,exist_ok=False)
     for source in selected:
         destination=target/source.relative_to(root);destination.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(source,destination)
+    for source, relative in native:
+        destination=target/relative;destination.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source,destination)
     shutil.copyfile(root/'clients/PACKAGE_README.md',target/'README.md')
     commands={
@@ -46,6 +71,8 @@ def main():
     files={str(path.relative_to(target)).replace('\\','/'):hashlib.sha256(path.read_bytes()).hexdigest()
            for path in sorted(target.rglob('*')) if path.is_file()}
     manifest={'release_status':'development_partial','acceptance_scope':'partial_sample_workflows_not_full_SOR','files':files,
+              'native_runtime_included':bool(native),
+              'native_host_acceptance':'not_run_for_this_package',
               'known_gaps':['CAS workflow and real sample validation','HUB and attachment libraries','CAE material addition',
                             'Full business DS rules','Loft and spline strict analytic volume discrepancy','R34/V6/VDI and formal local host acceptance']}
     (target/'package-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')

@@ -1,6 +1,6 @@
 # AI CAD开发快照
 
-这是服务与调试CLI的部分能力开发包。源码仓已验证本机CAA插件开发链路，但当前打包白名单尚不包含插件DLL、原生CAA运行库及CATEnv部署；需要这些操作的流程必须另行准备匹配的宿主环境。本包不能单独证明完整骨架、发泡、DS或目标客户环境验收。
+这是服务与调试CLI的部分能力开发包。源码仓已验证本机CAA插件开发链路，但打包时只有显式指定--native-runtime才收录本项目插件及原生CAA DLL。请查看package-manifest.json的native_runtime_included；未收录时，需要这些操作的流程必须另行准备匹配的运行文件。本包不能单独证明完整骨架、发泡、DS或目标客户环境验收。
 
 运行install.bat安装环境后，从包根目录启动本地服务：
 
@@ -14,3 +14,16 @@
 方向盘参数决策指令位于skills/steering-wheel-design/SKILL.md。模型只提出参数，执行和检查由服务负责；开发模型循环入口不属于本包的必需交付。包中不含密钥、原始业务数据或独立Agent。旧直接CLI与CAD验收脚本仅保留在源码仓tests/cad，调查实验保留在archive；它们不进入本开发包。check.bat只读检查依赖及COM连通，不代表绑定通过或工程验收。
 
 正式部署保持纯本地要求。当前包仍处于架构迁移阶段，最终打包白名单、安装和验收统一入口将在P4收口；本轮只同步清单，没有重复打包。
+
+
+## 可选插件运行文件
+
+在源码仓构建插件后，打包工具可使用 `--native-runtime <构建目录>/win_b64`，仅收录三个项目DLL、字典、文字资源和方向盘图标到 `native/win_b64`。这不收录CATIA系统库、许可证配置或服务凭据；文件完整不代表目标宿主加载验收通过。
+
+包内启动服务后，用目标机器的正常标准V5环境和设置生成独立CATEnv：
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 clients/caa/configure.py --base-env <标准V5的CATEnv文件> --settings-source <正常V5的CATUserSettingPath> --catia <CATIA安装目录>/win_b64 --runtime native/win_b64 --connection runs/service/connection.json --output runs/host
+```
+
+将占位符替换为目标机器实际路径，路径有空格时加引号。配置工具保留CATIA原路径，只写独立环境；从生成的 `runs/host/launch.cmd` 启动标准V5，使用面板提交任务。更换Release/SP/HF后须重新核对匹配的构建产物，并分别验收构建、宿主加载、界面注册与实际点击。当前改动尚未做包内独立启动验收。

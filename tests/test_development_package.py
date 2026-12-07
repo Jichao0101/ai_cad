@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 
 
 class PackageTests(unittest.TestCase):
@@ -18,6 +19,28 @@ class PackageTests(unittest.TestCase):
         self.assertFalse(any('reference_armature_flow.json' in p or
                              'reference_baffle_flow.json' in p or
                              'reference_spoke_flow.json' in p for p in selected))
+        self.assertIn('clients/plugin_panel.py', selected)
+        self.assertIn('clients/caa/configure.py', selected)
+
+    def test_native_runtime_requires_complete_explicit_project_artifacts(self):
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location('package_builder', root/'tools/build_steering_package.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory() as name:
+            runtime = Path(name)
+            with self.assertRaisesRegex(ValueError, 'missing'):
+                builder.native_files(runtime)
+            paths = ['code/bin/AiCadClient.dll', 'code/bin/AiCadNativeRead.dll',
+                     'code/bin/AiCadNativeCommands.dll', 'code/dictionary/AICADClient.dico',
+                     'resources/msgcatalog/AiCadHeader.CATRsc', 'resources/msgcatalog/AiCadHeader.CATNls',
+                     'resources/msgcatalog/AiCadAddin.CATNls',
+                     'resources/graphic/icons/normal/I_AiCadSteeringWheel.bmp']
+            for relative in paths+['code/bin/CNEXT.exe', 'settings/Licensing.CATSettings']:
+                path=runtime/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(b'fixture')
+            selected=builder.native_files(runtime)
+            self.assertEqual({str(source.relative_to(runtime)).replace('\\','/') for source,_ in selected}, set(paths))
+            self.assertTrue(all(destination.is_relative_to(Path('native/win_b64')) for _,destination in selected))
 
 
 if __name__ == '__main__':
