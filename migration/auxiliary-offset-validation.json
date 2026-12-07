@@ -19,6 +19,23 @@
     {
       "path": "runs/auxiliary-offset-20261207/default-4d0e9bede88948028ebdcf48da09296a.CATPart",
       "sha256": "8791abc5a3b786b36bcb634b691f196ce962907564c5d85723ff4c8a930e637d"
+    },
+    {
+      "path": "runs/auxiliary-offset-20261207/original-parameter-control.json",
+      "sha256": "948580c925b1130545df07a98bfd77b426a0741a4cebac0cf23292749bbd162c"
+    },
+    {
+      "path": "runs/auxiliary-offset-20261207/bridge-update-result.json",
+      "sha256": "f29fd24f79b72d1d62181cc2626aefce10fe54cd33816bda02cdef16aa58ed42"
+    },
+    {
+      "path": "runs/auxiliary-offset-20261207/bridge-update-24ba65f356fb4a668a1909b7b78c6aeb.CATPart",
+      "sha256": "bce9e40df06e0c445cf8bf3c164fdd12b08c6354ce4232e20beeb08c0d957c08"
     }
-  ]
+  ],
+  "parameter_update_detail": {
+    "bottom_3_to_3_1": "failed on original and recreated feature; restored original successfully",
+    "bridge_6_2_to_6_3": "original updated; recreated feature updated and saved/reopened consistently",
+    "scope": "Technical perturbations, not approved business ranges; original-area residual unresolved"
+  }
 }
