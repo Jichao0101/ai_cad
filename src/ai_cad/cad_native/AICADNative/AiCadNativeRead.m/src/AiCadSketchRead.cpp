@@ -61,15 +61,18 @@ int AiCadDescribeSurfaceOffsets(CATDocument *document, std::ostream &out)
   CATICkeParm_var value;CATLISTV(CATIMmiMechanicalFeature_var) tricky;
   Check(offset->GetOffsetType(type),"GetOffsetType");
   Check(offset->GetOffsetDeviation(deviation),"GetOffsetDeviation");
-  Check(offset->GetRegularizationType(regularization),"GetRegularizationType");
+  // 常量偏置可能没有正则化属性；保留HRESULT，不能把读取失败当成默认设置。
+  HRESULT regularizationStatus=offset->GetRegularizationType(regularization);
   Check(offset->GetSuppressModeValue(suppress),"GetSuppressModeValue");
   Check(offset->GetInvertDirection(reversed),"GetInvertDirection");
   Check(offset->GetCkeOffsetValue(value),"GetCkeOffsetValue");
   Check(offset->GetTrickyFaces(tricky),"GetTrickyFaces");
   if(value==NULL_var)throw std::runtime_error("Surface offset value unavailable");
   out<<"{\"record\":\"surface_offset\",\"feature\":"<<Identity(features[i])
-     <<",\"offset_type\":"<<int(type)<<",\"regularization_type\":"<<int(regularization)
-     <<",\"deviation_native\":"<<std::setprecision(17)<<deviation
+     <<",\"offset_type\":"<<int(type)<<",\"regularization_status\":"<<static_cast<long>(regularizationStatus)
+     <<",\"regularization_type\":";
+  if(SUCCEEDED(regularizationStatus))out<<int(regularization);else out<<"null";
+  out<<",\"deviation_native\":"<<std::setprecision(17)<<deviation
      <<",\"suppress_mode\":"<<suppress<<",\"reversed\":"<<(reversed?"true":"false")
      <<",\"value_text\":"<<Json(value->Show())<<",\"tricky_face_count\":"<<tricky.Size()<<"}"<<std::endl;
  }

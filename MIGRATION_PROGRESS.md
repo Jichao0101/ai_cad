@@ -523,3 +523,9 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 复用既有宿主内只读命令，新增surface_offset记录（类型、原生偏差值、正则化、整数抑制模式、方向、带单位参数文本及CAA异常面列表计数）。不调用Update、不改几何、不新增独立进程，不改变草图构造命令；原offset_count仍只统计草图偏置，曲面使用独立summary计数。Python解析器校验独立计数，14项报告/宿主调用回归通过。
 
 构建目录runs/surface-offset-settings-20261207/build；最初LNK2019来自CATLISTV机械特征列表缺少CATMecModLiveUseItf链接及直接prerequisite，依据本机导出头补齐，最终build.cmd退出0，AiCadNativeRead.dll已生成。此为构建通过，不代表宿主读取已通过。当前标准V5仍使用旧运行目录，尚未加载新版DLL；下一步保存/确认会话文档后，复用标准CATEnv设置启动新运行目录，仅调用读取命令，对比default-4d0e9bede88948028ebdcf48da09296a.CATPart中原件与VerifiedOffset1/2。不得启动AiCadSketchInspect独立程序，不沿用旧服务凭据提交任务，不因原生读取空列表误报已核对。原件几何残差未解决，能力状态不提升。
+
+## 偏置原件与重建件的原生设置差异已读回（2026-12-07）
+
+标准V5新宿主中读取同一default样件，5项曲面偏置均被枚举。原底罩/桥接offset_type=0、deviation_native=0.0001；VerifiedOffset1/2为-1、0。双方距离、方向、整数抑制模式0及异常面数50/11相同。SDK枚举定义0为Constant，未定义-1；不将-1解释成某种有效平滑模式。证据migration/auxiliary-offset-native-settings.json记录报告、DLL、构建日志及样件哈希；读取后关闭样件，未保存修改。
+
+第一次读取因GetRegularizationType返回E_FAIL中止；修正为保留HRESULT和null，不默认填0。第二次两组均E_FAIL，其他值完整，报告及14项回归通过。构建/宿主命令执行已通过，但几何等效仍未通过。下一步限定同支撑同距离对照：显式设置Constant，必要时再分别设置已读回偏差，读回设置并更新测量；不可一次混改后宣称单一根因，也不把复制原件当生产实现。生产选区/DS规则缺项仍独立保留。

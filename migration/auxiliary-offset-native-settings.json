@@ -1,0 +1,105 @@
+{
+  "scope": "Standard V5 host native readback; no geometry mutation",
+  "pairs": [
+    {
+      "reference": {
+        "record": "surface_offset",
+        "feature": {
+          "native_name": "GSMOffset.2",
+          "type": "GSMOffset",
+          "alias": "底罩A面偏置面（发泡3mm）"
+        },
+        "offset_type": 0,
+        "regularization_status": -2147467259,
+        "regularization_type": null,
+        "deviation_native": 0.0001,
+        "suppress_mode": 0,
+        "reversed": true,
+        "value_text": "3mm",
+        "tricky_face_count": 50
+      },
+      "recreated": {
+        "record": "surface_offset",
+        "feature": {
+          "native_name": "GSMOffset.4",
+          "type": "GSMOffset",
+          "alias": "VerifiedOffset1"
+        },
+        "offset_type": -1,
+        "regularization_status": -2147467259,
+        "regularization_type": null,
+        "deviation_native": 0,
+        "suppress_mode": 0,
+        "reversed": true,
+        "value_text": "3mm",
+        "tricky_face_count": 50
+      },
+      "different_fields": [
+        "offset_type",
+        "deviation_native"
+      ]
+    },
+    {
+      "reference": {
+        "record": "surface_offset",
+        "feature": {
+          "native_name": "GSMOffset.3",
+          "type": "GSMOffset",
+          "alias": "轮圈A面与辐条桥接区域偏置面（1.2mm皮革+2mm垫子+3mm发泡）"
+        },
+        "offset_type": 0,
+        "regularization_status": -2147467259,
+        "regularization_type": null,
+        "deviation_native": 0.0001,
+        "suppress_mode": 0,
+        "reversed": true,
+        "value_text": "6.2mm",
+        "tricky_face_count": 11
+      },
+      "recreated": {
+        "record": "surface_offset",
+        "feature": {
+          "native_name": "GSMOffset.5",
+          "type": "GSMOffset",
+          "alias": "VerifiedOffset2"
+        },
+        "offset_type": -1,
+        "regularization_status": -2147467259,
+        "regularization_type": null,
+        "deviation_native": 0,
+        "suppress_mode": 0,
+        "reversed": true,
+        "value_text": "6.2mm",
+        "tricky_face_count": 11
+      },
+      "different_fields": [
+        "offset_type",
+        "deviation_native"
+      ]
+    }
+  ],
+  "conclusion": "Native type and deviation differ; causality for geometric residual not yet tested",
+  "regularization": "E_FAIL retained as status/null for both; not converted to a default",
+  "evidence": [
+    {
+      "path": "runs/surface-offset-settings-20261207/readback/offsets.jsonl",
+      "sha256": "c44f1ac0fce2a3902c1ba1bc123d237d02b8f6bdc6442233068e06956481600a"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\readback-2\\offsets.jsonl",
+      "sha256": "a7dfd86b4739d41e4614f9da379a9c8ff05ea8716822c8d38ff86f37b0927a36"
+    },
+    {
+      "path": "runs/surface-offset-settings-20261207/build/mkmk.log",
+      "sha256": "fd14bd2fb52d0ee5c633a0460f1fa770f94c79dd98c070f837e5e4a02ef37f52"
+    },
+    {
+      "path": "runs/surface-offset-settings-20261207/build/win_b64/code/bin/AiCadNativeRead.dll",
+      "sha256": "6004ed6fd4f0661c1650376e3143d9198e3c25e4548ef958442c88ee56475320"
+    },
+    {
+      "path": "runs/auxiliary-offset-20261207/default-4d0e9bede88948028ebdcf48da09296a.CATPart",
+      "sha256": "8791abc5a3b786b36bcb634b691f196ce962907564c5d85723ff4c8a930e637d"
+    }
+  ]
+}
