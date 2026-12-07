@@ -795,6 +795,11 @@
           "path": "src/ai_cad/steering_wheel/native_datum.py",
           "symbol": "create_reference_distance",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/surface_offset.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -821,6 +826,10 @@
         {
           "path": "tests/cad/verify_rim_guides_readback.py",
           "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
+        },
+        {
+          "path": "tests/test_surface_offset.py",
+          "scope": "Explicit exception list, automatic suppression disabled, invalid input and failure propagation; no native CAD/workflow acceptance"
         }
       ],
       "requirement_ids": [

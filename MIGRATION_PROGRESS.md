@@ -492,3 +492,10 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 本机CATIGSMUseOffset.h明确SuppressMode=true会自动识别并移除异常面，false则遇到未登记异常面失败，已登记TrickyFaces仍用于移除处理。COM只读实测两项参考偏置均false，GetTrickyFace(1)均返回真实引用，故原件并非未经特殊面处理的完整常规偏置。记录migration/auxiliary-offset-semantics.json及offset-modes.json；原件/副本未保存修改。
 
 这补充此前“不删面”边界：禁止为了获得成功而擅自删除，不应误解为参考件没有明确的异常面处理。当前未核对完整名单和结果缺失区域，不自动启用SuppressMode，不照抄旧BRep，也不据此宣称最终厚度检查通过。下一步核对已声明异常面的完整语义及区域影响，再决定显式异常处理策略；仍不把参考件几何匹配引入每次生产建模。
+
+
+## 显式异常面偏置原子接口（2026-12-07）
+
+新增surface_offset.create，消费当前引用、正偏置值、明确法向反转和显式异常面列表；强制SuppressMode=false，在UpdateObject前登记异常面，失败不重试、不自动删面。调用方仍负责选区语义及异常面工程依据，不保存文档或声明DS。能力目录仅登记实现/测试，不升级0146/0148验收。3项单元测试通过，真实CAD构造/改参/重开及业务流程消费未验证。
+
+参考件顺序GetTrickyFace读取底罩50项、桥接11项，后续51/12均返回HRESULT -2147418113；保留原始错误，不能直接将错误解释为原生列表计数或已确认越界。此为有限只读枚举，未重试失败调用。异常面绑定和结果区域影响仍待核对，后续优先用原生命令中的列表或CAA列表大小确认，避免猜测接口边界。完整记录tricky-face-list.json及migration/auxiliary-offset-semantics.json。当前生产流程不新增参考件匹配或自动异常面选择。
