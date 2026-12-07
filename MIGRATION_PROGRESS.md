@@ -673,3 +673,10 @@ P4交付入口检查发现check_steering_install绕过现有标准V5连接约束
 首次生成delivery/standalone-validation-20261207开发目录，含8项项目原生产物，共86个清单文件；没有生成ZIP或重复构建。新建独立venv并按包内requirements和editable项目安装成功，模块实际来自包内src。包内安装自检验证86项哈希及标准V5连接，通过本包HTTP服务和CLI查询4个登记流程及原子目录，验证服务随后停止，原CAD窗口和模型未改动。证据migration/standalone-package-acceptance.json。
 
 安装期间pip出现一次SSL EOF后自动重试成功，使用网络及缓存，不证明离线安装。包内插件未重新加载、未点击或生成模型；源码仓已有CAD证据不能代替本包宿主验收。样件流程仍引用本机外部业务输入路径，外部机器须显式配置输入；正式本地模型、DS及完整交付仍未完成。本次不重启标准V5或重跑刚通过的恢复验收。
+
+
+## 被布尔吸收的辐条特征验收补齐（2026-12-07）
+
+能力目录0123/0124/0125/0128/0131明确缺少对被Assemble吸收Body内部的逐项读取。本轮直接读取刚保存重开的Qwen恢复任务最终模型，不新建、修改或保存任何CAD文件。沿MainBody→Assemble.辐条.Body取得五个Assemble，实际COM类型、名称、顺序和输入Body均与assemble_spokes一致，全部IsUpToDate为真。两桥接Body内仅有封闭曲面.1/.2，实际类型CloseSurface，体积分别16426.829130489106和6892.947052793098mm³，状态为已更新；文件哈希和Saved状态保持。
+
+migration/nested-spoke-feature-acceptance.json保留原七项目录记录、实际读回及原生成任务的哈希引用。七项仅将creation/save_reopen/workflow_consumption升级为sample_verified；parameter_update和engineering_check保持pending，不把已有整体改参自动推广为每项关联已验证。没有重开Pocket/多重提取调查，也没有新增孤立探针文件或重跑模型。目录签名变更前已停止旧恢复服务74584，旧运行保留只读；下次服务须读取新签名。

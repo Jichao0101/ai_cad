@@ -7828,7 +7828,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7838,20 +7838,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -7867,7 +7876,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7877,20 +7886,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -7906,7 +7924,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7916,20 +7934,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -7945,7 +7972,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7955,20 +7982,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -7984,7 +8020,7 @@
       "capability": "solid_assemble",
       "stage": "K70",
       "static_coverage": "局部实测",
-      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke.py",
@@ -7994,20 +8030,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -8581,7 +8626,7 @@
       "capability": "close_surface",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -8591,20 +8636,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",
@@ -8659,7 +8713,7 @@
       "capability": "close_surface",
       "stage": "K60",
       "static_coverage": "局部实测",
-      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "gap": "已在本运行保存重开的骨架内部逐项读回原生特征及消费者；参数更新轴仍待单独对应，工程厚度、环境关系及DS未验收。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
@@ -8669,20 +8723,29 @@
       ],
       "acceptance": {
         "creation": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "parameter_update": {
           "status": "pending",
           "evidence": []
         },
         "save_reopen": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/nested-spoke-feature-acceptance.json"
+          ],
+          "scope": "当前23步真实生成任务的保存重开最终模型：读取Assemble.辐条.Body内五项Assemble的实际COM类型、顺序、消费Body及两项CloseSurface类型/更新状态/正体积；不代表独立参数联动或DS。"
         },
         "engineering_check": {
           "status": "pending",

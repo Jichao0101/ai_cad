@@ -1,0 +1,377 @@
+{
+  "scope": "Seven named native features inside the saved/reopened real generated final body; no engineering or parameter-update acceptance",
+  "requirement_ids": [
+    "0123",
+    "0124",
+    "0125",
+    "0128",
+    "0131",
+    "0127",
+    "0130"
+  ],
+  "previous_requirements": [
+    {
+      "id": "0123",
+      "tree_row": 93,
+      "feature_type": "Assemble",
+      "feature_name": "Assemble.辐条轮圈段",
+      "capability": "solid_assemble",
+      "stage": "K70",
+      "static_coverage": "局部实测",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0124",
+      "tree_row": 94,
+      "feature_type": "Assemble",
+      "feature_name": "Assemble.辐条中间段",
+      "capability": "solid_assemble",
+      "stage": "K70",
+      "static_coverage": "局部实测",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0125",
+      "tree_row": 95,
+      "feature_type": "Assemble",
+      "feature_name": "Assemble.辐条辐板段",
+      "capability": "solid_assemble",
+      "stage": "K70",
+      "static_coverage": "局部实测",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0128",
+      "tree_row": 96,
+      "feature_type": "Assemble",
+      "feature_name": "Assemble.辐条轮圈段与中间段之间的桥接封闭段",
+      "capability": "solid_assemble",
+      "stage": "K70",
+      "static_coverage": "局部实测",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0131",
+      "tree_row": 97,
+      "feature_type": "Assemble",
+      "feature_name": "Assemble.辐条辐板段与中间段之间的桥接封闭段",
+      "capability": "solid_assemble",
+      "stage": "K70",
+      "static_coverage": "局部实测",
+      "gap": "本运行辐板到辐条链已贯通，assemble_spokes显式创建五个分段Assemble；本次仅核对主Body顶层组合，未逐项读取被布尔吸收Body内的特征，保持本项验收待完成。",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0127",
+      "tree_row": 104,
+      "feature_type": "CloseSurface",
+      "feature_name": "封闭曲面.1",
+      "capability": "close_surface",
+      "stage": "K60",
+      "static_coverage": "局部实测",
+      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "close_bridge",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "id": "0130",
+      "tree_row": 105,
+      "feature_type": "CloseSurface",
+      "feature_name": "封闭曲面.2",
+      "capability": "close_surface",
+      "stage": "K60",
+      "static_coverage": "局部实测",
+      "gap": "合并封闭和重开有证据；须另验工程厚度/环境关系",
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "close_bridge",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "pending",
+          "evidence": []
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "pending",
+          "evidence": []
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    }
+  ],
+  "readback": {
+    "file": "D:\\ai_cad\\runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\spoke_assembly-cc4a653fca464a8788b50d567b9ccabb.CATPart",
+    "file_sha256": "7465dd88834f16c977bbb7203db6672066a5fa96a1850daf7fb38f3004a4dfca",
+    "run_id": "steering-a1c405e971ea49ed80379829aa0c95b7",
+    "main_body": "方向盘骨架.Renamed",
+    "spoke_body": "辐条",
+    "assemblies": [
+      {
+        "assembly": "Assemble.辐条轮圈段",
+        "body": "辐条轮圈段",
+        "up_to_date": true,
+        "features": [
+          "肋.4",
+          "轮圈段边界保留",
+          "辐条轮圈段拔模",
+          "辐条轮圈段拔模第二侧"
+        ],
+        "type": "Assemble"
+      },
+      {
+        "assembly": "Assemble.辐条中间段",
+        "body": "辐条中间段",
+        "up_to_date": true,
+        "features": [
+          "凸台.2",
+          "中间段边界保留",
+          "辐条中间段拔模",
+          "辐条中间段拔模第二侧"
+        ],
+        "type": "Assemble"
+      },
+      {
+        "assembly": "Assemble.辐条辐板段",
+        "body": "辐条辐板段",
+        "up_to_date": true,
+        "features": [
+          "凸台.3",
+          "辐板段边界保留",
+          "辐条辐板段拔模",
+          "辐条辐板段拔模第二侧"
+        ],
+        "type": "Assemble"
+      },
+      {
+        "assembly": "Assemble.辐条轮圈段与中间段之间的桥接封闭段",
+        "body": "辐条轮圈段与中间段之间的桥接封闭段",
+        "up_to_date": true,
+        "features": [
+          "封闭曲面.1"
+        ],
+        "type": "Assemble",
+        "closed_surface": {
+          "name": "封闭曲面.1",
+          "type": "CloseSurface",
+          "up_to_date": true,
+          "volume_mm3": 16426.829130489106
+        }
+      },
+      {
+        "assembly": "Assemble.辐条辐板段与中间段之间的桥接封闭段",
+        "body": "辐条辐板段与中间段之间的桥接封闭段",
+        "up_to_date": true,
+        "features": [
+          "封闭曲面.2"
+        ],
+        "type": "Assemble",
+        "closed_surface": {
+          "name": "封闭曲面.2",
+          "type": "CloseSurface",
+          "up_to_date": true,
+          "volume_mm3": 6892.947052793098
+        }
+      }
+    ],
+    "scope": "read-only inspection of the saved and reopened same-run final solid; engineering acceptance excluded"
+  },
+  "evidence": [
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\nested-spoke-readback.json",
+      "sha256": "beae543673f58ccd961f38a3e819e9c44d19863344f17fbf607ed482a18d014c"
+    },
+    {
+      "path": "migration/qwen-real-recovery-acceptance.json",
+      "sha256": "4dd039e4ba32ebbd82c6cbc4aa364597766c6e606294719893c9ca429f823d7b"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\spoke_assembly-cc4a653fca464a8788b50d567b9ccabb.CATPart",
+      "sha256": "7465dd88834f16c977bbb7203db6672066a5fa96a1850daf7fb38f3004a4dfca"
+    }
+  ]
+}
