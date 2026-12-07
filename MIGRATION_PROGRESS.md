@@ -601,3 +601,14 @@ capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已�
 Pocket的IsOuterShape读取同样被本机CATIPrism.h标记Do not use/Not yet implemented，因此本轮不引入该接口。随后按用户提供的历史MultiExtract参考，在已生成spoke_locators的独立副本验证原生封口：保留现有两张Rib面选择及切向传播，将Selection_RSur通过已有rim_end_sections._face_name转换为绑定Body的永久引用。两次AddConstraintTolerant成功，但UpdateObject返回E_FAIL；同一特征显式关闭Distance/Angular/Curvature阈值后仍更新失败。约束可添加不等于几何成立，未修改生产代码或提升能力目录状态。
 
 错误后检索本机IDL及在线Automation说明，传播2确为切向连续；没有证据将E_FAIL归因于许可或版本。证据migration/spoke-multiextract-review.json绑定两个结果及验证脚本哈希。失败副本未保存修改并已关闭，重新打开原已验证9mm组合模型。下一次若继续此缺项，应先读取更新诊断或原件每项提取约束和支撑上下文，不重复这两种设置，不盲试业务尺寸。现有两次Extract+Join继续作为披露的等效实现；原生Pocket仍单独待完成。
+
+## Pocket额外探索收口与停止条件（2026-12-07，用户授权2–3次）
+
+本节替代此前“下一步继续查Pocket侧设置”的执行安排，不删除历史调查事实。按用户新授权完成两次额外探索后停止，未运行新的CAD修改，也未改变生产实现。
+
+1. 假设外侧设置可能属于轮廓组件或创建工厂，而不在Prism：完整读取本机PartInterfaces/PublicInterfaces/CATIPrtProfile.h及CATIPrtFactory.h相关定义。Profile公开方法管理输入元素、支撑、包围盒与拓扑结果；没有公开的外侧切除setter。GetDefaultSide为nodoc读取；CreatePocket公开重载只接收草图，带尺寸方向重载为nodoc且无轮廓侧参数。未找到可据此实现原件外侧Pocket的入口。
+2. 假设存在官方示例或录制宏绕开直接侧设置：检索本机CAADoc的cpp/CATScript/catvbs/vbs/h中CreatePocket、ModifyInnerSide、ReverseInnerSide、ModifyOuterShape，未命中示例；定向网络查询closed profile ReverseInnerSide及reverse side macro recorder，返回Automation说明仍只限定开放轮廓，未找到可验证宏实现。检索无结果不证明接口绝对不存在。未实际进行新的宏录制，不把网页界面说明当作录制成功证据。
+
+网络依据：https://catiadesign.org/_doc/V5Automation/generated/interfaces/_index/CAAMethodIdx.htm 。先前已读取的界面帮助https://maruf.ca/files/catiahelp/prtug_C2/prtugbt0502.htm仍仅证明交互界面存在Reverse side，不证明自动化接口映射。
+
+执行决定：0067/0072/0079继续保留关联边界草图+保留域Pad+实体Intersect的已披露等效实现；原生Pocket形式未完成，不提高验证状态。停止泛化网络检索、重复ReverseInnerSide试验及调用SDK明确标注Do not use的方法。只有新增受支持的具体接口及调用依据、可核验的成功宏录制/脚本，或供应商说明时，才重新评估是否开启；自动goal续跑和上下文恢复本身不是重开条件。多重提取是独立工序，不是Pocket的前置依赖，不借本次授权扩展调查。
