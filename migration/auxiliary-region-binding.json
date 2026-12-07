@@ -1,0 +1,29 @@
+{
+  "scope": "Current frozen sample region matching only; no extraction/offset/DS acceptance",
+  "candidate_faces": 706,
+  "regions": {
+    "底罩A面提取面": {
+      "face_count": 176,
+      "all_unique": true
+    },
+    "轮圈A面与辐条桥接区域提取面": {
+      "face_count": 34,
+      "all_unique": true
+    }
+  },
+  "tolerances": {
+    "area_mm2": 0.001,
+    "cog_distance_mm": 0.001
+  },
+  "evidence": [
+    {
+      "path": "runs/auxiliary-regions-20261207/reference-descriptors.json",
+      "sha256": "1b6284d8e3e142a9f0e6314191e73d324a8c912b21e77f047623b32f4daa2a53"
+    },
+    {
+      "path": "runs/auxiliary-regions-20261207/binding-result.json",
+      "sha256": "be746397a42fa356ced232f703a609d36b3a8bcc5fe61bbeb7beaf4fdec603b5"
+    }
+  ],
+  "next": "Build associated extraction from matched current surface faces; preserve recorded propagation and verify full membership before offset."
+}
