@@ -124,13 +124,41 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(self.application.reports(request["request_id"])), 0)
 
     def test_restart_never_replays_unknown_operation(self):
-        directory = Path(self.temp.name) / uuid.uuid4().hex
+        self.application.close()
+        request = self.request()
+        directory = Path(self.temp.name) / request['request_id']
         directory.mkdir()
-        save(directory / "receipt.json", {"phase": "running", "task_id": directory.name})
-        restarted = Application(self.temp.name, {"basis": self.definition},
-                                connector_factory=lambda binding: lambda: None, worker_context=lambda enter: None)
-        restarted.close()
-        self.assertEqual(json.loads((directory / "receipt.json").read_text())["phase"], "interrupted_unknown")
+        save(directory / 'task.json', {'workflow': 'basis', 'binding': {},
+                                      'definition': self.definition})
+        save(directory / 'receipt.json', {'phase': 'running',
+             'task_id': directory.name, 'request_id': directory.name, 'request': request})
+        with patch('ai_cad.application.runtime.start') as start, patch(
+                'ai_cad.application.runtime.resume') as resume:
+            restarted = Application(self.temp.name, {'basis': self.definition},
+                connector_factory=lambda binding: lambda: None, worker_context=lambda enter: None)
+            try:
+                receipt = restarted.receipt(directory.name)
+                self.assertEqual(receipt['phase'], 'interrupted_unknown')
+                self.assertEqual(restarted.submit(request), receipt)
+                baseline = {str(p.relative_to(self.temp.name)): p.read_bytes()
+                            for p in Path(self.temp.name).rglob('*') if p.is_file()}
+                for command in ('resume', 'confirm', 'retry', 'retry_inputs'):
+                    followup = {'request_id': uuid.uuid4().hex, 'command': command,
+                                'task_id': directory.name, 'expected_revision': 0}
+                    if command == 'resume':
+                        followup['parameter_changes'] = {'size': 2}
+                    elif command == 'confirm':
+                        followup.update(fingerprint='unknown', confirmed_by='test-user')
+                    with self.subTest(command=command):
+                        with self.assertRaisesRegex(ValueError, 'requires reconciliation'):
+                            restarted.submit(followup)
+                self.assertEqual(baseline, {str(p.relative_to(self.temp.name)): p.read_bytes()
+                                 for p in Path(self.temp.name).rglob('*') if p.is_file()})
+                self.assertIsNone(restarted.active)
+                start.assert_not_called()
+                resume.assert_not_called()
+            finally:
+                restarted.close()
 
     def test_real_binding_contract_rejects_wrong_or_ambiguous_host(self):
         class Documents:

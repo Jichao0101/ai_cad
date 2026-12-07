@@ -680,3 +680,10 @@ P4交付入口检查发现check_steering_install绕过现有标准V5连接约束
 能力目录0123/0124/0125/0128/0131明确缺少对被Assemble吸收Body内部的逐项读取。本轮直接读取刚保存重开的Qwen恢复任务最终模型，不新建、修改或保存任何CAD文件。沿MainBody→Assemble.辐条.Body取得五个Assemble，实际COM类型、名称、顺序和输入Body均与assemble_spokes一致，全部IsUpToDate为真。两桥接Body内仅有封闭曲面.1/.2，实际类型CloseSurface，体积分别16426.829130489106和6892.947052793098mm³，状态为已更新；文件哈希和Saved状态保持。
 
 migration/nested-spoke-feature-acceptance.json保留原七项目录记录、实际读回及原生成任务的哈希引用。七项仅将creation/save_reopen/workflow_consumption升级为sample_verified；parameter_update和engineering_check保持pending，不把已有整体改参自动推广为每项关联已验证。没有重开Pocket/多重提取调查，也没有新增孤立探针文件或重跑模型。目录签名变更前已停止旧恢复服务74584，旧运行保留只读；下次服务须读取新签名。
+
+
+## 服务中断后禁止重放契约补齐（2026-12-07）
+
+原重启测试只验证running回执转为interrupted_unknown，未检查客户端再次提交行为。本轮以完整持久任务/请求记录重建服务，验证同一request_id返回同一未知结果回执；新request_id的resume、confirm、retry、retry_inputs全部因需要reconciliation拒绝，持久文件逐字节不变，worker未启动，runtime.start/resume均未调用。全部10项服务契约测试通过。
+
+生产代码已有这项拒绝逻辑，无需增加恢复状态或兼容分支。本轮仅加强测试，不执行真实CATIA中断，不证明宿主原子事务、强制取消或自动人工核对流程已经实现。现有未知结果仍须先核对实际CAD产物，不允许盲重放。完整目标及其他工程缺项保持不变。
