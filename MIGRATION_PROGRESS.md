@@ -575,3 +575,11 @@ capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已�
 以已验证本运行的baffle_solid为输入，在新目录连续执行baffle_assembly、spoke_locators、spoke_bridges、spoke_assembly，四工序通过。最终保存重开体积278836.1679819172mm³，与既有23步默认链相同，骨架主Body含轮圈、辐板、辐条Assemble及Mirror。8项流程回归、4项目录测试通过。证据migration/rim-native-assembly-acceptance.json；未续跑旧服务任务，未声称完整新签名HTTP/插件验收。工作件已保存关闭。
 
 0116 creation/save_reopen/workflow_consumption按上述四工序样件范围登记sample_verified；parameter_update/engineering_check继续pending。后续应补新签名服务消费及轮圈改参传播，其他缺项仍按能力目录推进。源码变化使旧运行只读，恢复不得接着旧task提交。
+
+## 独立骨架组合的23步HTTP及厚度重跑通过（2026-12-07）
+
+新建服务任务97c71c49cb704096b7e6ba8cd3dfb560，运行steering-c1ac447201d549729308b3430320f820；使用当前登记reference_generated_armature，由CLI共用TaskClient经HTTP提交并按既有授权自动技术确认，没有直接修改runtime状态或续跑旧任务。默认23步revision32完成，保存重开后独立骨架Body及Assemble.轮圈存在。
+
+同任务厚度8.4→9mm后revision45完成；前16步文件/哈希全部保留，后7步重新生成，23项当前输出哈希逐一核验。最终重开体积286357.0662105218mm³；开关距离0mm，报告first_object为方向盘骨架.Renamed/whole_body，未退化为只测被吸收轮圈。证据migration/rim-assembly-http-acceptance.json。模型保持标准V5打开，绑定ClientBinding.CATPart也保留。当前服务会话77873仅是恢复线索，后续必须重新核对实际进程/连接；源码变更后不可沿用旧任务。
+
+本结果补足上一节新结构完整HTTP服务消费，不代表本轮重新点击CAA按钮，不代表轮圈自身参数改变的传播测试或DS验收。总目标仍未完成：偏置残差及生产选区、知识树其他原生形式、工程判据、正式环境和发泡部分仍需继续。知识库当前入口尚需同步本轮以来的受控结论，避免只依赖代码进度记录。

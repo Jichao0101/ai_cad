@@ -1,0 +1,101 @@
+{
+  "task_id": "97c71c49cb704096b7e6ba8cd3dfb560",
+  "run_id": "steering-c1ac447201d549729308b3430320f820",
+  "default_revision": 32,
+  "updated_revision": 45,
+  "retained": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish"
+  ],
+  "rebuilt": [
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly",
+    "spoke_locators",
+    "spoke_bridges",
+    "spoke_assembly",
+    "switch_clearance"
+  ],
+  "reopened_volume_mm3": 286357.0662105218,
+  "main_body": "方向盘骨架.Renamed",
+  "clearance": {
+    "minimum_distance_mm": 0.0,
+    "first_point_mm": [
+      72.74196298069967,
+      -120.76746224142403,
+      11.982447195432844
+    ],
+    "second_point_mm": [
+      72.74196298069967,
+      -120.76746224142403,
+      11.982447195432844
+    ],
+    "first_object": {
+      "body": "方向盘骨架.Renamed",
+      "feature": "方向盘骨架.Renamed",
+      "scope": "whole_body"
+    },
+    "second_object": {
+      "path": [
+        {
+          "collection": "HybridBodies",
+          "name": "输入"
+        },
+        {
+          "collection": "HybridBodies",
+          "name": "开关包络集合"
+        },
+        {
+          "collection": "HybridShapes",
+          "name": "开关包络"
+        }
+      ],
+      "feature": "开关包络"
+    }
+  },
+  "scope": "Full 23-step HTTP and automatic technical confirmations, same-task 8.4 to 9 mm thickness update. No new plugin click or DS acceptance.",
+  "evidence": [
+    {
+      "path": "runs\\rim-assembly-20261207\\service-default-snapshot.json",
+      "sha256": "9461df79186ecec8b30527a6d0eda6816c53597027a40303591ec12666f31fe7"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\service-updated-snapshot.json",
+      "sha256": "c253888e64cd0b94ec4cbe85f68227df6ba09b8b37de38fb769beb859537eff0"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\service-default-readback.json",
+      "sha256": "8fc5a0f3dbf87e75ca84cd462e326b9f33a011cf0e1a6e5ad9db3efc8e84b495"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\service-verify.py",
+      "sha256": "931e3ccbb546e678e5deb90b5fd5fa16d7ee85933f30cd1706cd3bf6ac9082ca"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\service-resume.py",
+      "sha256": "dbadc279b6bacf1d56b1011728e755dc7b1296d9a615300fee2cc01f1e32857e"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\verify-service-result.py",
+      "sha256": "ac7e3e947cc532fdb644b5a64ddfcda28b12af2b0a300fa2be9c48cdb59d0be3"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\service\\97c71c49cb704096b7e6ba8cd3dfb560\\runtime\\steering-c1ac447201d549729308b3430320f820\\spoke_assembly-bd372628447e41bc8b85252198bec946.CATPart",
+      "sha256": "82b76f48f6069bc37b43ebe9053fa82aef2ff6bdf1a66808fb2902f9c4e833c2"
+    }
+  ]
+}
