@@ -1,0 +1,42 @@
+{
+  "scope": "Explicit Constant and deviation before first UpdateObject on reference-support copy",
+  "result": {
+    "file": "D:\\ai_cad\\runs\\surface-offset-settings-20261207\\preupdate-88c7169acdaa4b208e6d206e6a9bd373.CATPart",
+    "features": [
+      {
+        "name": "PreupdateOffset1",
+        "area_mm2": 45572.916622057906,
+        "reopened_area_mm2": 45572.916622057906
+      },
+      {
+        "name": "PreupdateOffset2",
+        "area_mm2": 4540.259736163623,
+        "reopened_area_mm2": 4540.259736163623
+      }
+    ],
+    "passed": true,
+    "sha256": "8094e32ddc3c18e8f8b936dac09fdf53b7459481290b149408b5098eb2a79d91"
+  },
+  "conclusion": "Same areas as post-creation configuration; creation/update ordering does not explain remaining residual in this sample",
+  "algorithm_version_status": "Mechanism documented; actual reference/recreated configuration values not read, causality unproven",
+  "source": "https://library.plmcoach.com/caadoc/online/CAAMmrTechArticles/CAAMmrBuildIntegrating.htm",
+  "local_sdk": "D:/catia/MechanicalModeler/PublicInterfaces/CATMmrAlgoConfigServices.h",
+  "evidence": [
+    {
+      "path": "runs\\surface-offset-settings-20261207\\preupdate.py",
+      "sha256": "c010990519a414d04c1a366fa8343cef1a49228d65e9c7266409a94fa912bdee"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\preupdate-result.json",
+      "sha256": "2234de2d4734178e0234600466fbd68f2616e02c574a0b8472362cba270ccd00"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\preupdate-reopened\\offsets.jsonl",
+      "sha256": "7e90d5ebe5e556049b0f0b5a2bf36981e4e9b5fdac9c8fbbf342f3b7a40d1839"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\preupdate-88c7169acdaa4b208e6d206e6a9bd373.CATPart",
+      "sha256": "8094e32ddc3c18e8f8b936dac09fdf53b7459481290b149408b5098eb2a79d91"
+    }
+  ]
+}
