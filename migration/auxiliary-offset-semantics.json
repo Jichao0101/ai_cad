@@ -1,0 +1,20 @@
+{
+  "scope": "Read-only offset exception semantics; no offset construction or DS acceptance",
+  "finding": "Both sample offsets have SuppressMode=false and at least one explicitly declared tricky face. SDK says declared tricky faces may be removed during offset; false does not guarantee complete retained coverage.",
+  "evidence": [
+    {
+      "path": "runs/auxiliary-regions-20261207/offset-modes.json",
+      "sha256": "43b1686176de023ac8c83bf98fbe92759787ce6c98410782f509a0151a819611"
+    },
+    {
+      "path": "D:/catia/CATGSMUseItf/PublicInterfaces/CATIGSMUseOffset.h",
+      "sha256": "7b286aab38475c4797358bc6a25a50f4c259a457560b0624ddc2d45db7fb76f5"
+    },
+    {
+      "path": "D:/catia/CATGSMIDLItf/PublicInterfaces/CATIAHybridShapeOffset.idl",
+      "sha256": "3122bda81388737f2a0398f8ade61975bab00b2ec477eb7ef7963ce266fcf5b4"
+    }
+  ],
+  "next": "Identify complete declared list and geometric effect before implementing an explicit exception policy; do not enable automatic suppression or copy old BRep blindly.",
+  "boundary": "First entry only was read; total count and correct current-input bindings remain unverified."
+}
