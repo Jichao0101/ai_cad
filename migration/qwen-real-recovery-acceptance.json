@@ -1,0 +1,106 @@
+{
+  "scope": "Real Qwen/Skill/HTTP/CATIA fixed technical regression failure and single-parameter recovery; not DS acceptance",
+  "result": {
+    "task_id": "4b04c2ed30f24460b00da4032fee37a3",
+    "run_id": "steering-a1c405e971ea49ed80379829aa0c95b7",
+    "revision": 42,
+    "steps": 23,
+    "retained_upstream_steps": 16,
+    "retained_output_keys": [
+      "design_source",
+      "switch_environment",
+      "isolated_inputs",
+      "symmetry_part",
+      "distance_part",
+      "basis_part",
+      "rim_guides_part",
+      "section9_offset_part",
+      "section9_profile_part",
+      "section_sources_part",
+      "section12_offsets_part",
+      "section12_profile_part",
+      "section6_offsets_part",
+      "section6_profile_part",
+      "rim_segments_part",
+      "rim_end_sections_part",
+      "rim_bridges_part",
+      "rim_finish_part"
+    ],
+    "reexecuted_steps": [
+      "baffle_profile",
+      "baffle_solid",
+      "baffle_assembly",
+      "spoke_locators",
+      "spoke_bridges",
+      "spoke_assembly"
+    ],
+    "first_executed_after_recovery": [
+      "switch_clearance"
+    ],
+    "model_calls": 2,
+    "reopened_volume_mm3": 286357.0662105218,
+    "file": "D:\\ai_cad\\runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\spoke_assembly-cc4a653fca464a8788b50d567b9ccabb.CATPart",
+    "sha256": "7465dd88834f16c977bbb7203db6672066a5fa96a1850daf7fb38f3004a4dfca",
+    "saved_model_left_open": true,
+    "check_reports": [
+      {
+        "file": "checks-spoke_assembly-70633800f83c3089ebdb31c91a01dcf0725fe5ca9418a143b69c244067a19eeb.json",
+        "actual": 286357.0662105231,
+        "passed": true
+      },
+      {
+        "file": "checks-spoke_assembly-a030048d55e5055a1d6b5c27393b881e7cc7087a4b676dec396ec441433a6113.json",
+        "actual": 278836.1679819177,
+        "passed": false
+      }
+    ],
+    "ds_status": "not_evaluated",
+    "verification_note": "Verification initially assumed step IDs were output keys and output count equaled step count; corrected against state schema. Reopen succeeded; SPA Volume converted from m3 to mm3 before comparison. No CAD generation rerun."
+  },
+  "evidence": [
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\state.json",
+      "sha256": "7c69c0264a655ecb8d2ac2ab22c3642a0152b417397a583d000b03f86b093590"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\initial-upstream-state.json",
+      "sha256": "13d8a5cdc2c8966a727b6de98e85908ec2097777fd16d00eaaf48636ef3d3043"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\model-session.json",
+      "sha256": "7b1c969bdd9cc734e0479bd39e2ec040c5a60988ef641d6307c60303cd03348d"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\readback.json",
+      "sha256": "58cc410b25ba54c5bd386a7a89996c91873ffb9f5f5447a1804fdf0d13b3d723"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\policy.json",
+      "sha256": "37261eca569a417c90e9417d7cb4539fb51cd8e4b3df166cdd6068ccf6646377"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\flow.json",
+      "sha256": "05e6eb57c2c2a4d0ffea9e8f1fe2ba8fe2d521d0d41a10ca3e8c80f47f2b6bf4"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\client-result.txt",
+      "sha256": "c7d6a3121d3f96c82d895c0bfafa2bb19db16bffa368e49b334e241ee53574ca"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\spoke_assembly-cc4a653fca464a8788b50d567b9ccabb.CATPart",
+      "sha256": "7465dd88834f16c977bbb7203db6672066a5fa96a1850daf7fb38f3004a4dfca"
+    },
+    {
+      "path": "skills\\steering-wheel-design\\SKILL.md",
+      "sha256": "4d64cab99193864c3a6bd02275b220d8372ccf040cf14125292309589fe04a7d"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\checks-spoke_assembly-70633800f83c3089ebdb31c91a01dcf0725fe5ca9418a143b69c244067a19eeb.json",
+      "sha256": "70633800f83c3089ebdb31c91a01dcf0725fe5ca9418a143b69c244067a19eeb"
+    },
+    {
+      "path": "runs\\qwen-real-recovery-20261207\\service\\4b04c2ed30f24460b00da4032fee37a3\\runtime\\steering-a1c405e971ea49ed80379829aa0c95b7\\checks-spoke_assembly-a030048d55e5055a1d6b5c27393b881e7cc7087a4b676dec396ec441433a6113.json",
+      "sha256": "a030048d55e5055a1d6b5c27393b881e7cc7087a4b676dec396ec441433a6113"
+    }
+  ]
+}
