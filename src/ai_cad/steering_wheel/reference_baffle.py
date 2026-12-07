@@ -209,10 +209,12 @@ def create_solid(doc, sketch, specification):
 
 
 def assemble_and_mirror(doc, body, bindings):
-    """复用输入轮圈的实际镜像面，先组合半轮圈/辐板，再整体镜像。"""
+    """在独立骨架Body内组入半轮圈与辐板，再沿输入镜像面整体镜像。"""
     part = doc.Part
     if set(bindings) != {'rim_path', 'mirror_name'}:
         raise ValueError('Baffle assembly requires rim_path and mirror_name')
+    if any(item.Name == '方向盘骨架.Renamed' for item in part.Bodies):
+        raise ValueError('Armature assembly already exists; do not replay')
     rim = resolve_object(part, bindings['rim_path'])
     previous_mirror = rim.Shapes.Item(bindings['mirror_name'])
     plane = previous_mirror.MirroringPlane
@@ -222,8 +224,14 @@ def assemble_and_mirror(doc, body, bindings):
     selection.Delete()
     selection.Clear()
     part.Update()
-    part.MainBody = rim
-    part.InWorkObject = rim
+    skeleton = part.Bodies.Add()
+    skeleton.Name = '方向盘骨架.Renamed'
+    part.MainBody = skeleton
+    part.InWorkObject = skeleton
+    rim_assembly = part.ShapeFactory.AddNewAssemble(rim)
+    rim_assembly.Name = 'Assemble.轮圈'
+    part.UpdateObject(rim_assembly)
+    part.InWorkObject = skeleton
     assembly = part.ShapeFactory.AddNewAssemble(body)
     assembly.Name = 'Assemble.辐板'
     part.Update()

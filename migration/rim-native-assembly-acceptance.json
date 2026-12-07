@@ -1,0 +1,105 @@
+{
+  "scope": "Four-step integration from verified generated baffle solid; not full service replay",
+  "result": {
+    "source": "D:\\ai_cad\\runs\\plugin-icon-20261206\\service\\f7c94fa1106e4a7cb8f5e7653d7a22b8\\runtime\\steering-40ee6a84f39644678c3a2378ce4b50f0\\baffle_solid-15fa8906f23641d2b420a790649fdd5c.CATPart",
+    "source_sha256": "3c7477d86af552be5bc76b512241f760d0e8c5e8309b8aa5e581913798d21e43",
+    "scope": "Four-step integration from verified generated baffle solid; not full service replay",
+    "steps": [
+      {
+        "id": "baffle_assembly",
+        "file": "baffle_assembly.CATPart",
+        "sha256": "0486e2cab95e9eab1c9d59d59152cb24e027fa262c746e01bb6c4bc9b23dbbb5",
+        "measurements": {
+          "volume_mm3": 205215.43366526498,
+          "area_mm2": 91626.78305237526,
+          "up_to_date": 1
+        }
+      },
+      {
+        "id": "spoke_locators",
+        "file": "spoke_locators.CATPart",
+        "sha256": "f1e4c6cf89465f57df4e4530380b28c4d14ccb1947251b45f79afeb9519c878f",
+        "measurements": {
+          "up_to_date": 1,
+          "volume_1_mm3": 5755.438089363906,
+          "area_1_mm2": 2261.453933028448,
+          "volume_2_mm3": 16492.314220361164,
+          "area_2_mm2": 5937.842274409874,
+          "volume_3_mm3": 3359.2676959488135,
+          "area_3_mm2": 2502.873556418177
+        }
+      },
+      {
+        "id": "spoke_bridges",
+        "file": "spoke_bridges.CATPart",
+        "sha256": "fefd4cc74fde1a04c8ab0e612f0c99046c1e0b71b8c1ee696a157dd858a90180",
+        "measurements": {
+          "up_to_date": 1,
+          "volume_1_mm3": 16426.829130495047,
+          "area_1_mm2": 6293.77896923892,
+          "volume_2_mm3": 6892.9470527930835,
+          "area_2_mm2": 2632.5054942992274,
+          "first_spline_start_tension": 0.8,
+          "tension_parameter_mismatches": 0
+        }
+      },
+      {
+        "id": "spoke_assembly",
+        "file": "spoke_assembly.CATPart",
+        "sha256": "24a66da3d90cb455800aa2fa458f31607140c66b9bc9ae4a19e958a8e68ed083",
+        "measurements": {
+          "up_to_date": 1,
+          "volume_1_mm3": 278836.1679819177,
+          "area_1_mm2": 112260.9622955496
+        }
+      }
+    ],
+    "passed": true,
+    "main_body": "方向盘骨架.Renamed",
+    "features": [
+      [
+        "Assemble.轮圈",
+        "Assemble"
+      ],
+      [
+        "Assemble.辐板",
+        "Assemble"
+      ],
+      [
+        "Assemble.辐条",
+        "Assemble"
+      ],
+      [
+        "使用XOZ平面镜像轮圈实体",
+        "Mirror"
+      ]
+    ],
+    "reopened_volume_mm3": 278836.1679819172
+  },
+  "evidence": [
+    {
+      "path": "runs\\rim-assembly-20261207\\verify.py",
+      "sha256": "b94c80ead8e9646c06df4ad142ec6870fb29e4cae94e178d4239164d3884a8e4"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\result.json",
+      "sha256": "ca3258148ab2269a47d94f74d892480cec73f8c631389ca03a863f3b4e4521ca"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\baffle_assembly.CATPart",
+      "sha256": "0486e2cab95e9eab1c9d59d59152cb24e027fa262c746e01bb6c4bc9b23dbbb5"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\spoke_locators.CATPart",
+      "sha256": "f1e4c6cf89465f57df4e4530380b28c4d14ccb1947251b45f79afeb9519c878f"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\spoke_bridges.CATPart",
+      "sha256": "fefd4cc74fde1a04c8ab0e612f0c99046c1e0b71b8c1ee696a157dd858a90180"
+    },
+    {
+      "path": "runs\\rim-assembly-20261207\\spoke_assembly.CATPart",
+      "sha256": "24a66da3d90cb455800aa2fa458f31607140c66b9bc9ae4a19e958a8e68ed083"
+    }
+  ]
+}

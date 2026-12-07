@@ -567,3 +567,11 @@ surface_offset.create现在要求执行器提供native_run_dir，在已保存绑
 capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已更正，0133补实际创建镜像的reference_baffle.assemble_and_mirror入口。验收轴状态全部保持不变，4项目录契约测试通过。顶层Bodies不枚举被布尔吸收Body内的五个Assemble，不能用这次检查宣布其逐项原生验证完成。
 
 确认一个仍需处理的工序差异：0116要求Assemble.轮圈，当前流程直接以生成的B40_Rim作为主Body，没有具名轮圈组合；已明确保留该缺口，不把轮圈生成完成等同该原子形式已完成。下一步优先核对知识树0116与后续组合的语义，确定是否须建立独立骨架主Body接收轮圈，以及对既有输入路径和镜像位置的影响，之后实施；不补空操作凑步骤数。
+
+## 知识树0116轮圈原生组合补齐（2026-12-07）
+
+直接核对新版知识树骨架建模知识树第67行及步骤来源第89行：Assemble.轮圈属于方向盘骨架.Renamed，输入为轮圈实体。reference_baffle.assemble_and_mirror现移除输入轮圈的阶段镜像，在独立方向盘骨架.Renamed Body内依次创建Assemble.轮圈、Assemble.辐板，再沿原镜像面整体镜像；禁止已有骨架Body重复执行。不改变尺寸/支撑，不添加空组合占位。下游继续使用MainBody，无旧B40主Body兼容分支。
+
+以已验证本运行的baffle_solid为输入，在新目录连续执行baffle_assembly、spoke_locators、spoke_bridges、spoke_assembly，四工序通过。最终保存重开体积278836.1679819172mm³，与既有23步默认链相同，骨架主Body含轮圈、辐板、辐条Assemble及Mirror。8项流程回归、4项目录测试通过。证据migration/rim-native-assembly-acceptance.json；未续跑旧服务任务，未声称完整新签名HTTP/插件验收。工作件已保存关闭。
+
+0116 creation/save_reopen/workflow_consumption按上述四工序样件范围登记sample_verified；parameter_update/engineering_check继续pending。后续应补新签名服务消费及轮圈改参传播，其他缺项仍按能力目录推进。源码变化使旧运行只读，恢复不得接着旧task提交。
