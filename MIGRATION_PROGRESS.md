@@ -513,3 +513,7 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 原step4副本同样的底罩3→3.1mm更新也失败，恢复3mm成功；因此此前新建偏置失败不能归因于新接口遗漏设置。原桥接6.2→6.3mm更新成功（4523.547449074042mm²），恢复成功。随后新建桥接偏置6.2→6.3mm成功并保存重开，面积4523.430659670096mm²保持一致。原件面积差仍存在，未放宽参考对照阈值；未扩大为任意偏置范围可更新。
 
 证据original-parameter-control.json、bridge-update-result.json及产物哈希追加到migration/auxiliary-offset-validation.json；旧parameter_update=false保留原失败阶段，当前分对象结论见parameter_update_detail。本轮两次有目的对照，不自动新增异常面，不改变业务规则；副本已关闭。后续需要生产选区契约和厚度校核比较对象，不能继续把完整原件异常名单当业务输入；默认构造/桥接改参原子能力已有证据，底罩改厚失败留给明确异常区域处置。
+
+## 偏置历史实现与接口差异核对（2026-12-07）
+
+详见 migration/auxiliary-offset-equivalence-review.md。本次直接查阅用户指定 handleBase 实现及导出 JSON：历史模板恢复逻辑存在，但该特征模板导出失败、replay_verified=false，不能视为已验证解法。SDK 明确 AddNewOffset 的 iPrecision 已无效，排除盲调精度。CAA 可读偏置类型、偏差、正则化及整数抑制模式，下一项是原件与重建件的同支撑只读设置对照；尚未实现或运行该对照，不宣称根因已确定。用户确认暂无生产选区/校核对象资料；此业务缺项不阻止偏置原子等效性调查。原面积残差及失败证据保留，不修改验收阈值。本轮未改 CAD 产物、生产代码或能力完成状态。
