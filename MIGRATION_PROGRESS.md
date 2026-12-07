@@ -687,3 +687,12 @@ migration/nested-spoke-feature-acceptance.json保留原七项目录记录、实�
 原重启测试只验证running回执转为interrupted_unknown，未检查客户端再次提交行为。本轮以完整持久任务/请求记录重建服务，验证同一request_id返回同一未知结果回执；新request_id的resume、confirm、retry、retry_inputs全部因需要reconciliation拒绝，持久文件逐字节不变，worker未启动，runtime.start/resume均未调用。全部10项服务契约测试通过。
 
 生产代码已有这项拒绝逻辑，无需增加恢复状态或兼容分支。本轮仅加强测试，不执行真实CATIA中断，不证明宿主原子事务、强制取消或自动人工核对流程已经实现。现有未知结果仍须先核对实际CAD产物，不允许盲重放。完整目标及其他工程缺项保持不变。
+
+
+## 本地服务跨进程互斥修复（2026-12-07）
+
+实际检查发现Application.active只防止单个服务内并发，runtime.lock只锁单个运行目录，不同工作目录的服务仍可同时驱动唯一CATIA宿主。按首版单服务架构，在server.main解析参数之后、读取配置或创建工作目录之前加入Windows会话级命名互斥对象Local\AI_CAD_LocalService；已有实例时明确BusyError退出，独占范围包括服务初始化、运行和正常关闭。私有_service_instance集中管理内核句柄，无新增公共HTTP契约、调度器或持久状态类型。
+
+使用真实Windows内核对象与独立子进程验证：第二个服务在配置读取/目录创建之前拒绝，同线程再次申请也拒绝；原实例正常退出或子进程os._exit后可重新启动。与10项原服务契约合计12项测试通过，没有启动/终止CATIA或执行建模。该测试只证明服务进程互斥，不能据此宣称CAD强制中断可恢复；中断回执及禁止盲重放逻辑继续保留。
+
+参考Microsoft CreateMutexW文档：https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexw ，按ERROR_ALREADY_EXISTS判断创建结果；只在本次创建拥有时释放。源码仓入口已修复，之前独立开发快照仍属旧签名，未重复打包，不能混跑旧服务。此次没有新增兼容分支；run.lock仍保护执行器同运行状态，不能删除或把它当宿主全局锁。

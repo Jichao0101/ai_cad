@@ -3,6 +3,7 @@ import argparse
 import hmac
 import json
 import secrets
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from .application import Application, BusyError, save
@@ -79,28 +80,47 @@ def create_server(application, token, port=0):
     return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
+@contextmanager
+def _service_instance():
+    """同一Windows会话只允许一个服务入口，跨工作目录和安装副本互斥。"""
+    import win32api
+    import win32event
+    import winerror
+    handle = win32event.CreateMutex(None, True, r"Local\AI_CAD_LocalService")
+    owned = win32api.GetLastError() != winerror.ERROR_ALREADY_EXISTS
+    try:
+        if not owned:
+            raise BusyError("AI CAD local service is already running in this Windows session")
+        yield
+    finally:
+        if owned:
+            win32event.ReleaseMutex(handle)
+        handle.Close()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
-    config = runtime.read(args.config)
-    workflows = {name: runtime.read((args.config.resolve().parent / path).resolve())
-                 for name, path in config["workflows"].items()}
-    application = Application(args.workspace, workflows)
-    token = secrets.token_urlsafe(32)
-    server = create_server(application, token, args.port)
-    descriptor = args.workspace.resolve() / "connection.json"
-    save(descriptor, {"url": "http://127.0.0.1:" + str(server.server_port), "token": token})
-    print(json.dumps({"connection_file": str(descriptor)}, ensure_ascii=False), flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
-        application.close()
+    with _service_instance():
+        config = runtime.read(args.config)
+        workflows = {name: runtime.read((args.config.resolve().parent / path).resolve())
+                     for name, path in config["workflows"].items()}
+        application = Application(args.workspace, workflows)
+        token = secrets.token_urlsafe(32)
+        server = create_server(application, token, args.port)
+        descriptor = args.workspace.resolve() / "connection.json"
+        save(descriptor, {"url": "http://127.0.0.1:" + str(server.server_port), "token": token})
+        print(json.dumps({"connection_file": str(descriptor)}, ensure_ascii=False), flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+            application.close()
 
 
 if __name__ == "__main__":
