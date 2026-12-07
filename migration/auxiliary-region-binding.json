@@ -18,12 +18,13 @@
   "evidence": [
     {
       "path": "runs/auxiliary-regions-20261207/reference-descriptors.json",
-      "sha256": "1b6284d8e3e142a9f0e6314191e73d324a8c912b21e77f047623b32f4daa2a53"
+      "sha256": "7ca2c766972ccb98486d8411d9d38817ceb6347b74fcd2280580b4e9ea8496c6"
     },
     {
       "path": "runs/auxiliary-regions-20261207/binding-result.json",
-      "sha256": "be746397a42fa356ced232f703a609d36b3a8bcc5fe61bbeb7beaf4fdec603b5"
+      "sha256": "11a374834cb44c5ce56683c8f0cfeb97909de613cfd40fcda28cda5a75c92f4b"
     }
   ],
-  "next": "Build associated extraction from matched current surface faces; preserve recorded propagation and verify full membership before offset."
+  "next": "Build associated extraction from matched current surface faces; preserve recorded propagation and verify full membership before offset.",
+  "area_unit_correction": "Corrected native SPA m2 to mm2; all 210 input matches revalidated at declared 0.001 mm2 tolerance."
 }
