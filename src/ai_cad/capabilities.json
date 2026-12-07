@@ -437,6 +437,11 @@
           "path": "src/ai_cad/steering_wheel/rim_guides.py",
           "symbol": "create",
           "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/multi_extract.py",
+          "symbol": "create",
+          "role": "implementation_reference"
         }
       ],
       "tests": [
@@ -451,6 +456,10 @@
         {
           "path": "tests/cad/verify_rim_guides_readback.py",
           "scope": "Saved HTTP output: native basis and 12 guide features read back for initial 5mm and updated 6mm. One real sample, no DS."
+        },
+        {
+          "path": "tests/test_multi_extract.py",
+          "scope": "Explicit seed constraint, propagation contract, incomplete constraint rejection and empty-selection no mutation; not CAD or selection semantics"
         }
       ],
       "requirement_ids": [

@@ -7,6 +7,7 @@ import math
 import re
 
 from .inputs import resolve_object
+from . import multi_extract
 
 
 CONTAINER = 'B30_RimGuides'
@@ -136,23 +137,6 @@ def _editable_edge_name(name):
     raise ValueError('Unsupported selected edge reference')
 
 
-def _extract(doc, support, name, references, settings):
-    factory = doc.Part.HybridShapeFactory
-    feature = factory.AddNewExtractMulti(references[0])
-    feature.Name = name+'_Extract'
-    support.AppendHybridShape(feature)
-    # 历史实现已证明工厂不会填充约束表，位置1也须显式登记。
-    for position, reference in enumerate(references, 1):
-        feature.AddConstraintTolerant(reference, settings['propagation'], settings['complementary'], settings['federated'],
-            settings['distance_threshold'], settings['angular_threshold'], settings['curvature_threshold'], position)
-        for label in ['Distance', 'Angular', 'Curvature']:
-            getattr(feature, 'Set'+label+'ThresholdActivity')(position, settings[label.lower()+'_active'])
-    doc.Part.UpdateObject(feature)
-    if feature.GetNbConstraints() != len(references):
-        raise ValueError('Extraction constraint table does not match bound edges')
-    return feature
-
-
 def _extend(doc, support, name, curve, settings):
     part = doc.Part
     spa = doc.GetWorkbench('SPAWorkbench')
@@ -197,7 +181,7 @@ def create(doc, parameters):
         # 借鉴历史案例的句柄转换，但绑定当前A面的拓扑与上下文，不导入案例代码或旧BRep编号。
         references = [part.CreateReferenceFromBRepName(_editable_edge_name(candidates[i]['reference'].DisplayName), surface)
                       for i in bindings[name]]
-        curve = _extract(doc, support, name, references, spec['constraint'])
+        curve = multi_extract.create(doc, support, name, references, spec['constraint'])
         if spec['extension'] is not None:
             curve = _extend(doc, support, name, curve, spec['extension'])
         points = []
