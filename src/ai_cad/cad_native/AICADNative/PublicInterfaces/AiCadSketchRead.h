@@ -9,6 +9,8 @@ class CATDocument;
 #endif
 // 返回偏置数；失败抛出std::exception。输出可能不完整，调用者必须在成功后记录completion。
 AICAD_NATIVE_READ_API int AiCadDescribeOffsets(CATDocument *document, std::ostream &report);
+// 曲面偏置设置只读快照；不更新特征，不推断单位或几何等效性。
+AICAD_NATIVE_READ_API int AiCadDescribeSurfaceOffsets(CATDocument *document, std::ostream &report);
 
 class CATUnicodeString;
 // 在调用者准备的空草图内创建外部面求交偏置。单位为mm；不保存文档或创建会话。

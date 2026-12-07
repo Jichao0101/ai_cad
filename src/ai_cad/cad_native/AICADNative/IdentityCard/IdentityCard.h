@@ -8,3 +8,5 @@ AddPrereqComponent("KnowledgeInterfaces",Public);
 AddPrereqComponent("ApplicationFrame",Public);
 AddPrereqComponent("DialogEngine",Public);
 AddPrereqComponent("Mathematics",Public);
+AddPrereqComponent("CATGSMUseItf",Public);
+AddPrereqComponent("CATMecModLiveUseItf",Public);

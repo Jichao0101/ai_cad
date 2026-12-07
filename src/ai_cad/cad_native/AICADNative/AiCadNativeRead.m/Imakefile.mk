@@ -1,2 +1,2 @@
 BUILT_OBJECT_TYPE=SHARED LIBRARY
-LINK_WITH=JS0GROUP JS0FM CATObjectModelerBase CATObjectSpecsModeler CATMecModInterfaces CATSketcherInterfaces KnowledgeItf
+LINK_WITH=JS0GROUP JS0FM CATObjectModelerBase CATObjectSpecsModeler CATMecModInterfaces CATSketcherInterfaces KnowledgeItf CATGSMUseItf CATMecModLiveUseItf

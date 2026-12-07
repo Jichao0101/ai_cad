@@ -517,3 +517,9 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 ## 偏置历史实现与接口差异核对（2026-12-07）
 
 详见 migration/auxiliary-offset-equivalence-review.md。本次直接查阅用户指定 handleBase 实现及导出 JSON：历史模板恢复逻辑存在，但该特征模板导出失败、replay_verified=false，不能视为已验证解法。SDK 明确 AddNewOffset 的 iPrecision 已无效，排除盲调精度。CAA 可读偏置类型、偏差、正则化及整数抑制模式，下一项是原件与重建件的同支撑只读设置对照；尚未实现或运行该对照，不宣称根因已确定。用户确认暂无生产选区/校核对象资料；此业务缺项不阻止偏置原子等效性调查。原面积残差及失败证据保留，不修改验收阈值。本轮未改 CAD 产物、生产代码或能力完成状态。
+
+## 曲面偏置原生设置读取已构建（2026-12-07）
+
+复用既有宿主内只读命令，新增surface_offset记录（类型、原生偏差值、正则化、整数抑制模式、方向、带单位参数文本及CAA异常面列表计数）。不调用Update、不改几何、不新增独立进程，不改变草图构造命令；原offset_count仍只统计草图偏置，曲面使用独立summary计数。Python解析器校验独立计数，14项报告/宿主调用回归通过。
+
+构建目录runs/surface-offset-settings-20261207/build；最初LNK2019来自CATLISTV机械特征列表缺少CATMecModLiveUseItf链接及直接prerequisite，依据本机导出头补齐，最终build.cmd退出0，AiCadNativeRead.dll已生成。此为构建通过，不代表宿主读取已通过。当前标准V5仍使用旧运行目录，尚未加载新版DLL；下一步保存/确认会话文档后，复用标准CATEnv设置启动新运行目录，仅调用读取命令，对比default-4d0e9bede88948028ebdcf48da09296a.CATPart中原件与VerifiedOffset1/2。不得启动AiCadSketchInspect独立程序，不沿用旧服务凭据提交任务，不因原生读取空列表误报已核对。原件几何残差未解决，能力状态不提升。

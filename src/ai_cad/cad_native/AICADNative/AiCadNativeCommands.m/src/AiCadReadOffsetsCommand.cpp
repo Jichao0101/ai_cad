@@ -21,7 +21,11 @@ class AiCadReadOffsetsCommand:public CATStateCommand
 {
  CATDocument *_document;
  protected:
- virtual int Run(CATDocument *document, std::ostream &report) {return AiCadDescribeOffsets(document,report);}
+ virtual int Run(CATDocument *document, std::ostream &report) {
+  int count=AiCadDescribeSurfaceOffsets(document,report);
+  report<<"{\"record\":\"surface_offset_summary\",\"count\":"<<count<<"}"<<std::endl;
+  return AiCadDescribeOffsets(document,report);
+ }
  public:
  AiCadReadOffsetsCommand(const char *name="AiCadReadOffsetsCommand"):CATStateCommand(name),_document(NULL)
  {

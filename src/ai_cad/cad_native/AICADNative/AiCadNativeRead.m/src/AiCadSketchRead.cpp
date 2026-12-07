@@ -9,6 +9,7 @@
 #include "CATI2DWFGeometry.h"
 #include "CATI2DOffset.h"
 #include "CATI2DOffsetOperator.h"
+#include "CATIGSMUseOffset.h"
 #include "CATICkeParm.h"
 #include "CATIAlias.h"
 #include <windows.h>
@@ -39,6 +40,40 @@ static std::string Identity(CATBaseUnknown *object)
  if(spec!=NULL_var)out<<"\"native_name\":"<<Json(spec->GetName())<<",\"type\":"<<Json(spec->GetType());
  if(alias!=NULL_var) {if(spec!=NULL_var)out<<',';out<<"\"alias\":"<<Json(alias->GetAlias());}
  out<<"}";return out.str();
+}
+
+int AiCadDescribeSurfaceOffsets(CATDocument *document, std::ostream &out)
+{
+ CATInit_var init(document);
+ if(init==NULL_var)throw std::runtime_error("Part document has no CATInit");
+ CATBaseUnknown *root=init->GetRootContainer("CATIPrtContainer");
+ if(!root)throw std::runtime_error("Part container unavailable");
+ CATIPrtContainer_var container(root);root->Release();
+ if(container==NULL_var)throw std::runtime_error("Part container interface unavailable");
+ CATISpecObject_var part=container->GetPart();CATIDescendants_var descendants(part);
+ if(descendants==NULL_var)throw std::runtime_error("Part descendants unavailable");
+ CATListValCATISpecObject_var features;descendants->GetAllChildren("CATIGSMUseOffset",features);
+ for(int i=1;i<=features.Size();++i) {
+  CATIGSMUseOffset_var offset(features[i]);
+  if(offset==NULL_var)throw std::runtime_error("Surface offset interface unavailable");
+  CATGSMOffsetType type;CATGSMOffsetRegularisationType regularization;
+  double deviation=0;int suppress=-1;CATBoolean reversed;
+  CATICkeParm_var value;CATLISTV(CATIMmiMechanicalFeature_var) tricky;
+  Check(offset->GetOffsetType(type),"GetOffsetType");
+  Check(offset->GetOffsetDeviation(deviation),"GetOffsetDeviation");
+  Check(offset->GetRegularizationType(regularization),"GetRegularizationType");
+  Check(offset->GetSuppressModeValue(suppress),"GetSuppressModeValue");
+  Check(offset->GetInvertDirection(reversed),"GetInvertDirection");
+  Check(offset->GetCkeOffsetValue(value),"GetCkeOffsetValue");
+  Check(offset->GetTrickyFaces(tricky),"GetTrickyFaces");
+  if(value==NULL_var)throw std::runtime_error("Surface offset value unavailable");
+  out<<"{\"record\":\"surface_offset\",\"feature\":"<<Identity(features[i])
+     <<",\"offset_type\":"<<int(type)<<",\"regularization_type\":"<<int(regularization)
+     <<",\"deviation_native\":"<<std::setprecision(17)<<deviation
+     <<",\"suppress_mode\":"<<suppress<<",\"reversed\":"<<(reversed?"true":"false")
+     <<",\"value_text\":"<<Json(value->Show())<<",\"tricky_face_count\":"<<tricky.Size()<<"}"<<std::endl;
+ }
+ return features.Size();
 }
 
 int AiCadDescribeOffsets(CATDocument *document, std::ostream &out)
