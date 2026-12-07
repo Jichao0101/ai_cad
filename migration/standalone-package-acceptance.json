@@ -1,0 +1,46 @@
+{
+  "scope": "First independent development directory venv install, package-origin import, authenticated HTTP discovery and read-only standard V5 connection; not packaged plugin load or CAD generation acceptance",
+  "package": "D:\\ai_cad\\delivery\\standalone-validation-20261207",
+  "result": {
+    "files_verified": 86,
+    "native_artifacts_included": 8,
+    "workflows": [
+      "reference_basis",
+      "reference_rim_guides",
+      "reference_rim_baffle",
+      "reference_generated_armature"
+    ],
+    "python": "3.13.3",
+    "pywin32": "312",
+    "package_server_import": "D:\\ai_cad\\delivery\\standalone-validation-20261207\\src\\ai_cad\\server.py",
+    "fresh_venv": true,
+    "service_query_passed": true,
+    "validation_service_stopped": true,
+    "existing_cad_documents_unchanged": true,
+    "tests_passed": 12
+  },
+  "limitations": [
+    "Install used pip with network/cache; offline installation not verified",
+    "No host restart, packaged DLL load, button click or CAD generation tested",
+    "Business input paths in sample workflows still reference local supplied sample files; external deployment requires explicit configuration",
+    "Final local model and DS acceptance remain incomplete"
+  ],
+  "evidence": [
+    {
+      "path": "delivery\\standalone-validation-20261207\\package-manifest.json",
+      "sha256": "f2388e5cb722db2e4f1bc28bbb6c750318df8f2ed0c6a80964db8d5d4b08b875"
+    },
+    {
+      "path": "delivery\\standalone-validation-20261207\\runs\\install-check.json",
+      "sha256": "58a8bc44c827d2333361620b0d2fd56df67243ae79b1ddf0d0024e0304997b3f"
+    },
+    {
+      "path": "delivery\\standalone-validation-20261207\\runs\\capabilities.json",
+      "sha256": "275636ac8c1ac02cdd1a2a4075ee1b4d962f235af95ba411deeba151b6206644"
+    },
+    {
+      "path": "delivery\\standalone-validation-20261207\\runs\\operations.json",
+      "sha256": "d04ee72b9f7b7231e9ad1c06aece19f4123d5ec2e4dd4c888dc52648d301ad2f"
+    }
+  ]
+}

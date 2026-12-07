@@ -13,7 +13,7 @@
 
 方向盘参数决策指令位于skills/steering-wheel-design/SKILL.md。模型只提出参数，执行和检查由服务负责；开发模型循环入口不属于本包的必需交付。包中不含密钥、原始业务数据或独立Agent。旧直接CLI与CAD验收脚本仅保留在源码仓tests/cad，调查实验保留在archive；它们不进入本开发包。check.bat只读检查依赖及COM连通，不代表绑定通过或工程验收。
 
-正式部署保持纯本地要求。当前包仍处于架构迁移阶段，最终打包白名单、安装和验收统一入口将在P4收口；本轮只同步清单，没有重复打包。
+正式部署保持纯本地要求。当前包仍处于架构迁移阶段，最终打包白名单、安装和验收统一入口将在P4收口；2026-12-07首次独立目录验证已完成新venv安装、包内模块导入、只读标准V5连接和HTTP能力查询；不代表插件在本包中加载或建模验收。
 
 
 ## 可选插件运行文件
@@ -26,4 +26,4 @@
 .\.venv\Scripts\python.exe -X utf8 clients/caa/configure.py --base-env <标准V5的CATEnv文件> --settings-source <正常V5的CATUserSettingPath> --catia <CATIA安装目录>/win_b64 --runtime native/win_b64 --connection runs/service/connection.json --output runs/host
 ```
 
-将占位符替换为目标机器实际路径，路径有空格时加引号。配置工具保留CATIA原路径，只写独立环境；从生成的 `runs/host/launch.cmd` 启动标准V5，使用面板提交任务。更换Release/SP/HF后须重新核对匹配的构建产物，并分别验收构建、宿主加载、界面注册与实际点击。当前改动尚未做包内独立启动验收。
+将占位符替换为目标机器实际路径，路径有空格时加引号。配置工具保留CATIA原路径，只写独立环境；从生成的 `runs/host/launch.cmd` 启动标准V5，使用面板提交任务。更换Release/SP/HF后须重新核对匹配的构建产物，并分别验收构建、宿主加载、界面注册与实际点击。包内Python服务独立启动已验证；包内插件宿主启动、按钮点击及CAD流程尚未验收。

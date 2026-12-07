@@ -15,10 +15,10 @@ def main():
             if changed:
                 report['changed_package_files']=changed
                 raise ValueError('Package files missing or changed')
-        import win32com.client
+        from ai_cad.cad_session import connect
         from importlib.metadata import version
         report['pywin32']=version('pywin32')
-        app=win32com.client.GetActiveObject('CATIA.Application')
+        app=connect()
         report.update(catia_client=app.FullName,open_documents=app.Documents.Count,status='ready_for_cad_test')
     except Exception as error:
         report.update(status='not_ready',error=str(error))
