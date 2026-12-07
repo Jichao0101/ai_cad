@@ -617,3 +617,8 @@ Pocket的IsOuterShape读取同样被本机CATIPrism.h标记Do not use/Not yet im
 ## README入口状态统一（2026-12-07）
 
 删除README当前导航中已被末节替代的插件点击待验收、桌面工具不可用表述，统一指向已存在的2026-12-06四项技术验收。重新核对plugin-flow-acceptance的69项证据，68项整文件一致；追加过的addin-trace.log前115字节与原索引哈希完全一致，固定到migration/plugin-click-trace-20261206.log。原日志、原索引及历史结论不修改。本轮只同步代码仓入口，不改变知识库事实或能力状态，不新增CAD运行。Pocket按上一节停止条件保持收口。
+
+
+## 迁移清单当前路径校正（2026-12-07）
+
+path-map.json中三条旧阶段流程仍指向已不存在的生产路径，现依据retired-stage-workflows.json核对三个归档文件SHA256后改为archive/steering_workflows，并标记archived_unregistered_stage_workflow；保留previous_current/previous_disposition及替代依据。全部1115条迁移记录的current目标现均存在。这里只证明清单目标可解析，不证明每个文件内容或全部迁移验收完成；历史82项测试结果未改写为本轮结果。未删历史文件、未修改服务登记或CAD行为。
