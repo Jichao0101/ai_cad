@@ -612,3 +612,8 @@ Pocket的IsOuterShape读取同样被本机CATIPrism.h标记Do not use/Not yet im
 网络依据：https://catiadesign.org/_doc/V5Automation/generated/interfaces/_index/CAAMethodIdx.htm 。先前已读取的界面帮助https://maruf.ca/files/catiahelp/prtug_C2/prtugbt0502.htm仍仅证明交互界面存在Reverse side，不证明自动化接口映射。
 
 执行决定：0067/0072/0079继续保留关联边界草图+保留域Pad+实体Intersect的已披露等效实现；原生Pocket形式未完成，不提高验证状态。停止泛化网络检索、重复ReverseInnerSide试验及调用SDK明确标注Do not use的方法。只有新增受支持的具体接口及调用依据、可核验的成功宏录制/脚本，或供应商说明时，才重新评估是否开启；自动goal续跑和上下文恢复本身不是重开条件。多重提取是独立工序，不是Pocket的前置依赖，不借本次授权扩展调查。
+
+
+## README入口状态统一（2026-12-07）
+
+删除README当前导航中已被末节替代的插件点击待验收、桌面工具不可用表述，统一指向已存在的2026-12-06四项技术验收。重新核对plugin-flow-acceptance的69项证据，68项整文件一致；追加过的addin-trace.log前115字节与原索引哈希完全一致，固定到migration/plugin-click-trace-20261206.log。原日志、原索引及历史结论不修改。本轮只同步代码仓入口，不改变知识库事实或能力状态，不新增CAD运行。Pocket按上一节停止条件保持收口。
