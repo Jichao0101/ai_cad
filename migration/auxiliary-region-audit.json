@@ -1,0 +1,45 @@
+{
+  "scope": "K80 requirements 0145-0148 implementation dependency audit; no CAD creation claimed",
+  "source": {
+    "path": "runs/step5-envelope-20261128-193334/actual-review-faces.json",
+    "sha256": "fe0d0c6f2517d792bc40407ca0a1b3fd376efca38886df29d93b6d66bcd55cba"
+  },
+  "regions": [
+    {
+      "name": "底罩A面提取面",
+      "face_count": 176,
+      "area_sum_mm2": 48928.04087877255,
+      "available_face_fields": [
+        "area_mm2",
+        "reference"
+      ],
+      "binding_status": "historical references and areas only; not a unique current-input selector"
+    },
+    {
+      "name": "轮圈A面与辐条桥接区域提取面",
+      "face_count": 34,
+      "area_sum_mm2": 5554.138801661384,
+      "available_face_fields": [
+        "area_mm2",
+        "reference"
+      ],
+      "binding_status": "historical references and areas only; not a unique current-input selector"
+    }
+  ],
+  "production_reuse": {
+    "multi_extract": "src/ai_cad/steering_wheel/rim_guides.py::_extract uses explicit tolerant constraints; currently edge-scoped, face editability not verified",
+    "surface_offset": "src/ai_cad/steering_wheel/native_datum.py uses AddNewOffset on a plane; does not prove complex A-surface offset"
+  },
+  "next_sequence": [
+    "Capture reference-region geometric descriptors and match uniquely against this run A-surface, preserving original inputs",
+    "Rebuild complete associated extraction with recorded propagation; verify face membership as well as area",
+    "Create 3 mm bottom and derived 1.2+2+3 mm bridge offsets without silently deleting difficult faces",
+    "Consume offset regions in explicit geometry reports; leave engineering result unknown where Q07/Q08 comparison rules are missing",
+    "Save-reopen, change relevant parameter and verify invalidated consumers"
+  ],
+  "must_not": [
+    "Copy final auxiliary surfaces as proof of generation",
+    "Reuse stale BRep numbers or accept area alone as identity",
+    "Treat offset success or zero distance as DS acceptance"
+  ]
+}
