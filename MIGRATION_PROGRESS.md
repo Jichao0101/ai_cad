@@ -696,3 +696,10 @@ migration/nested-spoke-feature-acceptance.json保留原七项目录记录、实�
 使用真实Windows内核对象与独立子进程验证：第二个服务在配置读取/目录创建之前拒绝，同线程再次申请也拒绝；原实例正常退出或子进程os._exit后可重新启动。与10项原服务契约合计12项测试通过，没有启动/终止CATIA或执行建模。该测试只证明服务进程互斥，不能据此宣称CAD强制中断可恢复；中断回执及禁止盲重放逻辑继续保留。
 
 参考Microsoft CreateMutexW文档：https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-createmutexw ，按ERROR_ALREADY_EXISTS判断创建结果；只在本次创建拥有时释放。源码仓入口已修复，之前独立开发快照仍属旧签名，未重复打包，不能混跑旧服务。此次没有新增兼容分支；run.lock仍保护执行器同运行状态，不能删除或把它当宿主全局锁。
+
+
+## 完整骨架轮圈参数传播验证进行中（2026-12-07）
+
+已启动当前签名标准V5服务，工作目录runs/rim-armature-propagation-20261207/service；唯一宿主PID30268、ClientBinding经bound_connector核对。新请求/任务a7caf69a49ff455a949e38ff274f467a，先section6_width_mm=14.0，技术通过后同任务改13.0，其余默认，固定规则不修改。候选来自既有16步轮圈改参验收，新增验证范围为宽度传播到完整独立骨架及辐条组合，不是业务范围认可。
+
+verify_http.py和journal.json保存命令及回执；服务工具会话82647、验证会话30969启动时存活。这些编号仅用于定位，恢复时须重新核实，不凭记录重启。最后观察已完成关联基准及引导，首个技术确认已提交；本记录不宣称最终成功。遇检查失败或技术错误停止，不追加候选。完成后核对同任务前11步保留、下游实际重建范围、保存重开与两候选最终测量，并追加终态证据。
