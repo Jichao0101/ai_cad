@@ -1,0 +1,39 @@
+{
+  "scope": "Updated surface_offset.create with mandatory explicit Constant before UpdateObject; no production region or DS acceptance",
+  "result": {
+    "file": "D:\\ai_cad\\runs\\surface-offset-settings-20261207\\atomic-a1b85f63c8a84e33b60083c8c5a47d35.CATPart",
+    "features": [
+      {
+        "name": "AtomicOffset1",
+        "area_mm2": 45572.916622057906,
+        "reopened_area_mm2": 45572.916622057906
+      },
+      {
+        "name": "AtomicOffset2",
+        "area_mm2": 4540.259736163623,
+        "reopened_area_mm2": 4540.259736163623
+      }
+    ],
+    "passed": true,
+    "sha256": "f343c3e4a5462f54fe811bf746d8966638378cd5e17bacb483b96e2194464445"
+  },
+  "remaining": "Reference area residual unresolved; no claim of geometry equivalence",
+  "evidence": [
+    {
+      "path": "runs\\surface-offset-settings-20261207\\atomic.py",
+      "sha256": "0701be41a6753179e0c6101712d88cbc924140ebec4f585e0583d37467bc4da0"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\atomic-result.json",
+      "sha256": "9d4df6e464d30e2c219b92ec33272c0fe0f578967a06f8e73ac0a20fc493b206"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\atomic-reopened\\offsets.jsonl",
+      "sha256": "f3ee845638c6c34d2b5cb6772921de22de436fb76e434e5aabff7c74fd9b0c69"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\atomic-a1b85f63c8a84e33b60083c8c5a47d35.CATPart",
+      "sha256": "f343c3e4a5462f54fe811bf746d8966638378cd5e17bacb483b96e2194464445"
+    }
+  ]
+}

@@ -4,10 +4,14 @@
 不保存文档、不判断DS，也不把更新成功解释为完整区域厚度合格。
 """
 import math
+from ai_cad import native_bridge
 
 
-def create(doc, container, name, reference, offset_mm, reverse_normal, *, tricky_faces=()):
-    """登记明确的异常面后更新；失败原样返回，由执行器处置工作副本。"""
+def create(doc, container, name, reference, offset_mm, reverse_normal, *, native_run_dir, tricky_faces=()):
+    """在已保存的绑定文档中创建Constant偏置；执行器提供新的原生报告目录。
+
+    原生设置失败时不更新、不回退到COM默认类型；已有特征留给执行器处置。
+    """
     if (isinstance(offset_mm, bool) or not isinstance(offset_mm, (int, float))
             or not math.isfinite(offset_mm) or offset_mm <= 0):
         raise ValueError('Offset must be positive finite millimetres')
@@ -24,6 +28,8 @@ def create(doc, container, name, reference, offset_mm, reverse_normal, *, tricky
     feature.SuppressMode = False
     for face in faces:
         feature.AddTrickyFace(face)
+    # COM默认创建在实测中读回为未定义的-1；由CAA明确类型并核对后才首次更新。
+    native_bridge.set_surface_offset(doc, native_run_dir, target=name, field='constant')
     part.UpdateObject(feature)
     if feature.SuppressMode:
         raise ValueError('Automatic face suppression must remain disabled')

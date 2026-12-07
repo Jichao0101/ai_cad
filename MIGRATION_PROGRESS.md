@@ -553,3 +553,9 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 在线CAA技术文章Integrating a New Geometrical Feature in the Update Mechanism确认几何算法由特征保存的软件配置选择；本机CATMmrAlgoConfigServices.h进一步明确首次Build后保存配置，StoreConfiguration不能用于替换已有配置，服务应在自定义特征的Build内使用。没有读到本件的实际算法版本，不将机制当根因，也不擅自修改原件版本或调用StoreConfiguration伪装普通参数。完整资料链接在上述索引。此次没有修改生产原子、扩大匹配、调整阈值或重新打包。
 
 本轮有界排查已确认原生类型差异、排除当前样件的偏差值与设置顺序影响，并量化剩余局部残差；尚不能宣称与原件等效。后续需以官方支持的特征升级/版本读取或明确工程几何判据验证，而非继续随机改参。0145–0148生产选区和检查对象暂无资料，不能将样件对照闭环直接提升为工序完成。可继续其他不依赖该业务缺项的主线能力。
+
+## Constant类型接入曲面偏置原子（2026-12-07）
+
+surface_offset.create现在要求执行器提供native_run_dir，在已保存绑定文档中通过既有宿主CAA命令显式设置并读回Constant后才UpdateObject。没有保留COM默认-1类型的兼容分支；原生失败不重试、不继续更新，未完成特征由执行器处理。异常面仍仅接受显式引用，SuppressMode=false。未引入无效果的固定偏差参数或模板依赖。
+
+19项原子/原生桥/报告测试通过。实际调用更新后的原子构造AtomicOffset1/2，面积45572.916622057906/4540.259736163623mm²，保存重开一致，类型读回记录保存在atomic-reopened。证据migration/auxiliary-offset-atom-constant.json。原件残差仍未解决，未将0145–0148或DS检查提升为完成，生产选区仍缺业务规则。本轮修复落实已证实的原生类型差异；后续推进其他确定能力时保留该等效性待完成项。
