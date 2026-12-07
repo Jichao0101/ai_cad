@@ -583,3 +583,15 @@ capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已�
 同任务厚度8.4→9mm后revision45完成；前16步文件/哈希全部保留，后7步重新生成，23项当前输出哈希逐一核验。最终重开体积286357.0662105218mm³；开关距离0mm，报告first_object为方向盘骨架.Renamed/whole_body，未退化为只测被吸收轮圈。证据migration/rim-assembly-http-acceptance.json。模型保持标准V5打开，绑定ClientBinding.CATPart也保留。当前服务会话77873仅是恢复线索，后续必须重新核对实际进程/连接；源码变更后不可沿用旧任务。
 
 本结果补足上一节新结构完整HTTP服务消费，不代表本轮重新点击CAA按钮，不代表轮圈自身参数改变的传播测试或DS验收。总目标仍未完成：偏置残差及生产选区、知识树其他原生形式、工程判据、正式环境和发泡部分仍需继续。知识库当前入口尚需同步本轮以来的受控结论，避免只依赖代码进度记录。
+
+## 辐条原生Pocket接口核对（2026-12-07）
+
+当前主线是知识树0067/0072/0079的原生Pocket切除，不能因用户提供历史操作参考而回到辅助偏置调查。本轮只读核对，没有修改CAD或生产流程。
+
+用户指定handleBase目录的_handlers.py具有Remove布尔工具Body校验、Split显式保留侧、GSMIntersect曲面/曲线求交，以及MultiExtract的传播/阈值/支撑引用重绑定。这些分别帮助工具体依赖、保留侧语义、边界构造和可编辑选面；GSMIntersect不能混同当前实体Intersect。create_pad也支持AddNewPocketFromRef和inner_side，但仍调用ReverseInnerSide；目录中按文件名未找到独立Pocket步骤JSON，不将通用分支视为成功回放证据。
+
+本机D:/catia/PartInterfaces/PublicInterfaces/CATIPrism.h明确ModifyInnerSide只定义开放轮廓的闭合侧；ModifyOuterShape标为nodoc、Do not use、Not yet implemented。CATIPocket只继承CATIPrism，无额外侧向方法。CATIAPrism.idl同样限定ReverseInnerSide为开放轮廓；CATIAPrismExt仅提供GetProfileElement。不能以这些接口证明闭合轮廓外侧切除已可控，也不调用被SDK明确禁止的ModifyOuterShape。
+
+旧参考提取runs/step345-source-20261128-151634/locator-operation-specs.json含Pocket轮廓、方向及120mm/0mm限位，但已读轮圈Pocket记录不含闭合轮廓内外侧设置。历史step3至step4记录已说明普通Pocket保留相反区域，ReverseInnerSide无效后才采用保留域Pad+Intersect。该历史失败不得重复包装为新验证。
+
+外部帮助https://maruf.ca/files/catiahelp/prtug_C2/prtugbt0502.htm明确界面Reverse side可在轮廓内部切除与周围切除之间选择；它证明界面语义，不证明公开API映射。下一步限定为核对原件该侧设置的实际表示及可访问方式，再决定宿主桥接能否实现；未找到可靠接口前保留等效实现标记，不以Remove/Split替换后宣称Pocket完成。辅助偏置仍按已有独立缺项维护。
