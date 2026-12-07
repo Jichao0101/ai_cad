@@ -631,3 +631,9 @@ path-map.json中三条旧阶段流程仍指向已不存在的生产路径，现�
 ## Q01偏心距口径用户确认（2026-12-07）
 
 重新核对能力目录0016/Q01后，向用户明确询问中心对象身份及X向距离/三维距离口径；用户回复“暂无定义，保持待明确”。已追加至Q01问题描述，状态仍open，所有能力验收轴不变。不得以重心或包围盒中心构造看似通过的测量；当前不启动偏心距CAD试验。后续有明确几何对象及距离口径再接入实际测量。此次修改仅问题说明，不修改生产工序或业务阈值；固定JSON属于运行签名，已有任务仍只读，新任务前重启服务。
+
+## 开发包运行资源缺失修复（2026-12-07）
+
+检查交付入口时发现build_steering_package.package_files只收Python、capabilities及登记流程JSON，漏掉section_profile、section_pair_profiles、section_sources和reference_rim_bridges在运行时直接读取的四份固定JSON。已按明确白名单补section9_profile.json、section_pair_profiles.json、section_sources.json、reference_rim_bridges.json；未扩大为任意JSON收录，未生成包或重复压缩。新增开发包清单回归通过，同时检查旧阶段流程和runs/archive/examples不进入白名单。package-data原已包含这些JSON，问题发生在开发包复制阶段。
+
+clients/PACKAGE_README.md原SDK/RADE暂缺表述改为实际边界：源码仓本机插件链路已验证，但开发包目前不包含插件DLL、原生CAA运行库和CATEnv部署；含原生调用的流程不能仅靠该包独立运行。此次修复补Python运行资源，不宣称完整部署交付完成。生产流程代码、状态契约和CAD产物均未改变。

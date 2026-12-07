@@ -11,6 +11,9 @@ def package_files(root):
     selected += [root/name for name in ['pyproject.toml','requirements.txt','src/ai_cad/capabilities.json',
         'clients/cli.py','clients/workflows.json','tools/check_steering_install.py',
         'skills/steering-wheel-design/SKILL.md']]
+    selected += [root/'src/ai_cad/steering_wheel'/name for name in (
+        'section9_profile.json', 'section_pair_profiles.json',
+        'section_sources.json', 'reference_rim_bridges.json')]
     config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
     selected += [(root/'clients'/relative).resolve() for relative in config['workflows'].values()]
     for source in selected:
