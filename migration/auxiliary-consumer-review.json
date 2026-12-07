@@ -1,0 +1,24 @@
+{
+  "method": "Standard V5 native Parents and Children GUI; Show Parents and Children on each selected offset; bridge view scrolled to right endpoint",
+  "source_copy": "runs\\auxiliary-regions-20261207\\reference-bba285faa22b44798096cfddf78a7ffc.CATPart",
+  "sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+  "observations": [
+    {
+      "feature": "底罩A面偏置面（发泡3mm）",
+      "visible_parent": "底罩A面提取面",
+      "visible_children": []
+    },
+    {
+      "feature": "轮圈A面与辐条桥接区域偏置面（1.2mm皮革+2mm垫子+3mm发泡）",
+      "visible_parent": "轮圈A面与辐条桥接区域提取面",
+      "visible_children": []
+    }
+  ],
+  "scope": "Observed step4 document dependency graph only; not an external-document dependency audit or proof of future foam use",
+  "decision": "Keep auxiliary construction as a separate constraint/check branch after body generation unless a concrete additional consumer is established.",
+  "ds_context": {
+    "row81": "Yes; DS30001; foam thickness 3 mm; complete measurement rule missing",
+    "row83": "No flag conflicts with DS30014/30001/30012 and 1.2+2+3=6.2 mm; retain unresolved"
+  },
+  "production_selection": "Bottom seed+tangent propagation and bridge semantic selection still to define; do not use reference-area matching as recurring input."
+}
