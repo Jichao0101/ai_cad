@@ -91,15 +91,18 @@
     },
     {
       "path": "runs/surface-offset-settings-20261207/build/mkmk.log",
-      "sha256": "fd14bd2fb52d0ee5c633a0460f1fa770f94c79dd98c070f837e5e4a02ef37f52"
+      "sha256": "fd14bd2fb52d0ee5c633a0460f1fa770f94c79dd98c070f837e5e4a02ef37f52",
+      "availability": "Superseded in-place by controlled-setting build; original hash is historical only, not a currently verifiable artifact"
     },
     {
       "path": "runs/surface-offset-settings-20261207/build/win_b64/code/bin/AiCadNativeRead.dll",
-      "sha256": "6004ed6fd4f0661c1650376e3143d9198e3c25e4548ef958442c88ee56475320"
+      "sha256": "6004ed6fd4f0661c1650376e3143d9198e3c25e4548ef958442c88ee56475320",
+      "availability": "Superseded in-place by controlled-setting build; original hash is historical only, not a currently verifiable artifact"
     },
     {
       "path": "runs/auxiliary-offset-20261207/default-4d0e9bede88948028ebdcf48da09296a.CATPart",
       "sha256": "8791abc5a3b786b36bcb634b691f196ce962907564c5d85723ff4c8a930e637d"
     }
-  ]
+  ],
+  "evidence_note": "Readback reports and source Part remain verifiable. The original build log and DLL were overwritten by the controlled build; their original hashes are retained but cannot serve as recoverable artifact evidence."
 }

@@ -13,6 +13,9 @@ AICAD_NATIVE_READ_API int AiCadDescribeOffsets(CATDocument *document, std::ostre
 AICAD_NATIVE_READ_API int AiCadDescribeSurfaceOffsets(CATDocument *document, std::ostream &report);
 
 class CATUnicodeString;
+// 仅设置唯一命名曲面偏置的Constant类型或原生偏差；更新/保存由执行端负责。
+AICAD_NATIVE_READ_API void AiCadSetSurfaceOffset(CATDocument *document,
+    const CATUnicodeString &alias, bool setDeviation, double deviationNative);
 // 在调用者准备的空草图内创建外部面求交偏置。单位为mm；不保存文档或创建会话。
 // sourceAlias/targetAlias在该Part内必须唯一；失败后禁止盲目重放，调用者核对产物。
 AICAD_NATIVE_READ_API void AiCadCreateSectionOffset(CATDocument *document,

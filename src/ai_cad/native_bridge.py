@@ -47,6 +47,36 @@ def position_sketch(document, run_dir, *, sketch, axis, plane):
     return rows
 
 
+def set_surface_offset(document, run_dir, *, target, field, deviation_native=0.0):
+    """单项设置曲面偏置并读回；原生偏差不隐式转换单位，不更新或保存。"""
+    if not isinstance(target, str) or not target or '\0' in target:
+        raise ValueError('Explicit surface offset target required')
+    if field not in {'constant', 'deviation_native'}:
+        raise ValueError('Unsupported surface offset field')
+    if (type(deviation_native) not in (int, float) or not math.isfinite(deviation_native)
+            or deviation_native < 0 or (field == 'constant' and deviation_native != 0)):
+        raise ValueError('Invalid native deviation')
+    configure = '''Function ConfigureNative(document, report, target, field, value)
+Dim env
+Set env = CreateObject("WScript.Shell").Environment("PROCESS")
+env("AI_CAD_NATIVE_DOCUMENT") = document
+env("AI_CAD_NATIVE_REPORT") = report
+env("AI_CAD_SURFACE_TARGET") = target
+env("AI_CAD_SURFACE_FIELD") = field
+env("AI_CAD_SURFACE_VALUE") = value
+ConfigureNative = Array(env("AI_CAD_NATIVE_DOCUMENT"), env("AI_CAD_NATIVE_REPORT"), _
+ env("AI_CAD_SURFACE_TARGET"), env("AI_CAD_SURFACE_FIELD"), env("AI_CAD_SURFACE_VALUE"))
+End Function'''
+    rows = _invoke(document, run_dir, 'AI CAD set surface offset',
+                   (target, field, str(float(deviation_native))), configure=configure)
+    matches = [r for r in rows if r.get('record') == 'surface_offset'
+               and r.get('feature', {}).get('alias') == target]
+    key, expected = ('offset_type', 0) if field == 'constant' else ('deviation_native', deviation_native)
+    if len(matches) != 1 or matches[0].get(key) != expected:
+        raise ValueError('Native surface offset setting did not read back consistently')
+    return rows
+
+
 def read_offsets(document, run_dir):
     """只读当前绑定宿主中的指定文档，返回含引用和有符号值的原生报告。"""
     return _invoke(document, run_dir, "AI CAD read sketch offsets", ("", "", "", ""))

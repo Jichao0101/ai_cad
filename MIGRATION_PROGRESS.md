@@ -529,3 +529,11 @@ UI实测视图→工具栏中AI CAD已勾选，隐藏后右侧空白段消失，
 标准V5新宿主中读取同一default样件，5项曲面偏置均被枚举。原底罩/桥接offset_type=0、deviation_native=0.0001；VerifiedOffset1/2为-1、0。双方距离、方向、整数抑制模式0及异常面数50/11相同。SDK枚举定义0为Constant，未定义-1；不将-1解释成某种有效平滑模式。证据migration/auxiliary-offset-native-settings.json记录报告、DLL、构建日志及样件哈希；读取后关闭样件，未保存修改。
 
 第一次读取因GetRegularizationType返回E_FAIL中止；修正为保留HRESULT和null，不默认填0。第二次两组均E_FAIL，其他值完整，报告及14项回归通过。构建/宿主命令执行已通过，但几何等效仍未通过。下一步限定同支撑同距离对照：显式设置Constant，必要时再分别设置已读回偏差，读回设置并更新测量；不可一次混改后宣称单一根因，也不把复制原件当生产实现。生产选区/DS规则缺项仍独立保留。
+
+## 偏置Constant/偏差单项对照（2026-12-07）
+
+新增宿主内AI CAD set surface offset受限命令及native_bridge.set_surface_offset：唯一名称匹配后只修改Constant类型或原生偏差，不更新、不保存、不重试；设置后读回，更新与测量由调用方负责。15项接口/报告测试通过，CAA构建及标准V5实际执行通过。未把该实验自动接入生产surface_offset.create。
+
+在default样件副本上，底罩面积45572.89402575897→Constant后45572.916622057906；桥接4540.2595149167155→4540.259736163623。随后分别设置deviation_native=0.0001，两者面积不再变化。保存重开读回一致。结论是类型差异确实影响结果，但不足以消除原件残差；偏差设置在本次Constant试验中未改变面积。不能宣称几何等效或DS通过。证据migration/auxiliary-offset-configuration-control.json，原始输入未改，试验副本已保存关闭，标准V5仍打开。
+
+下一步只针对剩余差异核对当前算法更新与原特征历史版本，以及实际结果面域；不重试距离、不调检查阈值。此前native-settings索引中的可变build日志/DLL被本次构建覆盖，已明确标记原哈希仅为历史记录、不可复验，原读回报告与源Part仍完整；本次将构建证据冻结到controlled-build-evidence，后续禁止覆盖该证据目录。

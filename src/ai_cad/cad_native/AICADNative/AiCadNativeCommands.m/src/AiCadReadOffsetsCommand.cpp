@@ -62,6 +62,29 @@ class AiCadReadOffsetsCommand:public CATStateCommand
 };
 CATCreateClass(AiCadReadOffsetsCommand);
 
+// 设置与读取命令分开，单次只改一个属性，不更新、不保存、不自动重试。
+class AiCadSurfaceOffsetCommand:public AiCadReadOffsetsCommand
+{
+ protected:
+ virtual int Run(CATDocument *document, std::ostream &report)
+ {
+  std::wstring target=Env(L"AI_CAD_SURFACE_TARGET"),field=Env(L"AI_CAD_SURFACE_FIELD"),value=Env(L"AI_CAD_SURFACE_VALUE");
+  if(target.empty()||(field!=L"constant"&&field!=L"deviation_native"))
+   throw std::runtime_error("Explicit surface offset target and field required");
+  wchar_t *end=NULL;double deviation=wcstod(value.c_str(),&end);
+  if(!end||end==value.c_str()||*end)throw std::runtime_error("Invalid native deviation value");
+  CATUnicodeString alias;alias.BuildFromWChar(target.c_str());
+  AiCadSetSurfaceOffset(document,alias,field==L"deviation_native",deviation);
+  int count=AiCadDescribeSurfaceOffsets(document,report);
+  report<<"{\"record\":\"surface_offset_summary\",\"count\":"<<count<<"}"<<std::endl;
+  return 0;
+ }
+ public:
+ AiCadSurfaceOffsetCommand():AiCadReadOffsetsCommand("AiCadSurfaceOffsetCommand") {}
+ virtual ~AiCadSurfaceOffsetCommand() {}
+};
+CATCreateClass(AiCadSurfaceOffsetCommand);
+
 // 独立写命令，不改变既有只读命令语义；仍使用相同宿主绑定与报告生命周期。
 class AiCadSectionOffsetCommand:public AiCadReadOffsetsCommand
 {

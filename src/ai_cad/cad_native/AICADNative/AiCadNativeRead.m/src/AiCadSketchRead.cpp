@@ -17,6 +17,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <vector>
+#include <cmath>
 
 static void Check(HRESULT status, const char *operation)
 {
@@ -40,6 +41,30 @@ static std::string Identity(CATBaseUnknown *object)
  if(spec!=NULL_var)out<<"\"native_name\":"<<Json(spec->GetName())<<",\"type\":"<<Json(spec->GetType());
  if(alias!=NULL_var) {if(spec!=NULL_var)out<<',';out<<"\"alias\":"<<Json(alias->GetAlias());}
  out<<"}";return out.str();
+}
+
+void AiCadSetSurfaceOffset(CATDocument *document, const CATUnicodeString &alias,
+                          bool setDeviation, double deviationNative)
+{
+ if(setDeviation&&(!std::isfinite(deviationNative)||deviationNative<0))
+  throw std::runtime_error("Finite nonnegative native deviation required");
+ CATInit_var init(document);
+ if(init==NULL_var)throw std::runtime_error("Part document has no CATInit");
+ CATBaseUnknown *root=init->GetRootContainer("CATIPrtContainer");
+ if(!root)throw std::runtime_error("Part container unavailable");
+ CATIPrtContainer_var container(root);root->Release();
+ if(container==NULL_var)throw std::runtime_error("Part container interface unavailable");
+ CATISpecObject_var part=container->GetPart();CATIDescendants_var descendants(part);
+ if(descendants==NULL_var)throw std::runtime_error("Part descendants unavailable");
+ CATListValCATISpecObject_var features;descendants->GetAllChildren("CATIGSMUseOffset",features);
+ CATIGSMUseOffset_var target;int matches=0;
+ for(int i=1;i<=features.Size();++i) {
+  CATIAlias_var name(features[i]);
+  if(name!=NULL_var&&name->GetAlias()==alias){target=features[i];++matches;}
+ }
+ if(matches!=1||target==NULL_var)throw std::runtime_error("Surface offset alias must match exactly once");
+ if(setDeviation)Check(target->SetOffsetDeviation(deviationNative),"SetOffsetDeviation");
+ else Check(target->SetOffsetType(CATGSMOffset_Constant),"SetOffsetType Constant");
 }
 
 int AiCadDescribeSurfaceOffsets(CATDocument *document, std::ostream &out)

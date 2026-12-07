@@ -8,6 +8,21 @@ from ai_cad import native_bridge
 
 
 class NativeBridgeTests(unittest.TestCase):
+    def test_surface_setting_requires_target_readback(self):
+        row = {'record': 'surface_offset', 'feature': {'alias': 'Offset'}, 'offset_type': 0}
+        with patch.object(native_bridge, '_invoke', return_value=[row]) as invoke:
+            native_bridge.set_surface_offset(None, 'unused', target='Offset', field='constant')
+            self.assertEqual(invoke.call_args.args[2], 'AI CAD set surface offset')
+        with patch.object(native_bridge, '_invoke', return_value=[dict(row, offset_type=-1)]):
+            with self.assertRaisesRegex(ValueError, 'read back'):
+                native_bridge.set_surface_offset(None, 'unused', target='Offset', field='constant')
+        with patch.object(native_bridge, '_invoke') as invoke:
+            for args in [dict(target='', field='constant'), dict(target='Offset', field='auto'),
+                         dict(target='Offset', field='deviation_native', deviation_native=float('nan'))]:
+                with self.assertRaises(ValueError):
+                    native_bridge.set_surface_offset(None, 'unused', **args)
+            invoke.assert_not_called()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

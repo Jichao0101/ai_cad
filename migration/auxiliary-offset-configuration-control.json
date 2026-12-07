@@ -1,0 +1,56 @@
+{
+  "scope": "Single-property native configuration experiment, not geometry equivalence or DS acceptance",
+  "result": {
+    "file": "D:\\ai_cad\\runs\\surface-offset-settings-20261207\\controlled-aacb434c59a44efda33adf59647d6914.CATPart",
+    "source_sha256": "8791abc5a3b786b36bcb634b691f196ce962907564c5d85723ff4c8a930e637d",
+    "stages": [
+      {
+        "name": "VerifiedOffset1",
+        "initial_area_mm2": 45572.89402575897,
+        "constant_area_mm2": 45572.916622057906,
+        "deviation_area_mm2": 45572.916622057906,
+        "reopened_area_mm2": 45572.916622057906
+      },
+      {
+        "name": "VerifiedOffset2",
+        "initial_area_mm2": 4540.2595149167155,
+        "constant_area_mm2": 4540.259736163623,
+        "deviation_area_mm2": 4540.259736163623,
+        "reopened_area_mm2": 4540.259736163623
+      }
+    ],
+    "passed": true,
+    "sha256": "78f6bb34ff753bdf7ff65e7bcacab87c72636c2524aaa516bcd1711370e12bde"
+  },
+  "conclusion": "Constant changes both areas but residual remains; setting deviation_native=0.0001 adds no area change in this test",
+  "evidence": [
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled.py",
+      "sha256": "c5458923303310b201390dce00dd431afe6bc05ea64892261636611851cedca9"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-result.json",
+      "sha256": "872d6184add773132694b1c94d03e6ac8fa64516cf0229c737109aff53ca5036"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-aacb434c59a44efda33adf59647d6914.CATPart",
+      "sha256": "78f6bb34ff753bdf7ff65e7bcacab87c72636c2524aaa516bcd1711370e12bde"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-reopened\\offsets.jsonl",
+      "sha256": "5046f306cc1fea3ef8ae2614ab14e453c536e3fe5af3741b204aa8bcf38fd317"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-build-evidence\\AiCadNativeCommands.dll",
+      "sha256": "dae1d21ca5eabe233eec4cf0e727367dc183af318e4b8d88344f24e0b5d36b89"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-build-evidence\\AiCadNativeRead.dll",
+      "sha256": "5010c9473c0c6abd01fb7d40dd05abadfd364850c539ffb7d0fba61f9ef2f12d"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\controlled-build-evidence\\mkmk.log",
+      "sha256": "125e8d0807417140e52d61d3dee8cf09b8dae77ab799fa5d127f184c8e7ec9d8"
+    }
+  ]
+}
