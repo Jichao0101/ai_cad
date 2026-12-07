@@ -142,7 +142,7 @@ python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数�
 
 `--session`保存客户端请求日志，不另存CAD运行权威状态。观察超时或断线后，用同一session重新执行会先查询原request_id；不要改session路径重新启动。结果未知时停止，不自动重放。任务和报告仍通过服务查询，状态以服务为准。
 
-GET `/model-context/<task_id>`在服务端核验产物哈希后只返回标量决策上下文，省略CAD内容、输入文件路径及绑定信息。模型客户端的真实回环失败恢复/确认/超时契约已测试；Qwen提案接口已用用户明确批准的size=1→2合成协议验证，证据索引为`migration/model-service-acceptance.json`。新模型客户端→真实CAD组合验收仍待唯一CATIA实例环境，不将合成协议测试算作业务验收。
+GET `/model-context/<task_id>`在服务端核验产物哈希后只返回标量决策上下文，省略CAD内容、输入文件路径及绑定信息。模型客户端的真实回环失败恢复/确认/超时契约已测试；Qwen提案接口已用用户明确批准的size=1→2合成协议验证，证据索引为`migration/model-service-acceptance.json`。2026-12-07获用户明确允许发送真实样件标量后，新版Skill/Qwen→模型客户端→HTTP服务→标准V5的23步生成已通过：一次提案将辐板厚度设为9.0mm，三次宿主自动技术确认，最终保存重开体积286357.0662105218mm³，模型保持打开。证据为`migration/qwen-real-armature-acceptance.json`。本次未触发真实检查失败，不将合成恢复测试计为真实CAD失败恢复；不代表DS或正式本地模型验收。
 
 
 ## 当前轮圈截面流程（2026-12-06）

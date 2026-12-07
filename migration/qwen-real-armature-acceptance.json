@@ -1,0 +1,45 @@
+{
+  "scope": "Authorized Qwen scalar proposal through current Skill and HTTP service to 23-step real CAD generation; not real check-failure recovery or DS acceptance",
+  "result": {
+    "task_id": "1793628a20dd4ca6a1889f08a60b8651",
+    "run_id": "steering-d516e9c19e8f47d38a5f35caee79133b",
+    "revision": 32,
+    "steps": 23,
+    "baffle_thickness_mm": 9.0,
+    "reopened_volume_mm3": 286357.0662105218,
+    "main_body": "方向盘骨架.Renamed",
+    "file": "D:\\ai_cad\\runs\\qwen-real-armature-20261207\\service\\1793628a20dd4ca6a1889f08a60b8651\\runtime\\steering-d516e9c19e8f47d38a5f35caee79133b\\spoke_assembly-aef9cb8068924d0cb025b0917da07f81.CATPart",
+    "sha256": "55b0f3cd26c6e0b9d0adb3335469aeaada5e3897d99ea09572a7b757c57cbf64",
+    "ds_status": "not_evaluated",
+    "model_calls": 1,
+    "real_failure_recovery_tested": false,
+    "saved_model_left_open": true,
+    "verification_note": "First readback script reopened successfully then used incorrect volume_mm3 key; corrected comparison uses stored volume_1_mm3 without rerunning CAD generation."
+  },
+  "evidence": [
+    {
+      "path": "runs\\qwen-real-armature-20261207\\service\\1793628a20dd4ca6a1889f08a60b8651\\runtime\\steering-d516e9c19e8f47d38a5f35caee79133b\\state.json",
+      "sha256": "c1a8a07a2b6ace87c8747b77c35baa440f62864e3b78e1a061926ea580716e9f"
+    },
+    {
+      "path": "runs\\qwen-real-armature-20261207\\model-session.json",
+      "sha256": "c0f19bb0f1fe14e7cacbc2c39ef274f59d35a47da47b99a408f4fc865c96d8c9"
+    },
+    {
+      "path": "runs\\qwen-real-armature-20261207\\readback.json",
+      "sha256": "ac229afa2098167ca7af3948853839b2d425a415b542455bbad4e8670f42fb87"
+    },
+    {
+      "path": "runs\\qwen-real-armature-20261207\\client-result.txt",
+      "sha256": "b9cdb3965d9762596548452974c4d670bc74cf84e91f010ade6581609ea1ee59"
+    },
+    {
+      "path": "runs\\qwen-real-armature-20261207\\service\\1793628a20dd4ca6a1889f08a60b8651\\runtime\\steering-d516e9c19e8f47d38a5f35caee79133b\\spoke_assembly-aef9cb8068924d0cb025b0917da07f81.CATPart",
+      "sha256": "55b0f3cd26c6e0b9d0adb3335469aeaada5e3897d99ea09572a7b757c57cbf64"
+    },
+    {
+      "path": "skills\\steering-wheel-design\\SKILL.md",
+      "sha256": "4d64cab99193864c3a6bd02275b220d8372ccf040cf14125292309589fe04a7d"
+    }
+  ]
+}

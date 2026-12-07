@@ -644,3 +644,12 @@ clients/PACKAGE_README.md原SDK/RADE暂缺表述改为实际边界：源码仓�
 补齐plugin_panel.py和独立CATEnv配置工具的交付白名单。build_steering_package新增显式--native-runtime选项，仅从指定win_b64收录AiCadClient/AiCadNativeRead/AiCadNativeCommands三个DLL、AICADClient字典、三份文字资源及方向盘图标，共8文件；缺项或路径越界在创建交付目录之前拒绝。产物映射到native/win_b64，文件哈希纳入现有manifest，并注明native_runtime_included与本包宿主未验收状态。默认不收录原生二进制，不复制CATIA系统库、设置或连接凭据。
 
 两项白名单测试通过；本机surface-offset-settings-20261207/build/win_b64的8项均存在。已补包内配置和标准V5启动说明。没有创建开发包、压缩包或重启CATIA，完整包内启动和目标环境部署仍待验收；此变更不提升CAD能力或DS状态。
+
+
+## 新版Skill/Qwen真实23步联调通过（2026-12-07）
+
+用户明确回复允许本次真实样件参数/步骤说明/标量结果发送Qwen，不发送CAD、文件路径或本机凭据。旧服务77873停止后启动当前签名服务57338，绑定唯一标准V5 PID30268及已保存ClientBinding。模型客户端实际调用Qwen一次，厚度9.0mm且其余默认值；服务任务1793628a20dd4ca6a1889f08a60b8651、运行steering-d516e9c19e8f47d38a5f35caee79133b完成23步，revision32，三个确认均由宿主按既有授权自动执行。
+
+所有输出哈希核对通过，最终模型关闭重开后体积286357.0662105218mm³，主Body方向盘骨架.Renamed，当前保存模型保持打开。首次读回脚本重开成功后误用volume_mm3键而退出，随后按已有volume_1_mm3字段完成比较，没有重跑生成。证据migration/qwen-real-armature-acceptance.json绑定六份证据哈希，连接凭据未提交。README已替代模型真实CAD联调待完成的旧判断。
+
+本轮没有真实检查失败，不能据此关闭模型驱动真实失败恢复；既有合成恢复契约和CAD单参重跑分别保留各自范围。DS、正式本地部署及其他业务缺项仍未完成。服务/进程号仅恢复线索，下一轮重新核对实际存活及代码签名；知识库相关状态尚需按门禁同步。
