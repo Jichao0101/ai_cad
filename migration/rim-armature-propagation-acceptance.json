@@ -1,0 +1,82 @@
+{
+  "scope": "Same-run full generated armature rim-width 14 to 13 mm propagation; technical sample, not DS",
+  "task_id": "a7caf69a49ff455a949e38ff274f467a",
+  "run_id": "steering-35e2c1dc74184d20a6e685b274da23e9",
+  "revision": 50,
+  "retained_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets"
+  ],
+  "rebuilt_steps": [
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish",
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly",
+    "spoke_locators",
+    "spoke_bridges",
+    "spoke_assembly",
+    "switch_clearance"
+  ],
+  "measurements": [
+    {
+      "width_mm": 14.0,
+      "volume_mm3": 279831.59036843816,
+      "readback_volume_mm3": 279831.5903684364,
+      "file": "D:\\ai_cad\\runs\\rim-armature-propagation-20261207\\service\\a7caf69a49ff455a949e38ff274f467a\\runtime\\steering-35e2c1dc74184d20a6e685b274da23e9\\spoke_assembly-4770289612d54ecfb5c15d4f58daf63e.CATPart",
+      "sha256": "7fb8acb747c410631f2b7ecff90a32a38b44f012d42c840d9778cc8a8dc1584f"
+    },
+    {
+      "width_mm": 13.0,
+      "volume_mm3": 278836.1679819177,
+      "readback_volume_mm3": 278836.1679819172,
+      "file": "D:\\ai_cad\\runs\\rim-armature-propagation-20261207\\service\\a7caf69a49ff455a949e38ff274f467a\\runtime\\steering-35e2c1dc74184d20a6e685b274da23e9\\spoke_assembly-9751893af24a4ff888628b858e34ef78.CATPart",
+      "sha256": "f341f8fb035be06eedf5c1637a3e52a0352bc7e239baec85186c285dea753fc6"
+    }
+  ],
+  "final_open_saved": true,
+  "ds_status": "not_evaluated",
+  "rules_and_execution_signature_unchanged": true,
+  "evidence": [
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\initial-state.json",
+      "sha256": "a2afe8b5b34f845b8e67ca6bd79ad221bfa6ae6d16e31fb28150c9357c389056"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\updated-state.json",
+      "sha256": "371994e0934bb5939dee487029d235e9f53da1599f685bf7c59576a9c7a6175f"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\journal.json",
+      "sha256": "220194d8de373b31b82183fdace145a8850cb2c146570476bd4562b9ea220408"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\verify_http.py",
+      "sha256": "eb59cc0f9f87a99b5ece47071102c8985dc6d76131b8cc2d99a5372d9941637a"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\validation.json",
+      "sha256": "6d3798fddfb2ecaca7ce025cf41de62e3abf15a2deb570ae4fc66be8f2229697"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\service\\a7caf69a49ff455a949e38ff274f467a\\runtime\\steering-35e2c1dc74184d20a6e685b274da23e9\\spoke_assembly-4770289612d54ecfb5c15d4f58daf63e.CATPart",
+      "sha256": "7fb8acb747c410631f2b7ecff90a32a38b44f012d42c840d9778cc8a8dc1584f"
+    },
+    {
+      "path": "runs\\rim-armature-propagation-20261207\\service\\a7caf69a49ff455a949e38ff274f467a\\runtime\\steering-35e2c1dc74184d20a6e685b274da23e9\\spoke_assembly-9751893af24a4ff888628b858e34ef78.CATPart",
+      "sha256": "f341f8fb035be06eedf5c1637a3e52a0352bc7e239baec85186c285dea753fc6"
+    }
+  ]
+}
