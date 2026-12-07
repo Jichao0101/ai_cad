@@ -595,3 +595,9 @@ capabilities.json中“原阶段轮圈资产/辐板辐条未闭环”描述已�
 旧参考提取runs/step345-source-20261128-151634/locator-operation-specs.json含Pocket轮廓、方向及120mm/0mm限位，但已读轮圈Pocket记录不含闭合轮廓内外侧设置。历史step3至step4记录已说明普通Pocket保留相反区域，ReverseInnerSide无效后才采用保留域Pad+Intersect。该历史失败不得重复包装为新验证。
 
 外部帮助https://maruf.ca/files/catiahelp/prtug_C2/prtugbt0502.htm明确界面Reverse side可在轮廓内部切除与周围切除之间选择；它证明界面语义，不证明公开API映射。下一步限定为核对原件该侧设置的实际表示及可访问方式，再决定宿主桥接能否实现；未找到可靠接口前保留等效实现标记，不以Remove/Split替换后宣称Pocket完成。辅助偏置仍按已有独立缺项维护。
+
+## 辐条轮圈封口多重提取有限验证（2026-12-07）
+
+Pocket的IsOuterShape读取同样被本机CATIPrism.h标记Do not use/Not yet implemented，因此本轮不引入该接口。随后按用户提供的历史MultiExtract参考，在已生成spoke_locators的独立副本验证原生封口：保留现有两张Rib面选择及切向传播，将Selection_RSur通过已有rim_end_sections._face_name转换为绑定Body的永久引用。两次AddConstraintTolerant成功，但UpdateObject返回E_FAIL；同一特征显式关闭Distance/Angular/Curvature阈值后仍更新失败。约束可添加不等于几何成立，未修改生产代码或提升能力目录状态。
+
+错误后检索本机IDL及在线Automation说明，传播2确为切向连续；没有证据将E_FAIL归因于许可或版本。证据migration/spoke-multiextract-review.json绑定两个结果及验证脚本哈希。失败副本未保存修改并已关闭，重新打开原已验证9mm组合模型。下一次若继续此缺项，应先读取更新诊断或原件每项提取约束和支撑上下文，不重复这两种设置，不盲试业务尺寸。现有两次Extract+Join继续作为披露的等效实现；原生Pocket仍单独待完成。

@@ -1,0 +1,19 @@
+{
+  "scope": "Rim-side spoke closure native multi-extract, two bounded attempts; no production change",
+  "passed": false,
+  "finding": "Editable references accepted both constraints; UpdateObject failed E_FAIL with default and explicitly disabled thresholds",
+  "evidence": [
+    {
+      "path": "runs\\spoke-multiextract-20261207\\verify.py",
+      "sha256": "274442c79d5fafa0d5f54465284391860e84ea5827c075ac51a3e32a9f3b52f1"
+    },
+    {
+      "path": "runs\\spoke-multiextract-20261207\\result.json",
+      "sha256": "3eccb13bc5696b1c9894cbe6a4e7be86b5377cc932bcf52ab095d7815ec42441"
+    },
+    {
+      "path": "runs\\spoke-multiextract-20261207\\threshold-result.json",
+      "sha256": "18898a5956dc8a83027f7244855a8216bd533bb0490e9062f007c3d303117ac1"
+    }
+  ]
+}
