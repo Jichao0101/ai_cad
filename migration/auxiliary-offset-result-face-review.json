@@ -1,0 +1,54 @@
+{
+  "scope": "One-time diagnostic nearest-centroid pairing, not production selection or geometric equality",
+  "summary": [
+    {
+      "unique_nearest_matches": true,
+      "maximum_cog_distance_mm": 0.0008174872811604611,
+      "max_abs_area_delta_mm2": 0.02624917783481351
+    },
+    {
+      "unique_nearest_matches": true,
+      "maximum_cog_distance_mm": 0.0022124401997952454,
+      "max_abs_area_delta_mm2": 0.05173822511767412
+    }
+  ],
+  "conclusions": [
+    "Reference and reconstructed result face counts are 126/126 and 22/22",
+    "Same-value Constant update leaves original geometry unchanged; does not prove forced recomputation",
+    "Unique nearest-centroid pairing is diagnostic only, not full geometric equality or DS acceptance"
+  ],
+  "evidence": [
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate.py",
+      "sha256": "597da6a04a200ffd399ae495fbeb3e2b8b0d1c9915282b6602ab38651bcc3929"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate-result.json",
+      "sha256": "50ff140657246ebfcdb342e6a34edbe3f1aca9e0f2610e3528d9f37b37366037"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate-2.py",
+      "sha256": "b61bbfdf8608ee012937dccabb4c882be6bca62a479ced281f51f807fe6c28f2"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate-result-2.json",
+      "sha256": "88ee9849a15ae5a87993d76b34b4b21ce701a382c319bd8cdadb8a06490eb718"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate-3.py",
+      "sha256": "001cea19ba7f4a8e74f5be1faf260714670a841d030c61d47b592340fd56c89e"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\original-reupdate-result-3.json",
+      "sha256": "74808336c342318db2fb8ce28dd8d4f331f3ef93c61e2abfe3b964ea31d6d332"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\compare-faces.py",
+      "sha256": "161123729bbec528b88143c87e4189693ddb4d3d9ede2d98ffa4abdd27cd63fa"
+    },
+    {
+      "path": "runs\\surface-offset-settings-20261207\\result-face-comparison.json",
+      "sha256": "96d1b3332b5c69130cd29b7fc478607db753cb0b52be3f9c52fb86c0bbd182c5"
+    }
+  ]
+}
