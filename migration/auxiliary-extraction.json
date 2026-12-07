@@ -13,5 +13,13 @@
       "path": "runs/auxiliary-regions-20261207/extracted-0055544e127d4ce08d3161e03129b368.CATPart",
       "sha256": "ec8ac93d7a89d957b89e4687c8ef7155936f1bb4a1432576565d481741e5f022"
     }
-  ]
+  ],
+  "role": "one_time_reference_selection_experiment_not_production_selection_rule",
+  "decision_correction": {
+    "date": "2026-12-07",
+    "basis": "User correction: determine purpose and real dependencies before production selection rules.",
+    "bottom_selection": "one seed face with tangent propagation; 176 is the extraction result count, not required selection count",
+    "bridge_selection": "34 non-propagated selections in reference; production semantic boundary/reference rule remains undefined",
+    "production_status": "Not integrated; actual consumers and selection semantics unverified."
+  }
 }

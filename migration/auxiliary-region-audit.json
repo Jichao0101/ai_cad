@@ -30,16 +30,31 @@
     "multi_extract": "src/ai_cad/steering_wheel/rim_guides.py::_extract uses explicit tolerant constraints; currently edge-scoped, face editability not verified",
     "surface_offset": "src/ai_cad/steering_wheel/native_datum.py uses AddNewOffset on a plane; does not prove complex A-surface offset"
   },
-  "next_sequence": [
+  "must_not": [
+    "Copy final auxiliary surfaces as proof of generation",
+    "Reuse stale BRep numbers or accept area alone as identity",
+    "Treat offset success or zero distance as DS acceptance"
+  ],
+  "role": "one_time_reference_selection_experiment_not_production_selection_rule",
+  "decision_correction": {
+    "date": "2026-12-07",
+    "basis": "User correction: determine purpose and real dependencies before production selection rules.",
+    "bottom_selection": "one seed face with tangent propagation; 176 is the extraction result count, not required selection count",
+    "bridge_selection": "34 non-propagated selections in reference; production semantic boundary/reference rule remains undefined",
+    "production_status": "Not integrated; actual consumers and selection semantics unverified."
+  },
+  "superseded_experiment_sequence": [
     "Capture reference-region geometric descriptors and match uniquely against this run A-surface, preserving original inputs",
     "Rebuild complete associated extraction with recorded propagation; verify face membership as well as area",
     "Create 3 mm bottom and derived 1.2+2+3 mm bridge offsets without silently deleting difficult faces",
     "Consume offset regions in explicit geometry reports; leave engineering result unknown where Q07/Q08 comparison rules are missing",
     "Save-reopen, change relevant parameter and verify invalidated consumers"
   ],
-  "must_not": [
-    "Copy final auxiliary surfaces as proof of generation",
-    "Reuse stale BRep numbers or accept area alone as identity",
-    "Treat offset success or zero distance as DS acceptance"
+  "next_sequence": [
+    "Inspect actual consumers of the two offset surfaces; distinguish generation references from review/check use.",
+    "Define bottom region seed plus tangent propagation, and bridge region boundaries or construction references on current inputs.",
+    "Place each auxiliary step before a proven generation consumer, otherwise after body generation for checking; do not block the established body chain.",
+    "Use reference-region matching only as one-time validation of selection rules, never as a required production reference-part dependency.",
+    "Verify extraction, offset, save-reopen and actual consumer with explicit engineering-rule gaps."
   ]
 }

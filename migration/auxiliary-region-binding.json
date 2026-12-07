@@ -25,6 +25,15 @@
       "sha256": "11a374834cb44c5ce56683c8f0cfeb97909de613cfd40fcda28cda5a75c92f4b"
     }
   ],
-  "next": "Build associated extraction from matched current surface faces; preserve recorded propagation and verify full membership before offset.",
-  "area_unit_correction": "Corrected native SPA m2 to mm2; all 210 input matches revalidated at declared 0.001 mm2 tolerance."
+  "area_unit_correction": "Corrected native SPA m2 to mm2; all 210 input matches revalidated at declared 0.001 mm2 tolerance.",
+  "role": "one_time_reference_selection_experiment_not_production_selection_rule",
+  "decision_correction": {
+    "date": "2026-12-07",
+    "basis": "User correction: determine purpose and real dependencies before production selection rules.",
+    "bottom_selection": "one seed face with tangent propagation; 176 is the extraction result count, not required selection count",
+    "bridge_selection": "34 non-propagated selections in reference; production semantic boundary/reference rule remains undefined",
+    "production_status": "Not integrated; actual consumers and selection semantics unverified."
+  },
+  "superseded_experiment_next": "Build associated extraction from matched current surface faces; preserve recorded propagation and verify full membership before offset.",
+  "next": "Inspect actual consumers of the two offset surfaces; distinguish generation references from review/check use."
 }
