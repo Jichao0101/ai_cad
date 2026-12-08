@@ -1,5 +1,5 @@
-"""按白名单生成独立开发包；不收录Agent、密钥、日志和业务原始资产。"""
-import argparse,hashlib,json,shutil,zipfile
+"""一键构建冻结目录包；不收录密钥、日志、许可设置和业务原始资产。"""
+import argparse,hashlib,json,shutil,zipfile,subprocess,sys
 from datetime import datetime
 from pathlib import Path
 
@@ -42,36 +42,81 @@ def native_files(runtime):
     return [(runtime/name, Path('native/win_b64')/name) for name in names]
 
 
+def deploy_workflows(root, target):
+    """将源码相对引用转换为交付布局；业务资产位置留给部署者映射。"""
+    config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
+    deployed={'workflows':{}, 'input_paths':{}}
+    for name, relative in config['workflows'].items():
+        source=(root/'clients'/relative).resolve(strict=True)
+        if not source.is_relative_to(root/'src/ai_cad/steering_wheel/workflows'):
+            raise ValueError('Workflow is outside registered workflow directory')
+        flow=json.loads(source.read_text(encoding='utf-8'))
+        deployed['workflows'][name]='workflows/'+source.name
+        deployed['input_paths'][name]={}
+        for identity, item in flow.get('external_objects',{}).items():
+            # 不携带开发者的绝对路径；保留原始资产指纹和对象绑定。
+            item['path']=''
+            deployed['input_paths'][name][identity]='../inputs/'+identity+'.CATPart'
+        destination=target/'config/workflows'/source.name
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        destination.write_text(json.dumps(flow,ensure_ascii=False,indent=2),encoding='utf-8')
+    (target/'config/workflows.json').write_text(json.dumps(deployed,ensure_ascii=False,indent=2),encoding='utf-8')
+
+
 def main():
     root=Path(__file__).resolve().parents[1]
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path)
     parser.add_argument('--zip',action='store_true',help='Also create a ZIP containing only manifest-listed files')
-    parser.add_argument('--native-runtime',type=Path,
-                        help='Explicit matching built win_b64 directory; only project DLLs and resources are included')
+    parser.add_argument('--with-native',action='store_true',
+                        help='Build matching CAA DLLs from current sources; requires configured RADE')
     args=parser.parse_args()
     target=(args.output or root/'delivery'/datetime.now().strftime('steering-wheel-dev-%Y%m%d-%H%M%S')).resolve()
     if target==root or root.is_relative_to(target):raise ValueError('Output must not contain repository root')
-    selected=package_files(root)
-    native = native_files(args.native_runtime) if args.native_runtime else []
-    target.mkdir(parents=True,exist_ok=False)
-    for source in selected:
-        destination=target/source.relative_to(root);destination.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(source,destination)
+    if target.exists():raise ValueError('Output already exists; use a new output directory')
+    selected=package_files(root)  # 同时核对注册资源和源码范围。
+    work=root/'build'/datetime.now().strftime('frozen-%Y%m%d-%H%M%S-%f')
+    work.mkdir(parents=True,exist_ok=False)
+    native=[]
+    if args.with_native:
+        native_work=work/'caa'
+        subprocess.run([sys.executable,str(root/'clients/caa/prepare_build.py'),
+                        '--workspace',str(native_work)],check=True)
+        subprocess.run([str(root/'clients/caa/build.cmd'),str(native_work)],check=True)
+        native=native_files(native_work/'win_b64')
+    command=[sys.executable,'-m','PyInstaller','--noconfirm','--onedir','--name','ai-cad',
+             '--distpath',str(work/'dist'),'--workpath',str(work/'pyinstaller'),
+             '--specpath',str(work),'--paths',str(root/'src'),'--paths',str(root/'clients'),
+             '--collect-data','ai_cad','--hidden-import','win32com.client.dynamic',
+             str(root/'clients/entrypoint.py')]
+    subprocess.run(command,cwd=root,check=True)
+    shutil.copytree(work/'dist/ai-cad',target)
     for source, relative in native:
         destination=target/relative;destination.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source,destination)
     shutil.copyfile(root/'clients/PACKAGE_README.md',target/'README.md')
+    deploy_workflows(root,target)
+    skill=target/'skills/steering-wheel-design/SKILL.md'
+    skill.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(root/'skills/steering-wheel-design/SKILL.md',skill)
     commands={
-        'install.bat':['python -m venv .venv','if errorlevel 1 exit /b 1',r'".venv\Scripts\python.exe" -m pip install -r requirements.txt -e .'],
-        'check.bat':[r'".venv\Scripts\python.exe" -X utf8 tools\check_steering_install.py'],
-        'service.bat':[r'".venv\Scripts\python.exe" -X utf8 -m ai_cad.server --config clients\workflows.json --workspace runs\service']}
+        'check.bat':[r'"ai-cad.exe" check'],
+        'service.bat':[r'"ai-cad.exe" service --config "%~dp0config\workflows.json" --workspace "%~dp0runs\service" %*']}
     for name,lines in commands.items():
         text='\r\n'.join(['@echo off','pushd "%~dp0"',*lines,'set "RUN_EXIT=%ERRORLEVEL%"','popd','exit /b %RUN_EXIT%',''])
         (target/name).write_bytes(text.encode('ascii'))
+    execution_files={path.relative_to(target).as_posix():hashlib.sha256(path.read_bytes()).hexdigest()
+                     for path in sorted(target.rglob('*')) if path.is_file() and
+                     (path.name=='ai-cad.exe' or path.is_relative_to(target/'_internal') or
+                      path.is_relative_to(target/'native'))}
+    (target/'execution-manifest.json').write_text(json.dumps({'schema_version':1,'files':execution_files},indent=2),encoding='utf-8')
+    # 实际运行冻结程序，缺失COM/Tk/固定资源或执行文件时构建直接失败。
+    subprocess.run([str(target/'ai-cad.exe'),'check'],cwd=work,check=True)
     files={str(path.relative_to(target)).replace('\\','/'):hashlib.sha256(path.read_bytes()).hexdigest()
            for path in sorted(target.rglob('*')) if path.is_file()}
-    manifest={'release_status':'development_partial','acceptance_scope':'partial_sample_workflows_not_full_SOR','files':files,
+    manifest={'release_status':'development_partial','format':'pyinstaller_onedir',
+              'acceptance_scope':'partial_sample_workflows_not_full_SOR','files':files,
+              'source_files':{p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in selected},
               'native_runtime_included':bool(native),
               'native_host_acceptance':'not_run_for_this_package',
               'known_gaps':['CAS workflow and real sample validation','HUB and attachment libraries','CAE material addition',

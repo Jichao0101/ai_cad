@@ -194,3 +194,11 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 
 
 统一源码进程入口现为`python clients/entrypoint.py <command> ...`，支持`service`、`panel`、`model`、`cli`、`configure`，各子命令的参数由原模块处理。可先用`python clients/entrypoint.py model --help`查询。它是后续PyInstaller入口，尚未交付EXE；CAA仍待切换到该入口。启动器必须显式传资源和可写位置，不依赖启动cwd。
+
+## 独立构建与路径布局
+
+运行 `build.cmd --output <新目录>` 安装固定版本构建依赖并生成 PyInstaller 目录包；构建机使用本仓 `.venv`，目标机无需 Python。加 `--with-native` 才会从当前源码重新构建 CAA，不接受旧 DLL 路径混入新协议。加 `--zip` 可归档清单列出的文件。构建不会连接或启动 CATIA。
+
+冻结包入口是 `ai-cad.exe`，通过 service/panel/model/cli/configure/check 子命令使用现有服务契约。固定 JSON 由包资源 API 读取；工作流部署到 config/workflows，输入位置放在 config/workflows.json；运行输出由 service --workspace 指定。执行清单覆盖 EXE、_internal 和可选 native 产物，外置流程及规则由任务流程签名单独约束。详见 [交付使用说明](clients/PACKAGE_README.md)。
+
+源码开发入口继续用于开发调试；交付包不再生成安装 venv 的 install.bat，也不通过 python.exe 启动面板。当前冻结包的启动验证与真实 CAD/插件验收分别记录，不能相互替代。

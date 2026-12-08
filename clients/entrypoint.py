@@ -5,7 +5,7 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['service', 'panel', 'model', 'cli', 'configure'])
+    parser.add_argument('command', choices=['service', 'panel', 'model', 'cli', 'configure', 'check'])
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.command == 'service':
@@ -17,6 +17,8 @@ def main():
             from .model_cli import main as run
         elif args.command == 'cli':
             from .cli import main as run
+        elif args.command == 'check':
+            from .check_install import main as run
         else:
             from .caa.configure import main as run
     else:
@@ -27,6 +29,8 @@ def main():
             from model_cli import main as run
         elif args.command == 'cli':
             from cli import main as run
+        elif args.command == 'check':
+            from check_install import main as run
         else:
             from caa.configure import main as run
     previous = sys.argv

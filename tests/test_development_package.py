@@ -3,9 +3,29 @@ import importlib.util
 from pathlib import Path
 import unittest
 import tempfile
+import json
 
 
 class PackageTests(unittest.TestCase):
+    def test_deployment_rewrites_internal_paths_without_changing_rules(self):
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location('package_builder', root/'tools/build_steering_package.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory(prefix='交付 空格 ') as directory:
+            target=Path(directory)
+            builder.deploy_workflows(root,target)
+            from ai_cad.server import load_workflows
+            deployed=load_workflows(target/'config/workflows.json')
+            original=load_workflows(root/'clients/workflows.json')
+            self.assertEqual(set(original),set(deployed))
+            for name, flow in deployed.items():
+                for identity, obj in flow.get('external_objects',{}).items():
+                    self.assertTrue(Path(obj['path']).is_relative_to(target/'inputs'))
+                    self.assertEqual(obj['sha256'],original[name]['external_objects'][identity]['sha256'])
+                    obj['path']=original[name]['external_objects'][identity]['path']
+                self.assertEqual(flow,original[name])
+
     def test_registered_workflow_runtime_resources_are_included(self):
         root = Path(__file__).resolve().parents[1]
         spec = importlib.util.spec_from_file_location('package_builder', root/'tools/build_steering_package.py')
