@@ -77,7 +77,7 @@
 将密钥放入启动服务进程的AI_CAD_MODEL_API_KEY环境变量（本地无鉴权服务可为空），不要放进交付ZIP。已有服务先用Ctrl+C停止。然后在本包目录启动：
 
 ```powershell
-.i-cad.exe service --config .\config\workflows.json --workspace .uns\service --model-config .\config\model.json
+./ai-cad.exe service --config ./config/workflows.json --workspace ./runs/service --model-config ./config/model.json
 ```
 
 开发阶段使用已授权公网Qwen时，以上命令加`--allow-cloud`；该选择会发送设计要求、审阅意见、参数合同与标量检查状态。正式部署使用本地服务，不加该参数。启动后按前文panel命令连接同一个connection.json。

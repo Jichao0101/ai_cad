@@ -8370,13 +8370,8 @@
     },
     {
       "id": "P4-model-review",
-      "state": "cli_proposal_exists_plugin_review_flow_missing",
-      "next_action": "复用现有模型适配器与HTTP边界接入需求/意见到单参提案、用户确认；先定义拒绝记录与revision关系，不让模型代签。",
-      "findings": [
-        "Panel has raw parameter JSON and confirm button; no natural-language field or model proposal preview",
-        "No reject-with-comment command in Application; resume is parameter modification, not a recorded review rejection",
-        "Model run_session exists in development CLI; does not prove plugin interactive requirement/feedback integration"
-      ],
+      "state": "panel_and_service_implemented_contract_tests_passed_user_acceptance_pending",
+      "next_action": "用户真实验收第二包后处理反馈；不得将替身模型HTTP测试提升为GUI/CAD或DS通过。",
       "evidence": [
         {
           "path": "clients/plugin_panel.py",
@@ -8398,7 +8393,13 @@
           "path": "src/ai_cad/server.py",
           "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
         }
-      ]
+      ],
+      "previous_findings": [
+        "Panel has raw parameter JSON and confirm button; no natural-language field or model proposal preview",
+        "No reject-with-comment command in Application; resume is parameter modification, not a recorded review rejection",
+        "Model run_session exists in development CLI; does not prove plugin interactive requirement/feedback integration"
+      ],
+      "implementation": "ProposalService async records; panel generation/query/rejection with feedback/reproposal/acceptance; registered rules and revision retained."
     },
     {
       "id": "P4-deployment",
