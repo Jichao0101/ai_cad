@@ -8309,8 +8309,8 @@
   "plan_items": [
     {
       "id": "P0-migration",
-      "state": "unit_test_inventory_current_cad_and_archive_review_remaining",
-      "next_action": "自动化测试归属已补齐；继续核对显式CAD脚本与历史包归档，不据此关闭P0。",
+      "state": "test_classification_complete_execution_migration_remaining",
+      "next_action": "按cad-script-current-audit.json处理实际需要的用例：35份含直接COM获取、4份依赖归档流程；不可批量运行。历史包归档及部署验收仍待完成。",
       "previous_unlisted_test_files": [
         "tests/test_cad_persistence.py",
         "tests/test_clearance_scope.py",
@@ -8355,7 +8355,8 @@
           "tests/test_surface_offset.py"
         ],
         "verification": "AST and hashes only; no tests or CAD executed during inventory update"
-      }
+      },
+      "cad_inventory": "migration/cad-script-current-audit.json"
     },
     {
       "id": "P2-boundary",

@@ -4,6 +4,8 @@
 
 ## 最新续接点（2026-12-08，优先于下方阶段快照）
 
+现存49份显式CAD脚本静态分类完成，见migration/cad-script-current-audit.json；35份含直接COM连接、4份依赖归档流程，均保留明确执行前迁移动作，非可直接运行清单。修正轮圈引导读回脚本使用task.runtime_root，外置中文路径夹具在CAD替身边界前通过。此轮无真实CAD、无打包；P0测试分类已完成，执行迁移和历史包归档未完成。
+
 旧直接CLI清理：support/steering_cli.py及4个依赖脚本原字节归档至archive/legacy-direct-cli-tests，路径清单保留迁移历史。哈希/路径检查和15项恢复、确认、移交测试通过；未运行CAD。证据migration/direct-cli-archive.json。当前客户端统一走服务，归档不推定真实CAD替代验收；剩余显式几何脚本仍需分类，当前包与发布阻塞不变。
 
 CAD脚本整理已移除一条确定失效的构建依赖：独立AiCadSketchInspect源码/启动器按原字节归档，构建不再要求旧EXE，报告测试直接导入ai_cad.native_report。当前宿主DLL不变；哈希证据migration/standalone-caa-archive.json。其他显式脚本尚未全部审计，不把这一步记为CAD清单收口；未重建CAA或打包。

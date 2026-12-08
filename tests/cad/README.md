@@ -2,7 +2,7 @@
 
 本目录保留原tools中的几何验收脚本，便于按能力缺项选择已有用例；不由默认unittest发现执行。脚本直接调用CAD适配或历史执行器，属于开发集成测试，不是产品客户端，也不代表完整SOR或DS验收。
 
-从仓库根目录、已安装源码包的虚拟环境运行指定脚本，例如 `python -X utf8 tests/cad/verify_steering_sections.py`。仅在需要相应证据时运行，并确保测试CATIA会话唯一；脚本可能创建/修改自己的工作零件及runs产物。不要对已通过用例批量重复运行。
+运行前先查migration/cad-script-current-audit.json。当前49份脚本中35份包含直接GetActiveObject，4份依赖归档流程；这些用例尚需迁移或复核宿主/文档绑定，不能仅因位于tests/cad就直接运行。仅在需要相应证据且入口核对完成后，从仓库根目录使用源码虚拟环境显式执行；不批量重跑已通过用例。
 
 旧support/steering_cli.py及其4个直接运行时流程测试已归档至archive/legacy-direct-cli-tests，不再维护旧JSON入口。日常任务统一使用clients/cli.py或模型客户端，经本地服务核对宿主与文档。恢复、确认和移交契约测试保留；归档不代表当前服务已通过这些旧脚本的全部真实CAD几何检查。
 
@@ -17,3 +17,5 @@
 `verify_rim_guides.py --document <本运行基准文档名> --reference-report <参考引导线测量报告>`只对明确指定且尚未包含B30的工作Part运行。它创建12/9/6点引导线并验证外推、比例点及裁剪的更新，恢复参数后保持文档打开；当前不执行保存重开。首次搜索引用被多重提取编辑接口拒绝，改用当前A面有界拓扑引用后通过；9点比例改参另在同一已建模型完成，避免重复创建。原报告与后续报告由`migration/rim-guides-progress.json`分别绑定，合并后的脚本未重新整套运行。
 
 早期独立会话的读取启动脚本及AiCadSketchInspect.m已移至archive/standalone-caa-inspection，仅保留调查历史，不作为运行入口。当前读取使用标准V5宿主内的原生命令，见src/ai_cad/cad_native/README.md；报告解析测试直接依赖ai_cad.native_report，不经归档脚本导入。
+
+轮圈引导读回脚本已改用task.json的runtime_root，支持与服务任务目录分离的业务输出路径。文件夹具已验证外置目录发现与哈希校验后到达被替换的CAD连接边界；未执行真实重开或几何测量。

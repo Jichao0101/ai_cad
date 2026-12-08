@@ -1,0 +1,798 @@
+{
+  "scope": "All remaining tests/cad Python files; source inspection only, not invocation approval or geometry acceptance",
+  "files": [
+    {
+      "path": "tests/cad/demo_steering_surface.py",
+      "sha256": "4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5",
+      "purpose": "曲面辐条主演示：固定示例检查失败后改参恢复，保留成功CATIA窗口。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/reset_v5_part.py",
+      "sha256": "33c846b3db278fd3028b6108caa45a6771d33c039a47e1420217841751518176",
+      "purpose": "Restore one generated, closed test Part to its original empty baseline.",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_automatic_cli.py",
+      "sha256": "ae6174ba59f881f2327b76e255c3141a718360ba815fd69ab6ac6cdd550d910d",
+      "purpose": "Real CATIA automatic recovery and portable package acceptance.",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": true
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "historical_glovebox_case_only_not_product_acceptance",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_generated_spoke_baffle.py",
+      "sha256": "e528a31bbc0587229c469e000f53ae34484d453725664f7d070408b1f0feeb85",
+      "purpose": "在本运行两定位段输出上更新辐板并构造辐板侧定位段。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": true,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "migrate_archived_workflow_dependency_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_generated_spoke_bridges.py",
+      "sha256": "a9a7f9bfe05487b7a2f21cbd77f3baaab28637a73193d5c07235670cdec59603",
+      "purpose": "从生成定位段创建两组曲面桥接并组合骨架，保留阶段失败证据。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": true,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "migrate_archived_workflow_dependency_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_generated_spoke_middle.py",
+      "sha256": "47b0a317d6c406ef18e5bd7cd37788f74b2aa7ef269cf03d777bf0418538cd2a",
+      "purpose": "在本运行轮圈/辐板上验证中间定位段的显式支撑、切除和双侧拔模。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": true,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "migrate_archived_workflow_dependency_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_generated_spoke_rim.py",
+      "sha256": "4903f8bef73bc6dc7f5e78beced14feb3fbd5d541e6c86908f81970b3e762cb5",
+      "purpose": "在本运行中间段输出上继续构造轮圈侧定位段。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": true,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "migrate_archived_workflow_dependency_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_native_basis_inputs.py",
+      "sha256": "111330765f80a9160b397afea5d66c0cdb148c767187d3fd24fb4a28261f4d83",
+      "purpose": "真实设计输入→原生基准链；不继承阶段轮圈、原点或对称面。\n\n本用例供显式CAD集成验证；不经过模型，不改变业务检查阈值。\n暂存模式保留未保存文档及报告，不能记为运行时/保存重开验收。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_native_symmetry.py",
+      "sha256": "731b4724346a96e9394e4b35689297f31397fded9de96abe0fddb76744b960c3",
+      "purpose": "验证对称面→距离参考→关联原点/轴系；合成坐标不是方向盘尺寸。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": true,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_reference_rim.py",
+      "sha256": "99288a6ca6238417a3692750cea5f2a20b6e96331be5e1caee789f6e444e3800",
+      "purpose": "从已完成的十二步HTTP默认产物验证三段Rib、宽度更新及保存重开。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_reference_rim_bridges.py",
+      "sha256": "5585c6ea1f354f034c2c5d7e15b66c2a8bca793cae86faf7fddc71640c17a440",
+      "purpose": "从已打开的13mm端面产物构造两桥接，并验证改参和保存重开。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_rim_baffle.py",
+      "sha256": "9000a435abcf4ff43d51ad4a1f6eaed6710b0a580dff569064d308ea28db0ed0",
+      "purpose": "从已验证的新建轮圈接入辐板三步骤；仅用于显式真实CAD验证。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_rim_end_sections.py",
+      "sha256": "61106adac66dc6bb7c6eb784529ea972e8f650e87dcd87ac0ff9514c4bf7b658",
+      "purpose": "验证真实端面/边界；输入为已打开保存、6点宽14mm的三段Rib模型。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_rim_finish.py",
+      "sha256": "b96b4b766fef9a15889cd11cb3e085060d079ceb666c873718f65e7df805c331",
+      "purpose": "对已打开的14mm桥接模型验证关联裁剪/镜像、改参和保存重开。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": true,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_rim_guides.py",
+      "sha256": "e35213ed3dabc3d6bd2d7a4760ed322880adde23fe5cabb13b03cf34b1a35d3d",
+      "purpose": "显式验证本运行基准后的真实轮圈引导；不创建简单截面代替复杂截面。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_rim_guides_readback.py",
+      "sha256": "18ddcb62296d937dc4afc2f08a8742424485b04b51e6d396c2bb1a3fde16eb3b",
+      "purpose": "重开已完成HTTP任务的轮圈引导产物，读回本运行基准和引导几何；保留模型可见。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": true,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "explicit_opt_in_task_readback",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_baffle.py",
+      "sha256": "e0e3899c9b45587b598f65b8cc789423595974f8aa7a2d3228469eaac6033e45",
+      "purpose": "使用明确标注的测试轮廓验证B20操作，不作为真实骨架工程验收。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_branches.py",
+      "sha256": "cec498909919843bc187dc7352dfcff7e9150aee8957b1accab8df5b64bd9032",
+      "purpose": "实际CAD分支恢复测试：改变轮圈截面，基准与辐板资产保留。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_bridge.py",
+      "sha256": "8d5120dfaed4b6fdf199f57088c17497cb0b089434013fc8564697b013cdba1c",
+      "purpose": "B45显式端部桥接的检查失败、局部恢复及原生保存重开验证。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_checks.py",
+      "sha256": "b7811fcab1c10e9db521f639379ab7e37275da67683a4532d0a387412d80f0f1",
+      "purpose": "实际CAD多项检查失败、同参候选恢复及历史报告留存。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_circular_profile.py",
+      "sha256": "a0e58cc0638a279b71809a37f7da9ee4d6b12483f6a6db6c152b8fd46f704c8a",
+      "purpose": "底罩求交圆→径向内缩→原生辐板，含半圆与过量内缩拒绝。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_clearance.py",
+      "sha256": "82c53f439988fa4c07eb67b0ad226c79f9ebe9509c9a4f8d7d97b6f4902b84d6",
+      "purpose": "真实几何间隙失败→改参恢复，并保存最近点与输入身份。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_clocking.py",
+      "sha256": "24450e1c13042f42a3be8296484b1d68d114733108bfc2fe05ba3c816f7455b4",
+      "purpose": "单参数平台对时：以真实间隙检查驱动0→90度恢复，保留原生定位。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_column_axis.py",
+      "sha256": "4aed5d3fae5ec3cedb16990670c8dddf14f7e02982ea3d850df493fdddaecb5a",
+      "purpose": "从圆柱侧面提取轴线并驱动B10/B20，拒绝错误或多义管柱范围。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_combine.py",
+      "sha256": "1c8a13a64ff0e502f3e66582b00aef7051d635a0dfca1c72cea9991bf6d8c575",
+      "purpose": "验证组合阶段的分支恢复、体积与重开后原生参数编辑。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_curved_spoke.py",
+      "sha256": "075df1548b086d033f0102a8c53cf9b0559146fc281db9f323d5c9940876ec44",
+      "purpose": "样条辐条边界改参、镜像/组合、未变轮圈保留及干净构建对照。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_endpoint_bridge.py",
+      "sha256": "b99cae3570c5a985fee392e01e63ed7afd1de727d267311ce48ab97bd28ac0d3",
+      "purpose": "上游原生圆截面扫掠端部读回、绑定桥接及分支改参恢复。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_fillet.py",
+      "sha256": "f2409ed9da2530e800e2d67a7e05c3c20d80b30ce59345d7fa39c1b0f8c7b1a5",
+      "purpose": "原生圆角的显式边选择、固定检查恢复、原生改参及保存重开。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_guide_trim.py",
+      "sha256": "87c659efa99d534bd4ac4b79a2b241d9b7e5b986059efc3adcb306c3d82c9470",
+      "purpose": "实机验证比例总以原曲线为基准，并由改参恢复重建裁剪及扫掠。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_inputs.py",
+      "sha256": "704dc796929903d341e1f3bf50a7fa7796bfa3f8445bada0d00465b7b4c8caed",
+      "purpose": "真实CATPart输入：缺文件等待、同运行补齐、对象校核及原件不变。",
+      "observed_source_flags": {
+        "raw_com": false,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_mirror.py",
+      "sha256": "e8052018e2e5e994490b2603a2c98afe75aa5dd48e5d3e8762a0473054880c82",
+      "purpose": "验证镜像只覆盖指定阶段，其他非对称分支保留。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_native_guide.py",
+      "sha256": "7919218d0df1bc214ca11796a79a67c6ab21083b45232a7afae998e9c6c9bd5f",
+      "purpose": "验证外部原生引导线的法向截面、扫掠和参数恢复。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_placement.py",
+      "sha256": "81d4f6585648873db4e25124c6085170198dcd4b533598bb791fbef1fbf1833b",
+      "purpose": "验证原生刚体定位、保存重开及直接修改目标轴系。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_placement_flow.py",
+      "sha256": "c540c22961e2ce34b50b8953950f98bd7f433ad62754f7744307e85ed9a12950",
+      "purpose": "局部坐标库件经显式定位后组合，检查失败改参并验证轴系依赖保留。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_plane_surface.py",
+      "sha256": "24f1676e41cd780a29e651e8fdacfac3913ca4ab0b5d74c98ed0d276f5bf72b2",
+      "purpose": "读取倾斜且有边界的底罩平面，验证投影及越界拒绝。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_publications.py",
+      "sha256": "29a8b167633577104ecc5ff4ad3fe0177e958c1a3f242521b6a42aef7e0671e5",
+      "purpose": "验证真实Publication保存重开、改参重建和错误目标拒绝。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_rectangle_guide.py",
+      "sha256": "75c81c469f42d6f456ad8446e90993ef21eaf4a525612a87dbae647340f82e53",
+      "purpose": "验证原生曲线上的矩形截面方向、派生半厚及失败后恢复。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_round_baffle.py",
+      "sha256": "8130e20107bc152cb37fa667451576a2528af41b622646906f2642eba854aa1c",
+      "purpose": "圆辐板解析体积、改半径恢复、重开后直接编辑草图半径与Pad。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_sections.py",
+      "sha256": "ee07cee3eb8a15fb81851f254da9cec09ea9ce1364c9196ee86347aa204dbade",
+      "purpose": "在当前CATIA验证扫掠和桥接原生操作；测试件不是方向盘成品。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_skeleton.py",
+      "sha256": "f98eed1fffbe5117aff2a22d811a4b236c8db4536712823726d98bd40fa37cbe",
+      "purpose": "混合原生特征组合夹具；不代表实际CAS骨架验收。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_skeleton_publications.py",
+      "sha256": "d23550373d31ce77c2d11355c89d61c0e7270a22b7a5d2f36d3f2ace5f90f641",
+      "purpose": "验证组合骨架的非零基准移交、真实Publication及分支改参恢复。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_solid_domains.py",
+      "sha256": "9a259d171927db586af100a58619d9ef41c3371a1ff8c6324a57757b3fcbfa31",
+      "purpose": "主Body STEP实体域检查：分离失败、改参贴面、空腔和辅助Body隔离。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_spline.py",
+      "sha256": "f013af608d72770e1fe3a460a8fe7421a677c6ff4226b7aebbfdace68f761366",
+      "purpose": "显式样条段夹具的原生几何、位置及保存重开测试。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_spoke.py",
+      "sha256": "57211b9baec668c68e05e2003f8c8305431b360c7d5bdb21b08ec6ac26d9cbde",
+      "purpose": "三定位截面辐条：体积、对称厚度、重建及组合后参数历史验证。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_subtract.py",
+      "sha256": "8c5179258c4fbf11d14ac948dde5a56df309f7106864282f4f538298a4c70257",
+      "purpose": "实测原生减料、实体覆盖检查及两类检查失败后的参数恢复。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_surface_guide.py",
+      "sha256": "4c3eb3b8c9fb8e3e76f040b4b4b734bac8e86ee612db81f9e1abaf238a985367",
+      "purpose": "曲面求交→引导线扫掠→间隙检查的单参局部恢复；输入为合成曲面。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_surface_projection.py",
+      "sha256": "55aff0fcfae2f4c04a9354c1058f4359773627c43485fe0e0528d5ed242f827b",
+      "purpose": "曲面原点投影：半圆柱唯一解、整圆柱多解、区间内无解。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_steering_symmetry.py",
+      "sha256": "1e72c800ec85631676edfe9083111525618ff123cd976148b6adf0c59d1b657c",
+      "purpose": "实机验证四个原生点到对称面、设计轴和辐板的依赖链。",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": true,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    },
+    {
+      "path": "tests/cad/verify_v5_line.py",
+      "sha256": "7f783d2edb0652df69e62ab41b83f6cd6cc10f09237c2bc3a9324a007d5f3545",
+      "purpose": "Early V5 line creation/change/save/reopen fixture",
+      "observed_source_flags": {
+        "raw_com": true,
+        "explicit_binding": false,
+        "standard_connector": false,
+        "archived_input": false,
+        "direct_runtime": false,
+        "glovebox": false
+      },
+      "disposition": "retain_scoped_fixture",
+      "next_action": "review_host_and_document_binding_before_execution",
+      "live_acceptance": "not_run_in_this_audit"
+    }
+  ],
+  "counts": {
+    "raw_com": 35,
+    "explicit_binding": 2,
+    "standard_connector": 9,
+    "archived_input": 4,
+    "direct_runtime": 30,
+    "glovebox": 1
+  },
+  "path_fix": "verify_rim_guides_readback now uses task.runtime_root; external-output fixture reached mocked CAD boundary"
+}

@@ -28,7 +28,7 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     args = parser.parse_args()
     task = json.loads((args.task_directory/'task.json').read_text(encoding='utf-8'))
-    states = list((args.task_directory/'runtime').glob('*/state.json'))
+    states = list(Path(task['runtime_root']).glob('*/state.json'))
     assert len(states) == 1
     state = json.loads(states[0].read_text(encoding='utf-8'))
     assert task['workflow'] == 'reference_rim_guides' and state['status'] == 'completed'
