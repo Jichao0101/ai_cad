@@ -21,11 +21,13 @@ def call(connection, method, route, payload=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connection", type=Path, required=True)
-    parser.add_argument("command", choices=["capabilities", "operations", "submit", "task", "receipt", "reports"])
+    parser.add_argument("command", choices=["capabilities", "operations", "submit", "task", "receipt", "reports", "shutdown"])
     parser.add_argument("argument", nargs="?")
     args = parser.parse_args()
     connection = json.loads(args.connection.read_text(encoding="utf-8"))
-    if args.command == "submit":
+    if args.command == 'shutdown':
+        result = call(connection, 'POST', '/shutdown', {})
+    elif args.command == "submit":
         result = call(connection, "POST", "/commands", json.loads(Path(args.argument).read_text(encoding="utf-8-sig")))
     else:
         routes = {"capabilities": "/capabilities", "operations": "/operations", "task": "/tasks/", "receipt": "/receipts/", "reports": "/reports/"}

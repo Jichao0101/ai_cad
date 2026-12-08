@@ -26,7 +26,7 @@ def main():
                                   capture_output=True,encoding=locale.getencoding(),check=True,timeout=40)
         report={'package':str(package),'scope':'frozen_startup_and_http_only',
                 'check':json.loads(run('check').stdout),'commands':[]}
-        for command in ('service','panel','model','cli','configure'):
+        for command in ('setup','service','panel','model','cli','configure'):
             result=run(command,'--help')
             if 'usage:' not in result.stdout:
                 raise AssertionError('Missing command help: '+command)
@@ -47,10 +47,13 @@ def main():
                 result=json.loads(run('cli','--connection',str(connection),'capabilities').stdout)
                 report['capabilities']=result
                 report['cad_operations_executed']=False
-            finally:
-                # 这里只启动空闲服务；无建模任务，不用此方式中断真实CAD调用。
-                process.terminate()
+                report['shutdown']=json.loads(run('cli','--connection',str(connection),'shutdown').stdout)
                 process.wait(timeout=10)
+            finally:
+                if process.poll() is None:
+                    # 仅清理本脚本启动的空闲测试进程，不用于真实CAD任务。
+                    process.terminate()
+                    process.wait(timeout=10)
     args.report.parent.mkdir(parents=True,exist_ok=True)
     args.report.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(str(args.report))
