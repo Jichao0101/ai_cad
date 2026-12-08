@@ -444,6 +444,7 @@
       "scope": "启动配置契约；不启动CATIA、模型服务或实际GUI。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_temporary_panel_binds_saved_standard_host_before_launch",
         "test_stop_waits_for_normal_exit_and_never_terminates_process",
         "test_no_arguments_selects_setup_without_changing_business_entry",
         "test_secret_only_enters_child_environment",
@@ -451,7 +452,7 @@
         "test_partial_native_runtime_cannot_report_installation",
         "test_frozen_command_never_uses_source_python_script"
       ],
-      "source_sha256": "5197101bde1fc8c712d44c8a15cfd0b09c61c1c6118245080c2ae279db73cc65"
+      "source_sha256": "df8654bce351dfd7bbd3e63c8756cd4053748026164084d17ec81e5fcdf4978c"
     },
     {
       "path": "tests/test_spoke_edge_binding.py",
@@ -733,7 +734,7 @@
   "inventory_review": {
     "date": "2026-12-08",
     "automated_files": 51,
-    "methods": 204,
+    "methods": 205,
     "added_files": [
       "tests/test_cad_persistence.py",
       "tests/test_clearance_scope.py",

@@ -74,6 +74,37 @@ def stop_service(session, process):
     process.wait(timeout=15)
 
 
+def launch_task_panel(root, session, catia):
+    """临时客户端只绑定已打开的标准V5，不启动宿主或创建CAD文档。"""
+    import pythoncom
+    from ai_cad import cad_session
+    connection = session/'service/connection.json'
+    call(json.loads(connection.read_text(encoding='utf-8')), 'GET', '/capabilities')
+    pythoncom.CoInitialize()
+    app = doc = None
+    try:
+        app = cad_session.connect()
+        if Path(app.FullName).resolve() != (catia/'code/bin/CNEXT.exe').resolve():
+            raise ValueError('当前CATIA与所选安装目录不一致')
+        pids = cad_session.application_processes(app.FullName)
+        if len(pids) != 1:
+            raise ValueError('请仅保留一个标准CATIA V5会话')
+        doc = app.ActiveDocument
+        document = Path(doc.FullName)
+        if not doc.Saved or not document.is_absolute() or not document.is_file():
+            raise ValueError('请先在标准V5中保存并激活目标工作文档')
+        binding = {'pid':pids[0], 'document':str(document.resolve())}
+        cad_session.bound_connector(binding)()
+    finally:
+        app = doc = None
+        pythoncom.CoUninitialize()
+    with (session/'panel.log').open('ab') as log:
+        return subprocess.Popen(command(root,'panel','--connection',connection,
+            '--pid',binding['pid'],'--document',binding['document'],'--journals',session/'panel-journals'),
+            stdout=log,stderr=subprocess.STDOUT,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
@@ -108,7 +139,7 @@ def main():
     field('正常V5设置目录','settings_source',str(Path(os.environ.get('APPDATA',''))/'DassaultSystemes/CATSettings'),directory=True)
     status=tk.StringVar(value='请选择配置。包内缺少CAA DLL时将明确标记插件未安装。')
     ttk.Label(window,textvariable=status,wraplength=740).pack(anchor='w',padx=15,pady=12)
-    events=queue.Queue();process=None;prepared=None;starting=False
+    events=queue.Queue();process=None;prepared=None;starting=False;panel=None
     buttons=ttk.Frame(window);buttons.pack(fill='x',padx=15)
     def start():
         nonlocal prepared,starting
@@ -152,8 +183,22 @@ def main():
         status.set('已请求启动标准V5。进入CATIA点击方向盘插件；尚未证明DLL加载或命令执行通过。')
     start_button=ttk.Button(buttons,text='配置并启动服务',command=start);start_button.pack(side='left')
     catia_button=ttk.Button(buttons,text='启动CATIA',command=launch_catia,state='disabled');catia_button.pack(side='left',padx=8)
+    def open_panel():
+        if panel is not None and panel.poll() is None:
+            status.set('任务面板已打开，请切换到该窗口。');return
+        panel_button.config(state='disabled')
+        def work():
+            nonlocal panel
+            try:
+                panel=launch_task_panel(root,prepared['session'],prepared['catia'])
+                events.put(('panel','已打开临时任务面板；它不代表CAA插件已加载。'))
+            except Exception as error:events.put(('panel_error',str(error)))
+        threading.Thread(target=work,daemon=True).start()
+    panel_button=ttk.Button(buttons,text='打开临时任务面板',command=open_panel,state='disabled');panel_button.pack(side='left',padx=8)
     def stop(close_window=False):
-        stop_button.config(state='disabled');catia_button.config(state='disabled')
+        if panel is not None and panel.poll() is None:
+            status.set('请先关闭临时任务面板，再退出服务或重新配置。');return
+        stop_button.config(state='disabled');catia_button.config(state='disabled');panel_button.config(state='disabled')
         def work():
             try:
                 stop_service(prepared['session'],process)
@@ -169,7 +214,9 @@ def main():
             if kind in {'stopped','closed'}:
                 process=None;start_button.config(state='normal')
                 if kind=='closed':window.destroy();return
-            elif process is not None and process.poll() is None:stop_button.config(state='normal')
+            elif process is not None and process.poll() is None:
+                stop_button.config(state='normal')
+                if kind in {'service','configured','panel','panel_error','stop_error'}:panel_button.config(state='normal')
             if kind=='configured':catia_button.config(state='normal')
             if kind=='error' and (process is None or process.poll() is not None):start_button.config(state='normal')
         except queue.Empty:pass

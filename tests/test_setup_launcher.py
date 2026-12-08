@@ -10,6 +10,31 @@ from clients import setup,entrypoint
 
 
 class SetupTests(unittest.TestCase):
+    def test_temporary_panel_binds_saved_standard_host_before_launch(self):
+        from ai_cad import cad_session
+        import pythoncom
+        session=self.root/'session';(session/'service').mkdir(parents=True)
+        (session/'service/connection.json').write_text('{}')
+        catia=self.root/'catia/win_b64'
+        document=self.root/'中文 工作.CATPart';document.write_bytes(b'fixture')
+        app=Mock(FullName=str(catia/'code/bin/CNEXT.exe'))
+        app.ActiveDocument=Mock(FullName=str(document),Saved=True)
+        with patch('clients.setup.call'),patch.object(pythoncom,'CoInitialize'),patch.object(pythoncom,'CoUninitialize') as release,patch.object(cad_session,'connect',return_value=app),patch.object(cad_session,'application_processes',return_value=[123]),patch.object(cad_session,'bound_connector') as bound,patch('clients.setup.subprocess.Popen') as spawn:
+            setup.launch_task_panel(self.root,session,catia)
+            bound.assert_called_once_with({'pid':123,'document':str(document.resolve())})
+            args=spawn.call_args.args[0]
+            self.assertEqual(args[args.index('--document')+1],str(document.resolve()))
+            self.assertIn('panel',args);self.assertNotIn('service',args)
+            release.assert_called_once()
+            spawn.reset_mock();app.ActiveDocument.Saved=False
+            with self.assertRaisesRegex(ValueError,'保存'):
+                setup.launch_task_panel(self.root,session,catia)
+            spawn.assert_not_called()
+            app.ActiveDocument.Saved=True;app.FullName=str(self.root/'other/CNEXT.exe')
+            with self.assertRaisesRegex(ValueError,'安装目录'):
+                setup.launch_task_panel(self.root,session,catia)
+            spawn.assert_not_called()
+
     def test_stop_waits_for_normal_exit_and_never_terminates_process(self):
         session=self.root/'session';(session/'service').mkdir(parents=True)
         (session/'service/connection.json').write_text('{"url":"http://127.0.0.1:1234","token":"fixture"}')
