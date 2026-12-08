@@ -1,5 +1,6 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
 import hashlib,json,math,os,re,uuid,traceback
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 from . import flow, checks, inputs as input_assets, cad_execution
@@ -15,6 +16,25 @@ def digest(path):
 
 def execution_signature():
     """记录执行代码及固定JSON定义版本，供所有续跑入口校验。"""
+    if getattr(sys, 'frozen', False):
+        # 发布清单由构建器产生；不遍历冻结环境中不存在的源码，也不退回空签名。
+        executable = Path(sys.executable).resolve(strict=True)
+        root = executable.parent
+        manifest = read(root / 'execution-manifest.json')
+        files = manifest.get('files')
+        if (manifest.get('schema_version') != 1 or not isinstance(files, dict)
+                or executable.name not in files):
+            raise ValueError('Frozen execution manifest must include the executable')
+        for name, expected in files.items():
+            relative = Path(name)
+            if (relative.is_absolute() or relative.drive or '..' in relative.parts
+                    or not isinstance(expected, str) or not re.fullmatch('[0-9a-f]{64}', expected)):
+                raise ValueError('Invalid frozen execution manifest entry')
+            path = (root / relative).resolve(strict=True)
+            if not path.is_relative_to(root) or not path.is_file() or digest(path) != expected:
+                raise ValueError('Frozen execution file missing or changed: ' + name)
+        payload = {'mode': 'frozen', 'schema_version': 1, 'files': files}
+        return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     package=Path(__file__).resolve().parents[1]
     paths=sorted(path for pattern in ('*.py','*.json') for path in package.rglob(pattern))
     files={str(path.relative_to(package)):digest(path) for path in paths}
