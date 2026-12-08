@@ -3,11 +3,13 @@ import argparse
 import hmac
 import json
 import secrets
+import os
+from functools import partial
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from .application import Application, BusyError, save
-from . import capability_catalog
+from . import capability_catalog, model_adapter
 from .steering_wheel import runtime
 
 
@@ -51,18 +53,22 @@ def create_server(application, token, port=0):
                         result = application.receipt(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "reports":
                         result = application.reports(pieces[1])
+                    elif len(pieces) == 2 and pieces[0] == 'proposals':
+                        result = application.proposals.inspect(pieces[1])
                     else:
                         self.answer(404, {"error": "Unknown route"})
                         return
                     self.answer(200, result)
-                elif self.command == "POST" and pieces == ["commands"]:
+                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews']):
                     length = int(self.headers.get("Content-Length", "0"))
                     if not 0 < length <= 1048576:
                         raise ValueError("Invalid request length")
                     request = json.loads(self.rfile.read(length))
                     if not isinstance(request, dict):
                         raise ValueError("Request must be an object")
-                    self.answer(202, application.submit(request))
+                    action = {'commands': application.submit, 'proposals': application.proposals.create,
+                              'proposal-reviews': application.proposals.review}[pieces[0]]
+                    self.answer(202, action(request))
                 else:
                     self.answer(404, {"error": "Unknown route"})
             except BusyError as error:
@@ -125,10 +131,21 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument('--model-config', type=Path, help='Optional JSON: endpoint, model, api_key_env, skill')
+    parser.add_argument('--allow-cloud', action='store_true')
     args = parser.parse_args()
+    proposer = None
+    if args.model_config:
+        path = args.model_config.resolve(strict=True)
+        config = runtime.read(path)
+        if set(config) != {'endpoint', 'model', 'api_key_env', 'skill'}:
+            raise ValueError('Model configuration requires endpoint/model/api_key_env/skill only')
+        proposer = partial(model_adapter.propose, endpoint=config['endpoint'], model=config['model'],
+                           api_key=os.environ.get(config['api_key_env'], ''),
+                           skill=(path.parent/config['skill']).read_text(encoding='utf-8'), allow_cloud=args.allow_cloud)
     with _service_instance():
         workflows = load_workflows(args.config)
-        application = Application(args.workspace, workflows)
+        application = Application(args.workspace, workflows, proposer=proposer)
         token = secrets.token_urlsafe(32)
         server = create_server(application, token, args.port)
         descriptor = args.workspace.resolve() / "connection.json"

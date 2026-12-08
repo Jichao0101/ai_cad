@@ -1,0 +1,74 @@
+"""服务持有提案与审阅；替身模型不构成Qwen或CAD验收。"""
+import copy
+import json
+import tempfile
+import time
+import unittest
+import uuid
+from pathlib import Path
+from unittest.mock import Mock
+from ai_cad.application import Application
+
+
+class ProposalTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        step=json.loads((Path(__file__).parent/'fixtures/steering_baffle_flow.json').read_text())['steps'][0]
+        self.workflow={'steps':[step],'parameters':{'size':{'default':1}},'max_attempts':3}
+        self.model=Mock(return_value={'decision':'propose','parameters':{'size':2},'reason':'fixture'})
+        self.app=Application(self.temp.name,{'sample':self.workflow},proposer=self.model,
+                             connector_factory=lambda binding:lambda:object(),worker_context=lambda entering:None)
+        self.addCleanup(self.app.close)
+    def request(self):
+        return {'proposal_id':uuid.uuid4().hex,'workflow':'sample','requirement':'fixture requirement',
+                'binding':{'pid':123,'document':'D:/input.CATPart'}}
+    def ready(self, request):
+        self.app.proposals.create(request)
+        until=time.monotonic()+3
+        while time.monotonic()<until:
+            record=self.app.proposals.inspect(request['proposal_id'])
+            if record['status']!='generating':return record
+            time.sleep(.01)
+        self.fail('Proposal did not return')
+    def test_reject_feedback_reproposal_and_accept_use_stored_parameters(self):
+        request=self.request();record=self.ready(request)
+        self.assertEqual(record['status'],'ready')
+        self.assertEqual(list(Path(self.temp.name).glob('*/task.json')),[])
+        review={'proposal_id':request['proposal_id'],'decision':'reject','feedback':'改成3'}
+        self.app.proposals.review(review)
+        self.assertEqual(self.app.proposals.review(review)['status'],'rejected')
+        next_request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':request['proposal_id']}
+        self.model.return_value={'decision':'propose','parameters':{'size':3},'reason':'follow feedback'}
+        revised=self.ready(next_request)
+        self.assertEqual(self.model.call_args.kwargs['reviews'][0]['feedback'],'改成3')
+        self.assertNotIn('binding',self.model.call_args.kwargs)
+        self.app.submit=Mock(return_value={'phase':'accepted','task_id':revised['id'],'request_id':revised['id']})
+        accepted={'proposal_id':revised['id'],'decision':'accept','feedback':''}
+        self.app.proposals.review(accepted);self.app.proposals.review(accepted)
+        self.assertEqual(self.app.submit.call_count,1)
+        self.assertEqual(self.app.submit.call_args.args[0]['parameters'],{'size':3})
+        self.assertEqual(self.app.proposals.inspect(request['proposal_id'])['status'],'rejected')
+    def test_empty_rejection_and_changed_workflow_cannot_execute(self):
+        request=self.request();self.ready(request)
+        with self.assertRaises(ValueError):
+            self.app.proposals.review({'proposal_id':request['proposal_id'],'decision':'reject','feedback':''})
+        self.app.workflows['sample']['parameters']['size']['default']=9
+        with self.assertRaisesRegex(ValueError,'changed'):
+            self.app.proposals.review({'proposal_id':request['proposal_id'],'decision':'accept','feedback':''})
+    def test_reproposal_cannot_silently_change_input_context(self):
+        request=self.request();self.ready(request)
+        self.app.proposals.review({'proposal_id':request['proposal_id'],'decision':'reject','feedback':'retry'})
+        request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':request['proposal_id'],
+                 'output_directory':'D:/different'}
+        with self.assertRaisesRegex(ValueError,'retain'):self.app.proposals.create(request)
+    def test_submission_error_is_not_automatically_replayed(self):
+        request=self.request();self.ready(request)
+        self.app.submit=Mock(side_effect=TimeoutError)
+        review={'proposal_id':request['proposal_id'],'decision':'accept','feedback':''}
+        with self.assertRaises(TimeoutError):self.app.proposals.review(review)
+        with self.assertRaisesRegex(ValueError,'not ready'):self.app.proposals.review(review)
+        self.assertEqual(self.app.submit.call_count,1)
+        self.assertEqual(self.app.proposals.inspect(request['proposal_id'])['execution_request']['request_id'],request['proposal_id'])
+
+
+if __name__=='__main__':unittest.main()

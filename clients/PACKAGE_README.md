@@ -39,3 +39,21 @@
 再运行生成的 `runs/host/launch.cmd`。保留 CATIA 原路径和原设置，不修改全局环境或许可内容，不在学生版窗口调试。新插件使用 `AI_CAD_CLIENT` 启动 `panel`，旧 Python 脚本协议的 DLL 不适用。构建、宿主加载、界面注册、实际点击须分别验证；打包成功不代表四项已通过。
 
 这是部分样件能力的开发交付，不代表完整 SOR、发泡、DS 或客户版本验收。构建清单记录本包文件；部署者可修改外置路径配置，实际工作流版本仍由任务签名记录。
+
+## 本轮人工验收（2026-12-08）
+
+本轮以一个目录包覆盖两项交付：Skill/登记流程，以及Python运行库/内部路径。先解压到新的中文或空格目录，保留全部文件，不需要安装Python。
+
+1. 双击check.bat，应输出frozen=true、resources_checked=5、cad_connected=false和执行签名。记录任何错误。
+2. 双击service.bat，保持服务窗口打开。另开PowerShell，在解压目录执行` .\ai-cad.exe cli --connection .\runs\service\connection.json capabilities `，应列出四个登记流程。
+3. 界面测试：在标准CATIA V5打开并保存一个用于测试的CATPart，确认只有一个目标CNEXT进程。将下面PID和文档路径换成实际值：
+
+```powershell
+.\ai-cad.exe panel --connection .\runs\service\connection.json --pid 12345 --document 'D:\实际目录\测试.CATPart' --journals .\runs\client-journals
+```
+
+面板应显示设计输入选择和输出目录选择。选择登记样件及一个可写目录；选择文件不意味着任意新CAS已支持。可先检查字段、路径及状态，不必启动建模。
+
+本轮包不含CAA DLL（native_runtime_included=false），新EXE协议的插件尚未编译加载。完整骨架流程需要匹配的原生操作，因此仅有此包不能验收完整真实CAD链；不要用旧插件DLL替代新协议，也不要为本轮启动学生版CATIA。待CAA配套完成后，再验收模型构建、改参和保存读回。
+
+自然语言提案、拒绝意见和重提的服务端接口已有实现及替身模型测试，但面板尚未接入，不属于本轮可点击验收项。后端模型默认未配置，本轮不需要API Key，也不会自动联网。用户意见与验收结果返回后再决定下一步；等待期间不继续扩展开发。

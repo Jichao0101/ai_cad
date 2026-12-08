@@ -841,3 +841,9 @@ runtime.execution_signature增加冻结分支：从EXE同目录execution-manifes
 server.load_workflows统一解析部署配置：workflows及可选input_paths均以配置文件目录为基准，映射限定已登记流程和external_objects逻辑ID，只可指定非空路径字符串。源流程文件不改写，SHA256、对象绑定、参数和检查保持原定义；应用服务获得完整解析后的流程，原flow_signature会覆盖有效映射。缺文件/指纹不符仍由现有inputs.load处理，不增加启动时CAD操作。
 
 13项部署路径、服务及进程互斥测试通过，覆盖中文空格相对路径、原流程不变、未知流程/输入拒绝、拒绝用对象覆盖指纹以及无映射配置。文档给出结构示例。此处解决同一已登记资产的文件迁移，不支持任意新CAS，也未完成插件输入选择或输入旁输出目录策略；这些缺项继续保留。没有运行建模或生成交付包。
+
+## 提案服务阶段记录（2026-12-08）
+
+新增应用层ProposalService和/proposals、/proposal-reviews路由；异步生成、意见拒绝、引用旧提案重提和接受提交均持久化。模型仍使用model_adapter，接受使用保存的参数及运行revision，不接收客户端替换参数。26项相关测试通过，使用替身模型，没有公网调用或CAD操作。服务可通过显式model-config及allow-cloud配置，默认不启用；面板自然语言字段尚未接入。
+
+用户要求完成Skill/流程和Python运行环境/内部路径两项打包后交人工验收，未回复则暂停。当前停止扩展面板交互，先生成一次最新目录包及ZIP并检查；CAA不具备配套条件按目标保留，不使用旧DLL混包。

@@ -23,7 +23,7 @@ def save(path, value):
 class Application:
     """一个服务独占一个串行worker。job是调用回执，state.json是建模事实。"""
 
-    def __init__(self, root, workflows, connector_factory=None, worker_context=None):
+    def __init__(self, root, workflows, connector_factory=None, worker_context=None, proposer=None):
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.code_signature = runtime.execution_signature()
@@ -36,6 +36,8 @@ class Application:
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ai-cad")
         self.active = None
         self.closed = False
+        from .proposal_service import ProposalService
+        self.proposals = ProposalService(self, proposer)
         # 重启不自动重放：CAD外部效果可能已发生。
         for path in self.root.glob("*/receipt.json"):
             receipt = runtime.read(path)
@@ -272,4 +274,5 @@ class Application:
     def close(self):
         with self.guard:
             self.closed = True
+        self.proposals.close()
         self.pool.shutdown(wait=True)

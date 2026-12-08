@@ -58,7 +58,7 @@ def validate_proposal(proposal, workflow, state=None):
     return proposal
 
 
-def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=None, allow_cloud=False):
+def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=None, allow_cloud=False, reviews=None):
     """本地与开发Qwen共用一次提案调用；不调用执行工具，不自动重试网络请求。"""
     address = urlparse(endpoint)
     local = address.hostname in {'localhost', '127.0.0.1', '::1'}
@@ -75,6 +75,8 @@ def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=Non
         'parameters': {'type': 'object', 'properties': properties, 'additionalProperties': False},
         'reason': {'type': 'string'}}, 'required': ['decision', 'parameters', 'reason'], 'additionalProperties': False}
     context = {'requirement': requirement, 'workflow': workflow_context(workflow), 'state': state}
+    if reviews:
+        context['previous_reviews'] = reviews
     payload = {'model': model, 'messages': [{'role': 'system', 'content': skill},
                {'role': 'user', 'content': json.dumps(context, ensure_ascii=False)}],
                'tools': [{'type': 'function', 'function': {'name': 'propose_parameters', 'parameters': schema}}],
