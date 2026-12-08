@@ -8339,13 +8339,8 @@
     },
     {
       "id": "P4-input-ui",
-      "state": "partially_implemented_missing_product_input_controls",
-      "next_action": "先定义并校验设计输入绑定和输出位置契约，再接入选择界面；区分宿主目标文档与实际业务源资产。",
-      "findings": [
-        "CAA only captures saved active document and PID as session binding; no geometric design input selection",
-        "Panel start request contains workflow/binding/parameters only; no asset-path override or output destination",
-        "Application workspace comes from service launch; requested input-adjacent AI_CAD_Output behavior not implemented"
-      ],
+      "state": "implemented_source_contract_tests_passed_ui_cad_acceptance_pending",
+      "next_action": "实际界面验证选择与报告显示；确认输入旁默认输出策略后补齐，随后接入自然语言和意见重提。",
       "evidence": [
         {
           "path": "clients/plugin_panel.py",
@@ -8363,7 +8358,15 @@
           "path": "src/ai_cad/server.py",
           "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
         }
-      ]
+      ],
+      "previous_findings": [
+        "CAA only captures saved active document and PID as session binding; no geometric design input selection",
+        "Panel start request contains workflow/binding/parameters only; no asset-path override or output destination",
+        "Application workspace comes from service launch; requested input-adjacent AI_CAD_Output behavior not implemented"
+      ],
+      "implementation": "Panel selects registered input paths and output directory. Application freezes per-task definition/runtime_root; existing identity checks retained.",
+      "validation": "22 service/model/client tests passed; no GUI or CAD acceptance for new selectors.",
+      "remaining": "Input-adjacent AI_CAD_Output default behavior, arbitrary new CAS adaptation, and frozen plugin integration not yet validated/implemented."
     },
     {
       "id": "P4-model-review",

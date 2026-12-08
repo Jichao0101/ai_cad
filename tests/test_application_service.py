@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 from types import SimpleNamespace
 import tempfile
@@ -68,6 +69,52 @@ class ServiceTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as error:
             send(changed)
         self.assertEqual(error.exception.code, 400)
+
+    def test_selected_output_is_used_for_execution_and_all_readers(self):
+        output=Path(self.temp.name)/'用户 输出';output.mkdir()
+        request=self.request();request['output_directory']=str(output)
+        self.application.submit(request)
+        self.assertEqual(self.wait(request['request_id'])['phase'],'returned')
+        snapshot=self.application.inspect(request['request_id'])
+        folder=output/('ai-cad-'+request['request_id'])
+        self.assertEqual(snapshot['runtime_root'],str(folder))
+        self.assertTrue((folder/snapshot['state']['run_id']/'state.json').is_file())
+        self.assertFalse((Path(self.temp.name)/request['request_id']/'runtime').exists())
+        self.assertEqual(self.application.model_context(request['request_id'])['state']['status'],'completed')
+        self.application.reports(request['request_id'])
+        self.application.close()
+        restarted=Application(self.temp.name,{'basis':self.definition},
+            connector_factory=lambda binding:lambda: object(),worker_context=lambda enter:None)
+        try:self.assertEqual(restarted.inspect(request['request_id']),snapshot)
+        finally:restarted.close()
+
+    def test_selected_input_preserves_registered_identity_and_is_task_local(self):
+        asset=Path(self.temp.name)/'用户 输入.CATPart';asset.write_bytes(b'known asset')
+        spec={'path':'D:/old/asset.CATPart','sha256':hashlib.sha256(asset.read_bytes()).hexdigest(),
+              'objects':{'A':[{'collection':'HybridBodies','name':'A'}]},'unit':'mm','coordinate_system':'design_global'}
+        self.application.workflows['basis']['external_objects']={'source':spec}
+        self.assertEqual(self.application.capabilities()['basis']['required_inputs'],['source'])
+        request=self.request();request['input_paths']={'source':str(asset)}
+        with patch('ai_cad.application.runtime.start'):
+            self.application.submit(request);self.wait(request['request_id'])
+        task=json.loads((Path(self.temp.name)/request['request_id']/'task.json').read_text(encoding='utf-8'))
+        expected=copy.deepcopy(spec);expected['path']=str(asset)
+        self.assertEqual(task['definition']['external_objects']['source'],expected)
+        self.assertEqual(self.application.workflows['basis']['external_objects']['source'],spec)
+        self.assertNotIn('runtime_root',self.application.model_context(request['request_id']))
+        asset.write_bytes(b'changed asset')
+        request=self.request();request['input_paths']={'source':str(asset)}
+        with self.assertRaisesRegex(ValueError,'SHA256'):self.application.submit(request)
+        self.assertFalse((Path(self.temp.name)/request['request_id']).exists())
+
+    def test_existing_output_subfolder_is_never_overwritten(self):
+        output=Path(self.temp.name)/'output';output.mkdir()
+        request=self.request();request['output_directory']=str(output)
+        occupied=output/('ai-cad-'+request['request_id']);occupied.mkdir()
+        preserved=occupied/'user.txt';preserved.write_text('keep')
+        with self.assertRaises(FileExistsError):self.application.submit(request)
+        self.assertEqual(preserved.read_text(),'keep')
+        self.assertFalse((Path(self.temp.name)/request['request_id']).exists())
 
     def test_worker_busy_and_binding_failure_precedes_runtime(self):
         entered, release = threading.Event(), threading.Event()

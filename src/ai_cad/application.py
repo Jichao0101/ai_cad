@@ -44,7 +44,14 @@ class Application:
                 save(path, receipt)
 
     def capabilities(self):
-        return {name: flow.describe(definition) for name, definition in self.workflows.items()}
+        return {name: {**flow.describe(definition),
+                       'required_inputs': list(definition.get('external_objects', {}))}
+                for name, definition in self.workflows.items()}
+
+    def _runtime_root(self, task_id):
+        """任务记录持有产物位置；所有查询、恢复及展示使用同一位置。"""
+        task = runtime.read(self._directory(task_id) / 'task.json')
+        return Path(task['runtime_root'])
 
     def _directory(self, identity):
         if not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{32}", identity):
@@ -54,10 +61,10 @@ class Application:
     def inspect(self, task_id):
         directory = self._directory(task_id)
         task = runtime.read(directory / "task.json")
-        states = list((directory / "runtime").glob("*/state.json"))
+        states = list(Path(task['runtime_root']).glob("*/state.json"))
         if len(states) > 1:
             raise ValueError("Ambiguous runtime state")
-        return {"task_id": task_id, "workflow": task["workflow"],
+        return {"task_id": task_id, "workflow": task["workflow"], "runtime_root": task['runtime_root'],
                 "state": runtime.read(states[0]) if states else None}
 
     def model_context(self, task_id):
@@ -65,8 +72,8 @@ class Application:
         snapshot = self.inspect(task_id)
         state = snapshot['state']
         if not state:
-            return {**snapshot, 'state': None}
-        folder = self._directory(task_id) / 'runtime' / state['run_id']
+            return {'task_id': task_id, 'workflow': snapshot['workflow'], 'state': None}
+        folder = self._runtime_root(task_id) / state['run_id']
         for record in state['outputs'].values():
             path = (folder / record['file']).resolve()
             if not path.is_relative_to(folder.resolve()) or runtime.digest(path) != record['sha256']:
@@ -96,7 +103,7 @@ class Application:
         state = snapshot["state"]
         if not state:
             return []
-        folder = self._directory(task_id) / "runtime" / state["run_id"]
+        folder = self._runtime_root(task_id) / state["run_id"]
         records = list(state.get("check_reports", {}).values())
         pending = state.get("pending_confirmation")
         if pending:
@@ -123,12 +130,35 @@ class Application:
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}
         fields |= {"parameter_changes"} if command == "resume" else set()
         fields |= {"fingerprint", "confirmed_by"} if command == "confirm" else set()
-        if set(request) != fields:
+        optional = {'input_paths', 'output_directory'} if command == 'start' else set()
+        if set(request) - fields - optional or fields - set(request):
             raise ValueError("Command fields do not match contract")
         if command == "start":
             if request["workflow"] not in self.workflows:
                 raise ValueError("Workflow is not registered")
             runtime.values_for(self.workflows[request["workflow"]]["parameters"], request["parameters"])
+            definition = copy.deepcopy(self.workflows[request['workflow']])
+            input_paths = request.get('input_paths', {})
+            if not isinstance(input_paths, dict) or set(input_paths) - set(definition.get('external_objects', {})):
+                raise ValueError('Input paths must refer to registered inputs')
+            for identity, value in input_paths.items():
+                if not isinstance(value, str) or not value or not Path(value).is_absolute():
+                    raise ValueError('Selected input must be an absolute CATPart path')
+                source = Path(value).resolve(strict=True)
+                if not source.is_file() or source.suffix.lower() != '.catpart':
+                    raise ValueError('Selected input must be a CATPart file')
+                if runtime.digest(source) != definition['external_objects'][identity]['sha256']:
+                    raise ValueError('Selected input differs from registered SHA256')
+                definition['external_objects'][identity]['path'] = str(source)
+            runtime_root = directory / 'runtime'
+            if 'output_directory' in request:
+                value = request['output_directory']
+                if not isinstance(value, str) or not value or not Path(value).is_absolute():
+                    raise ValueError('Output directory must be absolute')
+                output = Path(value).resolve(strict=True)
+                if not output.is_dir():
+                    raise ValueError('Output directory must exist')
+                runtime_root = output / ('ai-cad-' + request_id)
             self.connector_factory(request["binding"])
             task_id = request_id
         else:
@@ -159,8 +189,14 @@ class Application:
                     raise ValueError("Stale revision or missing runtime")
             directory.mkdir(exist_ok=False)
             if command == "start":
+                # 每个任务独立新建产物根，禁止覆盖用户已有目录。
+                try:
+                    runtime_root.mkdir(exist_ok=False)
+                except OSError:
+                    directory.rmdir()  # 仅移除刚建立的空任务目录，保留所有既有产物。
+                    raise
                 task = {"workflow": request["workflow"], "binding": request["binding"],
-                        "definition": self.workflows[request["workflow"]]}
+                        "definition": definition, 'runtime_root': str(runtime_root)}
                 save(directory / "task.json", task)
             receipt = {"request_id": request_id, "task_id": task_id, "phase": "accepted", "request": request}
             save(receipt_path, receipt)
@@ -189,10 +225,10 @@ class Application:
                 connector()  # 在任何运行产物或CAD修改前验证宿主。
                 command = request["command"]
                 if command == "start":
-                    runtime.start(task["definition"], request["parameters"], self._directory(task_id) / "runtime")
+                    runtime.start(task["definition"], request["parameters"], self._runtime_root(task_id))
                 else:
                     state = self.inspect(task_id)["state"]
-                    folder = self._directory(task_id) / "runtime" / state["run_id"]
+                    folder = self._runtime_root(task_id) / state["run_id"]
                     revision = request["expected_revision"]
                     if command == "resume":
                         runtime.resume(folder, revision, request["parameter_changes"])
@@ -209,7 +245,7 @@ class Application:
                                        for key in reversed(state["completed"])
                                        if state["outputs"][steps[key]["output"]]["file"].lower().endswith(".catpart")), None)
                         if record is not None:
-                            folder = self._directory(task_id) / "runtime" / state["run_id"]
+                            folder = self._runtime_root(task_id) / state["run_id"]
                             path = folder / record["file"]
                             if runtime.digest(path) != record["sha256"]:
                                 raise ValueError("Presentation asset changed")

@@ -67,7 +67,7 @@ class TaskClient:
 
 def main():
     import tkinter as tk
-    from tkinter import ttk
+    from tkinter import ttk, filedialog
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connection", type=Path, required=True)
     parser.add_argument("--pid", type=int, required=True)
@@ -79,11 +79,36 @@ def main():
     binding = {"pid": args.pid, "document": args.document}
     identity = hashlib.sha256(json.dumps([binding, connection["url"]], sort_keys=True).encode()).hexdigest()[:20]
     client = TaskClient(connection, binding, args.journals / (identity + ".json"))
-    window = tk.Tk(); window.title("AI CAD — 本地设计任务"); window.geometry("780x610")
+    window = tk.Tk(); window.title("AI CAD — 本地设计任务"); window.geometry("850x740")
     ttk.Label(window, text="宿主 PID：" + str(args.pid) + "    目标：" + args.document, wraplength=750).pack(anchor="w", padx=12, pady=8)
     row = ttk.Frame(window); row.pack(fill="x", padx=12)
     ttk.Label(row, text="登记流程").pack(side="left")
     workflow = ttk.Combobox(row, state="readonly", width=30); workflow.pack(side="left", padx=8)
+    ttk.Label(window, text="设计输入：选择登记资产的位置，留空沿用服务配置；不等同支持任意新设计件。").pack(anchor="w", padx=12, pady=(8, 0))
+    input_frame = ttk.Frame(window); input_frame.pack(fill="x", padx=12)
+    input_paths = {}; capabilities = {}
+    output_row = ttk.Frame(window); output_row.pack(fill="x", padx=12, pady=4)
+    ttk.Label(output_row, text="输出目录").pack(side="left")
+    output_directory = tk.StringVar()
+    ttk.Entry(output_row, textvariable=output_directory).pack(side="left", fill="x", expand=True, padx=6)
+    def choose_output():
+        selected = filedialog.askdirectory(parent=window, title="选择任务产物目录", mustexist=True)
+        if selected: output_directory.set(selected)
+    ttk.Button(output_row, text="选择目录", command=choose_output).pack(side="left")
+    ttk.Label(window, text="输出目录留空使用服务工作区；所选目录下为每个任务新建独立子目录。").pack(anchor="w", padx=12)
+    def show_inputs(event=None):
+        for child in input_frame.winfo_children(): child.destroy()
+        input_paths.clear()
+        for identity in capabilities.get(workflow.get(), {}).get('required_inputs', []):
+            row = ttk.Frame(input_frame); row.pack(fill="x", pady=2)
+            value = tk.StringVar(); input_paths[identity] = value
+            ttk.Label(row, text=identity, width=20).pack(side="left")
+            ttk.Entry(row, textvariable=value).pack(side="left", fill="x", expand=True, padx=6)
+            def choose_input(target=value):
+                selected = filedialog.askopenfilename(parent=window, title="选择登记CATPart", filetypes=[("CATIA Part", "*.CATPart")])
+                if selected: target.set(selected)
+            ttk.Button(row, text="选择文件", command=choose_input).pack(side="left")
+    workflow.bind('<<ComboboxSelected>>', show_inputs)
     ttk.Label(window, text='参数 JSON（开始任务为初始参数，改参时只填写一个参数）').pack(anchor="w", padx=12, pady=(10, 0))
     parameters = tk.Text(window, height=3); parameters.insert("1.0", "{}"); parameters.pack(fill="x", padx=12)
     buttons = ttk.Frame(window); buttons.pack(fill="x", padx=12, pady=8)
@@ -116,7 +141,12 @@ def main():
                 launch(lambda: client.submit("resume", expected_revision=revision, parameter_changes=values))
             else:
                 selected = workflow.get()
-                launch(lambda: client.submit("start", workflow=selected, parameters=values))
+                # Tk变量仅在界面线程读取；后台线程只提交固定请求快照。
+                locations = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
+                destination = output_directory.get().strip()
+                fields = {'input_paths': locations}
+                if destination: fields['output_directory'] = destination
+                launch(lambda: client.submit("start", workflow=selected, parameters=values, **fields))
         except Exception as error: status.set(str(error))
 
     def reports():
@@ -137,8 +167,10 @@ def main():
         if not ok:
             status.set("请求未完成：" + value + "；可查询原请求，勿重复建模")
         elif "capabilities" in value:
+            capabilities.update(value['capabilities'])
             workflow["values"] = list(value["capabilities"])
             workflow.set("reference_generated_armature" if "reference_generated_armature" in value["capabilities"] else next(iter(value["capabilities"])))
+            show_inputs()
             status.set("服务已连接；参数与检查由登记流程约束")
             if client.record: window.after(200, poll)
         elif "reports" in value:
@@ -151,6 +183,7 @@ def main():
                 status.set(state["status"] + "    revision=" + str(state["revision"]) + "    DS=" + state.get("ds_status", "not_evaluated"))
                 shown = {key: state[key] for key in ["run_id", "parameters", "completed", "check", "error", "recovery", "pending_confirmation"] if key in state}
                 shown["measurements"] = {key: entry.get("measurements", {}) for key, entry in state.get("outputs", {}).items()}
+                shown['output_directory'] = value.get('runtime_root')
                 report.delete("1.0", "end"); report.insert("end", json.dumps(shown, ensure_ascii=False, indent=2))
                 if state["status"] == "waiting_confirmation" and args.auto_confirm_technical:
                     launch(lambda: client.confirm("user-authorized-automatic-technical-confirmation"))

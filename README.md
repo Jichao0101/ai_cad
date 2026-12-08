@@ -202,3 +202,6 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 冻结包入口是 `ai-cad.exe`，通过 service/panel/model/cli/configure/check 子命令使用现有服务契约。固定 JSON 由包资源 API 读取；工作流部署到 config/workflows，输入位置放在 config/workflows.json；运行输出由 service --workspace 指定。执行清单覆盖 EXE、_internal 和可选 native 产物，外置流程及规则由任务流程签名单独约束。详见 [交付使用说明](clients/PACKAGE_README.md)。
 
 源码开发入口继续用于开发调试；交付包不再生成安装 venv 的 install.bat，也不通过 python.exe 启动面板。当前冻结包的启动验证与真实 CAD/插件验收分别记录，不能相互替代。
+
+
+面板新增设计输入文件和任务输出目录选择。输入位置仅覆盖当前任务登记资产，哈希、单位和对象绑定保持原值；宿主活动文档仍只用于会话绑定。产物写入所选目录下的独立ai-cad-任务ID子目录；留空继续使用服务工作区。任务记录持有runtime_root，查询、恢复、报告和展示统一定位；模型上下文不携带输出路径。此变更已通过服务契约测试，尚未完成新界面/真实CAD验收。旧任务记录只读保留，不用新服务续跑；自然语言交互仍待接入。
