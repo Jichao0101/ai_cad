@@ -191,3 +191,6 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 服务入口以Windows会话级命名互斥对象限制为单实例，跨工作目录和安装副本启动的第二个新版服务会明确拒绝。服务内仍由串行worker处理任务；这不实现多用户/多会话调度，也不替代中断后的CAD产物核对。历史开发快照未包含此约束，不应与当前服务同时运行。
 
 完整骨架的6点轮圈宽度14→13mm同任务传播已验证：前11步保留、后12步重建，两个最终骨架保存读回一致；见`migration/rim-armature-propagation-acceptance.json`。仅覆盖此样件候选对，不代表任意输入或DS。
+
+
+统一源码进程入口现为`python clients/entrypoint.py <command> ...`，支持`service`、`panel`、`model`、`cli`、`configure`，各子命令的参数由原模块处理。可先用`python clients/entrypoint.py model --help`查询。它是后续PyInstaller入口，尚未交付EXE；CAA仍待切换到该入口。启动器必须显式传资源和可写位置，不依赖启动cwd。

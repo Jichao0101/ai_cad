@@ -797,3 +797,10 @@ section_profile、section_pair_profiles、section_sources、reference_rim_bridge
 clients/model_cli.py移除仓库ROOT推算及sys.path插入，使用与面板一致的模块/脚本导入。Skill改为必需--skill，模型配置为可选--env-file；不再隐式寻找开发仓.env.local，现有环境变量仍优先。连接、绑定和日志继续显式传入，发布启动器后续须传解析后的绝对路径。README当前示例同步；旧历史命令保留事实，不增加自动回退旧目录的兼容分支。
 
 六项模型契约/显式路径测试通过，新增中文空格目录的Skill和配置读取、进程变量优先及会话路径转交测试；模型与CAD均未调用。源码脚本--help通过。本轮仅改变CLI资源参数，不改变提案协议、执行器或确认策略；尚未形成冻结可执行入口，也未完成插件模型交互。
+
+
+## R2统一进程命令入口（2026-12-08）
+
+新增clients/entrypoint.py作为源码/后续PyInstaller共同入口，以service/panel/model/cli/configure分派至现有main，不在入口编排工序或复制状态。明确导入便于冻结收集依赖；模块方式和直接脚本方式均不插入开发仓sys.path。原命令函数继续承担参数校验，入口保存退出码、原样转交参数并恢复进程argv。开发包白名单补入口和模型客户端，没有生成新包。
+
+五项入口/开发包/配置测试通过，包含在中文空格临时cwd分别运行五个实际子命令--help、含空格路径转交及退出码保留。未启动服务、GUI、模型或CATIA，也不宣称PyInstaller实际可运行。CAA命令与configure中的解释器/脚本参数仍需下一步迁移；本入口只准备统一命令，不增加独立Agent交付。
