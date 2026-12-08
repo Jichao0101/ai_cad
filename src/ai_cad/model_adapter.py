@@ -35,8 +35,10 @@ def validate_proposal(proposal, workflow, state=None):
         if changes:
             raise ValueError('Stop proposal cannot modify parameters')
         return proposal
-    if state and (state['status'] != 'check_failed' or len(changes) != 1):
-        raise ValueError('Model recovery requires one parameter and check_failed')
+    user_change = bool(state and state.get('proposal_purpose') == 'user_change')
+    allowed_status = {'waiting_confirmation', 'completed'} if user_change else {'check_failed'}
+    if state and (state['status'] not in allowed_status or len(changes) != 1):
+        raise ValueError('Model change requires one parameter and an eligible reviewed/failed state')
     specs = workflow['parameters']
     if set(changes) - set(specs):
         raise ValueError('Unknown proposed parameter')
@@ -47,9 +49,10 @@ def validate_proposal(proposal, workflow, state=None):
             raise ValueError('Proposed parameter outside declared range: ' + name)
     if state:
         name = next(iter(changes))
-        failed_step = state['check']['step']
-        if failed_step not in workflow['parameter_effects'][name]['affected_steps']:
-            raise ValueError('Proposed parameter does not affect the failed step')
+        if not user_change:
+            failed_step = state['check']['step']
+            if failed_step not in workflow['parameter_effects'][name]['affected_steps']:
+                raise ValueError('Proposed parameter does not affect the failed step')
         candidate = {**state['parameters'], **changes}
         if candidate in state['attempts']:
             raise ValueError('Parameter candidate already attempted')

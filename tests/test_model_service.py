@@ -3,6 +3,8 @@ import json
 import tempfile
 import threading
 import unittest
+import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
@@ -10,9 +12,58 @@ from ai_cad import model_adapter
 from ai_cad.application import Application
 from ai_cad.server import create_server
 from clients.model_cli import run_session
+from clients.cli import call
 
 
 class ModelServiceTests(unittest.TestCase):
+    def test_user_change_after_completion_invalidates_confirmation_and_keeps_upstream(self):
+        initial=run_session(self.connection,'sample',{},'fixture',self.skill,self.root/'first.json',
+            lambda *args:{'decision':'propose','parameters':{'size':2},'reason':'initial'},
+            auto_confirm_technical=True,timeout=3,poll_interval=.01)
+        task=initial['task_id'];before=self.app.inspect(task)['state']
+        contexts=[]
+        def proposal(**context):
+            contexts.append(context)
+            return {'decision':'propose','parameters':{'size':3},'reason':'user requested change'}
+        self.app.proposals.proposer=proposal
+        identity=uuid.uuid4().hex
+        request={'proposal_id':identity,'workflow':'sample','binding':{},'requirement':'change size to 3',
+                 'task_id':task,'expected_revision':before['revision']}
+        call(self.connection,'POST','/proposals',request)
+        deadline=time.monotonic()+3
+        while time.monotonic()<deadline:
+            record=call(self.connection,'GET','/proposals/'+identity)
+            if record['status']!='generating':break
+            time.sleep(.01)
+        self.assertEqual(record['purpose'],'user_change')
+        self.assertEqual(contexts[0]['state']['status'],'completed')
+        self.assertEqual(contexts[0]['state']['proposal_purpose'],'user_change')
+        call(self.connection,'POST','/proposal-reviews',{'proposal_id':identity,'decision':'accept','feedback':''})
+        deadline=time.monotonic()+3
+        while time.monotonic()<deadline:
+            receipt=self.app.receipt(identity)
+            if receipt['phase'] not in {'accepted','running'}:break
+            time.sleep(.01)
+        self.assertEqual(receipt['phase'],'returned')
+        after=self.app.inspect(task)['state']
+        self.assertEqual(after['status'],'waiting_confirmation')
+        self.assertEqual(after['parameters']['size'],3)
+        self.assertEqual(after['outputs']['basis'],before['outputs']['basis'])
+        self.assertEqual(after['recovery']['retained'],['upstream'])
+        self.assertNotIn('sample',after['confirmations'])
+        self.assertNotEqual(after['pending_confirmation']['fingerprint'],before['confirmations']['sample']['fingerprint'])
+        self.assertTrue(any(e.get('event')=='confirmation_invalidated' for e in after['events']))
+        self.assertEqual(self.executed,['upstream','sample','sample'])
+
+    def test_user_change_requires_service_context_and_never_hides_technical_error(self):
+        workflow=self.app.capabilities()['sample']
+        proposal={'decision':'propose','parameters':{'size':3},'reason':'change'}
+        state={'status':'waiting_confirmation','parameters':{'size':2},'attempts':[{'size':2}]}
+        with self.assertRaises(ValueError):model_adapter.validate_proposal(proposal,workflow,state)
+        self.assertEqual(model_adapter.validate_proposal(proposal,workflow,{**state,'proposal_purpose':'user_change'}),proposal)
+        with self.assertRaises(ValueError):
+            model_adapter.validate_proposal(proposal,workflow,{**state,'proposal_purpose':'user_change','status':'execution_error'})
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

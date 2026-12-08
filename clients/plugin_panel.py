@@ -169,6 +169,8 @@ def main():
     parameters = tk.Text(window, height=3); parameters.insert("1.0", "{}"); parameters.pack(fill="x", padx=12)
     ttk.Label(window, text='设计要求（生成提案不建模，接受后才提交任务）').pack(anchor='w', padx=12)
     requirement = tk.Text(window, height=2); requirement.pack(fill='x', padx=12)
+    modify_current=tk.BooleanVar(value=True)
+    ttk.Checkbutton(window,text='有当前任务时修改当前任务（取消勾选则为新任务提案）',variable=modify_current).pack(anchor='w',padx=12)
     ttk.Label(window, text='审阅意见（拒绝时必填；重新提案沿用原要求、输入和任务版本）').pack(anchor='w', padx=12)
     feedback = tk.Text(window, height=2); feedback.pack(fill='x', padx=12)
     proposal_buttons = ttk.Frame(window); proposal_buttons.pack(fill='x', padx=12, pady=4)
@@ -216,7 +218,10 @@ def main():
 
     def propose():
         fields = {'workflow': workflow.get(), 'requirement': requirement.get('1.0', 'end').strip()}
-        if client.snapshot and client.snapshot['state'] and client.snapshot['state']['status'] == 'check_failed':
+        if modify_current.get() and client.snapshot and client.snapshot['state']:
+            if client.snapshot['state']['status'] not in {'check_failed','waiting_confirmation','completed'}:
+                status.set('当前任务状态不允许设计改参，请先处理输入或技术错误。');return
+            fields['workflow']=client.snapshot['workflow']
             fields.update(task_id=client.record['task_id'], expected_revision=client.snapshot['state']['revision'])
         else:
             fields['input_paths'] = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
@@ -259,7 +264,7 @@ def main():
         elif 'proposal' in value:
             proposal = value['proposal']
             status.set('提案状态：' + proposal['status'])
-            shown = {key: proposal[key] for key in ('id', 'status', 'proposal', 'feedback', 'review_history', 'error', 'state_revision') if key in proposal}
+            shown = {key: proposal[key] for key in ('id', 'status', 'purpose', 'proposal', 'feedback', 'review_history', 'error', 'state_revision') if key in proposal}
             report.delete('1.0', 'end'); report.insert('end', json.dumps(shown, ensure_ascii=False, indent=2))
             if proposal['status'] == 'generating':
                 window.after(500, lambda: launch(client.refresh_proposal))

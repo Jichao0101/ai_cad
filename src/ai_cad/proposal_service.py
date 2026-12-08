@@ -68,8 +68,9 @@ class ProposalService:
                 if set(request) & {'input_paths', 'output_directory', 'primary_input'}:
                     raise ValueError('Recovery cannot change task inputs or output location')
                 state = self.application.model_context(request['task_id'])['state']
-                if not state or state['revision'] != request['expected_revision'] or state['status'] != 'check_failed':
-                    raise ValueError('Recovery proposal requires current failed check')
+                if not state or state['revision'] != request['expected_revision'] or state['status'] not in {'check_failed','waiting_confirmation','completed'}:
+                    raise ValueError('Task proposal requires current failed check or stage review/completion')
+                state['proposal_purpose'] = 'check_recovery' if state['status']=='check_failed' else 'user_change'
             previous = None
             if request.get('previous_proposal'):
                 previous = self.inspect(request['previous_proposal'])
@@ -82,6 +83,7 @@ class ProposalService:
                       'code_signature': self.application.code_signature,
                       'workflow_signature': hashlib.sha256(json.dumps(definition, sort_keys=True).encode()).hexdigest(),
                       'state_revision': state['revision'] if state else None,
+                      'purpose': state['proposal_purpose'] if state else 'initial_design',
                       'review_history': copy.deepcopy(previous['review_history']) if previous else []}
             if previous:
                 record['review_history'].append({'proposal': previous['proposal'], 'feedback': previous['feedback']})

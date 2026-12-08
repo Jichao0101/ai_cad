@@ -8,11 +8,11 @@ R1盘点完成（c2d247f）：152条要求、49组实现引用、21份证据索�
 
 R3当前已有首个PyInstaller目录包，原路径delivery/冻结迁移验证 20261208，现已移动到delivery/独立部署验证 空格/AI CAD。EXE实际自检通过（COM/Tk导入、5份JSON资源、执行签名），证据索引migration/frozen-package-acceptance.json；本包不含CAA。10项相关单元测试通过。build.cmd为新构建入口；旧install.bat/venv发布路径已移除。tools/verify_frozen_package.py已执行：移除Python相关环境变量、PATH仅System32、无关临时cwd下，实际EXE自检、5子命令帮助及HTTP四流程能力查询通过。空闲服务已停止。未运行CAD、未重新编译DLL，跨盘符仍未测；构建产物早于交付说明更新，不能称正式交付完成。
 
-**用户已恢复并要求面向用户的启动与阶段流程，U1/U2源码完成，下一步U3阶段审阅后的主动自然语言改参。** 读取指定哨兵构建方案后已更新知识库技术方案1.5，顺序U1启动设置→U2阶段产物→U3主动自然语言改参与确认→U4统一包验收。既有两包保持不变，不重新验收或为小改动打包。
+**用户已恢复并要求面向用户的启动与阶段流程，U1/U2/U3核心源码完成，下一步U4前的启动生命周期和界面集成验证。** 读取指定哨兵构建方案后已更新知识库技术方案1.5，顺序U1启动设置→U2阶段产物→U3主动自然语言改参与确认→U4统一包验收。既有两包保持不变，不重新验收或为小改动打包。
 
 U1：clients/setup.py与无参数默认setup入口已实现。选择CATIA、模型URL/Model/掩码Key、本地或开发公网模式，启动服务并用configure生成独立CATEnv；CAA资源缺失时明确未安装。资源与会话数据分开，Key仅子进程环境，不写普通配置/命令行。正常V5 CATEnv和设置目录当前由窗口选择，尚无自动发现。服务窗口关闭保留进程，不强制中断CAD；完整退出/重新配置生命周期仍待完善。16项相关契约测试通过，无实际GUI点击、模型调用、CATIA启动或新冻结包。
 
-U2已实现：单输入自动、多输入明确primary_input；默认主输入旁AI_CAD_Output/ai-cad-任务ID，显式输出目录仍可覆盖。按requires_confirmation切分阶段，stages/stage-NN/index.json引用原产物和检查/确认报告，包含revision及权威state位置，不复制CATPart。每次命令返回更新索引，失效分支移出当前索引；确认记录保留报告文件。29项相关测试通过，未进行GUI/CAD/新包验收。U3尚未实施：自然语言恢复目前仅check_failed，需支持阶段审阅后的主动单参修改并保持原确认失效规则。CAA配套、新插件、真实GUI/CAD及业务DS缺项继续保留。
+U2已实现：单输入自动、多输入明确primary_input；默认主输入旁AI_CAD_Output/ai-cad-任务ID，显式输出目录仍可覆盖。按requires_confirmation切分阶段，stages/stage-NN/index.json引用原产物和检查/确认报告，包含revision及权威state位置，不复制CATPart。每次命令返回更新索引，失效分支移出当前索引；确认记录保留报告文件。29项相关测试通过，未进行GUI/CAD/新包验收。U3已实现：服务将check_failed标为check_recovery，将waiting_confirmation/completed的用户请求标为user_change；模型校验区分两者，主动修改不要求失败检查但仍单参、遵守范围/尝试预算及版本。面板可选择修改当前任务或新任务。Skill同步，模型不代签。31项相关测试通过，包含完成后接受改参→只重跑下游→保留上游→废止确认→重新待确认。未实跑真实模型或CAD。CAA配套、新插件、真实GUI/CAD及业务DS缺项继续保留。
 
 本轮补充：构建器先在同盘building目录完成冻结自检及清单，再改名发布；失败测试确认无正式目录/ZIP，4项打包测试通过。迁移验证初次因测试脚本强制UTF-8解码Windows中文帮助失败，已按系统编码修正，使用同一包通过，无需重建。现有包清单哈希未变，见migration/frozen-package-acceptance.json；包早于发布顺序和文档修正，只作为运行证据。
 
@@ -854,3 +854,5 @@ server.load_workflows统一解析部署配置：workflows及可选input_paths均
 
 
 用户补充允许第二包包含自然语言提案后继续本项：面板已接入异步生成/查询/接受/拒绝意见/重提，客户端只持久化请求身份；接受后回到原CAD回执查询。31项相关测试通过，包含真实回环HTTP与替身模型完整审阅链。无公网或CAD调用。第一包保持不变，正在生成第二包；两包交付后等待用户验收，不继续扩展。
+
+下一步先完善启动器空闲退出/重新配置并实际检查GUI，再一次性生成含U1–U3的新包；不要重复旧两包验证。CAA缺项继续明确，不声称安装完成。
