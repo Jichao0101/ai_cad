@@ -132,7 +132,7 @@ class Application:
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}
         fields |= {"parameter_changes"} if command == "resume" else set()
         fields |= {"fingerprint", "confirmed_by"} if command == "confirm" else set()
-        optional = {'input_paths', 'output_directory'} if command == 'start' else set()
+        optional = {'input_paths', 'output_directory', 'primary_input'} if command == 'start' else set()
         if set(request) - fields - optional or fields - set(request):
             raise ValueError("Command fields do not match contract")
         if command == "start":
@@ -153,6 +153,10 @@ class Application:
                     raise ValueError('Selected input differs from registered SHA256')
                 definition['external_objects'][identity]['path'] = str(source)
             runtime_root = directory / 'runtime'
+            external = definition.get('external_objects', {})
+            primary = request.get('primary_input')
+            if primary is not None and (not isinstance(primary, str) or primary not in external):
+                raise ValueError('Primary input must be a registered input')
             if 'output_directory' in request:
                 value = request['output_directory']
                 if not isinstance(value, str) or not value or not Path(value).is_absolute():
@@ -161,6 +165,14 @@ class Application:
                 if not output.is_dir():
                     raise ValueError('Output directory must exist')
                 runtime_root = output / ('ai-cad-' + request_id)
+            elif external:
+                if primary is None:
+                    if len(external) != 1:raise ValueError('Select a primary input for the output location')
+                    primary = next(iter(external))
+                source = Path(external[primary]['path'])
+                if not source.is_absolute() or not source.is_file():
+                    raise ValueError('Select an existing primary input before choosing its adjacent output directory')
+                runtime_root = source.resolve().parent / 'AI_CAD_Output' / ('ai-cad-' + request_id)
             self.connector_factory(request["binding"])
             task_id = request_id
         else:
@@ -193,12 +205,12 @@ class Application:
             if command == "start":
                 # 每个任务独立新建产物根，禁止覆盖用户已有目录。
                 try:
-                    runtime_root.mkdir(exist_ok=False)
+                    runtime_root.mkdir(parents=True, exist_ok=False)
                 except OSError:
                     directory.rmdir()  # 仅移除刚建立的空任务目录，保留所有既有产物。
                     raise
                 task = {"workflow": request["workflow"], "binding": request["binding"],
-                        "definition": definition, 'runtime_root': str(runtime_root)}
+                        "definition": definition, 'runtime_root': str(runtime_root), 'primary_input': primary}
                 save(directory / "task.json", task)
             receipt = {"request_id": request_id, "task_id": task_id, "phase": "accepted", "request": request}
             save(receipt_path, receipt)
@@ -239,6 +251,9 @@ class Application:
                     else:
                         getattr(runtime, command)(folder, revision)
                 state = self.inspect(task_id)["state"]
+                if state:
+                    from .stage_artifacts import write_index
+                    write_index(self._runtime_root(task_id) / state['run_id'], state)
                 if state and state["status"] in {"waiting_confirmation", "completed"}:
                     steps = {step["id"]: step for step in state["flow"]["steps"]}
                     if state["completed"]:

@@ -212,3 +212,5 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 无参数运行统一入口进入setup窗口，源码可用`.venv/Scripts/python.exe clients/entrypoint.py`。窗口选择CATIA安装目录及模型Base URL、Model、掩码Key，选择本地或明确授权的开发公网模式。Key只传服务子进程环境；服务配置和日志置于LOCALAPPDATA/AI-CAD/sessions中的独立目录。启动不调用模型或建模。
 
 插件资源齐全时窗口复用configure生成独立CATEnv，要求正常V5 CATEnv与设置目录；缺失CAA时明确显示未安装。配置成功不代表加载成功，用户需经启动按钮进入标准V5。当前关闭窗口保留服务而不强杀CAD，自动发现正常环境及完整服务退出/重新配置仍待完善。旧两个交付包不包含此新增入口，不以源码测试替代冻结验收。
+
+默认输出已改为主输入旁AI_CAD_Output：多个登记输入时需选择primary_input，单输入自动采用；无外部输入的机制夹具仍使用服务工作区。显式输出目录优先。运行目录下stages/stage-NN/index.json按确认出口归集原产物与报告引用，每次命令后刷新revision；权威状态仍为state.json，不复制零件或把旧索引作为确认依据。此更新未进入先前两包。

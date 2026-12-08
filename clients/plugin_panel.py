@@ -137,6 +137,9 @@ def main():
     ttk.Label(window, text="设计输入：选择登记资产的位置，留空沿用服务配置；不等同支持任意新设计件。").pack(anchor="w", padx=12, pady=(8, 0))
     input_frame = ttk.Frame(window); input_frame.pack(fill="x", padx=12)
     input_paths = {}; capabilities = {}
+    primary_row=ttk.Frame(window);primary_row.pack(fill='x',padx=12)
+    ttk.Label(primary_row,text='主输入（决定默认输出位置）').pack(side='left')
+    primary_input=ttk.Combobox(primary_row,state='readonly');primary_input.pack(side='left',padx=6)
     output_row = ttk.Frame(window); output_row.pack(fill="x", padx=12, pady=4)
     ttk.Label(output_row, text="输出目录").pack(side="left")
     output_directory = tk.StringVar()
@@ -145,10 +148,13 @@ def main():
         selected = filedialog.askdirectory(parent=window, title="选择任务产物目录", mustexist=True)
         if selected: output_directory.set(selected)
     ttk.Button(output_row, text="选择目录", command=choose_output).pack(side="left")
-    ttk.Label(window, text="输出目录留空使用服务工作区；所选目录下为每个任务新建独立子目录。").pack(anchor="w", padx=12)
+    ttk.Label(window, text="输出目录留空使用主输入旁AI_CAD_Output；每个任务新建独立子目录。").pack(anchor="w", padx=12)
     def show_inputs(event=None):
         for child in input_frame.winfo_children(): child.destroy()
         input_paths.clear()
+        identities=capabilities.get(workflow.get(), {}).get('required_inputs', [])
+        primary_input['values']=identities
+        primary_input.set(identities[0] if len(identities)==1 else '')
         for identity in capabilities.get(workflow.get(), {}).get('required_inputs', []):
             row = ttk.Frame(input_frame); row.pack(fill="x", pady=2)
             value = tk.StringVar(); input_paths[identity] = value
@@ -200,6 +206,7 @@ def main():
                 locations = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
                 destination = output_directory.get().strip()
                 fields = {'input_paths': locations}
+                if primary_input.get():fields['primary_input']=primary_input.get()
                 if destination: fields['output_directory'] = destination
                 launch(lambda: client.submit("start", workflow=selected, parameters=values, **fields))
         except Exception as error: status.set(str(error))
@@ -213,6 +220,7 @@ def main():
             fields.update(task_id=client.record['task_id'], expected_revision=client.snapshot['state']['revision'])
         else:
             fields['input_paths'] = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
+            if primary_input.get():fields['primary_input']=primary_input.get()
             if output_directory.get().strip(): fields['output_directory'] = output_directory.get().strip()
         launch(lambda: client.propose(**fields))
 

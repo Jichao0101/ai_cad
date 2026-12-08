@@ -44,7 +44,7 @@ class ProposalService:
 
     def create(self, request):
         required = {'proposal_id', 'workflow', 'requirement', 'binding'}
-        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'previous_proposal'}
+        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'primary_input', 'previous_proposal'}
         if not isinstance(request, dict) or required - set(request) or set(request) - required - optional:
             raise ValueError('Invalid proposal request fields')
         if not isinstance(request['requirement'], str) or not request['requirement'].strip():
@@ -65,7 +65,7 @@ class ProposalService:
                 task = runtime.read(self.application._directory(request['task_id']) / 'task.json')
                 if task['binding'] != request['binding'] or task['workflow'] != request['workflow']:
                     raise ValueError('Proposal belongs to another task binding/workflow')
-                if 'input_paths' in request or 'output_directory' in request:
+                if set(request) & {'input_paths', 'output_directory', 'primary_input'}:
                     raise ValueError('Recovery cannot change task inputs or output location')
                 state = self.application.model_context(request['task_id'])['state']
                 if not state or state['revision'] != request['expected_revision'] or state['status'] != 'check_failed':
@@ -129,7 +129,7 @@ class ProposalService:
                                parameter_changes=record['proposal']['parameters'])
             else:
                 command.update(workflow=source['workflow'], binding=source['binding'], parameters=record['proposal']['parameters'])
-                command.update({k: source[k] for k in ('input_paths', 'output_directory') if k in source})
+                command.update({k: source[k] for k in ('input_paths', 'output_directory', 'primary_input') if k in source})
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:

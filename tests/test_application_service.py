@@ -116,6 +116,20 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(preserved.read_text(),'keep')
         self.assertFalse((Path(self.temp.name)/request['request_id']).exists())
 
+    def test_default_output_is_adjacent_to_explicit_primary_input(self):
+        asset=Path(self.temp.name)/'设计输入.CATPart';asset.write_bytes(b'fixture')
+        spec={'path':str(asset),'sha256':hashlib.sha256(asset.read_bytes()).hexdigest()}
+        self.application.workflows['basis']['external_objects']={'A':spec,'column':copy.deepcopy(spec)}
+        request=self.request()
+        with self.assertRaisesRegex(ValueError,'primary input'):self.application.submit(request)
+        request['primary_input']='A'
+        with patch('ai_cad.application.runtime.start'):
+            self.application.submit(request);self.wait(request['request_id'])
+        expected=asset.parent/'AI_CAD_Output'/('ai-cad-'+request['request_id'])
+        self.assertEqual(self.application.inspect(request['request_id'])['runtime_root'],str(expected))
+        self.assertTrue(expected.is_dir())
+        self.assertEqual(asset.read_bytes(),b'fixture')
+
     def test_worker_busy_and_binding_failure_precedes_runtime(self):
         entered, release = threading.Event(), threading.Event()
         def acquire():

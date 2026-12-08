@@ -1,0 +1,46 @@
+"""由执行器状态派生阶段目录；索引不是第二套运行状态，不复制CATPart。"""
+import json
+from .steering_wheel import flow, runtime
+
+
+def write_index(folder, state):
+    groups=[];current=[]
+    for step in flow.ordered_steps(state['flow']):
+        current.append(step)
+        if step.get('requires_confirmation'):
+            groups.append(current);current=[]
+    if current:groups.append(current)
+    stages=[]
+    for number, steps in enumerate(groups, 1):
+        records=[]
+        for step in steps:
+            if step['id'] not in state['completed']:continue
+            output=state['outputs'][step['output']]
+            records.append({'kind':'output','step':step['id'],**output})
+            report=state.get('check_reports',{}).get(step['id'])
+            if report:records.append({'kind':'check','step':step['id'],**report})
+            approved=state.get('confirmations',{}).get(step['id'])
+            if approved and approved.get('report'):
+                records.append({'kind':'confirmation','step':step['id'],'file':approved['report'],'sha256':approved['fingerprint']})
+        pending=state.get('pending_confirmation')
+        if pending and pending['step'] in {s['id'] for s in steps}:
+            records.append({'kind':'confirmation','step':pending['step'],'file':pending['report'],'sha256':pending['fingerprint']})
+        for record in records:
+            path=(folder/record['file']).resolve()
+            if not path.is_relative_to(folder.resolve()) or runtime.digest(path)!=record['sha256']:
+                raise ValueError('Stage asset missing or changed')
+            record['file']='../../'+record['file']
+        exit_step=steps[-1]['id']
+        stage={'stage':number,'exit_step':exit_step,'run_id':state['run_id'],'revision':state['revision'],
+               'run_status':state['status'],'completed_steps':[s['id'] for s in steps if s['id'] in state['completed']],
+               'confirmation':state.get('confirmations',{}).get(exit_step),'artifacts':records,
+               'authority':'../../state.json'}
+        directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
+        temporary=directory/'index.tmp'
+        temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')
+        temporary.replace(directory/'index.json')
+        stages.append({'stage':number,'exit_step':exit_step,'index':str((directory/'index.json').relative_to(folder))})
+    (folder/'stages/README.md').write_text(
+        '# 阶段产物与报告\n\n各stage目录的index.json指向本运行原始产物，不复制CATPart。'
+        '索引随每次命令刷新；以state.json的revision与确认记录为准，旧索引不得作为继续执行依据。\n',encoding='utf-8')
+    return stages

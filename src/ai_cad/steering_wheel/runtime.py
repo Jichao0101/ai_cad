@@ -278,7 +278,7 @@ def confirm(folder,expected_revision,fingerprint,confirmed_by):
         step=next(s for s in state['flow']['steps'] if s['id']==pending['step'])
         if hashlib.sha256(confirmation_report(state,step)).hexdigest()!=fingerprint or digest(folder/pending['report'])!=fingerprint:
             raise ValueError('Confirmation report or inputs changed')
-        approval={'fingerprint':fingerprint,'confirmed_by':confirmed_by.strip()}
+        approval={'fingerprint':fingerprint,'confirmed_by':confirmed_by.strip(),'report':pending['report']}
         state.setdefault('confirmations',{})[step['id']]=approval
         state['events'].append({'event':'confirmed','step':step['id'],**approval})
         state.pop('pending_confirmation');state['status']='running'
