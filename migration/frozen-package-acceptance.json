@@ -1,20 +1,40 @@
 {
   "status": "frozen_build_and_check_passed",
-  "package": "D:\\ai_cad\\delivery\\冻结迁移验证 20261208",
+  "package": "D:\\ai_cad\\delivery\\独立部署验证 空格\\AI CAD",
   "native_included": false,
-  "relocated_service_test": "not_run",
+  "relocated_service_test": "passed_same_drive_chinese_space_directory_without_python_path",
   "cad_acceptance": "not_run",
   "build_log": {
     "path": "runs\\frozen-package-20261208\\build.log",
     "sha256": "0c735eef182bf242fbcd5317d53039e6616ecf3769b16d9482f8c8088c02fa10"
   },
   "package_manifest": {
-    "path": "delivery\\冻结迁移验证 20261208\\package-manifest.json",
+    "path": "delivery\\独立部署验证 空格\\AI CAD\\package-manifest.json",
     "sha256": "c1181ae0d986a9e659a1024dca21e639f37cc0d8e64e05ef8a29e3d4821dd29e"
   },
   "notes": [
     "Build artifact predates PACKAGE_README update; not final release.",
-    "Publication staging still needs improvement: selfcheck failure must not leave a release-looking directory.",
-    "New CAA EXE protocol DLL not built."
-  ]
+    "New CAA EXE protocol DLL not built.",
+    "Builder publication ordering fixed in source and failure test passed; existing frozen binary was reused, not rebuilt."
+  ],
+  "original_build_location": "D:\\ai_cad\\delivery\\冻结迁移验证 20261208",
+  "relocation_report": {
+    "path": "runs\\frozen-package-20261208\\relocated-validation.json",
+    "sha256": "b42d5304c0f9611e266cccb70585a925f6cd96b0188188ca7b5702e1ae242cee"
+  },
+  "relocation_scope": {
+    "different_drive": "not_tested",
+    "source_directory_removed": false,
+    "python_environment_variables_removed": true,
+    "path_only_windows_system32": true,
+    "unrelated_temporary_cwd": true,
+    "registered_workflows": [
+      "reference_basis",
+      "reference_generated_armature",
+      "reference_rim_baffle",
+      "reference_rim_guides"
+    ],
+    "service_terminated_after_empty_query": true,
+    "rebuilt_package": false
+  }
 }

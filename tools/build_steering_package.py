@@ -1,5 +1,5 @@
 """一键构建冻结目录包；不收录密钥、日志、许可设置和业务原始资产。"""
-import argparse,hashlib,json,shutil,zipfile,subprocess,sys
+import argparse,hashlib,json,shutil,zipfile,subprocess,sys,uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -71,9 +71,13 @@ def main():
     parser.add_argument('--with-native',action='store_true',
                         help='Build matching CAA DLLs from current sources; requires configured RADE')
     args=parser.parse_args()
-    target=(args.output or root/'delivery'/datetime.now().strftime('steering-wheel-dev-%Y%m%d-%H%M%S')).resolve()
-    if target==root or root.is_relative_to(target):raise ValueError('Output must not contain repository root')
-    if target.exists():raise ValueError('Output already exists; use a new output directory')
+    output=(args.output or root/'delivery'/datetime.now().strftime('steering-wheel-dev-%Y%m%d-%H%M%S')).resolve()
+    if output==root or root.is_relative_to(output):raise ValueError('Output must not contain repository root')
+    if output.exists():raise ValueError('Output already exists; use a new output directory')
+    archive=output.with_name(output.name+'.zip') if args.zip else None
+    if archive and archive.exists():raise ValueError('Archive already exists; use a new output directory')
+    # 同盘暂存，全部检查和归档完成后才改名发布；失败产物留在building目录供诊断。
+    target=output.with_name('.'+output.name+'.building-'+uuid.uuid4().hex)
     selected=package_files(root)  # 同时核对注册资源和源码范围。
     work=root/'build'/datetime.now().strftime('frozen-%Y%m%d-%H%M%S-%f')
     work.mkdir(parents=True,exist_ok=False)
@@ -122,12 +126,13 @@ def main():
               'known_gaps':['CAS workflow and real sample validation','HUB and attachment libraries','CAE material addition',
                             'Full business DS rules','Loft and spline strict analytic volume discrepancy','R34/V6/VDI and formal local host acceptance']}
     (target/'package-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
-    archive=None
     if args.zip:
-        archive=target.with_name(target.name+'.zip')
-        with zipfile.ZipFile(archive,'x',compression=zipfile.ZIP_DEFLATED) as bundle:
+        staged_archive=target.with_name(target.name+'.zip')
+        with zipfile.ZipFile(staged_archive,'x',compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in [*files,'package-manifest.json']:bundle.write(target/name,name)
-    print(json.dumps({'package':str(target),'files':len(files),'status':manifest['release_status'],'zip':str(archive) if archive else None}),flush=True)
+        staged_archive.rename(archive)
+    target.rename(output)
+    print(json.dumps({'package':str(output),'files':len(files),'status':manifest['release_status'],'zip':str(archive) if archive else None}),flush=True)
 
 
 if __name__=='__main__':main()

@@ -4,9 +4,31 @@ from pathlib import Path
 import unittest
 import tempfile
 import json
+import subprocess
+import sys
+from unittest.mock import patch
 
 
 class PackageTests(unittest.TestCase):
+    def test_failed_frozen_check_never_publishes_output(self):
+        root=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
+        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'release'
+            def invoke(command,**kwargs):
+                if 'PyInstaller' in command:
+                    dist=Path(command[command.index('--distpath')+1])/'ai-cad'
+                    dist.mkdir(parents=True)
+                    (dist/'ai-cad.exe').write_bytes(b'fixture')
+                else:
+                    raise subprocess.CalledProcessError(1,command)
+            with patch.object(sys,'argv',['builder','--output',str(output),'--zip']),patch.object(builder.subprocess,'run',side_effect=invoke):
+                with self.assertRaises(subprocess.CalledProcessError):builder.main()
+            self.assertFalse(output.exists())
+            self.assertFalse(output.with_suffix('.zip').exists())
+            self.assertEqual(len(list(Path(directory).glob('.release.building-*'))),1)
+
     def test_deployment_rewrites_internal_paths_without_changing_rules(self):
         root = Path(__file__).resolve().parents[1]
         spec = importlib.util.spec_from_file_location('package_builder', root/'tools/build_steering_package.py')

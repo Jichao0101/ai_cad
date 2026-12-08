@@ -1,6 +1,7 @@
 """迁移后的冻结包离线验收：不调用模型、不连接CATIA、不修改业务文件。"""
 import argparse
 import json
+import locale
 import os
 from pathlib import Path
 import subprocess
@@ -22,7 +23,7 @@ def main():
         cwd=Path(temporary)
         def run(*arguments):
             return subprocess.run([str(executable),*arguments],cwd=cwd,env=env,
-                                  capture_output=True,encoding='utf-8',check=True,timeout=40)
+                                  capture_output=True,encoding=locale.getencoding(),check=True,timeout=40)
         report={'package':str(package),'scope':'frozen_startup_and_http_only',
                 'check':json.loads(run('check').stdout),'commands':[]}
         for command in ('service','panel','model','cli','configure'):
@@ -41,7 +42,7 @@ def main():
                 deadline=time.monotonic()+30
                 while not connection.exists():
                     if process.poll() is not None or time.monotonic()>deadline:
-                        raise RuntimeError('Frozen service failed: '+log.read_text(encoding='utf-8'))
+                        raise RuntimeError('Frozen service failed: '+log.read_text(encoding=locale.getencoding()))
                     time.sleep(0.1)
                 result=json.loads(run('cli','--connection',str(connection),'capabilities').stdout)
                 report['capabilities']=result

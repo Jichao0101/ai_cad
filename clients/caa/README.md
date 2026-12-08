@@ -97,4 +97,3 @@ Python执行端通过`ai_cad.native_bridge.read_offsets`和`create_section_offse
 
 
 2026-12-08当前源码启动协议：configure必须提供`--client <AI-CAD.exe>`和`--catia <win_b64>`，生成`AI_CAD_CLIENT`。新插件执行`AI-CAD.exe panel ...`，不再执行Python脚本。旧构建DLL/旧CATEnv只保留历史证据，不能与新配置混用；尚待重新编译及实际点击验收。配置保留标准宿主路径/设置，不修改全局环境。
-
