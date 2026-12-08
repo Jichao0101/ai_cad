@@ -1,0 +1,21 @@
+{
+  "reason": "Independent session replaced by standard V5 host-bound native commands; no fallback",
+  "files": [
+    {
+      "source": "tests/cad/inspect_native_sketch_offsets.py",
+      "current": "archive/standalone-caa-inspection/inspect_native_sketch_offsets.py",
+      "sha256": "d21e8b3d737ccfb0f9fb9518e39e28abadcc4ced646aef3fc042f1f89d2bfc4d"
+    },
+    {
+      "source": "src/ai_cad/cad_native/AICADNative/AiCadSketchInspect.m/Imakefile.mk",
+      "current": "archive/standalone-caa-inspection/AiCadSketchInspect.m/Imakefile.mk",
+      "sha256": "130a721186ea1ad8c2b07e8847a5f3e71782bfcb3729ea295db9f1a962b2b077"
+    },
+    {
+      "source": "src/ai_cad/cad_native/AICADNative/AiCadSketchInspect.m/src/AiCadSketchInspect.cpp",
+      "current": "archive/standalone-caa-inspection/AiCadSketchInspect.m/src/AiCadSketchInspect.cpp",
+      "sha256": "881eafc3c662ba98ed96b1acaea4b225820e5789c7917949114e50cc5f2689be"
+    }
+  ],
+  "validation": "byte-identical move; no CAA build or host execution"
+}

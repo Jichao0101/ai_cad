@@ -44,7 +44,7 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 
 历史migration/caa-integration.json只证明前两项，当时第三、四项未完成；后续实际按钮及流程验收见本文末节。没有把StartCommand、独立面板或CLI执行当实际点击，也没有重跑业务模型冒充插件贯通。来源及基础工程记录在migration/caa-baseline.json。
 
-prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。AiCadSketchInspect.exe已编译；批处理Create_Session返回0x80004005，尚未读取来源Part，不登记为可用服务操作。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。
+prepare_build.py同时复制`src/ai_cad/cad_native/AICADNative`到隔离构建区。该原生源码负责Automation不能完整读取的草图偏置，职责属于CAD适配层，不在客户端编排设计。早期AiCadSketchInspect.exe编译通过但独立Create_Session失败的事实保留；源码和启动脚本已归档至archive/standalone-caa-inspection。当前构建只要求客户端及两项宿主原生DLL，不再构建或要求旧独立EXE。此限制不撤销此前插件DLL构建/加载证据，也不能通过CLI演示关闭插件点击验收。
 
 后续使用正常设置副本的同一读取器尝试出现ADDDSLS连接失败提示，用户关闭提示后调用仍未返回，已终止该次独立批处理。来源文件哈希不变，未产生可验收读取结果；记录见`runs/caa-sketch-offset-seeded-20261205/invocation.json`及根目录保存诊断索引。后续优先在标准V5宿主内推进；没有新的许可或宿主集成依据，不重复启动该失败批处理。
 

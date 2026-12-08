@@ -16,4 +16,4 @@ support/steering_cli.py只供原跨进程恢复、确认和导出测试调用，
 
 `verify_rim_guides.py --document <本运行基准文档名> --reference-report <参考引导线测量报告>`只对明确指定且尚未包含B30的工作Part运行。它创建12/9/6点引导线并验证外推、比例点及裁剪的更新，恢复参数后保持文档打开；当前不执行保存重开。首次搜索引用被多重提取编辑接口拒绝，改用当前A面有界拓扑引用后通过；9点比例改参另在同一已建模型完成，避免重复创建。原报告与后续报告由`migration/rim-guides-progress.json`分别绑定，合并后的脚本未重新整套运行。
 
-`inspect_native_sketch_offsets.py`是CAA只读来源解析入口，参数和边界见src/ai_cad/cad_native/README.md。当前原生程序在Create_Session失败，来源Part未打开；不要把编译通过记作偏置能力验收，也不要在环境不变时重复启动。中断或失败的原生报告必须拒绝，不据部分记录继续创建截面。
+早期独立会话的读取启动脚本及AiCadSketchInspect.m已移至archive/standalone-caa-inspection，仅保留调查历史，不作为运行入口。当前读取使用标准V5宿主内的原生命令，见src/ai_cad/cad_native/README.md；报告解析测试直接依赖ai_cad.native_report，不经归档脚本导入。

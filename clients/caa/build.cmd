@@ -15,5 +15,4 @@ if not errorlevel 1 exit /b 1
 if not exist "win_b64\code\bin\AiCadClient.dll" exit /b 3
 if not exist "win_b64\code\bin\AiCadNativeRead.dll" exit /b 3
 if not exist "win_b64\code\bin\AiCadNativeCommands.dll" exit /b 3
-if not exist "win_b64\code\bin\AiCadSketchInspect.exe" exit /b 3
 exit /b 0

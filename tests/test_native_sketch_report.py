@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from tests.cad.inspect_native_sketch_offsets import read_report
+from ai_cad.native_report import read_report
 
 
 class NativeSketchReportTests(unittest.TestCase):
