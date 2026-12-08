@@ -133,12 +133,12 @@ returned仅表示调用已返回，建模是否完成以task中的state.status�
 先启动上面的服务，在CATIA保留唯一实例和已保存打开的工作文档。准备`runs/binding.json`，字段为当前CNEXT进程的整数`pid`及工作文档绝对路径`document`。以下命令使用服务登记的真实辐板流程：
 
 ```powershell
-python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数读回检查失败后改为9度，继续同一任务，不改变检查条件。" --connection runs/service/connection.json --workflow reference_rim_baffle --binding runs/binding.json --session runs/model/session.json --allow-cloud --auto-confirm-technical
+python -X utf8 clients/model_cli.py "首次第二侧拔模角为90度；参数读回检查失败后改为9度，继续同一任务，不改变检查条件。" --connection runs/service/connection.json --workflow reference_rim_baffle --binding runs/binding.json --session runs/model/session.json --skill skills/steering-wheel-design/SKILL.md --env-file .env.local --allow-cloud --auto-confirm-technical
 ```
 
 这是已授权的技术恢复候选，90度不是批准的工程设计值。`--auto-confirm-technical`仅在获得开发验证授权时启用，回执如实记为自动技术确认。默认停在确认阶段；技术错误和缺输入也会停止模型提参，并返回宿主处理信息。
 
-模型配置优先读取`AI_CAD_MODEL_BASE_URL`、`AI_CAD_MODEL_NAME`和`AI_CAD_MODEL_API_KEY`；兼容现有`QWEN_BASE_URL`、`QWEN_MODEL`和`QWEN_API_KEY`。它们可存于已忽略的`.env.local`。公网端点要求HTTPS和`--allow-cloud`，正式本地端点不使用该选项。
+模型配置优先读取`AI_CAD_MODEL_BASE_URL`、`AI_CAD_MODEL_NAME`和`AI_CAD_MODEL_API_KEY`；兼容现有`QWEN_BASE_URL`、`QWEN_MODEL`和`QWEN_API_KEY`。它们可存于已忽略的`.env.local`，通过`--env-file`显式指定；不再自动搜索开发仓凭据。`--skill`必须指定Skill文件。路径由调用者提供，启动器应传绝对路径；已有进程环境变量优先。公网端点要求HTTPS和`--allow-cloud`，正式本地端点不使用该选项。
 
 `--session`保存客户端请求日志，不另存CAD运行权威状态。观察超时或断线后，用同一session重新执行会先查询原request_id；不要改session路径重新启动。结果未知时停止，不自动重放。任务和报告仍通过服务查询，状态以服务为准。
 

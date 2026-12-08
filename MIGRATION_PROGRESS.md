@@ -790,3 +790,10 @@ migration/remaining-work-audit.json按当前能力目录哈希固定152条逐项
 section_profile、section_pair_profiles、section_sources、reference_rim_bridges四模块改用importlib.resources.files定位四份固定JSON，与现有capability_catalog方式一致。未新增资源管理类或公共API；清除不再使用的Path导入，保留参数、约束、工序及JSON内容不变。PyInstaller清单仍须明确收录，不能把本次改动当冻结完成。
 
 9项相关测试通过，其中新增独立ZIP资源验证：将生产包代码/JSON放入临时ZIP，以隔离Python从中文/空格临时目录启动，确认模块来自ZIP；把模块__file__改为不存在路径后，两个配置函数和9点build资源读取仍成功，section_sources资源亦可读。测试不执行真实CAD，不能证明冻结COM、CAA或完整发布。R2尚余启动入口、外置配置、可写路径和冻结版本签名；没有启动CATIA、没有生成交付包。
+
+
+## R2模型客户端显式路径（2026-12-08）
+
+clients/model_cli.py移除仓库ROOT推算及sys.path插入，使用与面板一致的模块/脚本导入。Skill改为必需--skill，模型配置为可选--env-file；不再隐式寻找开发仓.env.local，现有环境变量仍优先。连接、绑定和日志继续显式传入，发布启动器后续须传解析后的绝对路径。README当前示例同步；旧历史命令保留事实，不增加自动回退旧目录的兼容分支。
+
+六项模型契约/显式路径测试通过，新增中文空格目录的Skill和配置读取、进程变量优先及会话路径转交测试；模型与CAD均未调用。源码脚本--help通过。本轮仅改变CLI资源参数，不改变提案协议、执行器或确认策略；尚未形成冻结可执行入口，也未完成插件模型交互。

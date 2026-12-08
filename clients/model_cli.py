@@ -3,18 +3,15 @@ import argparse
 import hashlib
 import json
 import os
-import sys
 import time
 import uuid
 from pathlib import Path
 
-if __package__ in {None, ''}:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from clients.cli import call
+if __package__:
+    from .cli import call
+else:
+    from cli import call
 from ai_cad import model_adapter
-
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 def _save(path, value):
@@ -115,14 +112,16 @@ def main():
     parser.add_argument('--workflow', required=True)
     parser.add_argument('--binding', type=Path, required=True)
     parser.add_argument('--session', type=Path, required=True, help='Client request journal, e.g. runs/model/session.json')
+    parser.add_argument('--skill', type=Path, required=True, help='Explicit Skill file; independent of source tree')
+    parser.add_argument('--env-file', type=Path, help='Optional local model configuration; process environment takes precedence')
     parser.add_argument('--allow-cloud', action='store_true')
     parser.add_argument('--auto-confirm-technical', action='store_true', help='Requires user authorization; never claims visual review or DS acceptance')
     parser.add_argument('--wait-seconds', type=float, default=600)
     args = parser.parse_args()
     if args.wait_seconds <= 0:
         parser.error('--wait-seconds must be positive')
-    env = ROOT / '.env.local'
-    if env.exists():
+    env = args.env_file
+    if env is not None:
         for line in env.read_text(encoding='utf-8-sig').splitlines():
             if line.strip() and not line.lstrip().startswith('#') and '=' in line:
                 key, value = line.split('=', 1)
@@ -130,7 +129,7 @@ def main():
     endpoint = os.environ.get('AI_CAD_MODEL_BASE_URL', os.environ.get('QWEN_BASE_URL', ''))
     model = os.environ.get('AI_CAD_MODEL_NAME', os.environ.get('QWEN_MODEL', ''))
     api_key = os.environ.get('AI_CAD_MODEL_API_KEY', os.environ.get('QWEN_API_KEY', ''))
-    skill = (ROOT / 'skills/steering-wheel-design/SKILL.md').read_text(encoding='utf-8')
+    skill = args.skill.read_text(encoding='utf-8')
     connection = json.loads(args.connection.read_text(encoding='utf-8-sig'))
     binding = json.loads(args.binding.read_text(encoding='utf-8-sig'))
     def propose(workflow, state):
