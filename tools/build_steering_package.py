@@ -1,5 +1,5 @@
 """一键构建冻结目录包；不收录密钥、日志、许可设置和业务原始资产。"""
-import argparse,hashlib,json,shutil,zipfile,subprocess,sys,uuid
+import argparse,hashlib,json,shutil,zipfile,subprocess,sys,uuid,time
 from datetime import datetime
 from pathlib import Path
 
@@ -61,6 +61,24 @@ def deploy_workflows(root, target):
         destination.parent.mkdir(parents=True,exist_ok=True)
         destination.write_text(json.dumps(flow,ensure_ascii=False,indent=2),encoding='utf-8')
     (target/'config/workflows.json').write_text(json.dumps(deployed,ensure_ascii=False,indent=2),encoding='utf-8')
+
+
+def publish(target, output, staged_archive=None, archive=None):
+    """短暂文件占用最多重试三次；目录失败时不提前发布ZIP。"""
+    for attempt in range(3):
+        try:
+            target.rename(output)
+            break
+        except PermissionError as error:
+            if getattr(error, 'winerror', None) not in (5, 32) or attempt == 2:
+                raise
+            time.sleep(1)
+    if staged_archive:
+        try:
+            staged_archive.rename(archive)
+        except OSError:
+            output.rename(target)
+            raise
 
 
 def main():
@@ -126,12 +144,12 @@ def main():
               'known_gaps':['CAS workflow and real sample validation','HUB and attachment libraries','CAE material addition',
                             'Full business DS rules','Loft and spline strict analytic volume discrepancy','R34/V6/VDI and formal local host acceptance']}
     (target/'package-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
+    staged_archive=None
     if args.zip:
         staged_archive=target.with_name(target.name+'.zip')
         with zipfile.ZipFile(staged_archive,'x',compression=zipfile.ZIP_DEFLATED) as bundle:
             for name in [*files,'package-manifest.json']:bundle.write(target/name,name)
-        staged_archive.rename(archive)
-    target.rename(output)
+    publish(target,output,staged_archive,archive)
     print(json.dumps({'package':str(output),'files':len(files),'status':manifest['release_status'],'zip':str(archive) if archive else None}),flush=True)
 
 

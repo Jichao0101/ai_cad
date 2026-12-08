@@ -10,6 +10,24 @@ from unittest.mock import patch
 
 
 class PackageTests(unittest.TestCase):
+    def test_publish_does_not_expose_zip_when_directory_is_locked(self):
+        root=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
+        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory() as directory:
+            parent=Path(directory);stage=parent/'stage';stage.mkdir()
+            staged_zip=parent/'stage.zip';staged_zip.write_bytes(b'archive')
+            error=PermissionError('locked');error.winerror=5
+            with patch.object(Path,'rename',side_effect=error) as rename,patch.object(builder.time,'sleep'):
+                with self.assertRaises(PermissionError):
+                    builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
+                self.assertEqual(rename.call_count,3)
+            self.assertTrue(staged_zip.exists())
+            self.assertFalse((parent/'release.zip').exists())
+            builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
+            self.assertTrue((parent/'release').is_dir())
+            self.assertTrue((parent/'release.zip').is_file())
+
     def test_failed_frozen_check_never_publishes_output(self):
         root=Path(__file__).resolve().parents[1]
         spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
