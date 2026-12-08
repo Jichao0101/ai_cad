@@ -59,6 +59,6 @@
 
 真实CAD服务与连续链证据保留在migration中的验收索引及runs原工件；本目录测试通过不替代创建、改参、重开读回或DS验收。tests/cad/verify_automatic_cli.py仍是手套箱真实CAD及打包测试，迁移只修正案例路径，没有重跑或重打包。
 
-test_steering_description已改用clients/cli.py经真实回环服务读取描述，保留不连接CAD、不创建任务和不读取外部资产的契约。40个真实CAD脚本移入cad，历史跨进程CLI限于cad/support；5个早期调查/重建脚本原样归档。静态迁移不增加真实CAD通过证据，历史项目说明已原样归档，旧生成包及实际部署验收仍待收口。
+test_steering_description已改用clients/cli.py经真实回环服务读取描述，保留不连接CAD、不创建任务和不读取外部资产的契约。40个真实CAD脚本移入cad，历史跨进程CLI已由archive/legacy-direct-cli-tests保存，不再是当前入口；5个早期调查/重建脚本原样归档。静态迁移不增加真实CAD通过证据，历史项目说明已原样归档，旧生成包及实际部署验收仍待收口。
 
 当前自动化测试归属见migration/test-inventory.json，记录职责、方法名及源码哈希。本轮只静态刷新清单，不新增通过证据；tests/cad脚本不由unittest自动执行，也不因列入清单视为当前环境可用。

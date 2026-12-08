@@ -92,12 +92,18 @@
     },
     {
       "source": "tools/verify_steering_confirmation.py",
-      "current": "tests/cad/verify_steering_confirmation.py",
-      "disposition": "retained_opt_in_cad_test",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_confirmation.py",
+      "disposition": "archived_superseded_direct_cli_test",
       "source_sha256": "f7422536c239fb8985a90f9fcfc1cf9d581deba4f12966f80d308bd07f91d410",
       "purpose": "跨CLI进程验证检查失败、改参及确认状态；确认人仅为测试夹具。",
       "assertions": 11,
-      "current_sha256": "e7559c81a15f75f3ee595feabfab84f474983949dbe28e6993b84282caf62dc6"
+      "current_sha256": "e7559c81a15f75f3ee595feabfab84f474983949dbe28e6993b84282caf62dc6",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_confirmation.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_curved_spoke.py",
@@ -146,12 +152,18 @@
     },
     {
       "source": "tools/verify_steering_integrated.py",
-      "current": "tests/cad/verify_steering_integrated.py",
-      "disposition": "retained_opt_in_cad_test",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_integrated.py",
+      "disposition": "archived_superseded_direct_cli_test",
       "source_sha256": "50e7af3de1b24795a16f832edde090e330ba3103d7729d64413bb51388dcb430",
       "purpose": "统一开发验收入口：跨进程构建、检查失败恢复、复验及移交，最终模型保持打开。",
       "assertions": 36,
-      "current_sha256": "35733c750d16fc428f989de9d22d64cef3585ab865b53edc3ff740411823d728"
+      "current_sha256": "35733c750d16fc428f989de9d22d64cef3585ab865b53edc3ff740411823d728",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_integrated.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_mirror.py",
@@ -218,12 +230,18 @@
     },
     {
       "source": "tools/verify_steering_retry.py",
-      "current": "tests/cad/verify_steering_retry.py",
-      "disposition": "retained_opt_in_cad_test",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_retry.py",
+      "disposition": "archived_superseded_direct_cli_test",
       "source_sha256": "8c2e27264406913d8b66f3534306feafd1926c5dcdf09abb7137aeb1cc64a052",
       "purpose": "注入一次技术异常后，通过独立CLI进程同参续跑真实CAD步骤。",
       "assertions": 7,
-      "current_sha256": "230c2acba71efa546da45a92f4f02a25a5f1293e1e80ad1d5c17a02652c8ac73"
+      "current_sha256": "230c2acba71efa546da45a92f4f02a25a5f1293e1e80ad1d5c17a02652c8ac73",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_retry.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_round_baffle.py",
@@ -236,12 +254,18 @@
     },
     {
       "source": "tools/verify_steering_runtime.py",
-      "current": "tests/cad/verify_steering_runtime.py",
-      "disposition": "retained_opt_in_cad_test",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_runtime.py",
+      "disposition": "archived_superseded_direct_cli_test",
       "source_sha256": "d903db1184253fe343dac9ad94b0212ad199db191aa795b920070c7074eb368d",
       "purpose": "跨进程验证B10/B20检查失败、单参数继续及基准资产保留。",
       "assertions": 8,
-      "current_sha256": "c90902327e281d332f1a9c9290f7d46c536bd7e8157485d9541c1918f6a1089e"
+      "current_sha256": "c90902327e281d332f1a9c9290f7d46c536bd7e8157485d9541c1918f6a1089e",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_runtime.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_sections.py",
@@ -362,12 +386,18 @@
     },
     {
       "source": "tools/steering_cli.py",
-      "current": "tests/cad/support/steering_cli.py",
-      "disposition": "legacy_test_support_only",
+      "current": "archive/legacy-direct-cli-tests/support/steering_cli.py",
+      "disposition": "archived_superseded_direct_cli_test",
       "source_sha256": "dba9b26f7dd9646d74dbb0934ebb86ecca50d82acf32668605c779d6928dab1a",
       "purpose": "方向盘阶段命令行入口，JSON输入输出，不请求模型API。",
       "assertions": 0,
-      "current_sha256": "1f677541081ef46d524b94dbfc9b88fd04f22360ddff1d67be96fbfdc1a3c2e7"
+      "current_sha256": "1f677541081ef46d524b94dbfc9b88fd04f22360ddff1d67be96fbfdc1a3c2e7",
+      "relocation_history": [
+        {
+          "path": "tests/cad/support/steering_cli.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "dev/qwen_acceptance.py",

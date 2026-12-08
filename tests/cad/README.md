@@ -4,7 +4,7 @@
 
 从仓库根目录、已安装源码包的虚拟环境运行指定脚本，例如 `python -X utf8 tests/cad/verify_steering_sections.py`。仅在需要相应证据时运行，并确保测试CATIA会话唯一；脚本可能创建/修改自己的工作零件及runs产物。不要对已通过用例批量重复运行。
 
-support/steering_cli.py只供原跨进程恢复、确认和导出测试调用，保留旧JSON契约。日常设计任务使用clients/cli.py或模型客户端，经本地服务核对宿主与文档。旧CLI不进入开发交付包。
+旧support/steering_cli.py及其4个直接运行时流程测试已归档至archive/legacy-direct-cli-tests，不再维护旧JSON入口。日常任务统一使用clients/cli.py或模型客户端，经本地服务核对宿主与文档。恢复、确认和移交契约测试保留；归档不代表当前服务已通过这些旧脚本的全部真实CAD几何检查。
 
 迁移按实际模块调用、测试断言及输入路径登记于migration/cad-script-move.json；修复了verify_steering_retry对已拆出runtime.baffle的引用。verify_v5_line和reset_v5_part仍分别负责创建并保持可见、恢复自己生成的空Part。verify_automatic_cli仍会构建手套箱并测试打包，只有需要该验收时才执行。
 

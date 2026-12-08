@@ -4,6 +4,8 @@
 
 ## 最新续接点（2026-12-08，优先于下方阶段快照）
 
+旧直接CLI清理：support/steering_cli.py及4个依赖脚本原字节归档至archive/legacy-direct-cli-tests，路径清单保留迁移历史。哈希/路径检查和15项恢复、确认、移交测试通过；未运行CAD。证据migration/direct-cli-archive.json。当前客户端统一走服务，归档不推定真实CAD替代验收；剩余显式几何脚本仍需分类，当前包与发布阻塞不变。
+
 CAD脚本整理已移除一条确定失效的构建依赖：独立AiCadSketchInspect源码/启动器按原字节归档，构建不再要求旧EXE，报告测试直接导入ai_cad.native_report。当前宿主DLL不变；哈希证据migration/standalone-caa-archive.json。其他显式脚本尚未全部审计，不把这一步记为CAD清单收口；未重建CAA或打包。
 
 本轮整理：migration/test-inventory.json已覆盖全部51个tests/test_*.py及204个测试方法，补录21个文件并刷新已有方法/源码哈希，tests/README同步职责。静态核对方法、哈希及文档链接通过，未重跑测试或CAD。P0仅关闭自动化测试漏列项，显式CAD脚本现状及历史包归档仍待复核；一键发布阻塞和用户验收边界保持下文原结论。

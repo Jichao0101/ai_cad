@@ -455,8 +455,14 @@
     },
     {
       "source": "tools/steering_cli.py",
-      "current": "tests/cad/support/steering_cli.py",
-      "disposition": "legacy_test_support_only"
+      "current": "archive/legacy-direct-cli-tests/support/steering_cli.py",
+      "disposition": "archived_superseded_direct_cli_test",
+      "relocation_history": [
+        {
+          "path": "tests/cad/support/steering_cli.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_automatic_cli.py",
@@ -510,8 +516,14 @@
     },
     {
       "source": "tools/verify_steering_confirmation.py",
-      "current": "tests/cad/verify_steering_confirmation.py",
-      "disposition": "retained_opt_in_cad_test"
+      "current": "archive/legacy-direct-cli-tests/verify_steering_confirmation.py",
+      "disposition": "archived_superseded_direct_cli_test",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_confirmation.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_curved_spoke.py",
@@ -540,8 +552,14 @@
     },
     {
       "source": "tools/verify_steering_integrated.py",
-      "current": "tests/cad/verify_steering_integrated.py",
-      "disposition": "retained_opt_in_cad_test"
+      "current": "archive/legacy-direct-cli-tests/verify_steering_integrated.py",
+      "disposition": "archived_superseded_direct_cli_test",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_integrated.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_mirror.py",
@@ -580,8 +598,14 @@
     },
     {
       "source": "tools/verify_steering_retry.py",
-      "current": "tests/cad/verify_steering_retry.py",
-      "disposition": "retained_opt_in_cad_test"
+      "current": "archive/legacy-direct-cli-tests/verify_steering_retry.py",
+      "disposition": "archived_superseded_direct_cli_test",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_retry.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_round_baffle.py",
@@ -590,8 +614,14 @@
     },
     {
       "source": "tools/verify_steering_runtime.py",
-      "current": "tests/cad/verify_steering_runtime.py",
-      "disposition": "retained_opt_in_cad_test"
+      "current": "archive/legacy-direct-cli-tests/verify_steering_runtime.py",
+      "disposition": "archived_superseded_direct_cli_test",
+      "relocation_history": [
+        {
+          "path": "tests/cad/verify_steering_runtime.py",
+          "reason": "Prior migration location; superseded by legacy CLI archive"
+        }
+      ]
     },
     {
       "source": "tools/verify_steering_sections.py",

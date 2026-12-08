@@ -1,0 +1,38 @@
+{
+  "files": [
+    {
+      "source": "tests/cad/verify_steering_confirmation.py",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_confirmation.py",
+      "sha256": "e7559c81a15f75f3ee595feabfab84f474983949dbe28e6993b84282caf62dc6"
+    },
+    {
+      "source": "tests/cad/verify_steering_integrated.py",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_integrated.py",
+      "sha256": "35733c750d16fc428f989de9d22d64cef3585ab865b53edc3ff740411823d728"
+    },
+    {
+      "source": "tests/cad/verify_steering_retry.py",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_retry.py",
+      "sha256": "230c2acba71efa546da45a92f4f02a25a5f1293e1e80ad1d5c17a02652c8ac73"
+    },
+    {
+      "source": "tests/cad/verify_steering_runtime.py",
+      "current": "archive/legacy-direct-cli-tests/verify_steering_runtime.py",
+      "sha256": "c90902327e281d332f1a9c9290f7d46c536bd7e8157485d9541c1918f6a1089e"
+    },
+    {
+      "source": "tests/cad/support/steering_cli.py",
+      "current": "archive/legacy-direct-cli-tests/support/steering_cli.py",
+      "sha256": "1f677541081ef46d524b94dbfc9b88fd04f22360ddff1d67be96fbfdc1a3c2e7"
+    }
+  ],
+  "reason": "Current clients use application service; no legacy direct-runtime CLI compatibility required",
+  "retained_contract_tests": [
+    "tests/test_application_service.py",
+    "tests/test_model_service.py",
+    "tests/test_steering_retry.py",
+    "tests/test_steering_confirmation.py",
+    "tests/test_steering_handover.py"
+  ],
+  "acceptance": "byte-identical archive only; service CAD equivalence not claimed"
+}
