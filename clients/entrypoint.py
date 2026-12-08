@@ -5,13 +5,15 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['service', 'panel', 'model', 'cli', 'configure', 'check'])
+    parser.add_argument('command', nargs='?', default='setup', choices=['setup', 'service', 'panel', 'model', 'cli', 'configure', 'check'])
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.command == 'service':
         from ai_cad.server import main as run
     elif __package__:
-        if args.command == 'panel':
+        if args.command == 'setup':
+            from .setup import main as run
+        elif args.command == 'panel':
             from .plugin_panel import main as run
         elif args.command == 'model':
             from .model_cli import main as run
@@ -23,7 +25,9 @@ def main():
             from .caa.configure import main as run
     else:
         # 直接运行入口脚本及PyInstaller入口均可解析同目录模块；不补仓库sys.path。
-        if args.command == 'panel':
+        if args.command == 'setup':
+            from setup import main as run
+        elif args.command == 'panel':
             from plugin_panel import main as run
         elif args.command == 'model':
             from model_cli import main as run

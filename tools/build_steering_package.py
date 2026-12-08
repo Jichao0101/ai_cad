@@ -10,7 +10,7 @@ def package_files(root):
     selected=list((root/'src/ai_cad').rglob('*.py'))
     selected += [root/name for name in ['pyproject.toml','requirements.txt','src/ai_cad/capabilities.json',
         'clients/cli.py','clients/plugin_panel.py','clients/caa/configure.py',
-        'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py',
+        'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py',
         'clients/workflows.json','tools/check_steering_install.py',
         'skills/steering-wheel-design/SKILL.md']]
     selected += [root/'src/ai_cad/steering_wheel'/name for name in (
