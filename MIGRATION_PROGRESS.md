@@ -4,6 +4,8 @@
 
 ## 最新续接点（2026-12-08，优先于下方阶段快照）
 
+本轮整理：migration/test-inventory.json已覆盖全部51个tests/test_*.py及204个测试方法，补录21个文件并刷新已有方法/源码哈希，tests/README同步职责。静态核对方法、哈希及文档链接通过，未重跑测试或CAD。P0仅关闭自动化测试漏列项，显式CAD脚本现状及历史包归档仍待复核；一键发布阻塞和用户验收边界保持下文原结论。
+
 R1盘点完成（c2d247f）：152条要求、49组实现引用、21份证据索引；这是实施盘点，不是工程验收。R2已提交资源读取1ee6ab3、显式模型路径8953686、统一入口63e914d、CAA EXE协议e41d51d、冻结签名9d0509b、输入映射33c5478。不要重复实施这些提交。
 
 R3当前已有首个PyInstaller目录包，原路径delivery/冻结迁移验证 20261208，现已移动到delivery/独立部署验证 空格/AI CAD。EXE实际自检通过（COM/Tk导入、5份JSON资源、执行签名），证据索引migration/frozen-package-acceptance.json；本包不含CAA。10项相关单元测试通过。build.cmd为新构建入口；旧install.bat/venv发布路径已移除。tools/verify_frozen_package.py已执行：移除Python相关环境变量、PATH仅System32、无关临时cwd下，实际EXE自检、5子命令帮助及HTTP四流程能力查询通过。空闲服务已停止。未运行CAD、未重新编译DLL，跨盘符仍未测；构建产物早于交付说明更新，不能称正式交付完成。

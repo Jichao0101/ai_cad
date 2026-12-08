@@ -8309,9 +8309,9 @@
   "plan_items": [
     {
       "id": "P0-migration",
-      "state": "test_inventory_incomplete",
-      "next_action": "将新增测试按现有分类登记，复核历史包归档与当前发布范围；不得仅因旧清单存在宣称P0结束。",
-      "unlisted_test_files": [
+      "state": "unit_test_inventory_current_cad_and_archive_review_remaining",
+      "next_action": "自动化测试归属已补齐；继续核对显式CAD脚本与历史包归档，不据此关闭P0。",
+      "previous_unlisted_test_files": [
         "tests/test_cad_persistence.py",
         "tests/test_clearance_scope.py",
         "tests/test_development_package.py",
@@ -8325,7 +8325,37 @@
         "tests/test_service_instance.py",
         "tests/test_spoke_edge_binding.py",
         "tests/test_surface_offset.py"
-      ]
+      ],
+      "unlisted_test_files": [],
+      "inventory_review": {
+        "date": "2026-12-08",
+        "automated_files": 51,
+        "methods": 204,
+        "added_files": [
+          "tests/test_cad_persistence.py",
+          "tests/test_clearance_scope.py",
+          "tests/test_client_entrypoint.py",
+          "tests/test_deployment_paths.py",
+          "tests/test_development_package.py",
+          "tests/test_execution_signature.py",
+          "tests/test_frozen_client_config.py",
+          "tests/test_generated_armature_flow.py",
+          "tests/test_model_client_paths.py",
+          "tests/test_multi_extract.py",
+          "tests/test_native_bridge.py",
+          "tests/test_packaged_resources.py",
+          "tests/test_proposal_service.py",
+          "tests/test_section_offset.py",
+          "tests/test_section_pair_profiles.py",
+          "tests/test_section_profile.py",
+          "tests/test_service_instance.py",
+          "tests/test_setup_launcher.py",
+          "tests/test_spoke_edge_binding.py",
+          "tests/test_stage_artifacts.py",
+          "tests/test_surface_offset.py"
+        ],
+        "verification": "AST and hashes only; no tests or CAD executed during inventory update"
+      }
     },
     {
       "id": "P2-boundary",

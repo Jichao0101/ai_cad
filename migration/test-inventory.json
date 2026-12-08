@@ -1,21 +1,39 @@
 {
   "files": [
     {
+      "path": "tests/cad/verify_rim_guides_readback.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Read saved final reference_rim_guides output, basis and guide measurements at 5mm and 6mm; no DS",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/standard-rim-guides-acceptance.json"
+    },
+    {
       "path": "tests/test_application_service.py",
       "disposition": "retain",
       "category": "service_contract",
       "scope": "认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身",
       "test_functions": [
         "test_http_authentication_and_idempotent_real_request",
+        "test_selected_output_is_used_for_execution_and_all_readers",
+        "test_selected_input_preserves_registered_identity_and_is_task_local",
+        "test_existing_output_subfolder_is_never_overwritten",
+        "test_default_output_is_adjacent_to_explicit_primary_input",
+        "test_shutdown_refuses_active_work_then_closes_both_submission_paths",
+        "test_authenticated_http_shutdown_exits_server_loop",
         "test_worker_busy_and_binding_failure_precedes_runtime",
+        "test_final_measurement_report_keeps_latest_cad_result_presented",
         "test_confirmation_and_stale_revision",
         "test_restart_never_replays_unknown_operation",
         "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
         "test_changed_code_requires_service_restart",
         "test_cad_session_context_is_released",
-        "test_nonstandard_session_rejected_before_document_or_process_lookup"
+        "test_nonstandard_session_rejected_before_document_or_process_lookup",
+        "test_failed_inner_session_restores_outer_task_binding"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "33886e15e6fe489b822ebc2a717bd1e59c8e482a96ebf3561dbefc42c999816e"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -24,9 +42,50 @@
       "scope": "同运行辐板供辐条消费、阶段确认和失效范围",
       "test_functions": [
         "test_spokes_consume_this_run_baffle_with_both_confirmation_gates",
-        "test_tension_keeps_baffle_while_draft_invalidates_downstream"
+        "test_tension_keeps_baffle_while_draft_invalidates_downstream",
+        "test_generated_rim_baffle_chain_uses_upstream_geometry",
+        "test_stage_file_workflows_are_not_service_entries"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "a53c646d0f390db02170d2e7fb8b4485de5cf6b5aba5bbad9eda49d05dcd3411"
+    },
+    {
+      "path": "tests/test_basis_flow.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "设计输入隔离、上游种子消费与偏置重跑范围",
+      "test_functions": [
+        "test_basis_uses_only_isolated_design_inputs_and_upstream_seed",
+        "test_offset_change_retains_import_and_symmetry"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "c0eaa851919805793a3ec68ac27aefd2b58a3f99cef7783f13dabb79a2f168ac"
+    },
+    {
+      "path": "tests/test_cad_persistence.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "保存无效不得让内存测量成为已完成工序的证据。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_save_returning_without_writing_is_a_technical_error",
+        "test_changed_file_allows_existing_result_contract",
+        "test_save_exception_is_preserved_without_retry",
+        "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
+      ],
+      "source_sha256": "8c2f29dbf5daef0b23c7e67d80597572ff6e0fd2a37584acb41a91ea9e86565b"
+    },
+    {
+      "path": "tests/test_cad_presentation.py",
+      "disposition": "retain",
+      "category": "cad_contract",
+      "scope": "Empty-body presentation and solid measurement error propagation; CAD mocks",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_datum_without_solid_is_opened_and_reframed_without_volume",
+        "test_solid_retains_measurements_and_does_not_hide_errors"
+      ],
+      "source_sha256": "789a76c0957ee73e3c2b4d8bc725332cdc94b83085b10a2f8147ef478191811d"
     },
     {
       "path": "tests/test_capability_catalog.py",
@@ -39,7 +98,120 @@
         "test_unscoped_acceptance_cannot_be_marked_passed",
         "test_references_resolve_to_real_functions_tests_and_evidence"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "2b02394d3908cfdb60623c597d8954366a36260699f6430e3b7385d2005639e9"
+    },
+    {
+      "path": "tests/test_clearance_scope.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "完整结果Body不能被最后一个镜像半体替代。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_default_reference_is_whole_body_not_last_feature"
+      ],
+      "source_sha256": "70c634d645108d1df3c2b20e45f08598659b3373050860c51a8d2be5148906c1"
+    },
+    {
+      "path": "tests/test_client_entrypoint.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "任意cwd下解析五个真实子命令；不启动CAD/服务/GUI/模型请求。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_all_commands_from_unrelated_directory",
+        "test_dispatch_preserves_arguments_exit_code_and_restores_argv"
+      ],
+      "source_sha256": "512c722d426fb14d99b85b753ff60cfb5b6a045afea8e31d7f9e5b642da32e3d"
+    },
+    {
+      "path": "tests/test_deployment_paths.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "业务文件迁移只改变位置，不改输入身份或规则。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_relocated_input_keeps_identity_rules_and_original_file"
+      ],
+      "source_sha256": "87974873a5c82a8ae8cc2e3a34fd5a7768da3623f1ff72e79e822d0754d68cbd"
+    },
+    {
+      "path": "tests/test_design_inputs.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "输入几何位置/尺度保持及绑定契约",
+      "test_functions": [
+        "test_curve_direction_reversal_preserves_geometry",
+        "test_location_scale_or_family_change_rejected",
+        "test_invalid_bindings_rejected_before_document_access"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "964d1eb9fec16446a349426a228837a8c3fb6af9af2ff86918efcf30316dbfce"
+    },
+    {
+      "path": "tests/test_development_package.py",
+      "disposition": "retain",
+      "category": "packaging_contract",
+      "scope": "验证开发包包含真实流程运行资源；不生成包或声称部署验收。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_publish_does_not_expose_zip_when_directory_is_locked",
+        "test_failed_frozen_check_never_publishes_output",
+        "test_deployment_rewrites_internal_paths_without_changing_rules",
+        "test_registered_workflow_runtime_resources_are_included",
+        "test_native_runtime_requires_complete_explicit_project_artifacts"
+      ],
+      "source_sha256": "ee9f1554aa186fbbef7fbaf90c268ad3bda47dfdc3ef320279be0078fea24caf"
+    },
+    {
+      "path": "tests/test_execution_signature.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "源码及冻结签名、搬迁稳定性与篡改/越界拒绝",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_fixed_profile_data_changes_invalidate_execution_signature",
+        "test_frozen_signature_survives_relocation_but_rejects_changed_binary",
+        "test_frozen_manifest_is_required_and_cannot_escape_package"
+      ],
+      "source_sha256": "9fce45c08adb79dbc172ef1febd984c94f4da6085aa68158295cd97feccc4c7e"
+    },
+    {
+      "path": "tests/test_frozen_client_config.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "独立CATEnv客户端路径配置；不启动宿主，不证明DLL构建。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_explicit_client_and_host_paths_preserve_base_environment"
+      ],
+      "source_sha256": "f2bd8f027b71907fc2283ac4f57ef8831e47ff63bfcf68f3ee2ee0e473dd5e6c"
+    },
+    {
+      "path": "tests/test_generated_armature_flow.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "新骨架流程的输入闭环和局部失效契约；不以此代替CAD验收。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_all_spoke_steps_consume_generated_predecessors",
+        "test_tension_change_retains_twenty_upstream_steps",
+        "test_locator_specs_have_no_legacy_support_fallback",
+        "test_switch_measurement_consumes_final_armature_without_invented_limit",
+        "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers"
+      ],
+      "source_sha256": "83692efceb50de8dccd65dd2c8185ac2c36b1eb60a3b88911962b01a57c95791"
+    },
+    {
+      "path": "tests/test_model_client_paths.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "模型客户端显式资源配置，不调用模型或CAD。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_explicit_files_without_repository_root"
+      ],
+      "source_sha256": "5b323953339d124b5b66d83f59341c39e9649405b007b7c73963c24749d93c3f"
     },
     {
       "path": "tests/test_model_service.py",
@@ -47,13 +219,134 @@
       "category": "service_contract",
       "scope": "模型协议经真实回环HTTP到服务、恢复和授权确认；CAD替身",
       "test_functions": [
+        "test_user_change_after_completion_invalidates_confirmation_and_keeps_upstream",
+        "test_user_change_requires_service_context_and_never_hides_technical_error",
         "test_model_transport_service_recovery_and_authorized_confirmation",
         "test_waiting_confirmation_does_not_forge_authorization",
         "test_timeout_then_resume_queries_same_request",
         "test_proposal_rejects_unknown_multi_change_and_wrong_dependency",
         "test_cloud_requires_authorization_before_network"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "7bd9e2481e2ec330078f6a1e72daff985ff276ab66307387505a8ed419fd4ed3"
+    },
+    {
+      "path": "tests/test_multi_extract.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "显式种子与传播、约束数读回；COM替身",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_seed_is_explicit_constraint_and_propagation_is_not_face_count",
+        "test_missing_constraint_is_failure_even_if_update_returns",
+        "test_empty_selection_does_not_modify_document"
+      ],
+      "source_sha256": "7c9c21dec88d7ad2be0a0bd00261e22cce61ea69c5dcf34b4989ca61f21182e2"
+    },
+    {
+      "path": "tests/test_native_bridge.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "原生命令参数与目标绑定、完成报告及失败不重放；桥接替身",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_surface_setting_requires_target_readback",
+        "test_unicode_parameters_are_arguments_not_script_text",
+        "test_complete_empty_report_is_not_creation_success",
+        "test_wrong_reference_mode_and_units_are_rejected",
+        "test_argument_roundtrip_failure_prevents_command",
+        "test_failed_native_result_is_not_replayed",
+        "test_wrong_document_prevents_dispatch",
+        "test_internal_offset_requires_projected_reference_and_native_type",
+        "test_positioning_uses_its_own_arguments_without_creating_offset",
+        "test_positioning_rejects_missing_or_wrong_completion_evidence",
+        "test_unsupported_plane_never_dispatches"
+      ],
+      "source_sha256": "0d49985a8588b1e1ca5507035613b6e9c511fbf9ba0666b753928076410eb022"
+    },
+    {
+      "path": "tests/test_native_datum.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "显式方向、交点唯一性及距离构造参数契约；不验证CAD",
+      "test_functions": [
+        "test_missing_or_extra_construction_policy_is_rejected",
+        "test_line_limits_and_axis_orientation_are_validated",
+        "test_multiple_distinct_intersections_are_not_silently_reduced",
+        "test_duplicate_topological_vertices_are_one_geometric_point",
+        "test_reference_distance_requires_explicit_side_and_positive_offset",
+        "test_multiple_extrema_select_only_unique_global_minimum",
+        "test_tied_minima_and_wrong_extremum_side_are_rejected"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "92d3edd92e649fd488cb38d4fe66dbb79ee902d1a6fdccf5122792c04faa9511"
+    },
+    {
+      "path": "tests/test_native_sketch_report.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "CAA失败/截断报告拒绝及单位/引用保留，不证明原生读取",
+      "test_functions": [
+        "test_surface_settings_require_consistent_summary",
+        "test_host_report_requires_matching_pid_and_complete_body",
+        "test_truncated_failed_and_inconsistent_reports_are_rejected",
+        "test_complete_report_preserves_signed_unit_text_and_reference"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "a0e69a2bc9dc29ffc822e90925d2cd03edf28a5916bb80390bf1a8b5628ec14f"
+    },
+    {
+      "path": "tests/test_native_symmetry.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "管柱与对称面的几何一致性；不验证CAD",
+      "test_functions": [
+        "test_column_outside_plane_or_tilted_is_rejected",
+        "test_column_in_translated_plane_is_accepted_in_either_direction",
+        "test_coincident_lines_are_rejected_but_distinct_parallel_lines_define_plane"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "9582db96f041465aa355c0f0335525f7b9a6299249b1cdbceacdd4f3b1b9ed02"
+    },
+    {
+      "path": "tests/test_packaged_resources.py",
+      "disposition": "retain",
+      "category": "packaging_contract",
+      "scope": "从独立ZIP包读取固定资源；不是PyInstaller或真实CAD验收。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_resources_without_source_tree_or_original_module_filename"
+      ],
+      "source_sha256": "66bdb0b412c410bc828736bb96834fa2da7bd442fcc3a7f88c92fe723b6e0326"
+    },
+    {
+      "path": "tests/test_plugin_client.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "未知请求不重放、版本/指纹确认、CATEnv保留原路径",
+      "test_functions": [
+        "test_uncertain_post_is_journaled_and_never_replayed",
+        "test_confirm_uses_server_revision_and_fingerprint",
+        "test_cat_env_keeps_original_paths",
+        "test_isolated_settings_keep_normal_profile_without_overwriting"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "02e248995755dff4824575870588e43328b1087903b9a7faa3c57cbc4029db32"
+    },
+    {
+      "path": "tests/test_proposal_service.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "服务持有提案与审阅；替身模型不构成Qwen或CAD验收。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
+        "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
+        "test_empty_rejection_and_changed_workflow_cannot_execute",
+        "test_reproposal_cannot_silently_change_input_context",
+        "test_submission_error_is_not_automatically_replayed"
+      ],
+      "source_sha256": "1d44e2ea3790bc4c53c5dfbf8caee986c2e6360867d43a82bf84ffb342a4f35e"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -63,7 +356,8 @@
       "test_functions": [
         "test_saved_output_evidence_and_source_metadata_omission"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "737025c1c4cc91578ce55f9158b62ce09cbd1b1f9166ecc63266b95f5664df2f"
     },
     {
       "path": "tests/test_reference_baffle_flow.py",
@@ -75,7 +369,113 @@
         "test_successful_update_cannot_hide_parameter_substitution",
         "test_missing_business_bounds_still_reject_invalid_numbers"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "d462402201c1bb0d08b653c9d3b26427b6bcc60aefcdc200b7b40fa4fd871c46"
+    },
+    {
+      "path": "tests/test_rim_guides.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "真实轮圈引导绑定、分段方向和改参依赖；不替代CAD验收",
+      "test_functions": [
+        "test_intervals_preserve_middle_and_reverse_end",
+        "test_edge_match_rejects_ambiguity_and_untrimmed_extension",
+        "test_undeclared_or_invalid_geometry_policy_rejected",
+        "test_extension_rebuild_keeps_this_run_basis",
+        "test_editable_reference_keeps_limits_and_excludes_search_suffix"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "bae693696047a349d20e98a5d797bcbc1719d6fb5ebd46798ed11e2f1be37274"
+    },
+    {
+      "path": "tests/test_section_offset.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "截面工序依赖与业务边界；实际创建证据另存真实CAD报告。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_local_change_preserves_upstream_basis_and_guides"
+      ],
+      "source_sha256": "8dd44fc5896d02433123c251ca4cde5160031597c43045d60fca132805b259eb"
+    },
+    {
+      "path": "tests/test_section_pair_profiles.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "截面宽度依赖、自交与凹轮廓、来源尺寸约束",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_section_width_reruns_profile_and_solid_consumers",
+        "test_self_intersection_rejected_even_with_nonzero_shoelace_area",
+        "test_concave_profile_is_allowed",
+        "test_source_contours_and_reference_dimension"
+      ],
+      "source_sha256": "59b9ce302ff5a6d7a7d23c5eb2f6429154773d1120a1590494f30a583256faa1"
+    },
+    {
+      "path": "tests/test_section_profile.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "真实样件配置的驱动/参考语义及局部重跑契约。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_width_rerun_keeps_six_upstream_steps",
+        "test_source_measured_distance_is_not_driving"
+      ],
+      "source_sha256": "f31963e2741990185fee48c2e97ec72a287144cd01753b8dc968ba2c8cfe515c"
+    },
+    {
+      "path": "tests/test_service_instance.py",
+      "disposition": "retain",
+      "category": "process_integration",
+      "scope": "实际Windows内核互斥验收；不启动CATIA或提交CAD任务。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_second_process_rejected_before_workspace_creation",
+        "test_process_exit_releases_instance"
+      ],
+      "source_sha256": "1457128582f98dd4b480fea39e74a5c8099dbdc03881db87faa848031307816d"
+    },
+    {
+      "path": "tests/test_setup_launcher.py",
+      "disposition": "retain",
+      "category": "client_contract",
+      "scope": "启动配置契约；不启动CATIA、模型服务或实际GUI。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_stop_waits_for_normal_exit_and_never_terminates_process",
+        "test_no_arguments_selects_setup_without_changing_business_entry",
+        "test_secret_only_enters_child_environment",
+        "test_public_endpoint_requires_cloud_mode_and_https",
+        "test_partial_native_runtime_cannot_report_installation",
+        "test_frozen_command_never_uses_source_python_script"
+      ],
+      "source_sha256": "5197101bde1fc8c712d44c8a15cfd0b09c61c1c6118245080c2ae279db73cc65"
+    },
+    {
+      "path": "tests/test_spoke_edge_binding.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "边身份必须唯一；无法确认时在创建切除草图前停止。",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_duplicate_edge_identity_stops_before_sketch",
+        "test_changed_geometry_stops_before_sketch",
+        "test_reversed_edge_direction_preserves_identity",
+        "test_legacy_face_ids_are_not_a_fallback"
+      ],
+      "source_sha256": "9ea4b0b19efcefafb07ca8eef8722e3e0ccaeeefd581a16227ff4fff3580f65a"
+    },
+    {
+      "path": "tests/test_stage_artifacts.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "阶段索引与失效输出刷新、不复制CATPart；文件夹具",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_stage_gate_groups_and_invalidated_outputs_refresh_without_copying_parts"
+      ],
+      "source_sha256": "8119d6bb773d3db80d39fbc71eba51a33ace3958c5a80dd5d3c456312158136d"
     },
     {
       "path": "tests/test_steering_bridge.py",
@@ -91,7 +491,8 @@
         "test_rectangle_endpoint_orientation_is_preserved_and_mixed_kinds_rejected",
         "test_endpoint_coordinates_use_basis_and_reject_missing_evidence"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "dc43d2537cc9cfb4d39b247d720cc1a7fbb6de8d9aa8bcecc16e67e088b768ab"
     },
     {
       "path": "tests/test_steering_checks.py",
@@ -102,10 +503,11 @@
         "test_all_results_including_upper_bound_failure",
         "test_invalid_measurements_are_technical_errors",
         "test_invalid_rules_rejected",
-        "test_legacy_rule_remains_supported",
+        "test_legacy_rule_is_rejected",
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "63e9732998143ff2fcc9e45143e26d14ff8dfcce635060f61c63e91f6ffeb9ae"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -120,7 +522,8 @@
         "test_rule_change_rejects_previous_report",
         "test_check_failure_cannot_offer_confirmation"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "4f6736b9e8831d78f2716f020f10e9e22bcc9e7c88f4775dcc8766ac413fa6a4"
     },
     {
       "path": "tests/test_steering_datum.py",
@@ -137,7 +540,8 @@
         "test_baffle_rejects_crossed_and_concave_profiles",
         "test_round_baffle_rejects_invalid_radius_and_ambiguous_profile"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "6f75762d21df828c81fd52ea9eefefe266e4042459bdf2e3ff3c249abc9f2461"
     },
     {
       "path": "tests/test_steering_description.py",
@@ -149,7 +553,8 @@
         "test_nested_binding_paths_and_external_manifest_omission",
         "test_service_cli_describes_without_cad_run_or_external_asset"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "51f82d9cfb6aa932e052b20dd0ca3d9138ad9758b79da70811ef21b1bfee2d81"
     },
     {
       "path": "tests/test_steering_flow.py",
@@ -167,7 +572,8 @@
         "test_inconsistent_completion_is_rejected",
         "test_resolution_preserves_source_and_requires_value"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "d36c630d526f28fe313980d4932165e80f480e8416939f6c0a8b2cb2c7eccddf"
     },
     {
       "path": "tests/test_steering_guide_trim.py",
@@ -178,7 +584,8 @@
         "test_ambiguous_section_and_invalid_dimensions_rejected",
         "test_invalid_intervals_rejected_before_cad_access"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "5b8e0a907f3754d653ca4badad658874a945906b1d8442451f5f115fb63a7f65"
     },
     {
       "path": "tests/test_steering_handover.py",
@@ -191,7 +598,8 @@
         "test_changed_asset_and_stale_revision_rejected_before_directory_creation",
         "test_unfinished_or_overlapping_destination_rejected"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "e1928b0e134aa7418a4c0cadfc157765e037a7e6bf4b8669d9618f5f552068ca"
     },
     {
       "path": "tests/test_steering_inputs.py",
@@ -202,7 +610,8 @@
         "test_unique_path_does_not_select_first_duplicate",
         "test_missing_unit_hash_and_path_report_before_cad"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "f63b3208129dcb922daf429d3a56451baaf24a10ca62e397cd07e702670a19d2"
     },
     {
       "path": "tests/test_steering_placement.py",
@@ -214,7 +623,8 @@
         "test_local_asset_requires_explicit_placement",
         "test_valid_rotation_and_invalid_frames"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "19dd0ea3480863d4cd45f598252ae70eefa73a957ebfa68f02cbc82eb1fde229"
     },
     {
       "path": "tests/test_steering_retry.py",
@@ -228,7 +638,8 @@
         "test_completed_run_cannot_use_technical_retry",
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "45047b991c56d8c0969cf94891f3b9abb68836c0c1172129a22983e8ec677d78"
     },
     {
       "path": "tests/test_steering_solid_domains.py",
@@ -241,7 +652,8 @@
         "test_multiple_domains",
         "test_unsupported_and_duplicate_rejected"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "53134171a66b6a38d25b85c5873d097454ce3f78dc053e1472502b648292b8a1"
     },
     {
       "path": "tests/test_steering_spoke_layout.py",
@@ -255,7 +667,8 @@
         "test_surface_layout_assembles_locators_then_cuts_before_mirror",
         "test_surface_demo_cannot_be_used_as_business_workflow"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "16450ec7fe54c211cafed7734b69c5fcb4ce72bbeac102606ea81402dcfbd6ea"
     },
     {
       "path": "tests/test_steering_surface_spoke.py",
@@ -266,7 +679,8 @@
         "test_missing_boundary_definition_has_no_cad_fallback",
         "test_join_tolerance_must_be_explicit_and_positive"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "77c7a78498413d2d8614baedeba559789ea8fecaff53b5c9217c975b283dc09e"
     },
     {
       "path": "tests/test_steering_symmetry.py",
@@ -278,7 +692,8 @@
         "test_bad_pairing_and_nonparallel_pairs_rejected",
         "test_degenerate_or_ambiguous_inputs_rejected"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "2f9c1e0d047608221b395a88a2e797dd7d772bd6b746452d6e2b3dfabcbfd613"
     },
     {
       "path": "tests/test_steering_versions.py",
@@ -291,121 +706,56 @@
         "test_input_retry_validates_before_loading",
         "test_confirmation_rejects_changes_to_future_steps"
       ],
-      "real_cad_acceptance": false
+      "real_cad_acceptance": false,
+      "source_sha256": "07d85efb1e8302a96e6e94405f73224c70f5f2eeecf3ad3364771a59e8f6735b"
     },
     {
-      "path": "tests/test_native_symmetry.py",
+      "path": "tests/test_surface_offset.py",
       "disposition": "retain",
       "category": "unit",
-      "scope": "管柱与对称面的几何一致性；不验证CAD",
-      "test_functions": [
-        "test_column_outside_plane_or_tilted_is_rejected",
-        "test_column_in_translated_plane_is_accepted_in_either_direction",
-        "test_coincident_lines_are_rejected_but_distinct_parallel_lines_define_plane"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_plugin_client.py",
-      "disposition": "retain",
-      "category": "client_contract",
-      "scope": "未知请求不重放、版本/指纹确认、CATEnv保留原路径",
-      "test_functions": [
-        "test_uncertain_post_is_journaled_and_never_replayed",
-        "test_confirm_uses_server_revision_and_fingerprint",
-        "test_cat_env_keeps_original_paths",
-        "test_isolated_settings_keep_normal_profile_without_overwriting"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_native_datum.py",
-      "disposition": "retain",
-      "category": "unit",
-      "scope": "显式方向、交点唯一性及距离构造参数契约；不验证CAD",
-      "test_functions": [
-        "test_missing_or_extra_construction_policy_is_rejected",
-        "test_line_limits_and_axis_orientation_are_validated",
-        "test_multiple_distinct_intersections_are_not_silently_reduced",
-        "test_duplicate_topological_vertices_are_one_geometric_point",
-        "test_reference_distance_requires_explicit_side_and_positive_offset",
-        "test_multiple_extrema_select_only_unique_global_minimum",
-        "test_tied_minima_and_wrong_extremum_side_are_rejected"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_design_inputs.py",
-      "disposition": "retain",
-      "category": "unit",
-      "scope": "输入几何位置/尺度保持及绑定契约",
-      "test_functions": [
-        "test_curve_direction_reversal_preserves_geometry",
-        "test_location_scale_or_family_change_rejected",
-        "test_invalid_bindings_rejected_before_document_access"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_basis_flow.py",
-      "disposition": "retain",
-      "category": "workflow_contract",
-      "scope": "设计输入隔离、上游种子消费与偏置重跑范围",
-      "test_functions": [
-        "test_basis_uses_only_isolated_design_inputs_and_upstream_seed",
-        "test_offset_change_retains_import_and_symmetry"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_rim_guides.py",
-      "disposition": "retain",
-      "category": "workflow_contract",
-      "scope": "真实轮圈引导绑定、分段方向和改参依赖；不替代CAD验收",
-      "test_functions": [
-        "test_intervals_preserve_middle_and_reverse_end",
-        "test_edge_match_rejects_ambiguity_and_untrimmed_extension",
-        "test_undeclared_or_invalid_geometry_policy_rejected",
-        "test_extension_rebuild_keeps_this_run_basis",
-        "test_editable_reference_keeps_limits_and_excludes_search_suffix"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_native_sketch_report.py",
-      "disposition": "retain",
-      "category": "unit",
-      "scope": "CAA失败/截断报告拒绝及单位/引用保留，不证明原生读取",
-      "test_functions": [
-        "test_host_report_requires_matching_pid_and_complete_body",
-        "test_truncated_failed_and_inconsistent_reports_are_rejected",
-        "test_complete_report_preserves_signed_unit_text_and_reference"
-      ],
-      "real_cad_acceptance": false
-    },
-    {
-      "path": "tests/test_cad_presentation.py",
-      "disposition": "retain",
-      "category": "cad_contract",
-      "scope": "Empty-body presentation and solid measurement error propagation; CAD mocks",
+      "scope": "显式异常面及Constant桥接、失败不降级；COM/CAA替身",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_datum_without_solid_is_opened_and_reframed_without_volume",
-        "test_solid_retains_measurements_and_does_not_hide_errors"
-      ]
-    },
-    {
-      "path": "tests/cad/verify_rim_guides_readback.py",
-      "disposition": "retain",
-      "category": "real_cad_integration",
-      "scope": "Read saved final reference_rim_guides output, basis and guide measurements at 5mm and 6mm; no DS",
-      "test_functions": [],
-      "real_cad_acceptance": true,
-      "evidence": "migration/standard-rim-guides-acceptance.json"
+        "test_explicit_exceptions_registered_before_update_without_auto_suppression",
+        "test_update_failure_is_not_retried_with_auto_suppression",
+        "test_invalid_input_rejected_before_creation",
+        "test_native_failure_does_not_update_or_fall_back"
+      ],
+      "source_sha256": "daf24d1f5ceba4dbb47a911e932ce9e3ee37c1089fada39ff25a94363bbe2302"
     }
   ],
   "pending": [
     "CAD scripts moved and statically checked; no new live CAD acceptance claimed",
     "old generated packages and actual deployment acceptance remain"
-  ]
+  ],
+  "scope": "All current tests/test_*.py plus retained CAD readback entry; remaining CAD scripts tracked separately in migration/cad-script-move.json.",
+  "inventory_review": {
+    "date": "2026-12-08",
+    "automated_files": 51,
+    "methods": 204,
+    "added_files": [
+      "tests/test_cad_persistence.py",
+      "tests/test_clearance_scope.py",
+      "tests/test_client_entrypoint.py",
+      "tests/test_deployment_paths.py",
+      "tests/test_development_package.py",
+      "tests/test_execution_signature.py",
+      "tests/test_frozen_client_config.py",
+      "tests/test_generated_armature_flow.py",
+      "tests/test_model_client_paths.py",
+      "tests/test_multi_extract.py",
+      "tests/test_native_bridge.py",
+      "tests/test_packaged_resources.py",
+      "tests/test_proposal_service.py",
+      "tests/test_section_offset.py",
+      "tests/test_section_pair_profiles.py",
+      "tests/test_section_profile.py",
+      "tests/test_service_instance.py",
+      "tests/test_setup_launcher.py",
+      "tests/test_spoke_edge_binding.py",
+      "tests/test_stage_artifacts.py",
+      "tests/test_surface_offset.py"
+    ],
+    "verification": "AST and hashes only; no tests or CAD executed during inventory update"
+  }
 }
