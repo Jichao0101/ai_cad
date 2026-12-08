@@ -24,6 +24,56 @@ class TaskClient:
         if self.record and self.record["binding"] != binding:
             raise ValueError("Client journal belongs to another host/document")
         self.snapshot = None
+        self.proposal_journal = self.journal.with_suffix('.proposal.json')
+        self.proposal_record = json.loads(self.proposal_journal.read_text(encoding='utf-8')) if self.proposal_journal.exists() else None
+        if self.proposal_record and self.proposal_record['request']['binding'] != binding:
+            raise ValueError('Proposal journal belongs to another host/document')
+        self.proposal_snapshot = None
+
+    def _save_proposal(self):
+        self.proposal_journal.parent.mkdir(parents=True, exist_ok=True)
+        temporary = self.proposal_journal.with_suffix('.tmp')
+        temporary.write_text(json.dumps(self.proposal_record, ensure_ascii=False, indent=2), encoding='utf-8')
+        temporary.replace(self.proposal_journal)
+
+    def propose(self, **fields):
+        if self.record.get('pending'):
+            raise ValueError('Query current CAD request before proposing')
+        if self.proposal_record and (not self.proposal_snapshot or self.proposal_snapshot['status'] in {'generating', 'ready', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}):
+            raise ValueError('Query/review the current proposal before another proposal')
+        request = {'proposal_id': uuid.uuid4().hex, 'binding': self.binding, **fields}
+        self.proposal_record = {'request': request}
+        self._save_proposal()  # 发送前只存请求身份；结果不明时查询，不再次调用模型。
+        result = call(self.connection, 'POST', '/proposals', request)
+        self.proposal_snapshot = result
+        return {'proposal': result}
+
+    def refresh_proposal(self):
+        result = call(self.connection, 'GET', '/proposals/' + self.proposal_record['request']['proposal_id'])
+        self.proposal_snapshot = result
+        if result['status'] == 'accepted':
+            self.record = {'binding': self.binding, 'task_id': result['receipt']['task_id'],
+                           'request_id': result['id'], 'pending': True, 'request': result['execution_request']}
+            self.journal.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.journal.with_suffix('.tmp')
+            temporary.write_text(json.dumps(self.record, ensure_ascii=False, indent=2), encoding='utf-8')
+            temporary.replace(self.journal)
+        return {'proposal': result}
+
+    def review_proposal(self, decision, feedback):
+        if not self.proposal_snapshot or self.proposal_snapshot['status'] != 'ready':
+            raise ValueError('Query a ready proposal first')
+        review = {'proposal_id': self.proposal_snapshot['id'], 'decision': decision, 'feedback': feedback}
+        self.proposal_record['review_request'] = review
+        self._save_proposal()
+        call(self.connection, 'POST', '/proposal-reviews', review)
+        return self.refresh_proposal()
+
+    def repropose(self):
+        if not self.proposal_snapshot or self.proposal_snapshot['status'] != 'rejected':
+            raise ValueError('Reject with feedback before reproposing')
+        fields = {k: v for k, v in self.proposal_record['request'].items() if k not in {'proposal_id', 'binding', 'previous_proposal'}}
+        return self.propose(**fields, previous_proposal=self.proposal_snapshot['id'])
 
     def submit(self, command, **fields):
         if self.record.get("pending"):
@@ -111,6 +161,11 @@ def main():
     workflow.bind('<<ComboboxSelected>>', show_inputs)
     ttk.Label(window, text='参数 JSON（开始任务为初始参数，改参时只填写一个参数）').pack(anchor="w", padx=12, pady=(10, 0))
     parameters = tk.Text(window, height=3); parameters.insert("1.0", "{}"); parameters.pack(fill="x", padx=12)
+    ttk.Label(window, text='设计要求（生成提案不建模，接受后才提交任务）').pack(anchor='w', padx=12)
+    requirement = tk.Text(window, height=2); requirement.pack(fill='x', padx=12)
+    ttk.Label(window, text='审阅意见（拒绝时必填；重新提案沿用原要求、输入和任务版本）').pack(anchor='w', padx=12)
+    feedback = tk.Text(window, height=2); feedback.pack(fill='x', padx=12)
+    proposal_buttons = ttk.Frame(window); proposal_buttons.pack(fill='x', padx=12, pady=4)
     buttons = ttk.Frame(window); buttons.pack(fill="x", padx=12, pady=8)
     status = tk.StringVar(value="正在连接本机服务")
     ttk.Label(window, textvariable=status).pack(anchor="w", padx=12)
@@ -152,6 +207,25 @@ def main():
     def reports():
         launch(lambda: {"reports": call(connection, "GET", "/reports/" + client.record["task_id"])})
 
+    def propose():
+        fields = {'workflow': workflow.get(), 'requirement': requirement.get('1.0', 'end').strip()}
+        if client.snapshot and client.snapshot['state'] and client.snapshot['state']['status'] == 'check_failed':
+            fields.update(task_id=client.record['task_id'], expected_revision=client.snapshot['state']['revision'])
+        else:
+            fields['input_paths'] = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
+            if output_directory.get().strip(): fields['output_directory'] = output_directory.get().strip()
+        launch(lambda: client.propose(**fields))
+
+    def review(decision):
+        comment = feedback.get('1.0', 'end').strip()
+        launch(lambda: client.review_proposal(decision, comment))
+
+    for label, action in [('生成提案', propose), ('查询提案', lambda: launch(client.refresh_proposal)),
+                          ('接受并执行', lambda: review('accept')), ('拒绝并记录意见', lambda: review('reject')),
+                          ('按意见重新提案', lambda: launch(client.repropose))]:
+        control = ttk.Button(proposal_buttons, text=label, command=action)
+        control.pack(side='left', padx=3); controls.append(control)
+
     for label, action in [("开始新任务", lambda: submit()), ("查询状态", poll),
                           ("单参修改并继续", lambda: submit(True)),
                           ("确认当前报告", lambda: launch(lambda: client.confirm("plugin-user-confirmation"))),
@@ -172,7 +246,17 @@ def main():
             workflow.set("reference_generated_armature" if "reference_generated_armature" in value["capabilities"] else next(iter(value["capabilities"])))
             show_inputs()
             status.set("服务已连接；参数与检查由登记流程约束")
-            if client.record: window.after(200, poll)
+            if client.proposal_record: window.after(200, lambda: launch(client.refresh_proposal))
+            elif client.record: window.after(200, poll)
+        elif 'proposal' in value:
+            proposal = value['proposal']
+            status.set('提案状态：' + proposal['status'])
+            shown = {key: proposal[key] for key in ('id', 'status', 'proposal', 'feedback', 'review_history', 'error', 'state_revision') if key in proposal}
+            report.delete('1.0', 'end'); report.insert('end', json.dumps(shown, ensure_ascii=False, indent=2))
+            if proposal['status'] == 'generating':
+                window.after(500, lambda: launch(client.refresh_proposal))
+            elif proposal['status'] == 'accepted':
+                window.after(500, poll)
         elif "reports" in value:
             report.delete("1.0", "end"); report.insert("end", json.dumps(value, ensure_ascii=False, indent=2))
         elif "phase" in value:

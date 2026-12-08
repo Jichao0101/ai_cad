@@ -5,12 +5,45 @@ import tempfile
 import time
 import unittest
 import uuid
+import threading
 from pathlib import Path
 from unittest.mock import Mock
 from ai_cad.application import Application
+from ai_cad.server import create_server
+from clients.plugin_panel import TaskClient
 
 
 class ProposalTests(unittest.TestCase):
+    def test_panel_client_http_rejection_reproposal_acceptance_and_task_query(self):
+        server=create_server(self.app,'proposal-test-token-'*3)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
+        connection={'url':'http://127.0.0.1:'+str(server.server_port),'token':'proposal-test-token-'*3}
+        client=TaskClient(connection,{},Path(self.temp.name)/'client/journal.json')
+        def wait_proposal():
+            until=time.monotonic()+3
+            while time.monotonic()<until:
+                result=client.refresh_proposal()['proposal']
+                if result['status']!='generating':return result
+                time.sleep(.01)
+            self.fail('HTTP proposal did not return')
+        client.propose(workflow='sample',requirement='size=2',input_paths={})
+        self.assertEqual(wait_proposal()['status'],'ready')
+        client.review_proposal('reject','size=3 please')
+        self.model.return_value={'decision':'propose','parameters':{'size':3},'reason':'feedback'}
+        client.repropose();self.assertEqual(wait_proposal()['status'],'ready')
+        result=client.review_proposal('accept','')
+        self.assertEqual(result['proposal']['status'],'accepted')
+        until=time.monotonic()+3
+        while time.monotonic()<until:
+            result=client.refresh()
+            if result.get('state'):break
+            time.sleep(.01)
+        self.assertEqual(result['state']['parameters']['size'],3)
+        self.assertEqual(result['state']['status'],'completed')
+        restored=TaskClient(connection,{},client.journal)
+        self.assertEqual(restored.refresh_proposal()['proposal']['status'],'accepted')
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         step=json.loads((Path(__file__).parent/'fixtures/steering_baffle_flow.json').read_text())['steps'][0]
