@@ -1,7 +1,7 @@
 """样件9点约束轮廓；坐标只初始化求解器，关联和尺寸由原生约束维持。"""
 import json
 import math
-from pathlib import Path
+from importlib.resources import files
 
 from . import section_offset
 from .inputs import resolve_object
@@ -18,7 +18,7 @@ def validate(parameters):
 def build(document, parameters):
     """登记工序的窄入口；样件约束定义由代码版本管理，不接收任意约束脚本。"""
     validate(parameters)
-    specification = json.loads(Path(__file__).with_name('section9_profile.json').read_text(encoding='utf-8'))
+    specification = json.loads(files(__package__).joinpath('section9_profile.json').read_text(encoding='utf-8'))
     return create(document, parameters['surface_path'], specification, parameters['width_mm'])
 
 

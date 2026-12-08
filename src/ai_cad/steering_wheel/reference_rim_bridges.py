@@ -4,14 +4,14 @@
 """
 import json
 import math
-from pathlib import Path
+from importlib.resources import files
 
 from . import reference_rim, rim_end_sections
 from .rim_guides import _values
 
 
 def _specification():
-    return json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['bridges']
+    return json.loads(files(__package__).joinpath('reference_rim_bridges.json').read_text(encoding='utf-8'))['bridges']
 
 
 def _closing_vertex(document, boundary, hint):

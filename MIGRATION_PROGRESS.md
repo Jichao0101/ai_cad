@@ -783,3 +783,10 @@ migration/remaining-work-audit.json按当前能力目录哈希固定152条逐项
 全部152条要求已有归类、保留的验收轴和下一动作，方案级项目单列。49组实现路径/符号均存在；21份引用证据索引可读并核对声明范围，未将索引存在当作几何完成，也未宣称本轮重新核验全部原始产物哈希。旧基准、引导和分段证据明确限于早期范围，后续完整链证据不能无条件覆盖每个参数轴。98项实现证据复核和34项组织/Body核对作为真实剩余工作保留，非空白占位或已完成声明。
 
 另发现test-inventory漏列13个当前test_*.py文件，详单在remaining-work-audit，P0不能整体关闭。插件输入/输出及自然语言审阅缺失已核实。R1至此完成的是可执行剩余工作盘点，不是全部能力验收；后续按清单推进R2内部路径与启动契约，并将原有业务/接口阻塞保留。不得为清空pending临时增加无意义测试或重复CAD运行。
+
+
+## R2内置几何资源定位改造（2026-12-08）
+
+section_profile、section_pair_profiles、section_sources、reference_rim_bridges四模块改用importlib.resources.files定位四份固定JSON，与现有capability_catalog方式一致。未新增资源管理类或公共API；清除不再使用的Path导入，保留参数、约束、工序及JSON内容不变。PyInstaller清单仍须明确收录，不能把本次改动当冻结完成。
+
+9项相关测试通过，其中新增独立ZIP资源验证：将生产包代码/JSON放入临时ZIP，以隔离Python从中文/空格临时目录启动，确认模块来自ZIP；把模块__file__改为不存在路径后，两个配置函数和9点build资源读取仍成功，section_sources资源亦可读。测试不执行真实CAD，不能证明冻结COM、CAA或完整发布。R2尚余启动入口、外置配置、可写路径和冻结版本签名；没有启动CATIA、没有生成交付包。

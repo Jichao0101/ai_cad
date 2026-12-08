@@ -1,7 +1,7 @@
 """12/6点真实样件轮廓：约束定义固定，宽度显式可变，不管理文档生命周期。"""
 import json
 import math
-from pathlib import Path
+from importlib.resources import files
 
 from .section_profile import _coordinates
 
@@ -9,7 +9,7 @@ from .section_profile import _coordinates
 def _specification(clock):
     if clock not in ('12', '6'):
         raise ValueError('Section clock must be 12 or 6')
-    return json.loads(Path(__file__).with_suffix('.json').read_text(encoding='utf-8'))['profiles'][clock]
+    return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
 
 
 def create(document, clock, width_mm):

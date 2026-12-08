@@ -5,7 +5,7 @@
 """
 import json
 import math
-from pathlib import Path
+from importlib.resources import files
 
 from .inputs import resolve_object
 from .rim_guides import _topology, _match_edge, _editable_edge_name, _values
@@ -30,7 +30,7 @@ def create(document, surface_path, plane_path):
     spa = document.GetWorkbench('SPAWorkbench')
     reference = part.CreateReferenceFromObject
     _values(spa.GetMeasurable(reference(plane)), 'GetPlane', 9)
-    specification = json.loads(Path(__file__).with_name('section_sources.json').read_text(encoding='utf-8'))
+    specification = json.loads(files(__package__).joinpath('section_sources.json').read_text(encoding='utf-8'))
     support = part.HybridBodies.Add()
     support.Name = CONTAINER
     factory = part.HybridShapeFactory
@@ -64,7 +64,7 @@ def measure(document):
     part = document.Part
     shapes = part.HybridBodies.Item(CONTAINER).HybridShapes
     spa = document.GetWorkbench('SPAWorkbench')
-    specification = json.loads(Path(__file__).with_name('section_sources.json').read_text(encoding='utf-8'))
+    specification = json.loads(files(__package__).joinpath('section_sources.json').read_text(encoding='utf-8'))
     crossing = shapes.Item('ASurfaceSymmetryIntersection')
     result = {'curves': {}, 'up_to_date': int(part.IsUpToDate(crossing)),
               'intersection_parents': [crossing.Element1.DisplayName, crossing.Element2.DisplayName]}
