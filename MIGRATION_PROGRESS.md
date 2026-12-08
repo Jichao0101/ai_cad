@@ -804,3 +804,10 @@ clients/model_cli.py移除仓库ROOT推算及sys.path插入，使用与面板一
 新增clients/entrypoint.py作为源码/后续PyInstaller共同入口，以service/panel/model/cli/configure分派至现有main，不在入口编排工序或复制状态。明确导入便于冻结收集依赖；模块方式和直接脚本方式均不插入开发仓sys.path。原命令函数继续承担参数校验，入口保存退出码、原样转交参数并恢复进程argv。开发包白名单补入口和模型客户端，没有生成新包。
 
 五项入口/开发包/配置测试通过，包含在中文空格临时cwd分别运行五个实际子命令--help、含空格路径转交及退出码保留。未启动服务、GUI、模型或CATIA，也不宣称PyInstaller实际可运行。CAA命令与configure中的解释器/脚本参数仍需下一步迁移；本入口只准备统一命令，不增加独立Agent交付。
+
+
+## R2 CAA可执行客户端协议迁移（2026-12-08）
+
+AiCadCommand.cpp改为读取AI_CAD_CLIENT并执行客户端的panel子命令，保留原Windows参数转义、PID/文档绑定和请求日志参数。configure移除开发仓repo推算、默认D:/catia及--python，要求显式--client/--catia，生成新变量并清除继承环境中的AI_CAD_PYTHON/AI_CAD_PANEL；标准CATIA原搜索路径和已有设置仍保留。新旧协议不同时维护兼容分支。
+
+七项配置/客户端/入口测试通过，包含中文空格路径、原环境路径保留、旧变量移除及设置原样复制。未执行DLL编译、没有加载新插件、没有启动CAD；客户端EXE尚待PyInstaller构建。旧已验证DLL与新configure不兼容，发布工具后续必须核验新协议的匹配构建产物，不能直接沿用旧runtime。文档已注明此边界。本轮不宣称插件验收通过。

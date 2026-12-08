@@ -94,3 +94,6 @@ Python执行端通过`ai_cad.native_bridge.read_offsets`和`create_section_offse
 由插件面板提交reference_generated_armature，默认23步revision32完成，自动技术确认按既有用户授权执行；随后仍通过面板将baffle_thickness_mm从8.4改9.0，同任务revision45完成。前16步产物记录完全保留，7步下游重建；两份最终件重开体积278836.167982/286357.066211mm³，改厚后原生中性面偏置7.5mm。全Body包络距离0mm不代表工程检查通过，DS仍not_evaluated。索引migration/plugin-flow-acceptance.json绑定报告、产物、请求日志和配置证据。
 
 这关闭本机四项插件开发链路及默认骨架/改厚技术演示；不关闭任意CAS、知识树剩余能力、区域工程检查、发泡或正式环境要求。当前运行使用runs/plugin-icon-20261206/host和service；恢复时重新核对进程，凭据只在connection.json，不纳入提交。改动代码或固定JSON后本任务只读。
+
+
+2026-12-08当前源码启动协议：configure必须提供`--client <AI-CAD.exe>`和`--catia <win_b64>`，生成`AI_CAD_CLIENT`。新插件执行`AI-CAD.exe panel ...`，不再执行Python脚本。旧构建DLL/旧CATEnv只保留历史证据，不能与新配置混用；尚待重新编译及实际点击验收。配置保留标准宿主路径/设置，不修改全局环境。

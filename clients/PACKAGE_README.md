@@ -23,7 +23,9 @@
 包内启动服务后，用目标机器的正常标准V5环境和设置生成独立CATEnv：
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 clients/caa/configure.py --base-env <标准V5的CATEnv文件> --settings-source <正常V5的CATUserSettingPath> --catia <CATIA安装目录>/win_b64 --runtime native/win_b64 --connection runs/service/connection.json --output runs/host
+.\.venv\Scripts\python.exe -X utf8 clients/caa/configure.py --client <构建后的AI-CAD.exe路径> --base-env <标准V5的CATEnv文件> --settings-source <正常V5的CATUserSettingPath> --catia <CATIA安装目录>/win_b64 --runtime native/win_b64 --connection runs/service/connection.json --output runs/host
 ```
 
 将占位符替换为目标机器实际路径，路径有空格时加引号。配置工具保留CATIA原路径，只写独立环境；从生成的 `runs/host/launch.cmd` 启动标准V5，使用面板提交任务。更换Release/SP/HF后须重新核对匹配的构建产物，并分别验收构建、宿主加载、界面注册与实际点击。包内Python服务独立启动已验证；包内插件宿主启动、按钮点击及CAD流程尚未验收。
+
+当前configure与新插件源码使用AI_CAD_CLIENT可执行入口，不再使用AI_CAD_PYTHON/AI_CAD_PANEL；客户端EXE和新DLL均需重新构建后配套部署。现有源码开发包不提供该EXE，不能用python.exe替代。
