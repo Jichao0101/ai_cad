@@ -8192,13 +8192,63 @@
     },
     {
       "id": "P4-input-ui",
-      "state": "review_required",
-      "next_action": "核对插件输入选择和输出目录是否达到交付附件，而非仅绑定已保存文档。"
+      "state": "partially_implemented_missing_product_input_controls",
+      "next_action": "先定义并校验设计输入绑定和输出位置契约，再接入选择界面；区分宿主目标文档与实际业务源资产。",
+      "findings": [
+        "CAA only captures saved active document and PID as session binding; no geometric design input selection",
+        "Panel start request contains workflow/binding/parameters only; no asset-path override or output destination",
+        "Application workspace comes from service launch; requested input-adjacent AI_CAD_Output behavior not implemented"
+      ],
+      "evidence": [
+        {
+          "path": "clients/plugin_panel.py",
+          "sha256": "578a00bbbd92afadfe8de183eaff7488df13f39dea176e1590c82aca4e09f085"
+        },
+        {
+          "path": "clients/caa/AICADClient/AiCadClient.m/src/AiCadCommand.cpp",
+          "sha256": "8b9d17fb5be499c3343fa21b6fab779c2087102f9d16772f21f35beb66d905ef"
+        },
+        {
+          "path": "src/ai_cad/application.py",
+          "sha256": "cc0e4e91c7a1c8d208c0543f3bc23d97a32187432d368c26a3adf93a37b87ae3"
+        },
+        {
+          "path": "src/ai_cad/server.py",
+          "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
+        }
+      ]
     },
     {
       "id": "P4-model-review",
-      "state": "review_required",
-      "next_action": "核对自然语言入口、阶段拒绝意见和参数确认是否端到端实现，不能用CLI提案验证替代。"
+      "state": "cli_proposal_exists_plugin_review_flow_missing",
+      "next_action": "复用现有模型适配器与HTTP边界接入需求/意见到单参提案、用户确认；先定义拒绝记录与revision关系，不让模型代签。",
+      "findings": [
+        "Panel has raw parameter JSON and confirm button; no natural-language field or model proposal preview",
+        "No reject-with-comment command in Application; resume is parameter modification, not a recorded review rejection",
+        "Model run_session exists in development CLI; does not prove plugin interactive requirement/feedback integration"
+      ],
+      "evidence": [
+        {
+          "path": "clients/plugin_panel.py",
+          "sha256": "578a00bbbd92afadfe8de183eaff7488df13f39dea176e1590c82aca4e09f085"
+        },
+        {
+          "path": "clients/caa/AICADClient/AiCadClient.m/src/AiCadCommand.cpp",
+          "sha256": "8b9d17fb5be499c3343fa21b6fab779c2087102f9d16772f21f35beb66d905ef"
+        },
+        {
+          "path": "clients/model_cli.py",
+          "sha256": "81660deac6d9fcdc5a96803fa81c719c02a130d0a8bada6acc1d8b4f354f5f6e"
+        },
+        {
+          "path": "src/ai_cad/application.py",
+          "sha256": "cc0e4e91c7a1c8d208c0543f3bc23d97a32187432d368c26a3adf93a37b87ae3"
+        },
+        {
+          "path": "src/ai_cad/server.py",
+          "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
+        }
+      ]
     },
     {
       "id": "P4-deployment",
@@ -8248,5 +8298,10 @@
       ],
       "reason": "gap保留早期内存/未消费叙述，后续持久生成链已有证据，需逐轴定位而非重跑。"
     }
+  ],
+  "reviewed_product_gaps": [
+    "input selection and output placement",
+    "natural-language proposal in plugin",
+    "explicit reject/comment/reproposal workflow"
   ]
 }
