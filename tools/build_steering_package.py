@@ -132,8 +132,10 @@ def main():
                      (path.name=='ai-cad.exe' or path.is_relative_to(target/'_internal') or
                       path.is_relative_to(target/'native'))}
     (target/'execution-manifest.json').write_text(json.dumps({'schema_version':1,'files':execution_files},indent=2),encoding='utf-8')
-    # 实际运行冻结程序，缺失COM/Tk/固定资源或执行文件时构建直接失败。
-    subprocess.run([str(target/'ai-cad.exe'),'check'],cwd=work,check=True)
+    # 从独立校验副本运行，避免Windows仍持有刚执行映像的句柄而阻止发布目录改名。
+    validation=work/'validation'
+    shutil.copytree(target,validation)
+    subprocess.run([str(validation/'ai-cad.exe'),'check'],cwd=work,check=True)
     files={str(path.relative_to(target)).replace('\\','/'):hashlib.sha256(path.read_bytes()).hexdigest()
            for path in sorted(target.rglob('*')) if path.is_file()}
     manifest={'release_status':'development_partial','format':'pyinstaller_onedir',
