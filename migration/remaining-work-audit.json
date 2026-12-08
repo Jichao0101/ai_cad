@@ -1,5 +1,5 @@
 {
-  "scope": "R1初筛，逐项证据复核尚未结束；不修改能力状态",
+  "scope": "R1执行清单盘点：全部152条逐项有归类和动作，验收结论不提升；仍含明确的证据不足工作项。",
   "catalog_sha256": "313f344af85ef6025ff9884579c394e09674a08e1f72d3ee0f4db92b839abae4",
   "requirements": [
     {
@@ -46,7 +46,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0002",
@@ -92,7 +93,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0003",
@@ -138,7 +140,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0004",
@@ -184,7 +187,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0005",
@@ -230,7 +234,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0006",
@@ -285,7 +290,8 @@
         "migration/native-basis-inputs.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0007",
@@ -331,7 +337,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对当前六输入来源与知识树四点选择/重绑关系，不以冻结点导入代替生产选择规则。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0008",
@@ -377,7 +383,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对当前六输入来源与知识树四点选择/重绑关系，不以冻结点导入代替生产选择规则。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0009",
@@ -423,7 +429,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对当前六输入来源与知识树四点选择/重绑关系，不以冻结点导入代替生产选择规则。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0010",
@@ -469,7 +475,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对当前六输入来源与知识树四点选择/重绑关系，不以冻结点导入代替生产选择规则。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0011",
@@ -515,7 +521,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0012",
@@ -561,7 +568,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0013",
@@ -607,7 +615,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0014",
@@ -657,7 +666,8 @@
         "migration/switch-environment-consumption.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0015",
@@ -703,7 +713,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0016",
@@ -749,7 +760,7 @@
       ],
       "evidence_refs": [],
       "next_action": "等待对应Q01/Q02/Q03几何对象、范围与测量口径；不以请求值或重心替代。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0017",
@@ -795,7 +806,7 @@
       ],
       "evidence_refs": [],
       "next_action": "等待对应Q01/Q02/Q03几何对象、范围与测量口径；不以请求值或重心替代。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0018",
@@ -841,7 +852,7 @@
       ],
       "evidence_refs": [],
       "next_action": "等待对应Q01/Q02/Q03几何对象、范围与测量口径；不以请求值或重心替代。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0019",
@@ -887,7 +898,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0020",
@@ -933,7 +945,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0021",
@@ -1006,7 +1019,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0022",
@@ -1079,7 +1093,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0023",
@@ -1152,7 +1167,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0024",
@@ -1225,7 +1241,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0025",
@@ -1298,7 +1315,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0026",
@@ -1371,7 +1389,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0027",
@@ -1443,7 +1462,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0028",
@@ -1489,7 +1509,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0029",
@@ -1551,7 +1572,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0030",
@@ -1624,7 +1646,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0031",
@@ -1697,7 +1720,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0032",
@@ -1770,7 +1794,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0033",
@@ -1833,7 +1858,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0034",
@@ -1896,7 +1922,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0035",
@@ -1942,7 +1969,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0036",
@@ -2002,7 +2030,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0037",
@@ -2062,7 +2091,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0038",
@@ -2122,7 +2152,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0039",
@@ -2184,7 +2215,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0040",
@@ -2246,7 +2278,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0041",
@@ -2308,7 +2341,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0042",
@@ -2370,7 +2404,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0043",
@@ -2430,7 +2465,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0044",
@@ -2492,7 +2528,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0045",
@@ -2554,7 +2591,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0046",
@@ -2616,7 +2654,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0047",
@@ -2678,7 +2717,8 @@
         "migration/standard-rim-guides-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0048",
@@ -2735,7 +2775,8 @@
         "migration/section-pair-profiles-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0049",
@@ -2792,7 +2833,8 @@
         "migration/section9-profile-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0050",
@@ -2849,7 +2891,8 @@
         "migration/section-pair-profiles-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0051",
@@ -2895,7 +2938,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0052",
@@ -2958,7 +3002,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0053",
@@ -3021,7 +3066,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0054",
@@ -3067,7 +3113,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0055",
@@ -3121,7 +3168,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0056",
@@ -3175,7 +3223,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0057",
@@ -3229,7 +3278,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0058",
@@ -3283,7 +3333,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0059",
@@ -3337,7 +3388,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0060",
@@ -3391,7 +3443,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0061",
@@ -3449,7 +3502,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0062",
@@ -3503,7 +3557,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0063",
@@ -3557,7 +3612,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0064",
@@ -3611,7 +3667,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0069",
@@ -3662,7 +3719,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0074",
@@ -3713,7 +3770,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0075",
@@ -3764,7 +3821,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0076",
@@ -3815,7 +3872,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0081",
@@ -3866,7 +3923,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0082",
@@ -3917,7 +3974,7 @@
       ],
       "evidence_refs": [],
       "next_action": "核对具名MultiExtract与现有边/面选择等效范围；此前两次失败不重试，缺新依据保持待完成。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0083",
@@ -3963,7 +4020,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0084",
@@ -4017,7 +4075,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0085",
@@ -4071,7 +4130,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0086",
@@ -4125,7 +4185,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0087",
@@ -4179,7 +4240,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0088",
@@ -4233,7 +4295,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0089",
@@ -4287,7 +4350,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0090",
@@ -4341,7 +4405,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0091",
@@ -4387,7 +4452,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0092",
@@ -4441,7 +4507,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0093",
@@ -4495,7 +4562,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0094",
@@ -4549,7 +4617,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0095",
@@ -4603,7 +4672,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0096",
@@ -4657,7 +4727,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0097",
@@ -4711,7 +4782,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0098",
@@ -4765,7 +4837,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0099",
@@ -4811,7 +4884,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0116",
@@ -4865,7 +4939,8 @@
         "migration/rim-native-assembly-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0121",
@@ -4919,7 +4994,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0132",
@@ -4965,7 +5041,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0133",
@@ -5016,7 +5093,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0134",
@@ -5062,7 +5140,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0135",
@@ -5108,7 +5187,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0136",
@@ -5154,7 +5234,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0137",
@@ -5200,7 +5281,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0138",
@@ -5246,7 +5328,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0139",
@@ -5292,7 +5375,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0101",
@@ -5338,7 +5422,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0140",
@@ -5384,7 +5469,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0141",
@@ -5430,7 +5516,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0142",
@@ -5476,7 +5563,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0143",
@@ -5522,7 +5610,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0144",
@@ -5568,7 +5657,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0110",
@@ -5630,7 +5720,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0109",
@@ -5692,7 +5783,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0112",
@@ -5754,7 +5846,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0111",
@@ -5816,7 +5909,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0105",
@@ -5878,7 +5972,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0104",
@@ -5940,7 +6035,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0108",
@@ -6004,7 +6100,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0107",
@@ -6068,7 +6165,8 @@
         "migration/rim-end-sections-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0145",
@@ -6114,7 +6212,7 @@
       ],
       "evidence_refs": [],
       "next_action": "选区/消费者待定义；偏置已有Constant样件证据，差异仍在。不得按旧gap重复开发。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0146",
@@ -6160,7 +6258,7 @@
       ],
       "evidence_refs": [],
       "next_action": "选区/消费者待定义；偏置已有Constant样件证据，差异仍在。不得按旧gap重复开发。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0147",
@@ -6206,7 +6304,7 @@
       ],
       "evidence_refs": [],
       "next_action": "选区/消费者待定义；偏置已有Constant样件证据，差异仍在。不得按旧gap重复开发。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0148",
@@ -6252,7 +6350,7 @@
       ],
       "evidence_refs": [],
       "next_action": "选区/消费者待定义；偏置已有Constant样件证据，差异仍在。不得按旧gap重复开发。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0100",
@@ -6298,7 +6396,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0102",
@@ -6355,7 +6454,8 @@
         "migration/rim-segments-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0103",
@@ -6412,7 +6512,8 @@
         "migration/rim-segments-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0106",
@@ -6471,7 +6572,8 @@
         "migration/rim-segments-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0113",
@@ -6528,7 +6630,8 @@
         "migration/rim-bridges-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0114",
@@ -6587,7 +6690,8 @@
         "migration/rim-bridges-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0115",
@@ -6646,7 +6750,8 @@
         "migration/rim-finish-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0117",
@@ -6692,7 +6797,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0118",
@@ -6755,7 +6861,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0119",
@@ -6809,7 +6916,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0120",
@@ -6865,7 +6973,8 @@
         "migration/service-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0122",
@@ -6911,7 +7020,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0123",
@@ -6965,7 +7075,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0124",
@@ -7019,7 +7130,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0125",
@@ -7073,7 +7185,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0128",
@@ -7127,7 +7240,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0131",
@@ -7181,7 +7295,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0065",
@@ -7227,7 +7342,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0066",
@@ -7281,7 +7397,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0067",
@@ -7327,7 +7444,7 @@
       ],
       "evidence_refs": [],
       "next_action": "保留Pad+Intersect；遵守限次探索停止决定，新增具体接口证据前不重开。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0068",
@@ -7373,7 +7490,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0070",
@@ -7419,7 +7537,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0071",
@@ -7473,7 +7592,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0072",
@@ -7519,7 +7639,7 @@
       ],
       "evidence_refs": [],
       "next_action": "保留Pad+Intersect；遵守限次探索停止决定，新增具体接口证据前不重开。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0073",
@@ -7576,7 +7696,8 @@
         "migration/generated-middle-spoke-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0077",
@@ -7622,7 +7743,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0078",
@@ -7676,7 +7798,8 @@
         "migration/generated-armature-http-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0079",
@@ -7722,7 +7845,7 @@
       ],
       "evidence_refs": [],
       "next_action": "保留Pad+Intersect；遵守限次探索停止决定，新增具体接口证据前不重开。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged"
     },
     {
       "id": "0080",
@@ -7779,7 +7902,8 @@
         "migration/generated-side-locators-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0126",
@@ -7825,7 +7949,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0127",
@@ -7879,7 +8004,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "0129",
@@ -7925,7 +8051,8 @@
       ],
       "evidence_refs": [],
       "next_action": "核对生成历史是否创建及消费指定容器；制造空集合不代表制造能力，参数轴适用性须逐项说明。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "组织/Body要求不能由通用resolve函数证明生成；需在实际消费者内逐项对应，禁止为凑覆盖创建空容器。"
     },
     {
       "id": "0130",
@@ -7979,7 +8106,8 @@
         "migration/nested-spoke-feature-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "nested:tangent_spline:63",
@@ -8033,7 +8161,8 @@
         "migration/armature-chain-acceptance.json"
       ],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "nested:tangent_spline:65",
@@ -8079,7 +8208,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "nested:sketch_offset_curve:42",
@@ -8125,7 +8255,8 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
       "id": "nested:sketch_offset_curve:44",
@@ -8171,14 +8302,30 @@
       ],
       "evidence_refs": [],
       "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "catalog_triage_not_final_evidence_audit"
+      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     }
   ],
   "plan_items": [
     {
       "id": "P0-migration",
-      "state": "review_required",
-      "next_action": "逐项核对path-map、test-inventory及归档处理，不将目标路径存在当作完整迁移验收。"
+      "state": "test_inventory_incomplete",
+      "next_action": "将新增测试按现有分类登记，复核历史包归档与当前发布范围；不得仅因旧清单存在宣称P0结束。",
+      "unlisted_test_files": [
+        "tests/test_cad_persistence.py",
+        "tests/test_clearance_scope.py",
+        "tests/test_development_package.py",
+        "tests/test_execution_signature.py",
+        "tests/test_generated_armature_flow.py",
+        "tests/test_multi_extract.py",
+        "tests/test_native_bridge.py",
+        "tests/test_section_offset.py",
+        "tests/test_section_pair_profiles.py",
+        "tests/test_section_profile.py",
+        "tests/test_service_instance.py",
+        "tests/test_spoke_edge_binding.py",
+        "tests/test_surface_offset.py"
+      ]
     },
     {
       "id": "P2-boundary",
@@ -8303,5 +8450,146 @@
     "input selection and output placement",
     "natural-language proposal in plugin",
     "explicit reject/comment/reproposal workflow"
+  ],
+  "evidence_index_review": [
+    {
+      "path": "migration/armature-chain-acceptance.json",
+      "sha256": "c1a80917d4360921ba817e0e906dcc0e0de19223a36a70ba972e56c66c7dff04",
+      "declared_scope": "step2 inherited rim/datum; generated baffle and spokes continuously. Technical sample only, not complete SOR or DS acceptance.",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/baffle-derived-thickness.json",
+      "sha256": "d6d2a9fcb624035b1f637ba59306075a8f44ed996aba7933cf366f6478a385be",
+      "declared_scope": "Default and 9mm profile/solid/assembly save-reopen; native in-place thickness update; not full 23-step HTTP acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/generated-armature-http-acceptance.json",
+      "sha256": "c9b4b03371bf3a401393c14789594a4b4083a4d538b8dbdfaec5a2dd905f2876",
+      "declared_scope": "22-step sample armature generated from six design inputs via HTTP; no inherited stage rim/baffle/spoke solids",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/generated-middle-spoke-acceptance.json",
+      "sha256": "14b1bd33ba50165c6b23ac36bdc17fd45ecc9e3bedce4d5d9c0e1a2c30df94cc",
+      "declared_scope": "Middle spoke on generated rim+baffle output; not full spoke or DS acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/generated-side-locators-acceptance.json",
+      "sha256": "8ce7184d1eaacf9d4f81acec108c5282e00fcfa65a6ddc2b3444004f7b82d039",
+      "declared_scope": "Generated-chain rim-side and baffle-side spoke locators, following generated middle locator; bridges/whole armature not yet accepted",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/native-basis-inputs.json",
+      "sha256": "7418b7c000b8de04f32f95808bf7eee90ce77962ca107b88c7420ce0f574bdd7",
+      "declared_scope": "Real sample six design inputs isolated into a new Part; B10 native creation only, no inherited rim or original basis",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/native-datum-progress.json",
+      "sha256": "d480fc2f294a046d99711f271905270e52b03de82cfbced3673087c8cdf39867",
+      "declared_scope": "B10 knowledge tree 0027/0029/0030-0034; synthetic native associative features, in memory only",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/native-symmetry-progress.json",
+      "sha256": "79ee83d98459fc736262ac0d68daf0d7b5564fcaf93c65d4ca0a45a544816f13",
+      "declared_scope": "knowledge tree 0021-0026; partial B10; no complete datum or DS acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/nested-spoke-feature-acceptance.json",
+      "sha256": "8759a83d6020a805efd242501a17bd76177bd2710e95fe5e9f399a403a3cfde3",
+      "declared_scope": "Seven named native features inside the saved/reopened real generated final body; no engineering or parameter-update acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/plugin-flow-acceptance.json",
+      "sha256": "d8d2a9c23a42bc373951f711294cca0bf6862050e84671631807a84584413237",
+      "declared_scope": "Actual CAA toolbar click launches bound panel; panel submits and confirms 23-step flow and single thickness change; technical acceptance only",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-bridges-acceptance.json",
+      "sha256": "50ee96f49a3ebc5cd58298fc09a8595ca5a35c5d12a5c8e49f53a997ad3a10c8",
+      "declared_scope": "Two sample rim bridges with zero-offset associated vertex points and calculated end tangents; not complete rim or DS",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-end-sections-acceptance.json",
+      "sha256": "655be6984253444512252710e0fbfb99dd77dd08932d944083bf41abfd3ff25c",
+      "declared_scope": "Four associated Rib cap extracts and closed boundaries, not Loft/whole rim/DS",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-finish-acceptance.json",
+      "sha256": "5ae936d54ac749f8a0fcbfc697b5e9d4c65ab35a433b45ca01cf2a104b516dfa",
+      "declared_scope": "Sample rim associative XOZ split and solid mirror; not complete armature or DS",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-guides-progress.json",
+      "sha256": "ca83117f28e31a6efb843a9409be687ed3cebb6fcb027926dfc7ce9a4df62a6f",
+      "declared_scope": "Knowledge tree 0036–0047 on the same-run isolated real A surface, in memory. Not a new-CAS selection algorithm or full rim acceptance.",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-native-assembly-acceptance.json",
+      "sha256": "4137e6b59c585b400d3bd648d074b7e457ef9859e3f0a28632506c06f6cc1c09",
+      "declared_scope": "Four-step integration from verified generated baffle solid; not full service replay",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/rim-segments-acceptance.json",
+      "sha256": "56148cf8566099c13bbf590681664e2c257dbb187d4972bac3fe10db0a34e203",
+      "declared_scope": "Knowledge tree 0102/0103/0106 three Rib segments from this run profiles and guides; not a complete rim or DS acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/section-pair-profiles-acceptance.json",
+      "sha256": "c7c88a2d3c66d077100f6fa5eaa962f00ca41e8d9842b616850886e8a89bf9bf",
+      "declared_scope": "12/6 constrained sample contours on associated projection/offset sketches; no full rim or DS",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/section9-profile-acceptance.json",
+      "sha256": "010751507adfe15573b97929a3b05409548fd8fbcf17ff85860f461935c9d84d",
+      "declared_scope": "Nine oclock sample closed constrained profile; single CAD module, not yet registered workflow",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/service-acceptance.json",
+      "sha256": "eb24f0fa912afd48c0978bcb43cb98ce8d4c0fb41f17099a08fef06e34de7c08",
+      "declared_scope": "HTTP client -> local service -> actual CATIA baffle subflow; not DS or full skeleton acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/standard-rim-guides-acceptance.json",
+      "sha256": "b87de13cd2ca387111a1bce70d4960b6654ee9c75ebbcb459cbbe715cbf92d1e",
+      "declared_scope": "Six bound source inputs -> new native basis -> new rim guides; no inherited rim/basis; sample only",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    },
+    {
+      "path": "migration/switch-environment-consumption.json",
+      "sha256": "6b1cb2ff6f31db1d20dd6fc12c6237ac1dbbc9a8c7099419a6c2b368b169fb46",
+      "declared_scope": "Whole-body unsigned distance and report persistence; business criterion missing, not DS acceptance",
+      "verification": "index readable; scope reviewed; raw artifact hashes not all reverified in this audit"
+    }
+  ],
+  "implementation_reference_check": {
+    "unique_references": 49,
+    "missing_files_or_symbols": 0,
+    "proves": "symbol exists only, not feature semantics"
+  },
+  "next_execution_order": [
+    "固定资源/配置/状态/业务输入/可执行入口的路径契约，并检查冻结签名",
+    "改造源码与冻结共用入口及CAA调用协议",
+    "接入交付所需输入/输出和模型审阅交互",
+    "PyInstaller一键构建与目录迁移验收",
+    "按逐项清单处理可确定CAD缺项/证据不足及工程规则阻塞",
+    "目标环境及归档收口"
   ]
 }
