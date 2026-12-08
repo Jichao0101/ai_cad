@@ -29,3 +29,15 @@
 将占位符替换为目标机器实际路径，路径有空格时加引号。配置工具保留CATIA原路径，只写独立环境；从生成的 `runs/host/launch.cmd` 启动标准V5，使用面板提交任务。更换Release/SP/HF后须重新核对匹配的构建产物，并分别验收构建、宿主加载、界面注册与实际点击。包内Python服务独立启动已验证；包内插件宿主启动、按钮点击及CAD流程尚未验收。
 
 当前configure与新插件源码使用AI_CAD_CLIENT可执行入口，不再使用AI_CAD_PYTHON/AI_CAD_PANEL；客户端EXE和新DLL均需重新构建后配套部署。现有源码开发包不提供该EXE，不能用python.exe替代。
+
+
+业务输入迁移时，在部署用workflows.json中增加`input_paths`，按登记流程名和external_objects逻辑名映射文件位置，例如：
+
+```json
+{
+  "workflows": {"sample": "flows/sample.json"},
+  "input_paths": {"sample": {"design_source": "inputs/design.CATPart"}}
+}
+```
+
+流程文件和映射路径都相对于该配置文件，而非启动目录。实际名称以登记流程为准；映射只改变位置，保留原SHA256和对象选择，不能用它接入未经适配的新设计或放宽检查。文件缺失、指纹或对象不符仍由既有输入加载检查报告。此配置尚不代表插件已具有输入选择界面。

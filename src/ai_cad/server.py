@@ -98,6 +98,28 @@ def _service_instance():
         handle.Close()
 
 
+def load_workflows(config_path):
+    """部署配置只映射登记输入的位置；对象身份、指纹和检查规则仍由流程定义。"""
+    config_path = Path(config_path).resolve(strict=True)
+    config = runtime.read(config_path)
+    if set(config) - {'workflows', 'input_paths'}:
+        raise ValueError('Unknown deployment configuration fields')
+    workflows = {name: runtime.read((config_path.parent / path).resolve())
+                 for name, path in config['workflows'].items()}
+    mappings = config.get('input_paths', {})
+    if not isinstance(mappings, dict) or set(mappings) - set(workflows):
+        raise ValueError('Input paths must refer to registered workflows')
+    for name, inputs in mappings.items():
+        external = workflows[name].get('external_objects', {})
+        if not isinstance(inputs, dict) or set(inputs) - set(external):
+            raise ValueError('Input paths must refer to registered external objects')
+        for identity, path in inputs.items():
+            if not isinstance(path, str) or not path.strip():
+                raise ValueError('Input path must be a nonempty string')
+            external[identity]['path'] = str((config_path.parent / path).resolve())
+    return workflows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -105,9 +127,7 @@ def main():
     parser.add_argument("--port", type=int, default=0)
     args = parser.parse_args()
     with _service_instance():
-        config = runtime.read(args.config)
-        workflows = {name: runtime.read((args.config.resolve().parent / path).resolve())
-                     for name, path in config["workflows"].items()}
+        workflows = load_workflows(args.config)
         application = Application(args.workspace, workflows)
         token = secrets.token_urlsafe(32)
         server = create_server(application, token, args.port)
