@@ -760,3 +760,10 @@ PyInstaller优先onedir，便于资源、CAA文件和错误定位；一键指构
 参考已核对的官方运行说明：https://pyinstaller.org/en/stable/runtime-information.html 与 https://pyinstaller.org/en/stable/operating-mode.html 。冻结后的sys.executable是应用EXE而非Python解释器；__file__可用于正确收录的包资源。以上是工程方案选择，尚无本项目冻结验收证据。
 
 本次先记录审计与执行顺序，未修改生产代码、未启动CATIA或打包。知识库对应方案尚需按写入门禁同步；该项作为下一步文档工作，不宣称已同步。
+
+
+## R1逐项初筛完成，证据复核继续（2026-12-08）
+
+migration/remaining-work-audit.json按当前能力目录哈希固定152条逐项记录，保留五轴状态、实现引用、证据引用、原gap、分类和下一动作；另外列出P0迁移、P2边界、P4冻结/输入界面/模型审阅/部署及SOR目标环境，不把知识树清单当全部方案。
+
+初筛发现目录存在历史gap滞后：0116还称完整HTTP和轮圈改参未验收，但c710660已有对应样件证据；0146/0148仍描述旧处理器，不代表当前原生Constant实现；基准/引导/Loft的若干gap仍保留早期未持久化表述。不能按这些文字直接启动开发或重复建模，也不能据此整体提升验证轴。记录明确标为catalog_triage_not_final_evidence_audit，R1仍未结束。下一步核对这些差异与插件输入/模型审阅界面的具体实现，形成最终可执行缺项顺序，再进入R2。
