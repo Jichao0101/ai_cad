@@ -286,6 +286,17 @@ class Application:
                 save(receipt_path, receipt)
                 self.active = None
 
+    def request_shutdown(self):
+        """关闭接单入口必须同时核对两个worker；不取消已有CAD或模型请求。"""
+        # 审阅接受路径也先持有提案锁再进入任务锁，保持相同顺序。
+        with self.proposals.lock:
+            with self.guard:
+                if self.active is not None or self.proposals.active is not None:
+                    raise BusyError('CAD或模型请求仍在执行，请完成后再退出或重新配置')
+                self.closed = True
+                self.proposals.closed = True
+        return {'status': 'stopping'}
+
     def close(self):
         with self.guard:
             self.closed = True

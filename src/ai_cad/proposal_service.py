@@ -110,6 +110,7 @@ class ProposalService:
             raise ValueError('Invalid review fields')
         if not isinstance(request['feedback'], str): raise ValueError('Feedback must be text')
         with self.lock:
+            if self.closed: raise ValueError('Proposal service is closing')
             record = self.inspect(request['proposal_id'])
             if record['status'] in {'accepted', 'rejected'}:
                 if record['review'] != request: raise ValueError('Proposal already reviewed')

@@ -10,6 +10,12 @@ import threading
 import time
 import uuid
 from urllib.parse import urlparse
+from urllib.error import HTTPError
+
+if __package__:
+    from .cli import call
+else:
+    from cli import call
 
 
 def command(root, name, *arguments):
@@ -59,6 +65,15 @@ def prepare(root, session, settings, key):
     return {'command':args,'environment':environment,'session':session,'catia':catia,'runtime':runtime,'native':native}
 
 
+def stop_service(session, process):
+    """仅请求本次服务正常退出；忙碌或结果不明时不终止进程。"""
+    connection=json.loads((session/'service/connection.json').read_text(encoding='utf-8'))
+    try:call(connection,'POST','/shutdown',{})
+    except HTTPError as error:
+        raise ValueError(json.loads(error.read()).get('error','服务拒绝退出')) from None
+    process.wait(timeout=15)
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk,filedialog,messagebox
@@ -93,17 +108,17 @@ def main():
     field('正常V5设置目录','settings_source',str(Path(os.environ.get('APPDATA',''))/'DassaultSystemes/CATSettings'),directory=True)
     status=tk.StringVar(value='请选择配置。包内缺少CAA DLL时将明确标记插件未安装。')
     ttk.Label(window,textvariable=status,wraplength=740).pack(anchor='w',padx=15,pady=12)
-    events=queue.Queue();process=None;prepared=None
+    events=queue.Queue();process=None;prepared=None;starting=False
     buttons=ttk.Frame(window);buttons.pack(fill='x',padx=15)
     def start():
-        nonlocal prepared
+        nonlocal prepared,starting
         if process is not None and process.poll() is None:
             status.set('当前服务仍在运行，请勿重复启动。');return
         settings={k:v.get().strip() for k,v in values.items() if k!='key'};settings['mode']=mode.get()
         key=values['key'].get()
         try:prepared=prepare(root,data/'sessions'/uuid.uuid4().hex,settings,key)
         except Exception as error:status.set(str(error));return
-        start_button.config(state='disabled');values['key'].set('')
+        starting=True;start_button.config(state='disabled');values['key'].set('')
         def work():
             nonlocal process
             try:
@@ -137,16 +152,34 @@ def main():
         status.set('已请求启动标准V5。进入CATIA点击方向盘插件；尚未证明DLL加载或命令执行通过。')
     start_button=ttk.Button(buttons,text='配置并启动服务',command=start);start_button.pack(side='left')
     catia_button=ttk.Button(buttons,text='启动CATIA',command=launch_catia,state='disabled');catia_button.pack(side='left',padx=8)
+    def stop(close_window=False):
+        stop_button.config(state='disabled');catia_button.config(state='disabled')
+        def work():
+            try:
+                stop_service(prepared['session'],process)
+                events.put(('closed' if close_window else 'stopped','服务已正常退出，可修改配置后重新启动。'))
+            except Exception as error:events.put(('stop_error',str(error)))
+        threading.Thread(target=work,daemon=True).start()
+    stop_button=ttk.Button(buttons,text='停止服务并重新配置',command=stop,state='disabled');stop_button.pack(side='left')
     def receive():
+        nonlocal starting,process
         try:
             kind,message=events.get_nowait();status.set(message)
+            starting=False
+            if kind in {'stopped','closed'}:
+                process=None;start_button.config(state='normal')
+                if kind=='closed':window.destroy();return
+            elif process is not None and process.poll() is None:stop_button.config(state='normal')
             if kind=='configured':catia_button.config(state='normal')
             if kind=='error' and (process is None or process.poll() is not None):start_button.config(state='normal')
         except queue.Empty:pass
         window.after(100,receive)
     def close():
+        if starting:
+            status.set('启动配置仍在执行，请等待结果后关闭。');return
         if process is not None and process.poll() is None:
-            if not messagebox.askokcancel('服务仍在运行','关闭设置窗口将保留服务和现有任务，不强制中断CAD。是否关闭窗口？',parent=window):return
+            if messagebox.askokcancel('退出AI CAD服务','请求空闲服务正常退出并关闭窗口；如仍有CAD或模型请求，将保留窗口与服务。',parent=window):stop(True)
+            return
         window.destroy()
     window.protocol('WM_DELETE_WINDOW',close);window.after(100,receive);window.mainloop()
 

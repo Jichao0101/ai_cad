@@ -4,6 +4,7 @@ import hmac
 import json
 import secrets
 import os
+import threading
 from functools import partial
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -59,13 +60,19 @@ def create_server(application, token, port=0):
                         self.answer(404, {"error": "Unknown route"})
                         return
                     self.answer(200, result)
-                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews']):
+                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews'], ['shutdown']):
                     length = int(self.headers.get("Content-Length", "0"))
                     if not 0 < length <= 1048576:
                         raise ValueError("Invalid request length")
                     request = json.loads(self.rfile.read(length))
                     if not isinstance(request, dict):
                         raise ValueError("Request must be an object")
+                    if pieces == ['shutdown']:
+                        if request: raise ValueError('Shutdown does not accept task or cancellation arguments')
+                        result = application.request_shutdown()
+                        self.answer(202, result)
+                        threading.Thread(target=self.server.shutdown, daemon=True).start()
+                        return
                     action = {'commands': application.submit, 'proposals': application.proposals.create,
                               'proposal-reviews': application.proposals.review}[pieces[0]]
                     self.answer(202, action(request))

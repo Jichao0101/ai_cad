@@ -5,10 +5,22 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from unittest.mock import Mock
 from clients import setup,entrypoint
 
 
 class SetupTests(unittest.TestCase):
+    def test_stop_waits_for_normal_exit_and_never_terminates_process(self):
+        session=self.root/'session';(session/'service').mkdir(parents=True)
+        (session/'service/connection.json').write_text('{"url":"http://127.0.0.1:1234","token":"fixture"}')
+        process=Mock()
+        with patch('clients.setup.call',return_value={'status':'stopping'}):setup.stop_service(session,process)
+        process.wait.assert_called_once_with(timeout=15)
+        process.terminate.assert_not_called();process.kill.assert_not_called()
+        process.reset_mock()
+        with patch('clients.setup.call',side_effect=TimeoutError):
+            with self.assertRaises(TimeoutError):setup.stop_service(session,process)
+        process.wait.assert_not_called();process.terminate.assert_not_called()
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(prefix='AI CAD 设置 ');self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name)

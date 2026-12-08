@@ -130,6 +130,30 @@ class ServiceTests(unittest.TestCase):
         self.assertTrue(expected.is_dir())
         self.assertEqual(asset.read_bytes(),b'fixture')
 
+    def test_shutdown_refuses_active_work_then_closes_both_submission_paths(self):
+        self.application.active='cad-request'
+        with self.assertRaises(BusyError):self.application.request_shutdown()
+        self.assertFalse(self.application.closed)
+        self.application.active=None
+        self.application.proposals.active='model-request'
+        with self.assertRaises(BusyError):self.application.request_shutdown()
+        self.assertFalse(self.application.proposals.closed)
+        self.application.proposals.active=None
+        self.assertEqual(self.application.request_shutdown(),{'status':'stopping'})
+        self.assertTrue(self.application.closed)
+        self.assertTrue(self.application.proposals.closed)
+        with self.assertRaisesRegex(ValueError,'closing'):self.application.submit(self.request())
+
+    def test_authenticated_http_shutdown_exits_server_loop(self):
+        from clients.cli import call
+        server=create_server(self.application,'shutdown-test-'*3)
+        thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+        self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
+        connection={'url':'http://127.0.0.1:'+str(server.server_port),'token':'shutdown-test-'*3}
+        self.assertEqual(call(connection,'POST','/shutdown',{}),{'status':'stopping'})
+        thread.join(timeout=2)
+        self.assertFalse(thread.is_alive())
+
     def test_worker_busy_and_binding_failure_precedes_runtime(self):
         entered, release = threading.Event(), threading.Event()
         def acquire():
