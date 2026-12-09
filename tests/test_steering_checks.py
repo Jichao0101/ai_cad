@@ -37,6 +37,21 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(result['measurement_status'],'not_executed')
         self.assertEqual(result['measurement_evidence'],[])
 
+    def test_q04_gate_uses_actual_signed_offsets_not_configuration(self):
+        step={'engineering_rules':['Q04.signed_offsets']}
+        measured={'q04_measurement':{'signed_offsets_mm':[-6.2]*4+[6.2],
+                                    'configuration':{'signed_offsets_mm':[-6.7]*4+[6.7]}}}
+        self.assertTrue(all(r['passed'] for r in checks.evaluate(step,measured)))
+        measured['q04_measurement']['signed_offsets_mm'][1]=6.2
+        results=checks.evaluate(step,measured)
+        self.assertEqual([r['id'] for r in results if not r['passed']],['Q04.offset_2'])
+        measured['q04_measurement']['signed_offsets_mm']=[-6.7]*4+[6.7]
+        self.assertTrue(all(not r['passed'] for r in checks.evaluate(step,measured)))
+        for invalid in ([],[6.2]*4,[float('nan')]*5,[True]*5):
+            measured['q04_measurement']['signed_offsets_mm']=invalid
+            with self.assertRaisesRegex(ValueError,'Missing or invalid measurement'):
+                checks.evaluate(step,measured)
+
     def test_q06_table_target_is_not_replaced_by_requested_thickness(self):
         state={'flow':{'engineering_checks':['Q06'],'steps':[{'id':'solid','operation':'reference_baffle_solid','output':'baffle'}]},
                'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'hash',

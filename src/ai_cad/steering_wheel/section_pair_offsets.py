@@ -56,18 +56,21 @@ def create(document, parameters, report_dir):
     curves = []
     for source,value in zip(sources,signed_offsets):
         matching = [r for r in offsets if r['reference']['alias'] == source.Name+'_Projection']
-        if len(matching) != 1 or abs(matching[0]['internal_value']-value/1000) > 1e-12:
+        if (len(matching) != 1 or not math.isfinite(matching[0]['internal_value'])
+                or abs(matching[0]['internal_value']-value/1000) > 1e-12):
             raise ValueError('Internal offset reference or value changed during construction')
         curve = sketch.GeometricElements.Item(matching[0]['geometry']['alias'])
         length = float(spa.GetMeasurable(part.CreateReferenceFromObject(curve)).Length)
         if not math.isfinite(length) or length <= 0:
             raise ValueError('Invalid internal offset curve length')
-        curves.append({'source':source.Name,'offset_mm':value,'length_mm':length})
+        curves.append({'source':source.Name,'offset_mm':value,
+                       'readback_offset_mm':matching[0]['internal_value']*1000,'length_mm':length})
     if not part.IsUpToDate(sketch):
         raise ValueError('Internal section is not up to date')
     result = {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
     if clock == '12':
         result['q04_measurement'] = measure_distances(document, sketch, offsets)
+        result['q04_measurement']['signed_offsets_mm'] = [row['readback_offset_mm'] for row in curves]
         result['q04_measurement']['configuration'] = {
             'layers_mm': dict(parameters['wrap_layers_mm']), 'total_mm': signed_offsets[-1],
             'signed_offsets_mm': signed_offsets, 'source_cells': 'H42,V42,W42',

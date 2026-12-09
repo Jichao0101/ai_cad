@@ -27,6 +27,7 @@ class SectionPairProfileTests(unittest.TestCase):
         self.assertEqual([call.kwargs['offset_mm'] for call in native.call_args_list],[-6.7]*4+[6.7])
         measure.assert_called_once_with(document,sketch,rows)
         self.assertEqual(result['q04_measurement']['configuration']['total_mm'],6.7)
+        self.assertEqual(result['q04_measurement']['signed_offsets_mm'],[-6.7]*4+[6.7])
         self.assertEqual(result['q04_measurement']['configuration']['business_applicability'],'not_confirmed')
 
     def test_wrap_layer_change_derives_offsets_and_invalidates_consumers(self):

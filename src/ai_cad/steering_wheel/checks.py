@@ -11,6 +11,14 @@ _Q06_RULE = {'id': 'Q06.baffle_thickness', 'measurement': 'q06_cap_separation_mm
              'version': 'knowledge-tree-1124-V45'}
 
 
+_Q04_TARGETS_MM = [-6.2, -6.2, -6.2, -6.2, 6.2]
+_Q04_TOLERANCE_MM = 1e-9  # 沿用内部偏置读回比较1e-12 m，不是业务放差。
+_Q04_RULES = [{'id': f'Q04.offset_{i+1}', 'measurement': f'q04_offset_{i+1}_mm',
+               'minimum': value-_Q04_TOLERANCE_MM, 'maximum': value+_Q04_TOLERANCE_MM,
+               'unit': 'mm', 'source': '知识树H42/W42五条带符号偏置；1e-9 mm为数值读回容差',
+               'version': 'knowledge-tree-1124-W42'} for i,value in enumerate(_Q04_TARGETS_MM)]
+
+
 def engineering_report(state):
     """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
     identities = state.get('flow', {}).get('engineering_checks', [])
@@ -44,6 +52,20 @@ def engineering_report(state):
             result['measurement_evidence'] = evidence
             result['measurement_status'] = 'not_executed' if not evidence else (
                 'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
+        if identity == 'Q04':
+            result['rule_results'] = []
+            measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
+            actuals = measured.get('signed_offsets_mm', [])
+            for i, target in enumerate(_Q04_TARGETS_MM):
+                actual = actuals[i] if isinstance(actuals, list) and len(actuals) == 5 else None
+                rule = {'id': _Q04_RULES[i]['id'], 'name': f'12点偏置{i+1}', 'source_cells': 'H42,W42',
+                        'target_mm': target, 'actual_mm': None, 'deviation_mm': None,
+                        'numerical_tolerance_mm': _Q04_TOLERANCE_MM, 'status': 'not_executed',
+                        'scope': 'native signed offset parameter; not final profile clearance'}
+                if type(actual) in (int, float) and math.isfinite(actual):
+                    rule.update(actual_mm=actual, deviation_mm=actual-target,
+                                status='passed' if _Q04_RULES[i]['minimum']<=actual<=_Q04_RULES[i]['maximum'] else 'failed')
+                result['rule_results'].append(rule)
         if identity == 'Q06':
             # V45规定样件辐板8.4mm；请求参数不能改变检查目标。
             rule = {'id': 'Q06.baffle_thickness', 'name': '辐板端面厚度', 'source_cells': 'V45',
@@ -76,9 +98,10 @@ def rules_for(step):
     if not isinstance(rules,list) or ('checks' in step and not rules):
         raise ValueError('checks must be a nonempty list')
     engineering=step.get('engineering_rules', [])
-    if engineering not in ([], ['Q06.baffle_thickness']):
+    if engineering not in ([], ['Q06.baffle_thickness'], ['Q04.signed_offsets']):
         raise ValueError('Unknown or duplicate executable engineering rule')
-    rules=list(rules)+([dict(_Q06_RULE)] if engineering else [])
+    rules=list(rules)+([dict(_Q06_RULE)] if engineering==['Q06.baffle_thickness'] else
+                       [dict(rule) for rule in _Q04_RULES] if engineering else [])
     seen=set()
     for rule in rules:
         for field in ('id','measurement','source'):
@@ -104,7 +127,11 @@ def evaluate(step,measured):
     """缺项或非有限测量属于技术异常，不可作为设计改参依据。"""
     results=[]
     for rule in rules_for(step):
-        if rule['id'] == _Q06_RULE['id']:
+        if rule['id'] in {r['id'] for r in _Q04_RULES}:
+            actuals=measured.get('q04_measurement', {}).get('signed_offsets_mm', [])
+            index=next(i for i,r in enumerate(_Q04_RULES) if r['id']==rule['id'])
+            actual=actuals[index] if isinstance(actuals,list) and len(actuals)==5 else None
+        elif rule['id'] == _Q06_RULE['id']:
             evidence=measured.get('q06_measurement', {})
             actual=evidence.get('cap_separation_mm') if evidence.get('status')=='measured' else None
         else:

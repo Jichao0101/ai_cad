@@ -1,0 +1,9 @@
+{
+  "tests": 232,
+  "status": "passed",
+  "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -p test_*.py",
+  "log": "runs\\regression-q04-q06-utf8-20261209.log",
+  "sha256": "57adfc519346b504bd9c506371a3d8ed22c41499220c131536d6cb19f108e77e",
+  "scope": "automated tests only; no real CAD or DS product acceptance",
+  "first_attempt": "omitted -X utf8; eight existing test decoding errors; no fixture changes"
+}
