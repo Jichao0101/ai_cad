@@ -1,5 +1,35 @@
 """当前输入边候选的确认窗口；只返回选择，不拥有任务或CAD状态。"""
 import copy
+import math
+
+
+def outline_order(candidates, axes=(1, 2)):
+    """按采样点到投影凸包的距离排序，保留全部边供确认；不判定真实轮廓。"""
+    points = sorted(set((e['samples_mm'][i+axes[0]], e['samples_mm'][i+axes[1]])
+                        for e in candidates for i in (0, 3, 6)))
+    def half(sequence):
+        hull = []
+        for point in sequence:
+            while len(hull) > 1:
+                a, b = hull[-2:]
+                turn = (b[0]-a[0])*(point[1]-a[1]) - (b[1]-a[1])*(point[0]-a[0])
+                if turn > 0: break
+                hull.pop()
+            hull.append(point)
+        return hull[:-1]
+    hull = half(points) + half(points[::-1])
+    if len(hull) < 2: return list(candidates)
+    segments = list(zip(hull, hull[1:] + hull[:1]))
+
+    def distance(point, a, b):
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        ratio = max(0, min(1, ((point[0]-a[0])*dx+(point[1]-a[1])*dy)/(dx*dx+dy*dy)))
+        return math.hypot(point[0]-a[0]-ratio*dx, point[1]-a[1]-ratio*dy)
+
+    def score(edge):
+        return max(min(distance((edge['samples_mm'][i+axes[0]], edge['samples_mm'][i+axes[1]]), a, b)
+                       for a, b in segments) for i in (0, 3, 6))
+    return sorted(candidates, key=score)
 
 
 def choose(parent, candidates):
@@ -7,11 +37,13 @@ def choose(parent, candidates):
     import tkinter as tk
     from tkinter import ttk
 
+    candidates = outline_order(candidates)
+
     dialog = tk.Toplevel(parent)
     dialog.title('确认轮圈引导线选区')
     dialog.transient(parent)
     dialog.grab_set()
-    ttk.Label(dialog, text='分别选择A面最外侧轮廓中12、9、6点的边，可多选。预览为三点采样折线，仅用于辅助辨认，非精确CAD曲线。',
+    ttk.Label(dialog, text='分别选择A面最外侧轮廓中12、9、6点的边，可多选。候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。预览为三点采样折线，非精确CAD曲线。',
               wraplength=820, padding=10).pack(fill='x')
     projection = tk.StringVar(value='YZ')
     views = ttk.Combobox(dialog, textvariable=projection, values=['YZ', 'XZ', 'XY'], state='readonly', width=8)

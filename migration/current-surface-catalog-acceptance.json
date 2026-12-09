@@ -1,0 +1,46 @@
+{
+  "scope": "Standard V5 current input candidate enumeration; original sample only, no new geometry construction or DS acceptance",
+  "host_pid": 2140,
+  "report": {
+    "path": "runs\\current-surface-catalog-20261209-232826\\catalog.json",
+    "sha256": "433387edf141979bde7b3bd69ad8f598757e440e9bde7ceb40361255c0f5e457"
+  },
+  "candidate_count": 1705,
+  "source_unchanged": true,
+  "known_guide_candidate_ids": {
+    "twelve": [
+      "628",
+      "537",
+      "432"
+    ],
+    "nine": [
+      "1544",
+      "232",
+      "257"
+    ],
+    "six": [
+      "1361",
+      "510",
+      "615"
+    ]
+  },
+  "known_guide_display_ranks": {
+    "twelve": [
+      7,
+      4,
+      22
+    ],
+    "nine": [
+      16,
+      1,
+      2
+    ],
+    "six": [
+      26,
+      3,
+      6
+    ]
+  },
+  "limitation": "Strict projected convex hull misses two original guide edges. Distance ranking only assists human choice and retains all candidates. No automatic contour recognition.",
+  "initial_busy": "Existing installed service held mutex; normal maintenance stop completed before source service acquired mutex."
+}

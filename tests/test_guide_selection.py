@@ -1,9 +1,22 @@
 import tkinter as tk
 import unittest
-from clients.guide_selection import choose
+from clients.guide_selection import choose, outline_order
 
 
 class GuideSelectionTests(unittest.TestCase):
+    def test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input(self):
+        def edge(name, points):
+            return {'candidate_id': name, 'length_mm': 1, 'samples_mm': [v for y,z in points for v in (0,y,z)]}
+        inner = edge('inner', [(0,0), (0.2,0), (0.4,0)])
+        top = edge('top', [(-1,1), (0,1), (1,1)])
+        bottom = edge('bottom', [(-1,-1), (0,-1), (1,-1)])
+        candidates = [inner, top, bottom]
+        ranked = outline_order(candidates)
+        self.assertEqual([e['candidate_id'] for e in ranked], ['top','bottom','inner'])
+        self.assertIs(candidates[0], inner)
+        self.assertEqual(outline_order([]), [])
+        self.assertEqual(outline_order([inner], (0, 2)), [inner])
+
     def setUp(self):
         self.root = tk.Tk(); self.root.withdraw()
         self.addCleanup(self.root.destroy)
