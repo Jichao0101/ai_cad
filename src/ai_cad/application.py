@@ -142,6 +142,8 @@ class Application:
         result['roles'] = {name: spec['family'] for name, spec in roles.items()}
         result['guide_roles'] = ['twelve', 'nine', 'six'] if any(
             step['operation'] == 'rim_guides' for step in self.workflows[request['workflow']]['steps']) else []
+        result['spoke_boundaries'] = any(step['operation'] == 'reference_spoke_locators'
+                                        for step in self.workflows[request['workflow']]['steps'])
         return result
 
     def _input_catalog(self, connector, paths, surface):

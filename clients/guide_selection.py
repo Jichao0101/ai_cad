@@ -32,7 +32,7 @@ def outline_order(candidates, axes=(1, 2)):
     return sorted(candidates, key=score)
 
 
-def choose(parent, candidates):
+def choose(parent, candidates, *, spoke_boundaries=False):
     """以三个采样点的投影辅助辨认；取消不提交选区。"""
     import tkinter as tk
     from tkinter import ttk
@@ -40,10 +40,12 @@ def choose(parent, candidates):
     candidates = outline_order(candidates)
 
     dialog = tk.Toplevel(parent)
-    dialog.title('确认轮圈引导线选区')
+    dialog.title('确认辐条切除边界' if spoke_boundaries else '确认轮圈引导线选区')
     dialog.transient(parent)
     dialog.grab_set()
-    ttk.Label(dialog, text='分别选择A面最外侧轮廓中12、9、6点的边，可多选。候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。预览为三点采样折线，非精确CAD曲线。',
+    instruction = ('分别选择中间段、辐板段的两条A面边及其间距约束端点。每栏只选一条边；彩色圆点表示所选端点。'
+                   if spoke_boundaries else '分别选择A面最外侧轮廓中12、9、6点的边，可多选。')
+    ttk.Label(dialog, text=instruction+'候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。预览为三点采样折线，非精确CAD曲线。',
               wraplength=820, padding=10).pack(fill='x')
     projection = tk.StringVar(value='YZ')
     views = ttk.Combobox(dialog, textvariable=projection, values=['YZ', 'XZ', 'XY'], state='readonly', width=8)
@@ -52,13 +54,19 @@ def choose(parent, candidates):
     canvas.pack(fill='both', expand=True, padx=10)
     groups = ttk.Frame(dialog); groups.pack(fill='x', padx=10)
     selectors = {}
-    labels = ('12点', '9点', '6点')
-    colors = ('#1668bb', '#c24b17', '#218143')
-    for column, (key, label) in enumerate(zip(('twelve', 'nine', 'six'), labels)):
+    endpoints = {}
+    keys = ('middle_0','middle_1','baffle_0','baffle_1') if spoke_boundaries else ('twelve','nine','six')
+    labels = ('中间段第一边','中间段第二边','辐板段第一边','辐板段第二边') if spoke_boundaries else ('12点','9点','6点')
+    colors = ('#1668bb', '#c24b17', '#218143', '#8b3ba8')
+    for column, (key, label) in enumerate(zip(keys, labels)):
         frame = ttk.Frame(groups); frame.grid(row=0, column=column, sticky='nsew', padx=4)
         groups.columnconfigure(column, weight=1)
         ttk.Label(frame, text=label).pack()
-        box = tk.Listbox(frame, selectmode='extended', exportselection=False, height=7)
+        if spoke_boundaries:
+            endpoint = ttk.Combobox(frame, values=['首端','末端'], state='readonly', width=8)
+            endpoint.set('选择端点'); endpoint.pack()
+            endpoints[key] = endpoint
+        box = tk.Listbox(frame, selectmode='browse' if spoke_boundaries else 'extended', exportselection=False, height=7)
         scroll = ttk.Scrollbar(frame, command=box.yview)
         box.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right', fill='y'); box.pack(fill='both', expand=True)
@@ -79,8 +87,14 @@ def choose(parent, candidates):
             coords = [(20+(x-low_x)*scale, canvas.winfo_height()-20-(y-low_y)*scale) for x,y in line]
             canvas.create_line(*[v for point in coords for v in point], fill=color, width=3 if color != '#b8b8b8' else 1)
             if color != '#b8b8b8': canvas.create_text(*coords[1], text=str(i+1), fill=color, anchor='sw')
+            for j, key in enumerate(keys):
+                if spoke_boundaries and i in selected[j] and endpoints[key].current() >= 0:
+                    x,y = coords[0 if endpoints[key].current()==0 else 2]
+                    canvas.create_oval(x-4,y-4,x+4,y+4,fill=colors[j],outline=colors[j])
+                    canvas.create_text(x,y,text=labels[j],anchor='nw',fill=colors[j])
 
     for box in selectors.values(): box.bind('<<ListboxSelect>>', redraw)
+    for combo in endpoints.values(): combo.bind('<<ComboboxSelected>>', redraw)
     views.bind('<<ComboboxSelected>>', redraw); canvas.bind('<Configure>', redraw)
     note = tk.StringVar()
     ttk.Label(dialog, textvariable=note).pack(fill='x', padx=10)
@@ -89,7 +103,19 @@ def choose(parent, candidates):
     def accept():
         nonlocal result
         if any(not box.curselection() for box in selectors.values()):
-            note.set('请为三组引导线分别选择至少一条边。'); return
+            note.set('请为每栏选择所需的边。'); return
+        if spoke_boundaries:
+            if any(combo.current()<0 for combo in endpoints.values()):
+                note.set('请明确选择每条边的约束端点。'); return
+            if any(selectors[group+'_0'].curselection()==selectors[group+'_1'].curselection() for group in ('middle','baffle')):
+                note.set('同一切除边界的两条源边必须不同。'); return
+            result = {}
+            for group in ('middle','baffle'):
+                result[group] = {'edges':[
+                    {field:copy.deepcopy(candidates[selectors[group+'_'+str(i)].curselection()[0]][field])
+                     for field in ('length_mm','samples_mm')} for i in range(2)],
+                    'anchor_endpoints':[{'edge':i,'endpoint':endpoints[group+'_'+str(i)].current()} for i in range(2)]}
+            dialog.destroy(); return
         result = {key: [{field: copy.deepcopy(candidates[i][field]) for field in ('length_mm', 'samples_mm')}
                         for i in box.curselection()] for key, box in selectors.items()}
         dialog.destroy()

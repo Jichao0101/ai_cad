@@ -54,5 +54,38 @@ class GuideSelectionTests(unittest.TestCase):
         self.root.after(50, cancel)
         self.assertIsNone(choose(self.root, self.edges))
 
+    def test_spoke_choices_return_ordered_edges_and_explicit_endpoints(self):
+        def accept():
+            boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
+            combos = [w for w in self.widgets() if w.winfo_class()=='TCombobox' and '首端' in w.cget('values')]
+            for i,box in enumerate(boxes):
+                box.selection_set(i%2);box.event_generate('<<ListboxSelect>>')
+            for i,combo in enumerate(combos):
+                combo.current(i%2);combo.event_generate('<<ComboboxSelected>>')
+            next(w for w in self.widgets() if w.winfo_class()=='TButton' and w.cget('text')=='确认选区').invoke()
+        self.root.after(50,accept)
+        result = choose(self.root,self.edges,spoke_boundaries=True)
+        for group in ('middle','baffle'):
+            self.assertEqual(result[group]['anchor_endpoints'],[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}])
+            self.assertEqual(result[group]['edges'],[{k:e[k] for k in ('length_mm','samples_mm')} for e in self.edges[:2]])
+        result['middle']['edges'][0]['samples_mm'][0]=99
+        self.assertEqual(self.edges[0]['samples_mm'][0],0)
+
+    def test_spoke_confirmation_requires_endpoint_and_distinct_edges(self):
+        def cancel():
+            boxes = [w for w in self.widgets() if isinstance(w,tk.Listbox)]
+            combos = [w for w in self.widgets() if w.winfo_class()=='TCombobox' and '首端' in w.cget('values')]
+            buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+            for i,box in enumerate(boxes):box.selection_set(i%2)
+            buttons['确认选区'].invoke()
+            self.assertTrue(buttons['取消'].winfo_exists())
+            for combo in combos:combo.current(0)
+            boxes[1].selection_clear(0,'end');boxes[1].selection_set(0)
+            buttons['确认选区'].invoke()
+            self.assertTrue(buttons['取消'].winfo_exists())
+            buttons['取消'].invoke()
+        self.root.after(50,cancel)
+        self.assertIsNone(choose(self.root,self.edges,spoke_boundaries=True))
+
 
 if __name__ == '__main__': unittest.main()

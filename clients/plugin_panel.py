@@ -451,8 +451,15 @@ def main():
             chosen = choose_guides(window, edges['candidates'])
             if chosen is not None:
                 inputs['guide_selections'] = chosen
-                selection['ready'] = True
-                input_note.set('输入对象与引导线选区已确认。后续截面适配仍需实际构建验证。')
+                boundaries = (choose_guides(window, edges['candidates'], spoke_boundaries=True)
+                              if value['guide_catalog'].get('spoke_boundaries') else {})
+                if boundaries is None:
+                    selection['ready'] = False
+                    input_note.set('辐条切除选区未确认，请重新选择对象角色后继续。')
+                else:
+                    if boundaries: inputs['spoke_selections'] = boundaries
+                    selection['ready'] = True
+                    input_note.set('输入对象与A面选区已确认。截交曲线选择仍待接入，当前不代表任意新件已适配。')
             else:
                 input_note.set('选区未确认，请重新选择对象角色后继续。')
             update_controls()
