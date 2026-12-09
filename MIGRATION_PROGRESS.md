@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 配套原生包构建进行中（2026-12-09）
+
+纠正上一条恢复方向：实际delivery存在12月9日安装维护版及R1，migration/installer-package-20261209.json和本文件较早记录证明两次自动发布成功。12月8日WinError5未复现，不再据旧README重复修复。现存两包均native=false，仍需从当前源码构建含插件配套包。README同步当前依据并保留旧失败来源。
+
+build.cmd --with-native --zip一次构建已完成，三个DLL编译、冻结自检、自动目录和ZIP发布通过。1040个清单文件及ZIP逐项SHA256核对通过，证据migration/native-installer-package-20261209.json。交付delivery/AI CAD 原生插件版 20261209.zip；包含当前自然语言提案及安装维护程序，不另造无插件平行包。等待用户安装/卸载及CATIA插件真实验收，不继续CAD、模型或重复打包。
+
 ## 安装链路原因纠偏（2026-12-09，用户提示后核实）
 
 默认LOCALAPPDATA/AI-CAD/installation.json不存在；现有用户启动版证据明确native_runtime_included=false。普通V5未加载插件不能当本机CAA/RADE缺失；真正下一步是含插件新版交付和安装链路。用户提示后取消旧host配置启动，未点击旧协议插件。已将原Product1另存preserved-Product1.CATProduct并确认Host保存，记录哈希后正常Quit原标准V5；文档路径见runs/knowledge-rules-native-20261209/preserved-documents.json。
