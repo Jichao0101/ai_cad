@@ -1,0 +1,41 @@
+{
+  "source_commit": "ec5c56f",
+  "task_id": "8fa58c3f9f5b447786f3541ca650ace7",
+  "scope": "Full registered workflow on controlled scaled inputs with frozen guide/section/spoke choices; not full success or DS acceptance",
+  "completed_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish",
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly",
+    "spoke_locators"
+  ],
+  "failed_step": "spoke_bridges",
+  "error": "Source bridge vertex not found: 样条线.1",
+  "inputs_unchanged": true,
+  "saved_outputs_verified": 22,
+  "reports": [
+    {
+      "path": "runs\\changed-armature-selected-20261210-000351\\request.json",
+      "sha256": "ba398118ddfe3d7a20f6c76576fa365507b5f8d1aa7e6fe55a3d000a2c912731"
+    },
+    {
+      "path": "runs\\changed-armature-selected-20261210-000351\\result.json",
+      "sha256": "80baef4a77dce36e77b3e80a3500b7d5c8d3195a383944a828ed68a2433bebb6"
+    }
+  ]
+}

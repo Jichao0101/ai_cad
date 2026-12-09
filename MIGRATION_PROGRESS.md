@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 新选边完整任务推进到桥接顶点（2026-12-10）
+
+代码ec5c56f，新任务在同一受控形变输入上使用guide/section/spoke三组选区快照，登记23步完成前20步；spoke_locators已在生产执行器内成功，spoke_bridges因“Source bridge vertex not found: 样条线.1”停止。证据migration/changed-armature-selected-acceptance.json绑定request/result，全部已登记产物哈希复核，输入不变。无运行中调用，没有桥接/最终组合/全链保存重开通过结论。
+
+下一动作核对reference_spoke_bridges.create_splines的源顶点定位，沿已生成定位段的几何/拓扑语义替换固定坐标选择，不重跑已经通过的独立定位段测试，不缩放业务尺寸。知识库96554d1已同步至ec5c56f的面板、轮圈、定位段及剩余范围；本次新的桥接失败待下一批同步，用户原有开发方案与Inbox修改未动。知识库限定lint仍为24条历史错误，与此前数量一致，未扩展清理范围。
+
 ## 受控形变后的三类定位段切除与拔模通过（2026-12-10）
 
 标准V5 PID2140，复用上一轮19步保存的形变辐板产物，以NewFrom生成独立验证件。测试仅将四条选边签名按已知1.01输入变换计算，设计间距、厚度及角度不缩放。新端点契约成功用于中间段、辐板段切除；三类定位段共9道创建/切除/拔模均执行并保存，关闭重开后三个Body体积一致，原辐板产物哈希不变。最终体积分别为5875.004246、16944.491897、3359.302468mm³；证据migration/changed-spoke-locators-acceptance.json。
