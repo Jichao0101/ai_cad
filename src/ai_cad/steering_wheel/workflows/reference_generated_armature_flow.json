@@ -1396,16 +1396,6 @@
           "wall_1_mm": 4.0,
           "wall_2_mm": 4.0,
           "boundary": {
-            "anchor_uv_mm": [
-              [
-                -133.95680220087138,
-                22.91971419250117
-              ],
-              [
-                -130.07062059860104,
-                -36.863364235979724
-              ]
-            ],
             "lines": [
               {
                 "name": "直线.1",
@@ -1514,6 +1504,16 @@
                   -31.794786099999993
                 ],
                 "length_mm": 48.85027000677918
+              }
+            ],
+            "anchor_endpoints": [
+              {
+                "edge": 0,
+                "endpoint": 0
+              },
+              {
+                "edge": 1,
+                "endpoint": 1
               }
             ]
           },
@@ -1777,16 +1777,6 @@
               3,
               4
             ],
-            "a_anchor_uv_mm": [
-              [
-                -83.96261081089013,
-                23.41819928352265
-              ],
-              [
-                -83.58208994865177,
-                -35.52248167891118
-              ]
-            ],
             "status": "linked boundary and retention intersection verified before draft",
             "edge_clearance_mm": 15.0,
             "pocket_depth_mm": 120.0,
@@ -1970,6 +1960,16 @@
               {
                 "collection": "HybridShapes",
                 "name": "A面"
+              }
+            ],
+            "anchor_endpoints": [
+              {
+                "edge": 0,
+                "endpoint": 0
+              },
+              {
+                "edge": 1,
+                "endpoint": 1
               }
             ]
           },

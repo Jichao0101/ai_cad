@@ -479,9 +479,14 @@
         "test_duplicate_edge_identity_stops_before_sketch",
         "test_changed_geometry_stops_before_sketch",
         "test_reversed_edge_direction_preserves_identity",
-        "test_legacy_face_ids_are_not_a_fallback"
+        "test_legacy_face_ids_are_not_a_fallback",
+        "test_translated_rotated_frame_returns_native_associative_points",
+        "test_changed_selected_endpoint_uses_current_geometry",
+        "test_missing_or_duplicate_projected_point_is_rejected",
+        "test_midpoint_and_duplicate_endpoint_selection_are_rejected",
+        "test_frozen_uv_coordinates_are_not_a_fallback"
       ],
-      "source_sha256": "9ea4b0b19efcefafb07ca8eef8722e3e0ccaeeefd581a16227ff4fff3580f65a"
+      "source_sha256": "82570c72a40d812590b87cfd192d524ac5d06e21829d1d3fe8a336f1acd75457"
     },
     {
       "path": "tests/test_stage_artifacts.py",

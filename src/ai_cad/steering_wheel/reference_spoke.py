@@ -344,8 +344,6 @@ def create_baffle_draft(doc, specification):
 def create_baffle_boundary(doc, specification):
     """按A面间距和辐板草图关联重建切除轮廓；裁剪投影用约束线段表达。"""
     import math
-    import pythoncom
-    import win32com.client
     part = doc.Part
     source = resolve_object(part, specification['source_profile_path'])
     source_lines = {}
@@ -368,20 +366,7 @@ def create_baffle_boundary(doc, specification):
             projections[report] = projected
         for reference in a_references:
             drawing.CreateProjection(reference).Construction = True
-        projected_points = []
-        for i in range(1, sketch.GeometricElements.Count + 1):
-            obj = sketch.GeometricElements.Item(i)
-            if obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Point2D':
-                coordinates = win32com.client.VARIANT(
-                    pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 2)
-                obj._oleobj_.Invoke(obj._oleobj_.GetIDsOfNames('GetCoordinates'), 0, 1, 0, coordinates)
-                projected_points.append((list(coordinates.value), obj))
-        anchors = []
-        for expected in specification['a_anchor_uv_mm']:
-            coordinates, point = min(projected_points, key=lambda item: math.dist(item[0], expected))
-            if math.dist(coordinates, expected) > 0.001:
-                raise ValueError('A-face projected anchor differs from source')
-            anchors.append(point)
+        anchors = _projected_edge_anchors(sketch, specification)
         # 共享端点保持闭合；以下初值来自原件，约束负责后续关联更新。
         points = {}
         def vertex(xy):
@@ -716,11 +701,41 @@ def _bind_surface_edges(doc, surface, bindings):
     return references
 
 
+def _projected_edge_anchors(sketch, specification):
+    """将已唯一匹配的源边端点投到当前草图，返回关联投影点供间距约束使用。"""
+    import math
+    if 'anchor_uv_mm' in specification or 'a_anchor_uv_mm' in specification:
+        raise ValueError('Frozen anchor coordinates are unsupported; select source edge endpoints')
+    selectors = specification['anchor_endpoints']
+    if (not isinstance(selectors, list) or len(selectors) != 2
+            or any(not isinstance(s, dict) or set(s) != {'edge', 'endpoint'}
+                   or type(s['edge']) is not int or s['edge'] not in (0, 1)
+                   or type(s['endpoint']) is not int or s['endpoint'] not in (0, 1)
+                   for s in selectors) or selectors[0] == selectors[1]):
+        raise ValueError('Two distinct edge endpoint selections required')
+    frame = cad_frame.read(sketch)
+    projected = []
+    for i in range(1, sketch.GeometricElements.Count + 1):
+        obj = sketch.GeometricElements.Item(i)
+        if obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Point2D':
+            projected.append((_values(obj, 'GetCoordinates', 2), obj))
+    anchors = []
+    for selector in selectors:
+        samples = specification['source_edge_bindings'][selector['edge']]['samples_mm']
+        start = 6 * selector['endpoint']
+        delta = [samples[start+i] - frame[i] for i in range(3)]
+        expected = [sum(delta[i]*frame[offset+i] for i in range(3)) for offset in (3, 6)]
+        matches = [point for xy, point in projected if math.dist(xy, expected) <= 0.001]
+        if len(matches) != 1:
+            raise ValueError('Projected source edge endpoint missing or ambiguous: '+str(len(matches)))
+        anchors.append(matches[0])
+    if anchors[0] is anchors[1]:
+        raise ValueError('Boundary anchors must be distinct projected points')
+    return anchors
+
+
 def create_middle_cut(doc, specification):
     """投影A面两条源边，按端点间距约束建立切除边界，保留原始面依赖。"""
-    import math
-    import pythoncom
-    import win32com.client
     part = doc.Part
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     if 'source_face_pairs' in specification:
@@ -731,23 +746,7 @@ def create_middle_cut(doc, specification):
     try:
         for reference in references:
             drawing.CreateProjection(reference).Construction = True
-        projected_points = []
-        for i in range(1, sketch.GeometricElements.Count + 1):
-            obj = sketch.GeometricElements.Item(i)
-            if obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] != 'Point2D':
-                continue
-            coordinates = win32com.client.VARIANT(
-                pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 2)
-            obj._oleobj_.Invoke(obj._oleobj_.GetIDsOfNames('GetCoordinates'), 0, 1, 0, coordinates)
-            projected_points.append((list(coordinates.value), obj))
-        anchors = []
-        for expected in specification['anchor_uv_mm']:
-            if not projected_points:
-                raise ValueError('Projected A-face edges did not expose endpoints')
-            coordinates, point = min(projected_points, key=lambda item: math.dist(item[0], expected))
-            if math.dist(coordinates, expected) > 0.001:
-                raise ValueError('Projected endpoint differs from reference boundary')
-            anchors.append(point)
+        anchors = _projected_edge_anchors(sketch, specification)
         vertices = [drawing.CreatePoint(*line['start']) for line in specification['lines']]
         lines = []
         for i, record in enumerate(specification['lines']):
