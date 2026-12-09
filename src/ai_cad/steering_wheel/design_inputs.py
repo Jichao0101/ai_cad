@@ -55,14 +55,22 @@ def _compare(before, after):
     return error
 
 
-def create(source, target, objects, expected_families):
+def create(sources, target, objects, expected_families):
     """只接受空Part；所有源对象唯一定位并检查类型后，才开始导入。"""
     if not isinstance(objects, dict) or not objects or any(not isinstance(k, str) or not k.strip() for k in objects):
         raise ValueError('Explicit named input bindings required')
     if (not isinstance(expected_families, dict) or set(expected_families) != set(objects)
             or any(value not in ('point', 'curve', 'surface') for value in expected_families.values())):
         raise ValueError('Every input binding requires an explicit point/curve/surface family')
-    if source.FullName == target.FullName:
+    if not isinstance(sources, dict) or not sources:
+        raise ValueError('Named source documents required')
+    for binding in objects.values():
+        if (not isinstance(binding, dict) or set(binding) != {'source', 'object_path'}
+                or not isinstance(binding['source'], str) or binding['source'] not in sources):
+            raise ValueError('Each role requires an explicit source and object path')
+    if {binding['source'] for binding in objects.values()} != set(sources):
+        raise ValueError('Unused source document')
+    if any(source.FullName == target.FullName for source in sources.values()):
         raise ValueError('Source and target must be different documents')
     part = target.Part
     body_hybrids = part.MainBody.HybridBodies
@@ -70,8 +78,9 @@ def create(source, target, objects, expected_families):
             or part.MainBody.Shapes.Count or part.MainBody.Sketches.Count
             or (body_hybrids is not None and body_hybrids.Count)):
         raise ValueError('Design inputs require an empty target Part')
-    features = {name: resolve_object(source.Part, path) for name, path in objects.items()}
-    before = {name: _measure(source, feature) for name, feature in features.items()}
+    features = {name: resolve_object(sources[binding['source']].Part, binding['object_path'])
+                for name, binding in objects.items()}
+    before = {name: _measure(sources[objects[name]['source']], feature) for name, feature in features.items()}
     for name, measured in before.items():
         if measured['family'] != expected_families[name]:
             raise ValueError('Input geometry family mismatch: '+name+' requires '+expected_families[name])
@@ -79,6 +88,7 @@ def create(source, target, objects, expected_families):
     container.Name = CONTAINER
     bindings, measurements = {}, {}
     for name, feature in features.items():
+        source = sources[objects[name]['source']]
         source.Activate()
         selected = source.Selection
         selected.Clear()

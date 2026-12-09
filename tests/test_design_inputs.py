@@ -28,13 +28,38 @@ class DesignInputTests(unittest.TestCase):
         part.MainBody.Shapes.Count=0;part.MainBody.Sketches.Count=0;part.MainBody.HybridBodies=None
         with patch.object(design_inputs,'resolve_object'),patch.object(design_inputs,'_measure',return_value={'family':'point'}):
             with self.assertRaisesRegex(ValueError,'requires surface'):
-                design_inputs.create(source,target,{'A面':[{}]},{'A面':'surface'})
+                design_inputs.create({'source':source},target,{'A面':{'source':'source','object_path':[{}]}},{'A面':'surface'})
         part.HybridBodies.Add.assert_not_called()
         source.Selection.Copy.assert_not_called()
 
     def test_missing_family_rejected_before_document_access(self):
         with self.assertRaisesRegex(ValueError,'Every input'):
             design_inputs.create(None,None,{'A面':[{}]}, {})
+
+    def test_all_sources_are_checked_before_any_copy(self):
+        first=Mock(FullName='first.CATPart');second=Mock(FullName='second.CATPart')
+        target=Mock(FullName='target.CATPart');part=target.Part
+        part.HybridBodies.Count=0;part.AxisSystems.Count=0;part.Bodies.Count=1
+        part.MainBody.Shapes.Count=0;part.MainBody.Sketches.Count=0;part.MainBody.HybridBodies=None
+        objects={'A':{'source':'a','object_path':[{}]},'axis':{'source':'b','object_path':[{}]}}
+        with patch.object(design_inputs,'resolve_object'), patch.object(design_inputs,'_measure',side_effect=[{'family':'surface'},{'family':'point'}]):
+            with self.assertRaisesRegex(ValueError,'requires curve'):
+                design_inputs.create({'a':first,'b':second},target,objects,{'A':'surface','axis':'curve'})
+        part.HybridBodies.Add.assert_not_called()
+        first.Selection.Copy.assert_not_called();second.Selection.Copy.assert_not_called()
+
+    def test_partial_source_open_failure_closes_owned_document(self):
+        from pathlib import Path
+        from ai_cad.steering_wheel import cad_execution
+        app=Mock();first=Mock()
+        app.Documents.Open.side_effect=[first,RuntimeError('second source failed')]
+        inputs={k:{'file':k+'.CATPart','input_manifest':{'objects':{'shape':[]}}} for k in ('a','b')}
+        parameters={'bindings':{k:{'source':k,'binding':'shape'} for k in inputs},'expected_families':{'a':'surface','b':'curve'}}
+        with patch.object(cad_execution.cad_session,'connect',return_value=app):
+            with self.assertRaisesRegex(RuntimeError,'second source failed'):
+                cad_execution.execute(Path.cwd(),{'operation':'design_inputs'},parameters,inputs,Path.cwd()/'output')
+        first.Close.assert_called_once();app.Documents.Add.assert_not_called()
+
 
 
 if __name__ == '__main__':

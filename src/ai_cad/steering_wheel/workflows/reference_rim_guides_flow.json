@@ -162,12 +162,30 @@
       "output": "isolated_inputs",
       "parameters": {
         "bindings": {
-          "左侧特征点3": "左侧特征点3",
-          "左侧特征点2": "左侧特征点2",
-          "左侧特征点1": "左侧特征点1",
-          "左侧特征点4": "左侧特征点4",
-          "A面": "A面",
-          "管柱轴线": "管柱轴线"
+          "左侧特征点3": {
+            "source": "source",
+            "binding": "左侧特征点3"
+          },
+          "左侧特征点2": {
+            "source": "source",
+            "binding": "左侧特征点2"
+          },
+          "左侧特征点1": {
+            "source": "source",
+            "binding": "左侧特征点1"
+          },
+          "左侧特征点4": {
+            "source": "source",
+            "binding": "左侧特征点4"
+          },
+          "A面": {
+            "source": "source",
+            "binding": "A面"
+          },
+          "管柱轴线": {
+            "source": "source",
+            "binding": "管柱轴线"
+          }
         },
         "expected_families": {
           "左侧特征点3": "point",

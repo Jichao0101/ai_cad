@@ -4,6 +4,7 @@
 同一调用拥有其COM引用，不能将这些对象传到其他线程。
 """
 import hashlib, json, math, shutil
+from contextlib import ExitStack
 from pathlib import Path
 from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
@@ -69,19 +70,28 @@ def execute(folder, step, parameters, inputs, path):
         measured={k:result[k] for k in ['radius_mm','source_radius_mm','radial_inset_mm']}
     elif step['operation']=='design_inputs':
         if app is None:app=cad_session.connect()
-        source=inputs['source'];bindings=source['input_manifest']['objects']
         if set(parameters)!={'bindings','expected_families'}:raise ValueError('Design input step requires bindings and expected_families')
-        selected={name:bindings[binding] for name,binding in parameters['bindings'].items()}
-        original=app.Documents.Open(str((folder/source['file']).resolve()))
-        doc=None
-        try:
-            doc=app.Documents.Add('Part')
-            measured=design_inputs.create(original,doc,selected,parameters['expected_families'])
-            path=path.with_suffix('.CATPart')
+        selected = {}
+        for name, binding in parameters['bindings'].items():
+            source = inputs[binding['source']]
+            selected[name] = {'source': binding['source'],
+                              'object_path': source['input_manifest']['objects'][binding['binding']]}
+        # 文件打开成功后立即登记关闭；后续打开或导入失败也释放本次拥有的文档。
+        with ExitStack() as owned:
+            originals = {}
+            opened = {}
+            for role in dict.fromkeys(binding['source'] for binding in selected.values()):
+                filename = str((folder/inputs[role]['file']).resolve())
+                if filename not in opened:
+                    original = app.Documents.Open(filename)
+                    owned.callback(original.Close)
+                    opened[filename] = original
+                originals[role] = opened[filename]
+            doc = app.Documents.Add('Part')
+            owned.callback(doc.Close)
+            measured = design_inputs.create(originals, doc, selected, parameters['expected_families'])
+            path = path.with_suffix('.CATPart')
             doc.SaveAs(str(path.resolve()))
-        finally:
-            if doc is not None:doc.Close()
-            original.Close()
     elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles', *_RIM_OPERATIONS}:
         if app is None:app=cad_session.connect()
         source=inputs['source']

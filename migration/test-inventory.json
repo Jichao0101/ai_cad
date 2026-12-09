@@ -142,7 +142,7 @@
       "path": "tests/test_design_inputs.py",
       "disposition": "retain",
       "category": "unit",
-      "scope": "输入几何位置/尺度保持及绑定契约",
+      "scope": "Multi-source input prevalidation and owned-document cleanup; modified caller not yet revalidated in CATIA",
       "test_functions": [
         "test_curve_direction_reversal_preserves_geometry",
         "test_location_scale_or_family_change_rejected",
@@ -151,7 +151,7 @@
         "test_missing_family_rejected_before_document_access"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "dc020126eaba2343dd307028b5abdf9ad51725295408c83ae62057ef3ad09dac"
+      "source_sha256": "b713971caa59952c0ab6c796158738510fe3a7d14f2e52d513534c1dacfda8d4"
     },
     {
       "path": "tests/test_development_package.py",
