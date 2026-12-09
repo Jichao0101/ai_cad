@@ -40,6 +40,21 @@ def export(folder,expected_revision,asset_id,destination):
             name='confirmation-'+step_id+'-'+approval['fingerprint']+'.json'
             if runtime.digest(folder/name)!=approval['fingerprint']:raise ValueError('Confirmation report changed')
             expected_files[name]=approval['fingerprint']
+        # 保留运行时报告，不用导出时的新目录/规则重算历史工程结论。
+        engineering = state.get('engineering_report')
+        if state['flow'].get('engineering_checks') and engineering is None:
+            raise ValueError('Registered engineering checks require a saved report')
+        if engineering is not None:
+            if (engineering['run_id'] != state['run_id'] or engineering['revision'] != state['revision']
+                    or engineering['ds_status'] != state['ds_status']):
+                raise ValueError('Engineering report does not match current run revision')
+            for result in engineering['results']:
+                for evidence in result.get('measurement_evidence', []):
+                    matching = [record for record in state['outputs'].values()
+                                if record['file'] == evidence['file'] and record['sha256'] == evidence['sha256']]
+                    if not matching:
+                        raise ValueError('Engineering evidence does not match current output')
+                    expected_files[evidence['file']] = evidence['sha256']
         destination.mkdir(parents=True,exist_ok=False)
         files={}
         for name,expected_hash in expected_files.items():
@@ -59,7 +74,8 @@ def export(folder,expected_revision,asset_id,destination):
                   'flow_signature':state['flow_signature'],'execution_signature':state.get('execution_signature'),
                   'asset_id':asset_id,'model_file':selected['file'],'basis_files':basis_files,
                   'parameters':state['parameters'],'parameter_specs':state['flow']['parameters'],
-                  'ds_status':state['ds_status'],'confirmations':state.get('confirmations',{}),
+                  'ds_status':state['ds_status'],'engineering_report':engineering,
+                  'confirmations':state.get('confirmations',{}),
                   'check_reports':state.get('check_reports',{}),'asset_measurements':selected['measurements'],
                   'input_versions':{name:record['sha256'] for name,record in state['outputs'].items()},
                   'unverified_scope':['Actual CAS engineering acceptance','Complete applicable DS','CAE material addition','Frozen-region verification'],
@@ -69,6 +85,13 @@ def export(folder,expected_revision,asset_id,destination):
               f"模型：{selected['file']}。参数、基准、报告和文件哈希见 handover.json。\n\n"
               f"配置流程状态：{state['status']}；DS状态：{state['ds_status']}；机制夹具：{manifest['fixture_only']}。\n\n"
               "本包仅用于开发复核。真实CAS验收、完整DS、CAE加料和冻结区验证尚未在本移交接口中获得验收证明，不能作为正式工程发布。\n")
+        if engineering is not None:
+            text += '\n## 工程检查明细\n\n'
+            for result in engineering['results']:
+                text += (f"- {result['id']} {result['name']}：{result['status']}。"
+                         f"原因：{result.get('reason', '')}；下一动作：{result.get('next_action', '')}。\n")
+            for gap in engineering.get('scope_gaps', []):
+                text += f"- 范围缺项：{gap.get('subject', '')}；{gap.get('reason', '')}。\n"
         (destination/'README.md').write_text(text,encoding='utf-8')
         return {'directory':str(destination),'manifest':str(destination/'handover.json'),
                 'release_status':'development_only','model_file':selected['file'],'files':len(files)}

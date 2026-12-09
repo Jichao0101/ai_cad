@@ -41,6 +41,50 @@ class HandoverTests(unittest.TestCase):
         self.assertTrue({'synthetic.CATPart','environment.CATPart','gap.json'}<=set(manifest['files']))
         self.assertTrue(all(runtime.digest(self.target/name)==value for name,value in manifest['files'].items()))
 
+    def test_engineering_gaps_and_measurement_assets_survive_export(self):
+        evidence=self.folder/'thickness.CATPart';evidence.write_bytes(b'measurement fixture only')
+        record={'file':evidence.name,'sha256':runtime.digest(evidence),'measurements':{}}
+        self.state['outputs']['thickness']=record
+        report={'run_id':self.state['run_id'],'revision':self.state['revision'],
+                'ds_status':'not_evaluated','results':[{'id':'Q06','name':'辐板厚度',
+                'status':'not_implemented','reason':'区域规则未定义','next_action':'明确区域',
+                'measurement_evidence':[{'file':record['file'],'sha256':record['sha256']}]}],
+                'scope_gaps':[{'subject':'时钟弹簧','reason':'输入未绑定'}]}
+        self.state['engineering_report']=report
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        before=(self.folder/'state.json').read_bytes()
+        result=handover.export(self.folder,self.state['revision'],'model',self.target)
+        manifest=runtime.read(result['manifest'])
+        self.assertEqual(manifest['engineering_report'],report)
+        self.assertEqual(manifest['files'][evidence.name],record['sha256'])
+        self.assertEqual(runtime.digest(self.target/evidence.name),record['sha256'])
+        readme=(self.target/'README.md').read_text(encoding='utf-8')
+        for text in ['Q06','not_implemented','区域规则未定义','明确区域','时钟弹簧']:
+            self.assertIn(text,readme)
+        self.assertEqual((self.folder/'state.json').read_bytes(),before)
+
+    def test_registered_checks_cannot_silently_lose_report(self):
+        self.state['flow']['engineering_checks']=['Q01']
+        self.state['flow_signature']=hashlib.sha256(json.dumps(self.state['flow'],sort_keys=True).encode()).hexdigest()
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'saved report'):
+            handover.export(self.folder,self.state['revision'],'model',self.target)
+        self.assertFalse(self.target.exists())
+
+    def test_stale_engineering_report_and_unbound_evidence_rejected(self):
+        report={'run_id':self.state['run_id'],'revision':self.state['revision']-1,
+                'ds_status':'not_evaluated','results':[]}
+        self.state['engineering_report']=report
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'run revision'):
+            handover.export(self.folder,self.state['revision'],'model',self.target)
+        report['revision']=self.state['revision']
+        report['results']=[{'measurement_evidence':[{'file':'missing.CATPart','sha256':'unknown'}]}]
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        with self.assertRaisesRegex(ValueError,'current output'):
+            handover.export(self.folder,self.state['revision'],'model',self.target)
+        self.assertFalse(self.target.exists())
+
     def test_changed_asset_and_stale_revision_rejected_before_directory_creation(self):
         with self.assertRaisesRegex(ValueError,'revision'):
             handover.export(self.folder,self.state['revision']-1,'model',self.target)
