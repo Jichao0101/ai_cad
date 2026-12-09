@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 安装链路原因纠偏（2026-12-09，用户提示后核实）
+
+默认LOCALAPPDATA/AI-CAD/installation.json不存在；现有用户启动版证据明确native_runtime_included=false。普通V5未加载插件不能当本机CAA/RADE缺失；真正下一步是含插件新版交付和安装链路。用户提示后取消旧host配置启动，未点击旧协议插件。已将原Product1另存preserved-Product1.CATProduct并确认Host保存，记录哈希后正常Quit原标准V5；文档路径见runs/knowledge-rules-native-20261209/preserved-documents.json。
+
+证据migration/installation-readiness-20261209.json。下一步读取已知一键构建发布WinError5的代码和原日志，取得具体修复依据后才做有限构建；不重复无改动打包，不用旧DLL环境替代新版安装验收。Q04/Q06实机验证在安装链路就绪后进行。
+
 ## 正常服务输出HTML工程报告（2026-12-09）
 
 修复HTML只在开发移交导出生成的消费缺口。stage_artifacts每次服务命令结束后在运行根目录写engineering-checks.html，阶段索引携带相对路径及哈希，标明整次运行当前revision范围。检查失败/待确认也有报告，不等待完整流程完成。报告run/revision需匹配；临时文件替换刷新。
