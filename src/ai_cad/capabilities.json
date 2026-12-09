@@ -2475,11 +2475,21 @@
       "capability": "organization",
       "stage": "K10",
       "static_coverage": "输入/组织",
-      "gap": "所需容器随具体工序创建；制造/分型空集合不证明业务能力",
+      "gap": "生产基准按B10_AssociativeSymmetry/B10_ReferenceDistance/B10_AssociativeOrigin容器组织，未逐字复刻原件工作界面层级；组织条目独立验收尚未登记，不代表几何基准缺失。",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/inputs.py",
-          "symbol": "resolve_object",
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create_reference_distance",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
           "role": "implementation_reference"
         }
       ],
@@ -2514,11 +2524,21 @@
       "capability": "organization",
       "stage": "K10",
       "static_coverage": "输入/组织",
-      "gap": "所需容器随具体工序创建；制造/分型空集合不证明业务能力",
+      "gap": "生产基准按B10_AssociativeSymmetry/B10_ReferenceDistance/B10_AssociativeOrigin容器组织，未逐字复刻原件工作界面层级；组织条目独立验收尚未登记，不代表几何基准缺失。",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/inputs.py",
-          "symbol": "resolve_object",
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create_reference_distance",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
           "role": "implementation_reference"
         }
       ],
@@ -2553,7 +2573,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2619,7 +2639,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2685,7 +2705,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2751,7 +2771,7 @@
       "capability": "point",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2817,7 +2837,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2883,7 +2903,7 @@
       "capability": "plane",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -2949,7 +2969,7 @@
       "capability": "surface_offset",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。 原测量表达未证明逐特征一致，保留原生极值/投影/关联距离线的等效方法边界。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3015,11 +3035,11 @@
       "capability": "organization",
       "stage": "K10",
       "static_coverage": "输入/组织",
-      "gap": "所需容器随具体工序创建；制造/分型空集合不证明业务能力",
+      "gap": "原测量组织以B10_ReferenceDistance容器和关联距离线表达；不逐字复刻测量1名称。具体测量见0029；组织条目独立验收尚未登记，不是距离测量无实现。",
       "implementation_refs": [
         {
-          "path": "src/ai_cad/steering_wheel/inputs.py",
-          "symbol": "resolve_object",
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create_reference_distance",
           "role": "implementation_reference"
         }
       ],
@@ -3054,7 +3074,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。 原测量表达未证明逐特征一致，保留原生极值/投影/关联距离线的等效方法边界。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/clearance.py",
@@ -3110,7 +3130,7 @@
       "capability": "line",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3176,7 +3196,7 @@
       "capability": "plane",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3242,7 +3262,7 @@
       "capability": "intersection",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
@@ -3308,7 +3328,7 @@
       "capability": "intersection",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/surface_projection.py",
@@ -3364,7 +3384,7 @@
       "capability": "axis_system",
       "stage": "K10",
       "static_coverage": "通用能力",
-      "gap": "真实样件六个设计输入隔离后原生构造已实测；保存重开、持久流程消费、完整CAS输入与DS仍待验证。",
+      "gap": "真实样件六输入已隔离重建；标准V5 HTTP流程与保存重开证据已登记。父项改动证据的适用范围以parameter_update为准；任意CAS/输入拓扑变化及DS工程验收仍未覆盖。",
       "implementation_refs": [
         {
           "path": "src/ai_cad/steering_wheel/datum.py",
