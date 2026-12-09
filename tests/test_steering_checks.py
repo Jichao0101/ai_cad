@@ -2,9 +2,28 @@
 import copy,tempfile,unittest
 from pathlib import Path
 from ai_cad.steering_wheel import checks,runtime
+from unittest.mock import Mock
+from ai_cad.steering_wheel import section_pair_offsets
 
 
 class CheckTests(unittest.TestCase):
+    def test_q04_distances_keep_failures_and_do_not_accept_ds(self):
+        doc=Mock();sketch=Mock()
+        doc.GetWorkbench.return_value.GetMeasurable.return_value.GetMinimumDistance.side_effect=[6.1,6.2,6.3,float('nan'),RuntimeError('measurement unavailable')]
+        rows=[{'reference':{'alias':f'projection{i}'},'geometry':{'alias':f'offset{i}'}} for i in range(5)]
+        measured=section_pair_offsets.measure_distances(doc,sketch,rows)
+        self.assertEqual(measured['status'],'not_executed')
+        self.assertEqual([r.get('minimum_distance_mm') for r in measured['curves']],[6.1,6.2,6.3,None,None])
+        self.assertIn('measurement unavailable',measured['curves'][4]['reason'])
+        state={'flow':{'engineering_checks':['Q04'],'steps':[{'id':'offsets','operation':'section_pair_offsets','output':'offsets'}]},
+               'run_id':'fixture','revision':1,'outputs':{'offsets':{'file':'offsets.CATPart','sha256':'hash',
+               'measurements':{'q04_measurement':measured}}}}
+        report=checks.engineering_report(state)
+        self.assertEqual(report['ds_status'],'not_evaluated')
+        self.assertEqual(report['results'][0]['measurement_evidence'][0]['measurement'],measured)
+        state['outputs']={}
+        self.assertEqual(checks.engineering_report(state)['results'][0]['measurement_evidence'],[])
+
     def test_q06_partial_geometry_evidence_is_invalidated_with_output(self):
         state={'flow':{'engineering_checks':['Q06'],'steps':[{'id':'solid','operation':'reference_baffle_solid','output':'baffle'}]},
                'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'actual-file-hash',

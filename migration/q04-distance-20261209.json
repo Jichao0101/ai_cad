@@ -1,0 +1,46 @@
+{
+  "check_id": "Q04",
+  "report": "runs\\q04-distance-20261209\\report.json",
+  "report_sha256": "8eb0142ec006588710a7aeb6e2e4070ecef9f270b47cd6fb31314840c2c79611",
+  "file": "D:\\ai_cad\\runs\\sections-http-20261206\\service\\b81f5fb3ee274ac187ae69d7460bcb12\\runtime\\steering-293cecbf0a5d47a49fb4689af45f671a\\section12_offsets-56c20b69a26347bba284691d0d832b5d.CATPart",
+  "sha256": "f04836c51e81da5c0ae3304a7ceeff93b77594801319ee0001437721103a82e5",
+  "measurement": {
+    "status": "measured",
+    "curves": [
+      {
+        "projection": "Section12Source1_Projection",
+        "offset": "偏移曲面.1",
+        "status": "measured",
+        "minimum_distance_mm": 6.199940623761187
+      },
+      {
+        "projection": "Section12Source2_Projection",
+        "offset": "偏移曲面.2",
+        "status": "measured",
+        "minimum_distance_mm": 6.199999995441026
+      },
+      {
+        "projection": "Section12Source3_Projection",
+        "offset": "偏移曲面.3",
+        "status": "measured",
+        "minimum_distance_mm": 6.199997993797604
+      },
+      {
+        "projection": "Section12Source4_Projection",
+        "offset": "偏移曲面.4",
+        "status": "measured",
+        "minimum_distance_mm": 6.199848476385398
+      },
+      {
+        "projection": "Section12Source5_Projection",
+        "offset": "偏移曲面.5",
+        "status": "measured",
+        "minimum_distance_mm": 6.200000003340718
+      }
+    ],
+    "scope": "projected-to-offset minimum distances; not inward direction, constant-distance proof or final profile clearance"
+  },
+  "remaining": "已接入五条投影到偏置曲线的实际最小距离；仍缺配置派生、向内方向与最终截面余量检查，当前轮廓约束未引用偏置曲线",
+  "ds_status": "not_evaluated",
+  "validation": "31 unit/contract tests; read-only standard V5 saved-part measurement; source hash unchanged; no full workflow rerun"
+}

@@ -52,4 +52,29 @@ def create(document, parameters, report_dir):
         curves.append({'source':source.Name,'offset_mm':value,'length_mm':length})
     if not part.IsUpToDate(sketch):
         raise ValueError('Internal section is not up to date')
-    return {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
+    result = {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
+    if clock == '12':
+        result['q04_measurement'] = measure_distances(document, sketch, offsets)
+    return result
+
+
+def measure_distances(document, sketch, offsets):
+    """实测投影到偏置曲线的最小距离，不推定向内方向或最终截面包覆厚度。"""
+    part = document.Part
+    spa = document.GetWorkbench('SPAWorkbench')
+    records = []
+    for row in offsets:
+        record = {'projection': row['reference']['alias'], 'offset': row['geometry']['alias']}
+        try:
+            references = [part.CreateReferenceFromObject(sketch.GeometricElements.Item(record[key]))
+                          for key in ('projection', 'offset')]
+            distance = float(spa.GetMeasurable(references[0]).GetMinimumDistance(references[1]))
+            if not math.isfinite(distance) or distance < 0:
+                raise ValueError('Invalid projected-to-offset minimum distance')
+            record.update(status='measured', minimum_distance_mm=distance)
+        except Exception as error:
+            record.update(status='not_executed', reason=type(error).__name__+': '+str(error))
+        records.append(record)
+    return {'status': 'measured' if len(records) == 5 and all(r['status']=='measured' for r in records)
+            else 'not_executed', 'curves': records,
+            'scope': 'projected-to-offset minimum distances; not inward direction, constant-distance proof or final profile clearance'}

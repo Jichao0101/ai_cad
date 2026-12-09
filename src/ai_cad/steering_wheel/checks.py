@@ -19,13 +19,16 @@ def engineering_report(state):
         if item['implementation_status'] != 'not_implemented':
             raise ValueError('Engineering check requires an implemented measurement evaluator')
         result = {**item, 'status': 'not_implemented', 'actual': None}
-        if identity == 'Q06':
+        if identity in ('Q04', 'Q06'):
             evidence = []
+            operation, measurement_key = {
+                'Q04': ('section_pair_offsets', 'q04_measurement'),
+                'Q06': ('reference_baffle_solid', 'q06_measurement')}[identity]
             for step in state['flow'].get('steps', []):
-                if step['operation'] != 'reference_baffle_solid': continue
+                if step['operation'] != operation: continue
                 output = state.get('outputs', {}).get(step['output'])
                 if output is None: continue
-                measurement = output.get('measurements', {}).get('q06_measurement')
+                measurement = output.get('measurements', {}).get(measurement_key)
                 if measurement is not None:
                     evidence.append({'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
                                      'measurement': measurement})

@@ -502,6 +502,7 @@
       "category": "unit",
       "scope": "数值比较、非法值分类和报告产物绑定；不执行几何测量",
       "test_functions": [
+        "test_q04_distances_keep_failures_and_do_not_accept_ds",
         "test_q06_partial_geometry_evidence_is_invalidated_with_output",
         "test_engineering_gaps_cannot_be_promoted_by_technical_success",
         "test_engineering_report_is_persisted_for_current_revision",
@@ -512,7 +513,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "6136a80f20998470b98f6bdb3c11a8e4d408b08fd8ca7fdc3400687aef1f8f8b"
+      "source_sha256": "c6f0e7251cd0817d63a62fa2799ebd439528db4ae8f15be732c4e98e3de63c5d"
     },
     {
       "path": "tests/test_steering_confirmation.py",
