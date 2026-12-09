@@ -9,7 +9,7 @@ from pathlib import Path
 _COLLECTIONS = {'Bodies', 'Shapes', 'Sketches', 'HybridSketches', 'HybridBodies', 'HybridShapes', 'AxisSystems', 'Parameters'}
 
 
-def snapshot(sources, bindings, required_roles, guide_selections=None, section_selections=None):
+def snapshot(sources, bindings, required_roles, guide_selections=None, section_selections=None, spoke_selections=None):
     """编译可序列化输入快照；required_roles由服务流程提供，不能来自模型或客户端。"""
     if not isinstance(required_roles, dict) or not required_roles or any(
             not isinstance(role, str) or not role.strip() or family not in {'point', 'curve', 'surface'}
@@ -72,18 +72,7 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
         for edges in guide_selections.values():
             if not isinstance(edges, list) or not edges:
                 raise ValueError('Each guide requires selected current-input edges')
-            seen = set()
-            for edge in edges:
-                if (not isinstance(edge, dict) or set(edge) != {'length_mm', 'samples_mm'}
-                        or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
-                        or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
-                               for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0):
-                    raise ValueError('Invalid guide edge geometry')
-                points = edge['samples_mm']
-                identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9] + points[3:6] + points[:3])))
-                if identity in seen:
-                    raise ValueError('Duplicate guide edge selection')
-                seen.add(identity)
+            _validate_edges(edges)
         result['guide_selections'] = copy.deepcopy(guide_selections)
     if section_selections is not None:
         from .steering_wheel.section_sources import validate_curves
@@ -91,6 +80,23 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
             raise ValueError('Section selections require an A surface binding')
         validate_curves(section_selections)
         result['section_selections'] = copy.deepcopy(section_selections)
+    if spoke_selections is not None:
+        if (required_roles.get('A面') != 'surface' or not isinstance(spoke_selections, dict)
+                or set(spoke_selections) != {'middle', 'baffle'}):
+            raise ValueError('Spoke selections require A surface and middle/baffle boundaries')
+        for choice in spoke_selections.values():
+            if (not isinstance(choice, dict) or set(choice) != {'edges', 'anchor_endpoints'}
+                    or not isinstance(choice['edges'], list) or len(choice['edges']) != 2):
+                raise ValueError('Spoke boundary requires two selected edges and endpoints')
+            _validate_edges(choice['edges'])
+            anchors = choice['anchor_endpoints']
+            if (not isinstance(anchors, list) or len(anchors) != 2
+                    or any(not isinstance(a, dict) or set(a) != {'edge', 'endpoint'}
+                           or type(a['edge']) is not int or a['edge'] not in (0, 1)
+                           or type(a['endpoint']) is not int or a['endpoint'] not in (0, 1)
+                           for a in anchors) or anchors[0] == anchors[1]):
+                raise ValueError('Spoke boundary requires two distinct endpoint selections')
+        result['spoke_selections'] = copy.deepcopy(spoke_selections)
     return result
 
 
@@ -98,20 +104,20 @@ def verify(frozen):
     """接受提案/执行前复核已固定的快照；绝不以新哈希刷新旧提案。"""
     required = {'sources', 'bindings', 'required_roles'}
     if (not isinstance(frozen, dict) or not required <= set(frozen)
-            or set(frozen) - required - {'guide_selections','section_selections'}):
+            or set(frozen) - required - {'guide_selections','section_selections','spoke_selections'}):
         raise ValueError('Invalid input snapshot')
     checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'],
-                       frozen.get('guide_selections'), frozen.get('section_selections'))
+                       frozen.get('guide_selections'), frozen.get('section_selections'), frozen.get('spoke_selections'))
     if checked != frozen:
         raise ValueError('Input snapshot changed during resolution')
 
 
-def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None):
+def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None, spoke_selections=None):
     """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
     roles = definition.get('input_roles', {})
     if not roles:
         raise ValueError('Workflow has no declared input roles')
-    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections, section_selections)
+    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections, section_selections, spoke_selections)
     original = definition.get('external_objects', {})
     lookup = {}
     for role, spec in roles.items():
@@ -125,6 +131,14 @@ def compile_workflow(definition, sources, bindings, guide_selections=None, secti
     if set(lookup) != expected:
         raise ValueError('Every external object requires a declared role')
     result = copy.deepcopy(definition)
+    if spoke_selections is not None:
+        steps = [step for step in result['steps'] if step['operation'] == 'reference_spoke_locators']
+        if len(steps) != 1:
+            raise ValueError('Workflow must declare exactly one spoke locator step')
+        for group, key in [('middle', 'boundary'), ('baffle', 'boundary_sources')]:
+            boundary = steps[0]['parameters'][group][key]
+            boundary['source_edge_bindings'] = copy.deepcopy(frozen['spoke_selections'][group]['edges'])
+            boundary['anchor_endpoints'] = copy.deepcopy(frozen['spoke_selections'][group]['anchor_endpoints'])
     if section_selections is not None:
         steps = [step for step in result['steps'] if step['operation'] == 'section_sources']
         if len(steps) != 1:
@@ -167,3 +181,18 @@ def compile_workflow(definition, sources, bindings, guide_selections=None, secti
     result['input_snapshot'] = frozen
     primary = ids[frozen['bindings']['A面']['source']] if 'A面' in frozen['bindings'] else None
     return result, primary
+
+
+def _validate_edges(edges):
+    seen = set()
+    for edge in edges:
+        if (not isinstance(edge, dict) or set(edge) != {'length_mm', 'samples_mm'}
+                or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
+                or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                       for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0):
+            raise ValueError('Invalid guide edge geometry')
+        points = edge['samples_mm']
+        identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9] + points[3:6] + points[:3])))
+        if identity in seen:
+            raise ValueError('Duplicate guide edge selection')
+        seen.add(identity)

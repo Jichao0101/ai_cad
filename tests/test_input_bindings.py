@@ -87,14 +87,30 @@ class BindingTests(unittest.TestCase):
         for edge in section_choices.values():
             edge['length_mm'] *= 1.01
             edge['samples_mm'] = [v*1.01 for v in edge['samples_mm']]
-        compiled, _ = compile_workflow(definition, self.sources, bindings, selected, section_choices)
+        spoke_choices = {name: {'edges': [
+            {'length_mm': 10+i, 'samples_mm': [i,0,0,i,5,0,i,10,0]} for i in (1,2)],
+            'anchor_endpoints': [{'edge':0,'endpoint':1}, {'edge':1,'endpoint':0}]}
+            for name in ('middle', 'baffle')}
+        compiled, _ = compile_workflow(definition, self.sources, bindings, selected, section_choices, spoke_choices)
         expected = copy.deepcopy(ordinary)
         expected['input_snapshot']['guide_selections'] = copy.deepcopy(selected)
         expected['input_snapshot']['section_selections'] = copy.deepcopy(section_choices)
+        expected['input_snapshot']['spoke_selections'] = copy.deepcopy(spoke_choices)
+        locators = next(s for s in expected['steps'] if s['operation']=='reference_spoke_locators')['parameters']
+        for group, key in [('middle','boundary'),('baffle','boundary_sources')]:
+            locators[group][key]['source_edge_bindings'] = copy.deepcopy(spoke_choices[group]['edges'])
+            locators[group][key]['anchor_endpoints'] = copy.deepcopy(spoke_choices[group]['anchor_endpoints'])
         next(s for s in expected['steps'] if s['operation']=='section_sources')['parameters']['curves'] = copy.deepcopy(section_choices)
         guides = next(s for s in expected['steps'] if s['operation'] == 'rim_guides')['parameters']['guides']
         for name, edges in selected.items(): guides[name]['edges'] = copy.deepcopy(edges)
         self.assertEqual(compiled, expected)
+        verify(compiled['input_snapshot'])
+        spoke_choices['middle']['edges'][0]['length_mm'] = 99
+        self.assertNotEqual(compiled['input_snapshot']['spoke_selections']['middle']['edges'][0]['length_mm'], 99)
+        missing = copy.deepcopy(definition)
+        missing['steps'] = [s for s in missing['steps'] if s['operation']!='reference_spoke_locators']
+        with self.assertRaisesRegex(ValueError, 'exactly one spoke'):
+            compile_workflow(missing, self.sources, bindings, spoke_selections=spoke_choices)
         selected['twelve'][0]['length_mm'] = 99
         self.assertEqual(compiled['input_snapshot']['guide_selections']['twelve'][0]['length_mm'], 10)
         verify(compiled['input_snapshot'])
@@ -119,11 +135,22 @@ class BindingTests(unittest.TestCase):
             with self.subTest(selection=bad), self.assertRaises(ValueError):
                 snapshot(self.sources, self.bindings, self.roles, bad)
 
+    def test_invalid_spoke_edges_and_endpoint_roles_rejected(self):
+        choice = {'edges': [{'length_mm': 10, 'samples_mm': [i,0,0,i,5,0,i,10,0]} for i in (1,2)],
+                  'anchor_endpoints': [{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}
+        for field,value in [('edges', []), ('edges', [choice['edges'][0]]*2),
+                            ('anchor_endpoints',[{'edge':0,'endpoint':2},{'edge':1,'endpoint':1}]),
+                            ('anchor_endpoints',[{'edge':True,'endpoint':0},{'edge':1,'endpoint':1}]),
+                            ('anchor_endpoints',[{'edge':0,'endpoint':0}]*2)]:
+            bad = copy.deepcopy(choice);bad[field]=value
+            with self.subTest(field=field,value=value), self.assertRaises(ValueError):
+                snapshot(self.sources,self.bindings,self.roles,spoke_selections={'middle':bad,'baffle':choice})
+
     def test_application_persists_customer_definition_and_uses_a_surface_directory(self):
         import json,uuid
         from unittest.mock import patch
         from ai_cad.application import Application
-        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_basis_flow.json').read_text(encoding='utf-8'))
+        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         bindings={role:{'source':'column' if role=='管柱轴线' else 'appearance','object_path':[{'collection':'HybridShapes','name':role}]}
                   for role in definition['input_roles']}
         root=Path(self.temp.name)/'service'
@@ -131,11 +158,17 @@ class BindingTests(unittest.TestCase):
         self.addCleanup(app.close)
         request={'request_id':uuid.uuid4().hex,'command':'start','workflow':'design','binding':{'pid':123},'parameters':{},
                  'design_inputs':{'sources':self.sources,'bindings':bindings}}
+        spokes = {name: {'edges': [
+            {'length_mm':10+i,'samples_mm':[i,0,0,i,5,0,i,10,0]} for i in (1,2)],
+            'anchor_endpoints':[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}
+            for name in ('middle','baffle')}
+        request['design_inputs']['spoke_selections'] = copy.deepcopy(spokes)
         with patch.object(app.pool,'submit') as worker:
             result=app.submit(request)
         worker.assert_called_once()
         task=json.loads((root/result['task_id']/'task.json').read_text(encoding='utf-8'))
         self.assertIn('input_snapshot',task['definition'])
+        self.assertEqual(task['definition']['input_snapshot']['spoke_selections'], spokes)
         self.assertEqual(Path(task['runtime_root']).parent,Path(self.temp.name)/'AI_CAD_Output')
         self.assertEqual(task['definition']['external_objects']['customer_input_0']['sha256'],self.sources['appearance']['sha256'])
         # 本测试不执行CAD；错误契约必须在新任务被接纳前拒绝。
