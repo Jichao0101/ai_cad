@@ -43,6 +43,20 @@ class ServiceInstanceTests(unittest.TestCase):
             with _service_instance():
                 pass
 
+    def test_rim_readback_rejected_before_task_read_or_cad_access(self):
+        script = Path(__file__).parent/'cad/verify_rim_guides_readback.py'
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory)/'report.json'
+            with _service_instance():
+                result = subprocess.run([sys.executable, '-c', self.prefix +
+                    'import runpy; runpy.run_path('+repr(str(script))+',run_name="__main__")',
+                    '--task-directory', str(Path(directory)/'missing-task'),
+                    '--report', str(report)], capture_output=True, text=True, timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('already running', result.stderr)
+            self.assertNotIn('FileNotFoundError', result.stderr)
+            self.assertFalse(report.exists())
+
     def test_process_exit_releases_instance(self):
         script = self.prefix + ('import os; from ai_cad.server import _service_instance; '
                   'guard=_service_instance(); guard.__enter__(); os._exit(0)')

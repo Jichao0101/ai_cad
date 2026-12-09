@@ -8,7 +8,7 @@
       "test_functions": [],
       "real_cad_acceptance": true,
       "evidence": "migration/standard-rim-guides-acceptance.json",
-      "source_sha256": "18ddcb62296d937dc4afc2f08a8742424485b04b51e6d396c2bb1a3fde16eb3b"
+      "source_sha256": "517d771ad9541af1fa366675afea5a565f0f99799ebe244404e758225332aa33"
     },
     {
       "path": "tests/test_application_service.py",
@@ -448,9 +448,10 @@
       "real_cad_acceptance": false,
       "test_functions": [
         "test_second_process_rejected_before_workspace_creation",
+        "test_rim_readback_rejected_before_task_read_or_cad_access",
         "test_process_exit_releases_instance"
       ],
-      "source_sha256": "8bc08edbb312e5a9b2f841c2af5076a64ce487f70204d49d3dcabf183eb2a3c4"
+      "source_sha256": "2b0b0710537e353171ca621bb7a7c3d75e5d07163df67501eff3eb314158aac4"
     },
     {
       "path": "tests/test_setup_launcher.py",

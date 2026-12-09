@@ -243,7 +243,7 @@
     },
     {
       "path": "tests/cad/verify_rim_guides_readback.py",
-      "sha256": "18ddcb62296d937dc4afc2f08a8742424485b04b51e6d396c2bb1a3fde16eb3b",
+      "sha256": "517d771ad9541af1fa366675afea5a565f0f99799ebe244404e758225332aa33",
       "purpose": "重开已完成HTTP任务的轮圈引导产物，读回本运行基准和引导几何；保留模型可见。",
       "observed_source_flags": {
         "raw_com": false,
@@ -251,11 +251,14 @@
         "standard_connector": false,
         "archived_input": false,
         "direct_runtime": false,
-        "glovebox": false
+        "glovebox": false,
+        "service_mutex": true
       },
       "disposition": "retain_scoped_fixture",
-      "next_action": "explicit_opt_in_task_readback",
-      "live_acceptance": "not_run_in_this_audit"
+      "next_action": "Host/document binding and service mutex present. Run only for a specific saved task; no automatic rerun required.",
+      "live_acceptance": "not_run_in_this_audit",
+      "previous_source_sha256": "18ddcb62296d937dc4afc2f08a8742424485b04b51e6d396c2bb1a3fde16eb3b",
+      "mutex_verification": "tests/test_service_instance.py: real child process rejected while isolated service mutex held, before task read or CAD access; not a new CAD readback acceptance."
     },
     {
       "path": "tests/cad/verify_steering_baffle.py",

@@ -75,4 +75,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    from ai_cad.server import _service_instance
+    # 重开/显示也会修改宿主文档生命周期，必须与插件服务互斥。
+    with _service_instance():
+        main()

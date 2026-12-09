@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 轮圈真实读回入口互斥迁移（2026-12-09）
+
+verify_rim_guides_readback虽已绑定宿主，原先会在已安装服务运行时直接关闭/重开指定模型。本轮入口复用_service_instance，在任务读取和CAD访问之前取得互斥；不新增连接回退或关闭其他进程。3项Windows互斥测试通过，新增真实子进程拒绝场景使用独立测试锁，未操作CATIA或停止已安装服务。
+
+测试归属与cad-script-current-audit对应条目已同步；只关闭此入口的互斥缺口，不表示其余历史CAD脚本都已迁移。未新增交付包，待下一批知识库同步。
+
 ## 引导能力过时缺口说明已纠正（2026-12-09）
 
 0036–0047的验收轴本来已有sample_verified，但gap仍称仅内存/重开待完成。本轮核验standard-rim-guides-acceptance的8项证据哈希与两份CATPart哈希，并读取5/6mm保存重开测量及当前measure。只修正能力目录和剩余清单的gap/next_action，不提升任何验收轴。原文及验收轴快照保存在migration/rim-guides-gap-reconciliation.json。新A面选边语义、拓扑适配和工程检查继续缺失；不再因过时gap重跑相同样件。
