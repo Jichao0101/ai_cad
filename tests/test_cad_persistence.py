@@ -5,9 +5,35 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from ai_cad.steering_wheel import cad_execution
+from ai_cad.steering_wheel import reference_baffle
 
 
 class CadPersistenceTests(unittest.TestCase):
+    def test_q06_measures_geometry_independently_of_requested_thickness(self):
+        # 轴向沿X，避免实现误把全局Z或请求参数当几何测量。
+        def plane(x):
+            return Mock(GeometryName=7, plane=[x,0,0,0,1,0,0,0,1])
+        geometric = {'辐板中性面':plane(7.2),'辐板关联XY基面':plane(0),
+                     'lower':plane(3),'upper':plane(11.4),'extra':plane(9)}
+        doc=Mock();support=doc.Part.HybridBodies.Item.return_value.HybridBodies.Item.return_value
+        support.HybridShapes.Item.side_effect=lambda name:name
+        doc.Part.CreateReferenceFromObject.side_effect=lambda feature:feature
+        doc.GetWorkbench.return_value.GetMeasurable.side_effect=lambda reference:geometric[reference]
+        selected=['lower','upper'];doc.Selection.Count2=2
+        doc.Selection.Item2.side_effect=lambda i:Mock(Reference=selected[i-1])
+        with patch.object(reference_baffle,'_values',side_effect=lambda obj,method,count:obj.plane):
+            result=reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+            self.assertAlmostEqual(result['cap_separation_mm'],8.4)
+            self.assertAlmostEqual(result['neutral_to_base_mm'],7.2)
+            self.assertTrue(result['technical_consistency'])
+            result=reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':9,'bottom_reserved_thickness_mm':3})
+            self.assertAlmostEqual(result['cap_separation_mm'],8.4)
+            self.assertFalse(result['technical_consistency'])
+            selected.append('extra');doc.Selection.Count2=3
+            with self.assertRaisesRegex(ValueError,'exactly two'):
+                reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+        doc.Selection.Clear.assert_called()
+
     def run_step(self, save_effect):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)

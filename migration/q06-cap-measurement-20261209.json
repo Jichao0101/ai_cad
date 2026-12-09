@@ -1,0 +1,57 @@
+{
+  "check_id": "Q06",
+  "scope": "read-only saved baffle cap separation; not minimum wall thickness or DS acceptance",
+  "report": "runs/q06-cap-measurement-20261209/report.json",
+  "report_sha256": "4db9c056c20f5deca10af298418237da258c90a867f1efcb983d0cfa4106e6db",
+  "records": [
+    {
+      "file": "D:\\ai_cad\\runs\\baffle-derived-default-20261206\\baffle_solid.CATPart",
+      "sha256": "be2a9e235ca319f9ae7b82cca49f12409bf1851d443a48d983a3e308674f19ad",
+      "measurement": {
+        "status": "measured",
+        "method": "parallel_planar_caps_and_geometric_support_planes",
+        "scope": "baffle solid before assembly; cap separation, not regional minimum wall thickness",
+        "cap_separation_mm": 8.400000000000004,
+        "neutral_to_base_mm": 7.199999999999999,
+        "cap_offsets_from_neutral_mm": [
+          -4.2,
+          4.200000000000004
+        ],
+        "parallel_cap_face_count": 2,
+        "expected_thickness_mm": 8.4,
+        "expected_neutral_offset_mm": 7.2,
+        "thickness_error_mm": 3.552713678800501e-15,
+        "neutral_offset_error_mm": -8.881784197001252e-16,
+        "half_symmetry_error_mm": 3.552713678800501e-15,
+        "technical_tolerance_mm": 1e-06,
+        "technical_consistency": true
+      }
+    },
+    {
+      "file": "D:\\ai_cad\\runs\\baffle-derived-thickness9-20261206\\baffle_solid.CATPart",
+      "sha256": "ef6dea21a3cc23be276a36860dd7837ba97a74841fb3d7db685e7f9bf25ab1d0",
+      "measurement": {
+        "status": "measured",
+        "method": "parallel_planar_caps_and_geometric_support_planes",
+        "scope": "baffle solid before assembly; cap separation, not regional minimum wall thickness",
+        "cap_separation_mm": 9.000000000000004,
+        "neutral_to_base_mm": 7.499999999999999,
+        "cap_offsets_from_neutral_mm": [
+          -4.5,
+          4.5000000000000036
+        ],
+        "parallel_cap_face_count": 2,
+        "expected_thickness_mm": 9.0,
+        "expected_neutral_offset_mm": 7.5,
+        "thickness_error_mm": 3.552713678800501e-15,
+        "neutral_offset_error_mm": -8.881784197001252e-16,
+        "half_symmetry_error_mm": 3.552713678800501e-15,
+        "technical_tolerance_mm": 1e-06,
+        "technical_consistency": true
+      }
+    }
+  ],
+  "ds_status": "not_evaluated",
+  "remaining": "厚度派生公式和样件重跑已验证，已接入实际平行端面间距及中性面位置测量；业务允许范围、区域最小壁厚和间隙工程检查未闭环",
+  "validation": "35 related unit/contract tests passed; two saved parts opened, measured, closed; source hashes unchanged; no full workflow rerun"
+}

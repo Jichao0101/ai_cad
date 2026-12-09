@@ -5,6 +5,19 @@ from ai_cad.steering_wheel import checks,runtime
 
 
 class CheckTests(unittest.TestCase):
+    def test_q06_partial_geometry_evidence_is_invalidated_with_output(self):
+        state={'flow':{'engineering_checks':['Q06'],'steps':[{'id':'solid','operation':'reference_baffle_solid','output':'baffle'}]},
+               'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'actual-file-hash',
+               'measurements':{'q06_measurement':{'status':'measured','cap_separation_mm':8.4,'technical_consistency':True}}}}}
+        result=checks.engineering_report(state)['results'][0]
+        self.assertEqual(result['status'],'not_implemented')
+        self.assertEqual(result['measurement_status'],'measured')
+        self.assertEqual(result['measurement_evidence'][0]['sha256'],'actual-file-hash')
+        state['outputs']={}
+        result=checks.engineering_report(state)['results'][0]
+        self.assertEqual(result['measurement_status'],'not_executed')
+        self.assertEqual(result['measurement_evidence'],[])
+
     def test_engineering_gaps_cannot_be_promoted_by_technical_success(self):
         state={'flow':{'engineering_checks':['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']},
                'run_id':'fixture','revision':4,'status':'completed','ds_status':'passed',

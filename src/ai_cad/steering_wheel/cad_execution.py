@@ -229,6 +229,12 @@ def execute(folder, step, parameters, inputs, path):
                     measured.update(draft_angle_deg=actual[0],draft_second_angle_deg=actual[1],
                                     draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
                                                                    for a,b in zip(actual,requested)))
+                    try:
+                        measured['q06_measurement'] = reference_baffle.measure_thickness(doc, body, parameters)
+                    except Exception as error:
+                        # 工程测量失败必须可见，但不伪造几何失败或丢弃已构建实体。
+                        measured['q06_measurement'] = {'status': 'not_executed',
+                            'reason': type(error).__name__+': '+str(error), 'technical_consistency': None}
             doc.Save()
             if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
                 raise RuntimeError('CAD save did not persist new features: output is unchanged from input')

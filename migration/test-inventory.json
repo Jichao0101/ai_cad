@@ -70,12 +70,13 @@
       "scope": "保存无效不得让内存测量成为已完成工序的证据。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_q06_measures_geometry_independently_of_requested_thickness",
         "test_save_returning_without_writing_is_a_technical_error",
         "test_changed_file_allows_existing_result_contract",
         "test_save_exception_is_preserved_without_retry",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "8c2f29dbf5daef0b23c7e67d80597572ff6e0fd2a37584acb41a91ea9e86565b"
+      "source_sha256": "d75286fc85cf0b4e0b578b15c47de960a4ef9adc0a1dc159ab1caa1251210d6d"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -501,6 +502,7 @@
       "category": "unit",
       "scope": "数值比较、非法值分类和报告产物绑定；不执行几何测量",
       "test_functions": [
+        "test_q06_partial_geometry_evidence_is_invalidated_with_output",
         "test_engineering_gaps_cannot_be_promoted_by_technical_success",
         "test_engineering_report_is_persisted_for_current_revision",
         "test_all_results_including_upper_bound_failure",
@@ -510,7 +512,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "38346a8d7ea18942425b9a4f97c785692b02de9a0f3a54bdda373aaa397b7b77"
+      "source_sha256": "6136a80f20998470b98f6bdb3c11a8e4d408b08fd8ca7fdc3400687aef1f8f8b"
     },
     {
       "path": "tests/test_steering_confirmation.py",

@@ -9,6 +9,60 @@ from .native_datum import _values
 from .datum import dot, unit
 
 
+def measure_thickness(doc, body, specification):
+    """测量辐板两平行端面间距及中性面位置，不声称区域最小壁厚或DS合格。"""
+    part = doc.Part
+    spa = doc.GetWorkbench('SPAWorkbench')
+    support = part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建')
+    def plane_frame(feature):
+        values = _values(spa.GetMeasurable(part.CreateReferenceFromObject(feature)), 'GetPlane', 9)
+        a, b = values[3:6], values[6:9]
+        normal = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
+        return values[:3], normal
+    origin, normal = plane_frame(support.HybridShapes.Item('辐板中性面'))
+    base, base_normal = plane_frame(support.HybridShapes.Item('辐板关联XY基面'))
+    if abs(abs(dot(normal, base_normal))-1) > 1e-8:
+        raise ValueError('Baffle neutral and base planes are not parallel')
+    selection = doc.Selection
+    selection.Clear(); selection.Add(body)
+    try:
+        selection.Search('Topology.CGMFace,sel')
+        faces = [selection.Item2(i).Reference for i in range(1, selection.Count2+1)]
+    finally:
+        selection.Clear()
+    offsets = []
+    for face in faces:
+        measurable = spa.GetMeasurable(face)
+        if measurable.GeometryName != 7: continue
+        values = _values(measurable, 'GetPlane', 9)
+        a, b = values[3:6], values[6:9]
+        axis = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
+        if abs(abs(dot(normal, axis))-1) <= 1e-8:
+            offsets.append(dot([p-o for p,o in zip(values[:3], origin)], normal))
+    if not offsets or not all(math.isfinite(v) for v in offsets):
+        raise ValueError('Baffle has no measurable parallel planar caps')
+    levels = []
+    for offset in sorted(offsets):
+        if not levels or abs(offset-levels[-1]) > 1e-6: levels.append(offset)
+    if len(levels) != 2 or not levels[0] < 0 < levels[1]:
+        raise ValueError('Baffle requires exactly two distinct cap planes straddling the neutral plane')
+    separation = levels[1]-levels[0]
+    neutral_distance = abs(dot([p-o for p,o in zip(origin,base)],base_normal))
+    if not math.isfinite(neutral_distance): raise ValueError('Invalid neutral plane distance')
+    expected = specification['thickness_mm']
+    expected_neutral = specification['bottom_reserved_thickness_mm']+expected/2
+    errors = {'thickness_error_mm': separation-expected,
+              'neutral_offset_error_mm': neutral_distance-expected_neutral,
+              'half_symmetry_error_mm': abs(levels[0]+levels[1])}
+    return {'status': 'measured', 'method': 'parallel_planar_caps_and_geometric_support_planes',
+            'scope': 'baffle solid before assembly; cap separation, not regional minimum wall thickness',
+            'cap_separation_mm': separation, 'neutral_to_base_mm': neutral_distance,
+            'cap_offsets_from_neutral_mm': levels, 'parallel_cap_face_count': len(offsets),
+            'expected_thickness_mm': expected, 'expected_neutral_offset_mm': expected_neutral,
+            **errors, 'technical_tolerance_mm': 1e-6,
+            'technical_consistency': all(abs(value) <= 1e-6 for value in errors.values())}
+
+
 def create_profile(doc, specification):
     """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
     part = doc.Part

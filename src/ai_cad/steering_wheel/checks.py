@@ -18,7 +18,21 @@ def engineering_report(state):
         # 当前尚无已批准的业务测量/判据组合；不能从技术checks推定结果。
         if item['implementation_status'] != 'not_implemented':
             raise ValueError('Engineering check requires an implemented measurement evaluator')
-        results.append({**item, 'status': 'not_implemented', 'actual': None})
+        result = {**item, 'status': 'not_implemented', 'actual': None}
+        if identity == 'Q06':
+            evidence = []
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != 'reference_baffle_solid': continue
+                output = state.get('outputs', {}).get(step['output'])
+                if output is None: continue
+                measurement = output.get('measurements', {}).get('q06_measurement')
+                if measurement is not None:
+                    evidence.append({'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
+                                     'measurement': measurement})
+            result['measurement_evidence'] = evidence
+            result['measurement_status'] = 'not_executed' if not evidence else (
+                'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
+        results.append(result)
     return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
