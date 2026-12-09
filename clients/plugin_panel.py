@@ -9,8 +9,10 @@ from pathlib import Path
 
 if __package__:
     from .cli import call
+    from .guide_selection import choose as choose_guides
 else:
     from cli import call
+    from guide_selection import choose as choose_guides
 
 
 class TaskClient:
@@ -331,6 +333,13 @@ def main():
                 files.insert('', 'end', iid=str(index), values=(Path(source['path']).name, '、'.join(roles)))
             input_note.set('对象角色已绑定，开始任务后校验几何并导入。')
             dialog.destroy(); update_controls()
+            if catalog.get('guide_roles'):
+                selection['ready'] = False
+                surface = bindings['A面']
+                request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding,
+                           'surface': {**surface, 'sha256': sources[surface['source']]['sha256']}}
+                input_note.set('正在读取当前A面的边候选，请确认轮圈引导线选区。')
+                launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
 
         ttk.Button(dialog, text='使用所选对象', command=accept).grid(row=row+2, column=1, padx=12, pady=12, sticky='e')
 
@@ -430,6 +439,23 @@ def main():
             status.set('请选择设计输入，然后开始任务。' if ready else '服务未提供方向盘设计流程。')
             if client.proposal_record: window.after(200, poll_proposal)
             elif client.record: window.after(200, poll)
+        elif 'guide_catalog' in value:
+            edges = value['guide_catalog']['surface_edges']
+            inputs = selection['design_inputs']
+            binding = inputs['bindings']['A面']
+            if (edges['source'] != binding['source'] or edges['object_path'] != binding['object_path']
+                    or edges['sha256'] != inputs['sources'][binding['source']]['sha256']):
+                selection['ready'] = False
+                input_note.set('输入已变化，请重新选择对象角色。')
+                update_controls(); window.after(100, receive); return
+            chosen = choose_guides(window, edges['candidates'])
+            if chosen is not None:
+                inputs['guide_selections'] = chosen
+                selection['ready'] = True
+                input_note.set('输入对象与引导线选区已确认。后续截面适配仍需实际构建验证。')
+            else:
+                input_note.set('选区未确认，请重新选择对象角色后继续。')
+            update_controls()
         elif 'catalog' in value:
             status.set('请选择各设计角色对应的对象。')
             choose_roles(value['catalog'])

@@ -354,13 +354,14 @@
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
         "test_changed_customer_source_rejected_before_execution_submission",
         "test_customer_snapshot_forwarded_without_exposing_paths_to_model",
+        "test_confirmed_guide_selection_survives_model_proposal_and_acceptance",
         "test_customer_input_cannot_mix_sample_override",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_empty_rejection_and_changed_workflow_cannot_execute",
         "test_reproposal_cannot_silently_change_input_context",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "46c0c2e93b32604ffac64522a031e7b23791bcbe80d32604864e74a59bbcb49d"
+      "source_sha256": "3c2f12e9f2869c2876d28ad5bdf303ac39f8a4f3b4c79c8db23fff6400112ab5"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -771,7 +772,19 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "2797c75d56d52dbe28cadaa487e4e69155e55566d567a01cfa305dd0f8aeed12"
+      "source_sha256": "1fabb603268159232dd985a6f261cc80168451b1c058c215e614dac99e418023",
+      "test_functions": [
+        "test_customer_multifile_snapshot_is_independent_of_registered_sample",
+        "test_shared_source_can_supply_multiple_roles",
+        "test_changed_file_cannot_refresh_frozen_version",
+        "test_missing_unknown_or_malformed_role_rejected",
+        "test_duplicate_source_paths_relative_path_and_local_coordinates_rejected",
+        "test_unused_source_rejected",
+        "test_compilation_rewires_import_and_later_envelope_without_mutating_template",
+        "test_current_input_guide_selection_changes_only_edges_and_is_frozen",
+        "test_invalid_and_reversed_duplicate_guide_selections_rejected",
+        "test_application_persists_customer_definition_and_uses_a_surface_directory"
+      ]
     },
     {
       "path": "tests/test_input_catalog.py",
@@ -780,12 +793,15 @@
       "scope": "输入构造树唯一定位、源件生命周期及串行互斥",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_surface_edges_use_current_geometry_and_return_no_com_objects",
+        "test_surface_snapshot_rejects_changed_file_and_preserves_user_document",
+        "test_surface_failure_closes_only_document_opened_by_catalog",
         "test_nested_paths_and_duplicate_names",
         "test_open_user_document_is_preserved_and_only_owned_document_closes",
         "test_unsaved_user_document_is_rejected_without_closing",
         "test_service_uses_serial_worker_and_releases_busy_on_error"
       ],
-      "source_sha256": "ba0c32bea27c24398c7c63006b056c46ac670006457045ea3361149e0030a5a5"
+      "source_sha256": "9de9f03d67424183ca39f5c2b1cf99ac0c8d40570c11b341043e4aeb77c58087"
     },
     {
       "path": "tests/test_design_panel.py",
@@ -827,6 +843,18 @@
       ],
       "source_sha256": "3a9c30b8d51921bf7b7a11020316d5123d076ce2ba68dbb86cbca77bafbd4503",
       "real_cad_acceptance": false
+    },
+    {
+      "path": "tests/test_guide_selection.py",
+      "disposition": "retain",
+      "category": "client_interaction",
+      "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
+      "real_cad_acceptance": false,
+      "source_sha256": "ae9e95d4fc4e1c03381ef86ea5522e4a4f1246887ca73e8151b699dd16665310",
+      "test_functions": [
+        "test_real_tk_confirm_returns_geometry_not_display_ids",
+        "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection"
+      ]
     }
   ],
   "pending": [
