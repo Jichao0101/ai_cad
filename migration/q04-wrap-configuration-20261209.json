@@ -1,0 +1,11 @@
+{
+  "check_id": "Q04",
+  "source": "D:/ai_cad_requirements/streering_wheel/Armature-Safety-step5-Package-R19_设计知识树-1124.xlsx",
+  "source_sha256": "d7462f683b0fcb1b48f4a542845619c8a413d1b10a65fb35511da81b6d232ce2",
+  "cells": "骨架建模知识树!H42,L42,V42,W42",
+  "interpretation": "V42 defines three-layer total and H42/W42 sample signs. No explicit tangent/coincidence constraint between final contour and offset curves is given. L42 independently lists profile dimensions. Do not invent a driving constraint.",
+  "implemented": "three registered workflows bind leather/mat/foam parameters to section12 offsets; native commands receive derived total; reports preserve configuration and pending business applicability",
+  "validation": "41 unit/contract tests passed; synthetic foam3.5 produces6.7 and rebuilds consumers while preserving upstream; no new CAD build or packaging",
+  "remaining": "确认截面容许域和比较口径后实现最终轮廓检查；新增层厚配置需真实CAD改参验收，不以最小距离或技术测试代替DS",
+  "ds_status": "not_evaluated"
+}

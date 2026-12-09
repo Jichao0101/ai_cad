@@ -8,18 +8,31 @@ from . import cad_frame
 
 
 def validate(parameters):
-    if set(parameters) != {'clock', 'axis_path', 'offsets_mm'} or parameters['clock'] not in ('12','6'):
-        raise ValueError('Internal section requires clock, axis_path and offsets_mm')
+    clock = parameters.get('clock')
+    configuration = 'wrap_layers_mm' if clock == '12' else 'offsets_mm'
+    if set(parameters) != {'clock', 'axis_path', configuration} or clock not in ('12','6'):
+        raise ValueError('12 oclock requires wrap_layers_mm; 6 oclock requires signed offsets_mm')
     if not isinstance(parameters['axis_path'], list) or not parameters['axis_path']:
         raise ValueError('Explicit section axis path required')
+    if clock == '12':
+        layers = parameters['wrap_layers_mm']
+        if (not isinstance(layers, dict) or set(layers) != {'leather', 'mat', 'foam'}
+                or any(type(v) not in (int,float) or not math.isfinite(v) or v < 0 for v in layers.values())):
+            raise ValueError('Wrap layers require three nonnegative finite thicknesses in mm')
+        total = sum(layers.values())
+        if not math.isfinite(total) or total <= 0:
+            raise ValueError('Wrap total must be positive finite mm')
+        # 知识树H42/W42的样件方向，不推定任意输入的向内法向；6点冲突独立保留。
+        return [-total, -total, -total, -total, total]
     values = parameters['offsets_mm']
     if (not isinstance(values, list) or len(values) != 5
             or any(type(v) not in (int,float) or not math.isfinite(v) or v == 0 for v in values)):
         raise ValueError('Exactly five finite nonzero signed offsets required')
+    return values
 
 
 def create(document, parameters, report_dir):
-    validate(parameters)
+    signed_offsets = validate(parameters)
     part = document.Part
     clock = parameters['clock']
     axis = resolve_object(part, parameters['axis_path'])
@@ -32,7 +45,7 @@ def create(document, parameters, report_dir):
     container.Name = name
     sketch = container.HybridSketches.Add(part.CreateReferenceFromObject(part.OriginElements.PlaneXY))
     sketch.Name = 'Section'+clock+'Offsets'
-    for index,(source,value) in enumerate(zip(sources,parameters['offsets_mm']),1):
+    for index,(source,value) in enumerate(zip(sources,signed_offsets),1):
         rows = native_bridge.create_internal_section_offset(document,Path(report_dir)/str(index),
             sketch=sketch.Name,source=source.Name,axis=axis.Name,offset_mm=value)
     part.UpdateObject(sketch)
@@ -41,7 +54,7 @@ def create(document, parameters, report_dir):
         raise ValueError('Internal section did not produce exactly five offsets')
     spa = document.GetWorkbench('SPAWorkbench')
     curves = []
-    for source,value in zip(sources,parameters['offsets_mm']):
+    for source,value in zip(sources,signed_offsets):
         matching = [r for r in offsets if r['reference']['alias'] == source.Name+'_Projection']
         if len(matching) != 1 or abs(matching[0]['internal_value']-value/1000) > 1e-12:
             raise ValueError('Internal offset reference or value changed during construction')
@@ -55,6 +68,10 @@ def create(document, parameters, report_dir):
     result = {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
     if clock == '12':
         result['q04_measurement'] = measure_distances(document, sketch, offsets)
+        result['q04_measurement']['configuration'] = {
+            'layers_mm': dict(parameters['wrap_layers_mm']), 'total_mm': signed_offsets[-1],
+            'signed_offsets_mm': signed_offsets, 'source_cells': 'H42,V42,W42',
+            'business_applicability': 'not_confirmed'}
     return result
 
 

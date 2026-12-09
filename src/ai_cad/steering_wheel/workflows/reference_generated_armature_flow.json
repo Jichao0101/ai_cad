@@ -56,6 +56,24 @@
       "unit": "mm",
       "source": "reference sample thickness; neutral offset = bottom reserve + thickness/2",
       "business_range_status": "not_provided"
+    },
+    "section12_leather_mm": {
+      "default": 1.2,
+      "unit": "mm",
+      "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "business_range_status": "not_provided"
+    },
+    "section12_mat_mm": {
+      "default": 2.0,
+      "unit": "mm",
+      "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "business_range_status": "not_provided"
+    },
+    "section12_foam_mm": {
+      "default": 3.0,
+      "unit": "mm",
+      "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "business_range_status": "not_provided"
     }
   },
   "external_objects": {
@@ -795,13 +813,17 @@
             "name": "B10_AssociativeAxis"
           }
         ],
-        "offsets_mm": [
-          -6.2,
-          -6.2,
-          -6.2,
-          -6.2,
-          6.2
-        ]
+        "wrap_layers_mm": {
+          "leather": {
+            "parameter": "section12_leather_mm"
+          },
+          "mat": {
+            "parameter": "section12_mat_mm"
+          },
+          "foam": {
+            "parameter": "section12_foam_mm"
+          }
+        }
       },
       "checks": [
         {

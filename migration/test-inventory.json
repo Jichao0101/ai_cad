@@ -408,12 +408,14 @@
       "scope": "截面宽度依赖、自交与凹轮廓、来源尺寸约束",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_derived_offsets_reach_native_commands_and_report",
+        "test_wrap_layer_change_derives_offsets_and_invalidates_consumers",
         "test_section_width_reruns_profile_and_solid_consumers",
         "test_self_intersection_rejected_even_with_nonzero_shoelace_area",
         "test_concave_profile_is_allowed",
         "test_source_contours_and_reference_dimension"
       ],
-      "source_sha256": "59b9ce302ff5a6d7a7d23c5eb2f6429154773d1120a1590494f30a583256faa1"
+      "source_sha256": "e80e85d58851e67d50663e4fbe26eda63f5cab01e264e04df92d61d517c0c835"
     },
     {
       "path": "tests/test_section_profile.py",
