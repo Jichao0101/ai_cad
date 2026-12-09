@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 显式输入已接入应用任务编译（2026-12-09）
+
+四个登记流程新增服务持有的input_roles（asset/binding/family）。input_bindings.compile_workflow校验完整角色覆盖，按客户sources固定版本、重新生成external_objects，重连design_inputs的多源端口及后续switch_clearance消费对象；原流程/检查规则和下游工序不改写。Application.start接受design_inputs={sources,bindings}，不允许混用样件input_paths/primary_input；A面绑定确定默认输出父目录，任务专属definition保存input_snapshot。旧样件路径仅供尚未迁移的演示/客户端调用，新绑定失败不回落旧输入。
+
+8项输入契约/编译测试及18项服务回归通过，证明多源端口、后续包络消费者、任务落盘和默认路径；测试使用合成文件且未调CAD，不能视作新几何验收。模型提案/客户端角色选择尚未接通。下一步proposal_service生成前固定同一快照、接受前复核，并用标准V5合法修改的副本（不同SHA256）验证真正输入导入，不修改原件。当前无重复打包或CAD探针。
+
 ## 多源CAD导入已接入工序（2026-12-09）
 
 先完成绑定编译的执行依赖：design_inputs.create改为sources字典与逐角色source/object_path，全部源角色测量预检后才创建目标容器；cad_execution按引用源文件打开、同文件复用，ExitStack管理本次文档，部分打开失败也关闭已打开源。四个登记流程和原验证脚本同步迁移绑定格式，删除单源旧调用形式。250项整套回归通过，随后7项导入专项通过（新增两项：第二来源类型错时不复制、第二文件打开失败时释放首个文档）。未进行实机导入，不把Mock测试计作CATIA验收；旧运行签名不同仍只读。

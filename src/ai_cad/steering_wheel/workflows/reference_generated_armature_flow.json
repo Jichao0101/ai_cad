@@ -3374,5 +3374,42 @@
       "reason": "已有完整骨架到包络的无符号距离测量，缺少业务阈值、穿透/接触判读及环境驱动边界调整",
       "next_action": "明确有效区域、接触/间隙判据和允许调整参数后闭合检查与改参"
     }
-  ]
+  ],
+  "input_roles": {
+    "左侧特征点3": {
+      "asset": "design_source",
+      "binding": "左侧特征点3",
+      "family": "point"
+    },
+    "左侧特征点2": {
+      "asset": "design_source",
+      "binding": "左侧特征点2",
+      "family": "point"
+    },
+    "左侧特征点1": {
+      "asset": "design_source",
+      "binding": "左侧特征点1",
+      "family": "point"
+    },
+    "左侧特征点4": {
+      "asset": "design_source",
+      "binding": "左侧特征点4",
+      "family": "point"
+    },
+    "A面": {
+      "asset": "design_source",
+      "binding": "A面",
+      "family": "surface"
+    },
+    "管柱轴线": {
+      "asset": "design_source",
+      "binding": "管柱轴线",
+      "family": "curve"
+    },
+    "开关包络": {
+      "asset": "switch_environment",
+      "binding": "switch_envelope",
+      "family": "surface"
+    }
+  }
 }

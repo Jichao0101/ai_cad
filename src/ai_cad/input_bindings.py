@@ -73,3 +73,55 @@ def verify(frozen):
     checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'])
     if checked != frozen:
         raise ValueError('Input snapshot changed during resolution')
+
+
+def compile_workflow(definition, sources, bindings):
+    """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
+    roles = definition.get('input_roles', {})
+    if not roles:
+        raise ValueError('Workflow has no declared input roles')
+    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()})
+    original = definition.get('external_objects', {})
+    lookup = {}
+    for role, spec in roles.items():
+        if set(spec) != {'asset', 'binding', 'family'} or spec['asset'] not in original or spec['binding'] not in original[spec['asset']]['objects']:
+            raise ValueError('Workflow input role refers to an unknown asset/object')
+        key = (spec['asset'], spec['binding'])
+        if key in lookup:
+            raise ValueError('Workflow assigns multiple roles to the same input object')
+        lookup[key] = role
+    expected = {(asset, name) for asset, spec in original.items() for name in spec['objects']}
+    if set(lookup) != expected:
+        raise ValueError('Every external object requires a declared role')
+    result = copy.deepcopy(definition)
+    ids = {name: 'customer_input_' + str(i) for i, name in enumerate(sorted(frozen['sources']))}
+    if set(ids.values()) & {step['output'] for step in result['steps']}:
+        raise ValueError('Input IDs conflict with workflow outputs')
+    assets = {ids[name]: {**source, 'objects': {}} for name, source in frozen['sources'].items()}
+    for role, binding in frozen['bindings'].items():
+        assets[ids[binding['source']]]['objects'][role] = copy.deepcopy(binding['object_path'])
+    for step in result['steps']:
+        previous = dict(step['inputs'])
+        if step['operation'] == 'design_inputs':
+            rewritten = {}
+            for name, old in step['parameters']['bindings'].items():
+                key = (previous[old['source']], old['binding'])
+                role = lookup[key]
+                source = ids[frozen['bindings'][role]['source']]
+                rewritten[source] = source
+                step['parameters']['bindings'][name] = {'source': source, 'binding': role}
+            step['inputs'] = rewritten
+        else:
+            for port, asset in previous.items():
+                if asset not in original: continue
+                # 非导入工序需明确声明消费哪个对象，不能猜测整份零件用途。
+                key = port + '_binding'
+                if key not in step['parameters']:
+                    raise ValueError('External consumer requires an explicit object binding: ' + step['id'])
+                role = lookup[(asset, step['parameters'][key])]
+                step['inputs'][port] = ids[frozen['bindings'][role]['source']]
+                step['parameters'][key] = role
+    result['external_objects'] = assets
+    result['input_snapshot'] = frozen
+    primary = ids[frozen['bindings']['A面']['source']] if 'A面' in frozen['bindings'] else None
+    return result, primary

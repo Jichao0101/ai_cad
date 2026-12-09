@@ -52,5 +52,50 @@ class BindingTests(unittest.TestCase):
         self.sources['unused'] = self.sources['appearance']
         with self.assertRaisesRegex(ValueError, 'explicit role'): snapshot(self.sources, self.bindings, self.roles)
 
+    def test_compilation_rewires_import_and_later_envelope_without_mutating_template(self):
+        import json
+        from ai_cad.input_bindings import compile_workflow
+        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        original=copy.deepcopy(definition)
+        bindings={role:{'source':'column' if role in ('管柱轴线','开关包络') else 'appearance',
+                        'object_path':[{'collection':'HybridShapes','name':'customer-'+role}]}
+                  for role in definition['input_roles']}
+        compiled,primary=compile_workflow(definition,self.sources,bindings)
+        self.assertEqual(definition,original)
+        self.assertEqual(set(compiled['external_objects']),{'customer_input_0','customer_input_1'})
+        self.assertEqual(primary,'customer_input_0')
+        first=compiled['steps'][0]
+        self.assertEqual(len(first['inputs']),2)
+        envelope=next(step for step in compiled['steps'] if step['id']=='switch_clearance')
+        self.assertEqual(envelope['inputs']['second'],'customer_input_1')
+        self.assertEqual(envelope['parameters']['second_binding'],'开关包络')
+        self.assertEqual(compiled['steps'][1:], [
+            step if step['id']!='switch_clearance' else envelope for step in original['steps'][1:]])
+        verify(compiled['input_snapshot'])
+
+    def test_application_persists_customer_definition_and_uses_a_surface_directory(self):
+        import json,uuid
+        from unittest.mock import patch
+        from ai_cad.application import Application
+        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_basis_flow.json').read_text(encoding='utf-8'))
+        bindings={role:{'source':'column' if role=='管柱轴线' else 'appearance','object_path':[{'collection':'HybridShapes','name':role}]}
+                  for role in definition['input_roles']}
+        root=Path(self.temp.name)/'service'
+        app=Application(root,{'design':definition},connector_factory=lambda b:lambda:None)
+        self.addCleanup(app.close)
+        request={'request_id':uuid.uuid4().hex,'command':'start','workflow':'design','binding':{'pid':123},'parameters':{},
+                 'design_inputs':{'sources':self.sources,'bindings':bindings}}
+        with patch.object(app.pool,'submit') as worker:
+            result=app.submit(request)
+        worker.assert_called_once()
+        task=json.loads((root/result['task_id']/'task.json').read_text(encoding='utf-8'))
+        self.assertIn('input_snapshot',task['definition'])
+        self.assertEqual(Path(task['runtime_root']).parent,Path(self.temp.name)/'AI_CAD_Output')
+        self.assertEqual(task['definition']['external_objects']['customer_input_0']['sha256'],self.sources['appearance']['sha256'])
+        # 本测试不执行CAD；错误契约必须在新任务被接纳前拒绝。
+        request['request_id']=uuid.uuid4().hex;request['input_paths']={}
+        with self.assertRaisesRegex(ValueError,'cannot mix'):app.submit(request)
+
+
 
 if __name__ == '__main__': unittest.main()

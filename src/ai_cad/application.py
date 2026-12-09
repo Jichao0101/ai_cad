@@ -207,17 +207,25 @@ class Application:
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}
         fields |= {"parameter_changes"} if command == "resume" else set()
         fields |= {"fingerprint", "confirmed_by"} if command == "confirm" else set()
-        optional = {'input_paths', 'output_directory', 'primary_input'} if command == 'start' else set()
+        optional = {'input_paths', 'output_directory', 'primary_input', 'design_inputs'} if command == 'start' else set()
         if set(request) - fields - optional or fields - set(request):
             raise ValueError("Command fields do not match contract")
         if command == "start":
             if request["workflow"] not in self.workflows:
                 raise ValueError("Workflow is not registered")
             runtime.values_for(self.workflows[request["workflow"]]["parameters"], request["parameters"])
-            definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
+            primary = request.get('primary_input')
+            if 'design_inputs' in request:
+                from .input_bindings import compile_workflow
+                supplied = request['design_inputs']
+                if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
+                        or set(supplied) != {'sources', 'bindings'}):
+                    raise ValueError('Explicit design inputs cannot mix with sample path overrides')
+                definition, primary = compile_workflow(self.workflows[request['workflow']], supplied['sources'], supplied['bindings'])
+            else:
+                definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             runtime_root = directory / 'runtime'
             external = definition.get('external_objects', {})
-            primary = request.get('primary_input')
             if primary is not None and (not isinstance(primary, str) or primary not in external):
                 raise ValueError('Primary input must be a registered input')
             if 'output_directory' in request:
