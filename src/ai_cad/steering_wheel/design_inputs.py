@@ -5,7 +5,7 @@
 """
 import math
 
-from .inputs import resolve_object
+from .inputs import resolve_object, InputSelectionError
 
 
 CONTAINER = 'B00_DesignInputs'
@@ -80,10 +80,17 @@ def create(sources, target, objects, expected_families):
         raise ValueError('Design inputs require an empty target Part')
     features = {name: resolve_object(sources[binding['source']].Part, binding['object_path'])
                 for name, binding in objects.items()}
-    before = {name: _measure(sources[objects[name]['source']], feature) for name, feature in features.items()}
-    for name, measured in before.items():
+    before = {}
+    labels = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
+    for name, feature in features.items():
+        try:
+            measured = _measure(sources[objects[name]['source']], feature)
+        except ValueError as error:
+            raise InputSelectionError(name, '输入角色“'+name+'”的几何不可用：'+str(error)) from error
         if measured['family'] != expected_families[name]:
-            raise ValueError('Input geometry family mismatch: '+name+' requires '+expected_families[name])
+            raise InputSelectionError(name, '输入角色“'+name+'”需要'+labels[expected_families[name]]+
+                                      '，实际选择了'+labels[measured['family']]+'，请重新选择对象。')
+        before[name] = measured
     container = part.HybridBodies.Add()
     container.Name = CONTAINER
     bindings, measurements = {}, {}

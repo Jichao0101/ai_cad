@@ -154,6 +154,13 @@ def drive(folder,state):
         state['status']='completed'
         publish(folder,state)
         return state
+    except input_assets.InputSelectionError as error:
+        # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
+        state['status']='needs_input';state['failed_step']=current_step
+        state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
+        state['events'].append({'event':'input_geometry_rejected','step':current_step,'binding':error.role})
+        publish(folder,state)
+        return state
     except Exception as error:
         # 调用栈留在本机服务日志，运行状态仍使用既有技术错误契约。
         traceback.print_exc()

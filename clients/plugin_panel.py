@@ -467,6 +467,11 @@ def main():
             state = value.get('state')
             if state:
                 reports = value.get('reports', [])
+                if state['status'] == 'needs_input':
+                    selection = None
+                    issues = '；'.join(item.get('message', '') for item in state.get('input_issues', []))
+                    input_note.set(issues or '输入未通过校验，请重新选择文件或对象角色。')
+                    append('请纠正设计输入后开始新任务：' + issues)
                 titles = {'waiting_confirmation': '阶段完成，等待确认', 'check_failed': '检查未通过，等待修改',
                           'completed': '流程完成', 'execution_error': '技术错误，已停止', 'needs_input': '输入校验未通过'}
                 stage = 1

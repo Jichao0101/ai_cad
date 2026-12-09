@@ -153,7 +153,7 @@
         "test_partial_source_open_failure_closes_owned_document"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "89877682ba44781adcc296a4d2ab74cb73cddde57a1e40ea9fec2b4f29063f05"
+      "source_sha256": "9c1f6878a1ddc3cfac792007f1fc5acfa6aa25dcf0d7a0abfe6d8e6f7039158d"
     },
     {
       "path": "tests/test_development_package.py",
@@ -654,10 +654,11 @@
         "test_repeated_faults_exhaust_original_budget",
         "test_stale_revision_code_change_or_modified_asset_rejected",
         "test_completed_run_cannot_use_technical_retry",
+        "test_input_selection_failure_is_correctable_without_completed_geometry",
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "45047b991c56d8c0969cf94891f3b9abb68836c0c1172129a22983e8ec677d78"
+      "source_sha256": "5bc55b77e82d4dc2f830ed3cf602526b3623ba77d32e6809971915d21e5ba8b0"
     },
     {
       "path": "tests/test_steering_solid_domains.py",
@@ -793,12 +794,13 @@
         "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
         "test_unknown_input_never_uses_registered_default",
         "test_duplicate_roles_are_ambiguous_but_same_file_is_deduplicated",
+        "test_input_failure_allows_new_task_but_not_continue_or_parameter_change",
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_confirmation_report_does_not_dump_internal_step_configuration",
         "test_real_tk_three_actions_and_stage_popup_never_auto_confirms"
       ],
-      "source_sha256": "5ed55c0ec969ca2c16a64a15934782add8528a890cd2e34f81e95664a4d56524"
+      "source_sha256": "82a6c3e6bc2c50c562a64607c00c1114ae23fdc6453b4e9f35cfdb6f337b6eb0"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

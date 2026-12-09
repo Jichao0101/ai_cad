@@ -57,6 +57,19 @@ class RetryTests(unittest.TestCase):
         folder,state=runtime.start(self.definition,{},self.root)
         with self.assertRaisesRegex(ValueError,'execution_error'):runtime.retry(folder,state['revision'])
 
+    def test_input_selection_failure_is_correctable_without_completed_geometry(self):
+        error=runtime.input_assets.InputSelectionError('A面','需要曲面，实际选择了点')
+        with patch.object(runtime.cad_execution,'execute',side_effect=error):
+            folder,state=runtime.start(self.definition,{},self.root)
+        self.assertEqual(state['status'],'needs_input')
+        self.assertEqual(state['completed'],[])
+        self.assertEqual(state['outputs'],{})
+        self.assertNotIn('pending_confirmation',state)
+        self.assertEqual(state['input_issues'][0]['binding'],'A面')
+        self.assertEqual(runtime.read(folder/'state.json')['status'],'needs_input')
+        with self.assertRaisesRegex(ValueError,'execution_error'):
+            runtime.retry(folder,state['revision'])
+
     def test_changed_flow_cannot_reuse_checkpoint(self):
         folder,state=self.failed_run()
         state['flow']['steps'][1]['parameters']['bottom_point']=[0,0,50]

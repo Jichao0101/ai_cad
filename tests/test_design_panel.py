@@ -51,6 +51,12 @@ class InputSelectionTests(unittest.TestCase):
 
 
 class PanelInteractionTests(unittest.TestCase):
+    def test_input_failure_allows_new_task_but_not_continue_or_parameter_change(self):
+        flags = panel.action_states('ai', {'state': {'status': 'needs_input'}})
+        self.assertTrue(flags['start'])
+        self.assertFalse(flags['continue'])
+        self.assertFalse(flags['change'])
+
     def test_stage_actions_do_not_allow_continue_after_failure_or_during_execution(self):
         snapshot = {'state': {'status': 'check_failed', 'pending_confirmation': {'fingerprint': 'old'}}}
         self.assertFalse(panel.action_states('ai', snapshot)['continue'])

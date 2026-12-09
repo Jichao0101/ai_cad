@@ -27,8 +27,9 @@ class DesignInputTests(unittest.TestCase):
         part.HybridBodies.Count=0;part.AxisSystems.Count=0;part.Bodies.Count=1
         part.MainBody.Shapes.Count=0;part.MainBody.Sketches.Count=0;part.MainBody.HybridBodies=None
         with patch.object(design_inputs,'resolve_object'),patch.object(design_inputs,'_measure',return_value={'family':'point'}):
-            with self.assertRaisesRegex(ValueError,'requires surface'):
+            with self.assertRaisesRegex(design_inputs.InputSelectionError,'需要曲面') as caught:
                 design_inputs.create({'source':source},target,{'A面':{'source':'source','object_path':[{}]}},{'A面':'surface'})
+        self.assertEqual(caught.exception.role,'A面')
         part.HybridBodies.Add.assert_not_called()
         source.Selection.Copy.assert_not_called()
 
@@ -43,7 +44,7 @@ class DesignInputTests(unittest.TestCase):
         part.MainBody.Shapes.Count=0;part.MainBody.Sketches.Count=0;part.MainBody.HybridBodies=None
         objects={'A':{'source':'a','object_path':[{}]},'axis':{'source':'b','object_path':[{}]}}
         with patch.object(design_inputs,'resolve_object'), patch.object(design_inputs,'_measure',side_effect=[{'family':'surface'},{'family':'point'}]):
-            with self.assertRaisesRegex(ValueError,'requires curve'):
+            with self.assertRaisesRegex(design_inputs.InputSelectionError,'需要曲线'):
                 design_inputs.create({'a':first,'b':second},target,objects,{'A':'surface','axis':'curve'})
         part.HybridBodies.Add.assert_not_called()
         first.Selection.Copy.assert_not_called();second.Selection.Copy.assert_not_called()

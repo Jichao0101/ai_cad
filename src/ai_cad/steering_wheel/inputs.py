@@ -4,6 +4,13 @@ from pathlib import Path
 from ai_cad import cad_session
 
 
+class InputSelectionError(ValueError):
+    """已定位对象不满足输入角色；仅在开始复制几何前抛出。"""
+    def __init__(self, role, message):
+        super().__init__(message)
+        self.role = role
+
+
 def resolve_object(part,path):
     """逐层匹配名称且要求唯一；不采用FindObjectByName的首个同名结果。"""
     current=part
