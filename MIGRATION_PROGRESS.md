@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 桥接下游改为消费本次关联端点（2026-12-10）
+
+只读检查上次已保存的定位段，轮圈/中间/辐板侧分别有17/12/50个顶点，源文件未变；原始位置和原生引用记录见migration/changed-bridge-topology-inspection.json。发现样件位置不仅用于样条顶点查找，也用于Fill边链及CloseSurface封口。源码已为每条样条两端的关联点使用明确名称，下游从本次关联点实际测量坐标，保留原生边链和面支撑。旧运行不续跑，缺点或未更新点不回落样件坐标。
+
+13项关联点消费、完整工序和局部失效测试通过。主失败点仍是create_splines的源顶点定位，不能将这次下游修复说成桥接成功。下一步根据生成定位段的轮廓/端面关系确定六个连接顶点及切向边；当前BRep包含生成Pad/Rib与草图元素关联，需按本运行特征身份解析，不能复制本次原生编号或用最近点放宽容差。真实CAD尚未验证本次源码变化，不重跑20步前缀。无运行中调用，知识库96554d1仍是最近同步点。
+
 ## 新选边完整任务推进到桥接顶点（2026-12-10）
 
 代码ec5c56f，新任务在同一受控形变输入上使用guide/section/spoke三组选区快照，登记23步完成前20步；spoke_locators已在生产执行器内成功，spoke_bridges因“Source bridge vertex not found: 样条线.1”停止。证据migration/changed-armature-selected-acceptance.json绑定request/result，全部已登记产物哈希复核，输入不变。无运行中调用，没有桥接/最终组合/全链保存重开通过结论。

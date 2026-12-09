@@ -77,13 +77,31 @@ def _end_boundary(topology, positions):
     raise ValueError('Locator end boundary is disconnected')
 
 
+def _current_endpoints(doc, group, specification):
+    """下游边链及封口消费本次样条关联点，当前文档是几何位置的唯一来源。"""
+    from .native_datum import _values
+    result = {}
+    spa = doc.GetWorkbench('SPAWorkbench')
+    for spline in specification['splines']:
+        for index, point in enumerate(spline['points'], 1):
+            key = (spline['name'], point['body'])
+            if key in result:
+                raise ValueError('Bridge endpoints must bind distinct locator bodies')
+            anchor = group.HybridShapes.Item(spline['name'] + '关联端点' + str(index))
+            if not doc.Part.IsUpToDate(anchor):
+                raise ValueError('Bridge endpoint is not up to date: '+anchor.Name)
+            measured = spa.GetMeasurable(doc.Part.CreateReferenceFromObject(anchor))
+            result[key] = _values(measured, 'GetPoint', 3)
+    return result
+
+
 def create_fills(doc, specification):
     """按原件闭环边和切向支撑生成六张桥接面，不复制原件结果面。"""
     part = doc.Part
     factory = part.HybridShapeFactory
     group = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建').HybridBodies.Item(specification['name'])
     part.InWorkObject = group
-    splines = {s['name']: s for s in specification['splines']}
+    endpoints = _current_endpoints(doc, group, specification)
     topology = {name: _boundary_topology(doc, name) for name in
                 {b['body'] for f in specification['fills'] for b in f['bounds'] if 'body' in b}}
     result = []
@@ -101,8 +119,7 @@ def create_fills(doc, specification):
             if body_name in completed:
                 continue
             completed.add(body_name)
-            positions = [next(p['position_mm'] for p in splines[name]['points'] if p['body'] == body_name)
-                         for name in curve_names]
+            positions = [endpoints[(name, body_name)] for name in curve_names]
             # 多条连续体边必须按闭环顺序排列，末端接随后列出的第一条样条。
             path = _end_boundary(topology[body_name], positions[::-1])
             expected = sum(b.get('body') == body_name for b in definition['bounds'])
@@ -140,17 +157,19 @@ def close_bridge(doc, specification):
     part = doc.Part
     factory = part.HybridShapeFactory
     group = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建').HybridBodies.Item(specification['name'])
+    endpoints = _current_endpoints(doc, group, specification)
     part.InWorkObject = group
     caps = []
     for endpoint in range(2):
         points = [s['points'][endpoint] for s in specification['splines']]
         body_name = points[0]['body']
+        positions = [endpoints[(s['name'], body_name)] for s in specification['splines']]
         topology = _boundary_topology(doc, body_name)
         if body_name == '辐条轮圈段':
             # 原件内侧面从两侧Rib面起始，以切向传播得到封口面。
             faces = []
             for indices in [(0, 1), (1, 2)]:
-                edge = _end_boundary(topology, [points[i]['position_mm'] for i in indices])[0]
+                edge = _end_boundary(topology, [positions[i] for i in indices])[0]
                 candidates = [f for f in edge[3] if 'Brp:(Rib.' in f.DisplayName]
                 if len(candidates) != 1:
                     raise ValueError('Ambiguous rim closing surface')
@@ -170,7 +189,7 @@ def close_bridge(doc, specification):
             common = None
             references = {}
             for i in range(len(points)):
-                path = _end_boundary(topology, [points[i]['position_mm'], points[(i+1) % len(points)]['position_mm']])
+                path = _end_boundary(topology, [positions[i], positions[(i+1) % len(points)]])
                 for edge in path:
                     current = {f.DisplayName: f for f in edge[3]}
                     references.update(current)
@@ -235,7 +254,7 @@ def create_splines(doc, specification):
         spline = part.HybridShapeFactory.AddNewSpline()
         spline.SetSplineType(definition['spline_type'])
         spline.SetClosing(definition['closed'])
-        for point in definition['points']:
+        for endpoint_index, point in enumerate(definition['points'], 1):
             records = topology[point['body']]
             ranked = sorted(records['CGMVertex'], key=lambda item: math.dist(item[1], point['position_mm']))
             vertex, position = ranked[0]
@@ -267,7 +286,7 @@ def create_splines(doc, specification):
             part.UpdateObject(extracted)
             anchored = part.HybridShapeFactory.AddNewPointCoord(0., 0., 0.)
             anchored.PtRef = vertex
-            anchored.Name = definition['name'] + '关联端点'
+            anchored.Name = definition['name'] + '关联端点' + str(endpoint_index)
             group.AppendHybridShape(anchored)
             part.UpdateObject(anchored)
             tangent = part.HybridShapeFactory.AddNewLineTangency(

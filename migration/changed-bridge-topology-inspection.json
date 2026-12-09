@@ -1,0 +1,15 @@
+{
+  "scope": "Read-only topology inspection of generated scaled locators, not semantic selection validation",
+  "source": "D:\\ai_cad\\runs\\changed-input-rim-flow-20261209-234252\\AI_CAD_Output\\ai-cad-8fa58c3f9f5b447786f3541ca650ace7\\steering-88d06f93f2e54512ab784ab0b4168f78\\spoke_locators-7bda30143cc6412184c50850a938a779.CATPart",
+  "source_sha256": "6dce8c66057f83c0016f1d6c161cede1b87462b2e1b24101acc9c3a2aa02d93e",
+  "counts": {
+    "辐条轮圈段": 17,
+    "辐条中间段": 12,
+    "辐条辐板段": 50
+  },
+  "report": {
+    "path": "runs\\changed-armature-selected-20261210-000351\\locator-vertices.json",
+    "sha256": "6998212ec59f265e7c002bb8762b7a74fba25fd5a4fcc229539d89853b232a66"
+  },
+  "finding": "Sample coordinates are used in spline vertex resolution, fill boundary paths and closing caps; downstream must consume actual generated anchor points. Source vertex and tangent semantics remain to implement."
+}

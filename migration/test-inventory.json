@@ -896,6 +896,19 @@
       "real_cad_acceptance": true,
       "evidence": "migration/changed-spoke-locators-acceptance.json",
       "source_sha256": "503ab6dcb745f10cd943bd426cdbefd51b42c8bde93e9afd617bc10e4aa185ba"
+    },
+    {
+      "path": "tests/test_bridge_endpoints.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "Bridge fill/cap positions consume current native anchors; missing/stale anchors reject without sample fallback",
+      "test_functions": [
+        "test_reads_current_anchors_for_both_bodies",
+        "test_stale_point_cannot_fall_back_to_reference_coordinates",
+        "test_missing_point_cannot_fall_back_to_reference_coordinates"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "73c4937d6f5fd6c015b26839931d45994fab283e14a7cf89ca1dd6df32b11031"
     }
   ],
   "pending": [
