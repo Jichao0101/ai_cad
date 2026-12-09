@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 受控新几何的连续轮圈与局部重跑通过（2026-12-09）
+
+代码a5a6902，在标准V5当前PID2140对六个真实设计输入分别做1.01统一缩放并保存为独立Inputs.CATPart，原件不变。通过Application注册的reference_rim_guides完整16步执行，从本运行输入生成基准、引导、三个约束截面、Rib、桥接、裁剪及镜像。guide/section选择仅在测试中按已知缩放关系产生，再由生产几何唯一匹配，不能宣称自动识别任意新拓扑。
+
+同任务section6_width_mm 13→13.2技术改参，前11步及其产物记录保持不变，后5步重建。最终CATPart实际关闭重开，体积96061.02201828628mm³、面积与保存前在技术容差内一致；6点截面再次实测。最终模型保持可见，当前没有运行中调用。证据migration/changed-input-rim-flow-acceptance.json绑定request/result/resume/reopened四份原始记录哈希。
+
+下一步在同类受控输入上接完整骨架；截交曲线的用户选择UI、泛化语义、自然语言新件闭环和DS仍未完成。暂不重跑本16步或打包。知识库待下一批同步；旧单工序验证证据保留，不能把前述“完整轮圈形变待验证”继续当当前事实。
+
 ## 截面选择进入任务快照（2026-12-09）
 
 新增section_selections输入：与A面文件版本和对象绑定一起冻结，唯一section_sources工序消费，提案接受后完整传递；可与guide_selections同时提供。共享validate_curves用于任务与CAD入口，十个角色完整且不能选同一曲线（含反向采样）。不允许修改阶段顺序、偏置规则或阈值。

@@ -1,0 +1,60 @@
+{
+  "scope": "Registered 16-step rim flow on 1.01 uniformly scaled six real inputs, same-task width update and final save/reopen. Test selections derived by known scale; not autonomous geometry recognition or full armature/DS acceptance.",
+  "source_commit": "a5a6902",
+  "task_id": "b4ccc1753dd44846b0b2d40076f15a0f",
+  "completed_steps": 16,
+  "change": {
+    "parameter": "section6_width_mm",
+    "from": 13,
+    "to": 13.2,
+    "business_range": false
+  },
+  "retained_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets"
+  ],
+  "rebuilt_steps": [
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish"
+  ],
+  "retained_outputs_unchanged": true,
+  "reopened_volume_mm3": 96061.02201828628,
+  "reports": [
+    {
+      "path": "runs\\changed-input-rim-flow-20261209-234252\\request.json",
+      "sha256": "f9d97572317f3002c327a501689b749dcc0c792696e23b42b34d9c87718d9d09"
+    },
+    {
+      "path": "runs\\changed-input-rim-flow-20261209-234252\\result.json",
+      "sha256": "44a0e99d9a04a9836b585d77ac0d8d83a1379828d7c0b928a85e83607c71494b"
+    },
+    {
+      "path": "runs\\changed-input-rim-flow-20261209-234252\\resume.json",
+      "sha256": "5d6d348afdee2284ceda6317818f9e9e9abc4f3cf35f4080a685b5752be696d9"
+    },
+    {
+      "path": "runs\\changed-input-rim-flow-20261209-234252\\reopened.json",
+      "sha256": "ab727a1b19ac353024e3db6f58792a3561c81e62af35db949af2f3ef1c958164"
+    }
+  ],
+  "remaining": [
+    "Complete armature on changed geometry",
+    "User confirmation UI for intersection source roles",
+    "General topology adaptation",
+    "Knowledge-tree missing rule definitions and full DS",
+    "Natural language end-to-end on changed geometry",
+    "New package acceptance"
+  ]
+}
