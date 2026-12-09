@@ -2,6 +2,15 @@
 import math
 
 
+_Q06_TARGET_MM = 8.4
+_Q06_NUMERICAL_TOLERANCE_MM = 1e-6
+_Q06_RULE = {'id': 'Q06.baffle_thickness', 'measurement': 'q06_cap_separation_mm',
+             'minimum': _Q06_TARGET_MM-_Q06_NUMERICAL_TOLERANCE_MM,
+             'maximum': _Q06_TARGET_MM+_Q06_NUMERICAL_TOLERANCE_MM,
+             'unit': 'mm', 'source': '知识树骨架建模知识树V45辐板8.4 mm；1e-6仅为数值比较容差',
+             'version': 'knowledge-tree-1124-V45'}
+
+
 def engineering_report(state):
     """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
     identities = state.get('flow', {}).get('engineering_checks', [])
@@ -38,8 +47,8 @@ def engineering_report(state):
         if identity == 'Q06':
             # V45规定样件辐板8.4mm；请求参数不能改变检查目标。
             rule = {'id': 'Q06.baffle_thickness', 'name': '辐板端面厚度', 'source_cells': 'V45',
-                    'target_mm': 8.4, 'actual_mm': None, 'deviation_mm': None,
-                    'numerical_tolerance_mm': 1e-6, 'status': 'not_executed',
+                    'target_mm': _Q06_TARGET_MM, 'actual_mm': None, 'deviation_mm': None,
+                    'numerical_tolerance_mm': _Q06_NUMERICAL_TOLERANCE_MM, 'status': 'not_executed',
                     'scope': 'parallel cap separation only; not foam thickness or regional minimum wall'}
             if len(evidence) == 1:
                 measurement = evidence[0]['measurement']
@@ -48,7 +57,7 @@ def engineering_report(state):
                         and isinstance(actual, (float, int)) and math.isfinite(actual) and actual > 0):
                     deviation = actual - rule['target_mm']
                     rule.update(actual_mm=actual, deviation_mm=deviation,
-                                status='passed' if abs(deviation) <= rule['numerical_tolerance_mm'] else 'failed')
+                                status='passed' if _Q06_RULE['minimum'] <= actual <= _Q06_RULE['maximum'] else 'failed')
             result['rule_results'] = [rule]
         results.append(result)
     return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
@@ -63,10 +72,13 @@ def rules_for(step):
     """只接受带来源、版本和单位的checks列表；旧工作流不可续跑。"""
     if 'check' in step:
         raise ValueError('Legacy check is unsupported; migrate to checks')
-    if 'checks' not in step:return []
-    rules=step['checks']
-    if not isinstance(rules,list) or not rules:
+    rules=step.get('checks', [])
+    if not isinstance(rules,list) or ('checks' in step and not rules):
         raise ValueError('checks must be a nonempty list')
+    engineering=step.get('engineering_rules', [])
+    if engineering not in ([], ['Q06.baffle_thickness']):
+        raise ValueError('Unknown or duplicate executable engineering rule')
+    rules=list(rules)+([dict(_Q06_RULE)] if engineering else [])
     seen=set()
     for rule in rules:
         for field in ('id','measurement','source'):
@@ -92,7 +104,11 @@ def evaluate(step,measured):
     """缺项或非有限测量属于技术异常，不可作为设计改参依据。"""
     results=[]
     for rule in rules_for(step):
-        actual=measured.get(rule['measurement'])
+        if rule['id'] == _Q06_RULE['id']:
+            evidence=measured.get('q06_measurement', {})
+            actual=evidence.get('cap_separation_mm') if evidence.get('status')=='measured' else None
+        else:
+            actual=measured.get(rule['measurement'])
         if isinstance(actual,bool) or not isinstance(actual,(int,float)) or not math.isfinite(actual):
             raise ValueError('Missing or invalid measurement: '+rule['measurement'])
         passed=('minimum' not in rule or actual>=rule['minimum']) and ('maximum' not in rule or actual<=rule['maximum'])

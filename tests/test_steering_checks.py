@@ -2,7 +2,7 @@
 import copy,tempfile,unittest
 from pathlib import Path
 from ai_cad.steering_wheel import checks,runtime
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from ai_cad.steering_wheel import section_pair_offsets
 
 
@@ -53,6 +53,32 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(checks.engineering_report(state)['results'][0]['rule_results'][0]['status'],status)
         state['outputs']={}
         self.assertEqual(checks.engineering_report(state)['results'][0]['rule_results'][0]['status'],'not_executed')
+
+    def test_q06_gate_stops_downstream_and_resumes_only_affected_branch(self):
+        definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+        step=definition['steps'][1];step.pop('checks');step['engineering_rules']=['Q06.baffle_thickness']
+        definition['steps'].append({'id':'downstream','operation':'datum','inputs':{'source':'baffle_part'},
+                                    'output':'final','parameters':{}})
+        calls=[]
+        def execute(folder,step,parameters,inputs,path):
+            calls.append(step['id']);path=path.with_suffix('.json');path.write_text('{}')
+            measured={'q06_measurement':{'status':'measured','cap_separation_mm':parameters['thickness_mm']}} if step['id']=='baffle' else {}
+            return path,measured
+        with tempfile.TemporaryDirectory() as root,patch.object(runtime.cad_execution,'execute',side_effect=execute):
+            folder,state=runtime.start(definition,{'thickness_mm':9},root)
+            self.assertEqual(state['status'],'check_failed')
+            self.assertEqual(calls,['datum','baffle'])
+            self.assertEqual(state['check']['id'],'Q06.baffle_thickness')
+            basis=copy.deepcopy(state['outputs']['basis'])
+            failed_report=state['check_reports']['baffle']['file']
+            state=runtime.resume(folder,state['revision'],{'thickness_mm':8.4})
+            self.assertEqual(state['status'],'completed')
+            self.assertEqual(calls,['datum','baffle','baffle','downstream'])
+            self.assertEqual(state['outputs']['basis'],basis)
+            self.assertTrue((folder/failed_report).exists())
+            self.assertEqual(state['ds_status'],'not_evaluated')
+        with self.assertRaisesRegex(ValueError,'Missing or invalid measurement'):
+            checks.evaluate({'engineering_rules':['Q06.baffle_thickness']},{'q06_measurement':{'status':'not_executed'}})
 
     def test_engineering_gaps_cannot_be_promoted_by_technical_success(self):
         state={'flow':{'engineering_checks':['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']},
