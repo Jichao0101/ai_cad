@@ -162,13 +162,15 @@
       "scope": "验证开发包包含真实流程运行资源；不生成包或声称部署验收。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again",
+        "test_rollback_failure_preserves_original_error_and_artifact_locations",
         "test_publish_does_not_expose_zip_when_directory_is_locked",
         "test_failed_frozen_check_never_publishes_output",
         "test_deployment_rewrites_internal_paths_without_changing_rules",
         "test_registered_workflow_runtime_resources_are_included",
         "test_native_runtime_requires_complete_explicit_project_artifacts"
       ],
-      "source_sha256": "ee9f1554aa186fbbef7fbaf90c268ad3bda47dfdc3ef320279be0078fea24caf"
+      "source_sha256": "d011814a7eed27afb9be499b3db1fe31c4359c1d7b3768b3ab4a2e4ba19c47b4"
     },
     {
       "path": "tests/test_execution_signature.py",

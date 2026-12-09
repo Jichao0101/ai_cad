@@ -6,10 +6,54 @@ import tempfile
 import json
 import subprocess
 import sys
+import io
+from contextlib import redirect_stderr
 from unittest.mock import patch
 
 
 class PackageTests(unittest.TestCase):
+    def test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again(self):
+        root=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
+        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory() as directory:
+            parent=Path(directory);stage=parent/'stage';stage.mkdir()
+            staged_zip=parent/'stage.zip';staged_zip.write_bytes(b'archive')
+            original=Path.rename;calls=[]
+            def rename(source,destination):
+                calls.append(source)
+                if source==staged_zip and calls.count(source)==1:
+                    error=PermissionError('ZIP temporarily locked');error.winerror=32;raise error
+                return original(source,destination)
+            with patch.object(Path,'rename',rename),patch.object(builder.time,'sleep'):
+                builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
+            self.assertEqual(calls,[stage,staged_zip,staged_zip])
+            self.assertEqual((parent/'release.zip').read_bytes(),b'archive')
+
+    def test_rollback_failure_preserves_original_error_and_artifact_locations(self):
+        root=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
+        builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        with tempfile.TemporaryDirectory() as directory:
+            parent=Path(directory);stage=parent/'stage';stage.mkdir()
+            output=parent/'release';staged_zip=parent/'stage.zip';staged_zip.write_bytes(b'archive')
+            original=Path.rename;publish_error=OSError('ZIP publication failure')
+            rollback_error=PermissionError('rollback locked');rollback_error.winerror=5
+            def rename(source,destination):
+                if source==staged_zip:raise publish_error
+                if source==output:raise rollback_error
+                return original(source,destination)
+            diagnostics=io.StringIO()
+            with patch.object(Path,'rename',rename),patch.object(builder.time,'sleep') as sleep,redirect_stderr(diagnostics):
+                with self.assertRaises(OSError) as caught:
+                    builder.publish(stage,output,staged_zip,parent/'release.zip')
+            self.assertIs(caught.exception,publish_error)
+            self.assertEqual(sleep.call_count,2)
+            self.assertIn(str(output),diagnostics.getvalue())
+            self.assertIn(str(staged_zip),diagnostics.getvalue())
+            self.assertTrue(output.is_dir());self.assertTrue(staged_zip.is_file())
+            self.assertFalse((parent/'release.zip').exists())
+
     def test_publish_does_not_expose_zip_when_directory_is_locked(self):
         root=Path(__file__).resolve().parents[1]
         spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')

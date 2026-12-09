@@ -64,20 +64,28 @@ def deploy_workflows(root, target):
 
 
 def publish(target, output, staged_archive=None, archive=None):
-    """短暂文件占用最多重试三次；目录失败时不提前发布ZIP。"""
-    for attempt in range(3):
-        try:
-            target.rename(output)
-            break
-        except PermissionError as error:
-            if getattr(error, 'winerror', None) not in (5, 32) or attempt == 2:
-                raise
-            time.sleep(1)
+    """发布和回退均有限重试；回退失败保留原错误及产物位置。"""
+    def rename(source, destination):
+        for attempt in range(3):
+            try:
+                source.rename(destination)
+                return
+            except PermissionError as error:
+                if getattr(error, 'winerror', None) not in (5, 32) or attempt == 2:
+                    raise
+                time.sleep(1)
+
+    rename(target, output)
     if staged_archive:
         try:
-            staged_archive.rename(archive)
+            rename(staged_archive, archive)
         except OSError:
-            output.rename(target)
+            try:
+                rename(output, target)
+            except OSError as rollback_error:
+                print('Directory rollback failed: '+str(rollback_error)+
+                      '; preserved directory: '+str(output)+
+                      '; staged archive: '+str(staged_archive), file=sys.stderr, flush=True)
             raise
 
 
