@@ -106,6 +106,7 @@ class Application:
             fields = {'id', 'name', 'status', 'measurement_status', 'reason', 'next_action'}
             result['engineering_checks'] = {
                 'ds_status': report['ds_status'],
+                'scope_gaps': report.get('scope_gaps', []),
                 'results': [{key: value for key, value in item.items() if key in fields}
                             for item in report['results']]}
         if state.get('check'):

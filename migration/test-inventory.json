@@ -199,13 +199,14 @@
       "scope": "新骨架流程的输入闭环和局部失效契约；不以此代替CAD验收。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_all_spoke_steps_consume_generated_predecessors",
         "test_tension_change_retains_twenty_upstream_steps",
         "test_locator_specs_have_no_legacy_support_fallback",
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers"
       ],
-      "source_sha256": "83692efceb50de8dccd65dd2c8185ac2c36b1eb60a3b88911962b01a57c95791"
+      "source_sha256": "2b66f899d126de8c71f9735e214328bc9498d534c1e45763a32f247d4ca405ce"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -363,7 +364,7 @@
         "test_saved_output_evidence_and_source_metadata_omission"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "f67019bf6cc20bd655dc339c94acfadbb7fee414aaa35cac306ec03c6e6207f5"
+      "source_sha256": "dc855b3975308ffebe2e4897d302066b3350d64a8e13337193c5d990c24447a2"
     },
     {
       "path": "tests/test_reference_baffle_flow.py",

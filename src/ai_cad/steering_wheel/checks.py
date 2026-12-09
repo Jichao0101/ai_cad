@@ -38,6 +38,7 @@ def engineering_report(state):
         results.append(result)
     return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
+            'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
             'total': len(results), 'passed': 0, 'failed': 0, 'not_executed': 0,
             'not_implemented': len(results), 'pass_rate': None}

@@ -3320,5 +3320,35 @@
     "Q06",
     "Q07",
     "Q08"
+  ],
+  "scope_gaps": [
+    {
+      "requirement": "R02/R04",
+      "subject": "管柱实体环境",
+      "status": "not_implemented",
+      "reason": "当前导入管柱轴线用于基准构造，尚未绑定完整管柱实体及其空间限制",
+      "next_action": "登记实体对象和坐标关系，明确比较区域及间隙要求后接入检查"
+    },
+    {
+      "requirement": "R02/R04",
+      "subject": "时钟弹簧及孔位",
+      "status": "not_implemented",
+      "reason": "当前流程未绑定时钟弹簧输入，也未根据其接口生成或检查孔位",
+      "next_action": "提供/绑定接口几何及定位规则后构造孔位，未定义尺寸不自行生成"
+    },
+    {
+      "requirement": "R02/R05",
+      "subject": "底罩及固定结构",
+      "status": "not_implemented",
+      "reason": "当前流程未绑定实际底罩实体或生成对应固定结构；Q07辅助偏置不代替底罩适配",
+      "next_action": "明确底罩对象、安装关系和比较区域后接入构造及检查"
+    },
+    {
+      "requirement": "R02/R04",
+      "subject": "开关包络约束",
+      "status": "not_implemented",
+      "reason": "已有完整骨架到包络的无符号距离测量，缺少业务阈值、穿透/接触判读及环境驱动边界调整",
+      "next_action": "明确有效区域、接触/间隙判据和允许调整参数后闭合检查与改参"
+    }
   ]
 }

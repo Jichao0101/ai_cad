@@ -6,6 +6,16 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_sor_environment_gaps_are_reported_separately_from_tree_checks(self):
+        from ai_cad.steering_wheel import checks
+        report=checks.engineering_report({'flow':self.definition,'run_id':'fixture','revision':1})
+        self.assertEqual(len(report['scope_gaps']),4)
+        self.assertEqual(report['total'],8)
+        self.assertEqual(report['passed'],0)
+        for gap in report['scope_gaps']:
+            self.assertEqual(gap['status'],'not_implemented')
+            self.assertTrue(gap['requirement']);self.assertTrue(gap['next_action'])
+
     def setUp(self):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)

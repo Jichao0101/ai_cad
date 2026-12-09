@@ -25,6 +25,7 @@ class ModelStateTests(unittest.TestCase):
                 'id':'Q04','name':'12点包覆','status':'not_implemented','measurement_status':'measured',
                 'reason':'向内方向及最终轮廓余量尚未定义','next_action':'确认容许域后实现检查',
                 'measurement_evidence':[{'file':'private-model.CATPart','measurement':{'reason':'private COM error'}}]}]}
+            state['engineering_report']['scope_gaps']=[{'subject':'时钟弹簧','status':'not_implemented'}]
             save(folder / 'state.json', state)
             result = app.model_context('a' * 32)['state']
             self.assertEqual(result['saved_cad_outputs'], ['built'])
@@ -33,6 +34,7 @@ class ModelStateTests(unittest.TestCase):
             self.assertEqual(result['engineering_checks']['results'][0]['status'],'not_implemented')
             self.assertEqual(result['engineering_checks']['results'][0]['measurement_status'],'measured')
             self.assertEqual(result['engineering_checks']['ds_status'],'not_evaluated')
+            self.assertEqual(result['engineering_checks']['scope_gaps'],state['engineering_report']['scope_gaps'])
             self.assertNotIn('private-model',str(result))
             self.assertNotIn('private COM error',str(result))
             (folder / 'output.CATPart').write_bytes(b'changed')
