@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 宿主条件及模型缺项上下文续接（2026-12-09）
+
+当前标准V5 PID28816实际进程环境只有D:/catia/win_b64的字典和DLL路径，模块列表无AI CAD原生模块；未发送原生命令、未改宿主配置或重启。Q04新增层厚真实改参/保存重开标为环境待验收，不复用历史插件加载结论。PID仅为本次证据，恢复必须重新查询。三条生产流程通过Application.capabilities实际查询，新增层厚参数和直接影响section12_offsets一致。
+
+模型上下文现带逐项engineering_checks摘要（id/name/status/measurement_status/reason/next_action），不发送measurement_evidence中的路径或原始COM异常；27项相关测试通过，无外部模型请求或CAD修改。test_qwen_steering_state补齐早已要求的runtime_root夹具字段。证据migration/q04-host-context-20261209.json。
+
+本记录结束下方宿主核验安排，Q04 CAD验收待正确配置的标准宿主；不盲调命令、不重新构建插件环境。下一项按知识树0019–0034关联基准复核当前实现及现有证据，优先解决真实能力/绑定缺口，避免把旧审计pending直接当作无实现。已知DS业务定义缺项继续列在报告，不无限探索缺失的业务口径。
+
 ## Q04配置派生与语义核对（2026-12-09）
 
 只读核对知识树原文件H42/L42/V42/W42，哈希仍d7462f68…32ce2：三层厚度及符号有明确依据，没有规定最终轮廓必须与偏置曲线相切/重合。此前“轮廓未驱动”是代码事实，不能据此认定驱动约束是必做项；真实缺项是最终轮廓包覆余量的检查口径及实现。

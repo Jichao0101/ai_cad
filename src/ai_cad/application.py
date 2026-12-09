@@ -82,6 +82,14 @@ class Application:
                 raise ValueError('Persisted asset differs from executor state')
         result = {key: state[key] for key in ['run_id', 'revision', 'status', 'parameters', 'attempts',
                     'completed', 'recovery', 'ds_status'] if key in state}
+        if state.get('engineering_report') is not None:
+            report = state['engineering_report']
+            # 模型获得逐项缺口，不发送测量证据中的本机路径、原始COM异常或CAD内容。
+            fields = {'id', 'name', 'status', 'measurement_status', 'reason', 'next_action'}
+            result['engineering_checks'] = {
+                'ds_status': report['ds_status'],
+                'results': [{key: value for key, value in item.items() if key in fields}
+                            for item in report['results']]}
         if state.get('check'):
             check = state['check']
             fields = {'id', 'measurement', 'actual', 'value', 'minimum', 'maximum', 'unit', 'passed', 'version'}

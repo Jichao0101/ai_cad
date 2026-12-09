@@ -1,0 +1,274 @@
+{
+  "host_pid_observed": 28816,
+  "caption": "CATIA V5",
+  "host_paths": [
+    "D:\\catia\\win_b64\\code\\dictionary",
+    "D:\\catia\\win_b64\\code\\bin"
+  ],
+  "native_bridge_validation": "not_executed",
+  "reason": "Current host uses standard CATIA-only dictionaries and DLL paths; no AI CAD native module observed. Do not issue unavailable commands. Revalidate after configured standard host is available.",
+  "capability_query": {
+    "reference_rim_guides": {
+      "section12_leather_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_mat_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_foam_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      }
+    },
+    "reference_rim_baffle": {
+      "section12_leather_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_mat_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_foam_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      }
+    },
+    "reference_generated_armature": {
+      "section12_leather_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_mat_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      },
+      "section12_foam_mm": {
+        "direct_steps": [
+          "section12_offsets"
+        ],
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ],
+        "unaffected_steps": [
+          "design_inputs",
+          "symmetry",
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources"
+        ]
+      }
+    }
+  },
+  "model_context": "Includes per-check status/reason/next_action without CAD evidence paths or raw COM errors; 27 unit/contract tests passed; no model request or CAD mutation"
+}

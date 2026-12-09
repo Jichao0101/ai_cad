@@ -14,18 +14,27 @@ class ModelStateTests(unittest.TestCase):
             task = Path(name) / ('a' * 32)
             folder = task / 'runtime' / 'sample'
             folder.mkdir(parents=True)
-            save(task / 'task.json', {'workflow': 'sample'})
+            save(task / 'task.json', {'workflow': 'sample', 'runtime_root': str(task / 'runtime')})
             for file in ['input.CATPart', 'output.CATPart', 'report.json']:
                 (folder / file).write_bytes(b'protocol fixture')
             state = {'run_id': 'sample', 'status': 'completed', 'flow': {'steps': [{'output': 'built'}, {'output': 'report'}]},
                 'outputs': {key: {'file': file, 'sha256': runtime.digest(folder / file), 'measurements': {},
                                  'input_manifest': {'path': 'private-source'}}
                             for key, file in [('source', 'input.CATPart'), ('built', 'output.CATPart'), ('report', 'report.json')]}}
+            state['engineering_report'] = {'ds_status':'not_evaluated','results':[{
+                'id':'Q04','name':'12点包覆','status':'not_implemented','measurement_status':'measured',
+                'reason':'向内方向及最终轮廓余量尚未定义','next_action':'确认容许域后实现检查',
+                'measurement_evidence':[{'file':'private-model.CATPart','measurement':{'reason':'private COM error'}}]}]}
             save(folder / 'state.json', state)
             result = app.model_context('a' * 32)['state']
             self.assertEqual(result['saved_cad_outputs'], ['built'])
             self.assertNotIn('private-source', str(result))
             self.assertNotIn('input.CATPart', str(result))
+            self.assertEqual(result['engineering_checks']['results'][0]['status'],'not_implemented')
+            self.assertEqual(result['engineering_checks']['results'][0]['measurement_status'],'measured')
+            self.assertEqual(result['engineering_checks']['ds_status'],'not_evaluated')
+            self.assertNotIn('private-model',str(result))
+            self.assertNotIn('private COM error',str(result))
             (folder / 'output.CATPart').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'Persisted asset'):
                 app.model_context('a' * 32)
