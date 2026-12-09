@@ -909,6 +909,19 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "73c4937d6f5fd6c015b26839931d45994fab283e14a7cf89ca1dd6df32b11031"
+    },
+    {
+      "path": "tests/test_bridge_vertex_construction.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "Real generated locator topology fixture: 24 endpoint identities, renumbering/translation, ambiguous/missing rejection",
+      "test_functions": [
+        "test_all_twenty_four_connections_select_expected_current_vertices",
+        "test_host_renumbering_and_position_change_do_not_change_identity",
+        "test_missing_or_split_vertex_has_no_nearest_point_fallback"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "d5a6b9fc3527704518dc00ba83a29fe1ecb62cd7c729160671b1adf64a057b14"
     }
   ],
   "pending": [

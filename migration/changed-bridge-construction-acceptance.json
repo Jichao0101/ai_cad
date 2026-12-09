@@ -1,0 +1,22 @@
+{
+  "scope": "Two bridges and full assembly on saved controlled scaled locators; construction selectors ignore Pad/Sketch/Rib automatic numbers. Validated for existing construction pattern only, not arbitrary topology or DS.",
+  "passed": true,
+  "volume_mm3": 281148.3353916887,
+  "reopened_volume_mm3": 281148.3353916987,
+  "source_unchanged": true,
+  "reports": [
+    {
+      "path": "runs\\changed-bridge-construction-20261210-001234\\result.json",
+      "sha256": "9947e0ae192a13ab792edca9ac95bc47d6d68fb9dffc851e0fb1a06a8a6c4d67"
+    },
+    {
+      "path": "runs\\changed-bridge-construction-20261210-001234\\Bridges.CATPart",
+      "sha256": "90bba5c4c80173a28edd8e68a753293b2a16d13c8d3f0c560db512a3b267e479"
+    }
+  ],
+  "limits": [
+    "Whole registered task and same-task rerun pending for these source changes",
+    "Tangent direction templates remain; changed orientation or topology requires separate validation",
+    "Customer selection UI, model recovery and engineering gaps remain"
+  ]
+}

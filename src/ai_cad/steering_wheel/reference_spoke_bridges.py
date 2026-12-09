@@ -220,8 +220,29 @@ def close_bridge(doc, specification):
     return body
 
 
+def _vertex_construction(name):
+    """从本定位体原生邻接关系读取构造槽和草图元素，忽略宿主自动编号。"""
+    return {
+        'pad_slots': [list(pair) for pair in sorted({(int(slot), int(report)) for slot, report in
+            re.findall(r'Brp:\(Pad\.\d+;(\d+):\(Brp:\(Sketch\.\d+;(\d+)\)\)', name)})],
+        'rib_profile_reports': sorted({int(report) for report in
+            re.findall(r';Brp:\(Sketch\.\d+;(\d+)\)\)', name)})}
+
+
+def _select_vertex(vertices, construction):
+    """已有构造关系需唯一满足；不用距离猜测缺失或分裂后的连接点。"""
+    if (not isinstance(construction, dict) or set(construction) != {'pad_slots','rib_profile_reports'}
+            or not construction['pad_slots']):
+        raise ValueError('Bridge vertex requires an explicit construction selector')
+    matches = [(ref, position) for ref, position in vertices
+               if _vertex_construction(ref.DisplayName) == construction]
+    if len(matches) != 1:
+        raise ValueError('Bridge construction vertex missing or ambiguous: '+str(len(matches)))
+    return matches[0]
+
+
 def create_splines(doc, specification):
-    """源坐标仅用于定位拓扑对象，样条实际引用顶点和切向支撑边。"""
+    """按当前定位体构造关系选择顶点，样条关联实际顶点和切向支撑边。"""
     import pythoncom
     import win32com.client
     part = doc.Part
@@ -256,13 +277,7 @@ def create_splines(doc, specification):
         spline.SetClosing(definition['closed'])
         for endpoint_index, point in enumerate(definition['points'], 1):
             records = topology[point['body']]
-            ranked = sorted(records['CGMVertex'], key=lambda item: math.dist(item[1], point['position_mm']))
-            vertex, position = ranked[0]
-            # 1微米为本样件拓扑重绑护栏，不是设计/DS容差。
-            if math.dist(position, point['position_mm']) > 0.001:
-                raise ValueError(f"Source bridge vertex not found: {definition['name']}")
-            if len(ranked) > 1 and math.dist(ranked[1][1], point['position_mm']) < 0.001:
-                raise ValueError(f"Ambiguous source bridge vertex: {definition['name']}")
+            vertex, position = _select_vertex(records['CGMVertex'], point['vertex_construction'])
             source_samples = point['curve_samples_mm']
             source_direction = [source_samples[i+6]-source_samples[i] for i in range(3)]
             candidates = []
