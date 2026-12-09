@@ -98,7 +98,8 @@ class Application:
 
     def input_catalog(self, request):
         """对象选择与建模共用串行worker；HTTP等待期间不允许第二个CAD任务。"""
-        if set(request) != {'workflow', 'files', 'binding'} or request['workflow'] not in self.workflows:
+        if (set(request) not in ({'workflow', 'files', 'binding'}, {'workflow', 'files', 'binding', 'surface'})
+                or request['workflow'] not in self.workflows):
             raise ValueError('Invalid input catalog request')
         roles = self.workflows[request['workflow']].get('input_roles')
         if not roles:
@@ -116,6 +117,15 @@ class Application:
             resolved = str(path.resolve())
             if resolved.casefold() not in {p.casefold() for p in paths}:
                 paths.append(resolved)
+        surface = request.get('surface')
+        if 'surface' in request:
+            if (not isinstance(surface, dict) or set(surface) != {'source', 'sha256', 'object_path'}
+                    or not isinstance(surface['source'], str)
+                    or surface['source'] not in {'source_' + str(i) for i in range(len(paths))}
+                    or not isinstance(surface['sha256'], str) or len(surface['sha256']) != 64
+                    or any(c not in '0123456789abcdef' for c in surface['sha256'])
+                    or not isinstance(surface['object_path'], list) or not surface['object_path']):
+                raise ValueError('Invalid surface catalog selection')
         connector = self.connector_factory(request['binding'])
         with self.guard:
             if self.closed:
@@ -124,7 +134,7 @@ class Application:
                 raise BusyError('CAD worker is busy')
             self.active = 'input-catalog'
             try:
-                future = self.pool.submit(self._input_catalog, connector, paths)
+                future = self.pool.submit(self._input_catalog, connector, paths, surface)
             except Exception:
                 self.active = None
                 raise
@@ -132,7 +142,7 @@ class Application:
         result['roles'] = {name: spec['family'] for name, spec in roles.items()}
         return result
 
-    def _input_catalog(self, connector, paths):
+    def _input_catalog(self, connector, paths, surface):
         initialized = False
         try:
             if self.worker_context:
@@ -142,7 +152,7 @@ class Application:
                 pythoncom.CoInitialize()
             initialized = True
             from .input_catalog import inspect
-            return inspect(connector(), paths)
+            return inspect(connector(), paths, surface)
         finally:
             try:
                 if initialized:

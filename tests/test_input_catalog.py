@@ -14,6 +14,56 @@ def collection(*items):
 
 
 class CatalogTests(unittest.TestCase):
+    def test_surface_edges_use_current_geometry_and_return_no_com_objects(self):
+        feature, reference = object(), object()
+        edge = SimpleNamespace(Length=42.5)
+        spa = SimpleNamespace(GetMeasurable=lambda ref: edge if ref is reference else SimpleNamespace(GeometryName=6))
+        doc = SimpleNamespace(Part=SimpleNamespace(CreateReferenceFromObject=lambda obj: obj),
+                              GetWorkbench=lambda name: spa)
+        positions = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        with patch('ai_cad.steering_wheel.inputs.resolve_object', return_value=feature), \
+             patch('ai_cad.steering_wheel.rim_guides._topology', return_value=[reference]), \
+             patch('ai_cad.steering_wheel.rim_guides._values', return_value=positions):
+            result = input_catalog.surface_edges(doc, [])
+            self.assertEqual(json.loads(json.dumps(result)), [
+                {'candidate_id': '0', 'length_mm': 42.5, 'samples_mm': positions}])
+            edge.Length = float('nan')
+            with self.assertRaisesRegex(ValueError, '无效边长度'):
+                input_catalog.surface_edges(doc, [])
+
+    def test_surface_snapshot_rejects_changed_file_and_preserves_user_document(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'a.CATPart'; path.write_bytes(b'a')
+            tree = [{'collection': 'HybridBodies', 'name': 'Inputs'},
+                    {'collection': 'HybridShapes', 'name': 'A'}]
+            part = SimpleNamespace(HybridBodies=collection(SimpleNamespace(
+                Name='Inputs', HybridShapes=collection(SimpleNamespace(Name='A')))))
+            doc = SimpleNamespace(FullName=str(path), Saved=True, Part=part, Close=Mock())
+            app = SimpleNamespace(Documents=collection(doc))
+            selection = {'source': 'source_0', 'sha256': input_catalog.digest(path), 'object_path': tree}
+            with patch('ai_cad.input_catalog.surface_edges', return_value=[{'candidate_id': '0'}]) as read:
+                result = input_catalog.inspect(app, [str(path)], selection)
+                self.assertEqual(result['surface_edges']['sha256'], selection['sha256'])
+                read.assert_called_once_with(doc, tree)
+                path.write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, '版本已变化'):
+                    input_catalog.inspect(app, [str(path)], selection)
+                self.assertEqual(read.call_count, 1)
+            doc.Close.assert_not_called()
+
+    def test_surface_failure_closes_only_document_opened_by_catalog(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'a.CATPart'; path.write_bytes(b'a')
+            tree = [{'collection': 'HybridShapes', 'name': 'A'}]
+            doc = SimpleNamespace(Saved=True, Part=object(), Close=Mock())
+            docs = collection(); docs.Open = Mock(return_value=doc)
+            surface = {'source': 'source_0', 'sha256': input_catalog.digest(path), 'object_path': tree}
+            with patch('ai_cad.input_catalog.objects', return_value=([{'label': 'A', 'object_path': tree}], [])), \
+                 patch('ai_cad.input_catalog.surface_edges', side_effect=ValueError('not surface')):
+                with self.assertRaisesRegex(ValueError, 'not surface'):
+                    input_catalog.inspect(SimpleNamespace(Documents=docs), [str(path)], surface)
+            doc.Close.assert_called_once()
+
     def test_nested_paths_and_duplicate_names(self):
         group = SimpleNamespace(Name='输入', HybridShapes=collection(
             SimpleNamespace(Name='A面'), SimpleNamespace(Name='重复'), SimpleNamespace(Name='重复')))
@@ -64,6 +114,14 @@ class CatalogTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'read failed'): app.input_catalog(request)
             self.assertIsNone(app.active)
             self.assertEqual(contexts, [True, False])
+            request['surface'] = {'source': 'source_0', 'sha256': input_catalog.digest(path),
+                                  'object_path': [{'collection': 'HybridShapes', 'name': 'A'}]}
+            with patch('ai_cad.input_catalog.inspect', return_value={}) as inspect:
+                app.input_catalog(request)
+                self.assertEqual(inspect.call_args.args[2], request['surface'])
+            request['surface']['source'] = 'source_99'
+            with self.assertRaisesRegex(ValueError, 'surface catalog selection'):
+                app.input_catalog(request)
 
 
 if __name__ == '__main__':
