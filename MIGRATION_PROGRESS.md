@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 受控A面形变后的引导线保存验证（2026-12-09）
+
+标准V5 PID2140，服务互斥内运行tests/cad/verify_changed_surface_guides.py：从原件隔离导入A面到空Part，原点为中心做1.01统一缩放，仅用于技术测试。通过已知变换作测试选区真值，在变化后实际边中唯一匹配，再以实际测量选择创建三组引导线。外推5→6mm使12/6点裁剪长度各增加约0.6mm，9点分支不变。保存关闭重开后原始/裁剪长度与保存前一致，原件哈希不变，最终CATPart保持可见。
+
+报告runs/changed-surface-guides-20261209-233316/result.json及CATPart哈希已复核，索引migration/changed-surface-guides-acceptance.json。该证据只关闭受控形变下引导原子构造、直接改参和保存读回，不证明完整运行/检查点恢复、截面适配、任意拓扑或DS。下一步接通截面源选择；不能把本测试的缩放公式当作生产选区算法。没有运行中的命令，不重复此测试。源码与证据待下一批知识库同步。
+
 ## 标准V5真实边候选读取（2026-12-09）
 
 使用已安装独立CATEnv启动标准V5，当前PID2140（恢复时须重查）。旧安装服务占互斥，正常维护stop成功后才运行源码Application.input_catalog。读到A面1705条边，原样件九条引导边均唯一匹配，源文件哈希不变；报告及哈希见migration/current-surface-catalog-acceptance.json。未创建或保存新几何，无运行中CAD调用。

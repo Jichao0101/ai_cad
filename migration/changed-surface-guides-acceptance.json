@@ -1,0 +1,24 @@
+{
+  "scope": "1.01 uniform scale of isolated A surface; test oracle transforms known guide selectors; not autonomous new topology adaptation or DS acceptance",
+  "report": {
+    "path": "runs\\changed-surface-guides-20261209-233316\\result.json",
+    "sha256": "77b758c2bfacc19334015fc49fef9cca73a0b6fb85952c542d5e8ffd04c36faf"
+  },
+  "script": {
+    "path": "tests\\cad\\verify_changed_surface_guides.py",
+    "sha256": "4fe4cbdf24108ab05474fb24512d2b2ea129acf75b4d367fb1af593c2a423925"
+  },
+  "cad_file": {
+    "path": "D:\\ai_cad\\runs\\changed-surface-guides-20261209-233316\\ChangedSurfaceGuides.CATPart",
+    "sha256": "c1631e0c73c74bc0a0e08582ec7ef8864e97e0a5f644c9908f8b728ae1493018"
+  },
+  "source_unchanged": true,
+  "passed": true,
+  "not_proven": [
+    "Autonomous new-input region identification",
+    "Workflow execution and checkpoint recovery on changed geometry",
+    "Downstream section or complete armature adaptation",
+    "DS acceptance"
+  ],
+  "test_oracle": "Known uniform scale transforms old selectors solely to identify expected test edges; production consumes measured current-input selections."
+}

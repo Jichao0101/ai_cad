@@ -856,6 +856,16 @@
         "test_real_tk_confirm_returns_geometry_not_display_ids",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection"
       ]
+    },
+    {
+      "path": "tests/cad/verify_changed_surface_guides.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "1.01 uniform scale of isolated A surface; test oracle transforms known guide selectors; not autonomous new topology adaptation or DS acceptance",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/changed-surface-guides-acceptance.json",
+      "source_sha256": "4fe4cbdf24108ab05474fb24512d2b2ea129acf75b4d367fb1af593c2a423925"
     }
   ],
   "pending": [
