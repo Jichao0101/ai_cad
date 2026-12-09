@@ -2,6 +2,10 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 等待验收后按用户约定暂停（2026-12-09）
+
+v0.1.1交付问询发出后等待60秒，未收到回复。依用户先前明确约定暂停，不再安装、构建或推进开发。待用户验收回复后恢复；包与证据见下一节，完整目标仍未完成。
+
 ## v0.1.1交付完成，等待用户验收（2026-12-09）
 
 源码6e975d0通过270项回归，单次build.cmd --with-native --zip完成CAA编译、PyInstaller冻结、自检与最终发布，退出0。交付delivery/AI_CAD_v0.1.1_20261209.zip，SHA256 ed632dd635563ca0d7c55824fe9c4e633955acb87f321765a62468ff68e20faf；目录与ZIP的1040项逐一核验，通过从D:/工作目录启动最终EXE离线check。证据migration/v011-delivery.json。
