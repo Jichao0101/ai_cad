@@ -71,6 +71,8 @@ class ProposalService:
                 if not state or state['revision'] != request['expected_revision'] or state['status'] not in {'check_failed','waiting_confirmation','completed'}:
                     raise ValueError('Task proposal requires current failed check or stage review/completion')
                 state['proposal_purpose'] = 'check_recovery' if state['status']=='check_failed' else 'user_change'
+            else:
+                self.application._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             previous = None
             if request.get('previous_proposal'):
                 previous = self.inspect(request['previous_proposal'])

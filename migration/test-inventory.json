@@ -343,13 +343,14 @@
       "scope": "服务持有提案与审阅；替身模型不构成Qwen或CAD验收。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_invalid_selected_input_is_rejected_before_model_request",
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_empty_rejection_and_changed_workflow_cannot_execute",
         "test_reproposal_cannot_silently_change_input_context",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "1d44e2ea3790bc4c53c5dfbf8caee986c2e6360867d43a82bf84ffb342a4f35e"
+      "source_sha256": "14a9ba97f451b0b0be4fee78cdc356f5278af2f945f162f6ed51b0b4771391cb"
     },
     {
       "path": "tests/test_qwen_steering_state.py",

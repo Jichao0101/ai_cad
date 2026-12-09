@@ -14,6 +14,22 @@ from clients.plugin_panel import TaskClient
 
 
 class ProposalTests(unittest.TestCase):
+    def test_invalid_selected_input_is_rejected_before_model_request(self):
+        from ai_cad.steering_wheel import runtime
+        source=Path(self.temp.name)/'registered.CATPart';source.write_bytes(b'registered fixture')
+        other=Path(self.temp.name)/'different.CATPart';other.write_bytes(b'different fixture')
+        self.app.workflows['sample']['external_objects']={'design':{'path':str(source),'sha256':runtime.digest(source)}}
+        request=self.request();request['input_paths']={'design':str(other)}
+        with self.assertRaisesRegex(ValueError,'registered SHA256'):
+            self.app.proposals.create(request)
+        self.model.assert_not_called()
+        self.assertIsNone(self.app.proposals.active)
+        moved=Path(self.temp.name)/'moved.CATPart';moved.write_bytes(source.read_bytes())
+        request['input_paths']={'design':str(moved)}
+        self.assertEqual(self.ready(request)['status'],'ready')
+        self.assertEqual(self.app.workflows['sample']['external_objects']['design']['path'],str(source))
+        self.assertNotIn(str(moved),str(self.model.call_args))
+
     def test_panel_client_http_rejection_reproposal_acceptance_and_task_query(self):
         server=create_server(self.app,'proposal-test-token-'*3)
         threading.Thread(target=server.serve_forever,daemon=True).start()

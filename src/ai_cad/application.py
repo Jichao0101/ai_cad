@@ -50,6 +50,24 @@ class Application:
                        'required_inputs': list(definition.get('external_objects', {}))}
                 for name, definition in self.workflows.items()}
 
+    def _workflow_with_inputs(self, name, input_paths):
+        """提案和执行共用登记输入校验；换路径不改变文件身份或对象绑定。"""
+        if name not in self.workflows:
+            raise ValueError('Workflow is not registered')
+        definition = copy.deepcopy(self.workflows[name])
+        if not isinstance(input_paths, dict) or set(input_paths) - set(definition.get('external_objects', {})):
+            raise ValueError('Input paths must refer to registered inputs')
+        for identity, value in input_paths.items():
+            if not isinstance(value, str) or not value or not Path(value).is_absolute():
+                raise ValueError('Selected input must be an absolute CATPart path')
+            source = Path(value).resolve(strict=True)
+            if not source.is_file() or source.suffix.lower() != '.catpart':
+                raise ValueError('Selected input must be a CATPart file')
+            if runtime.digest(source) != definition['external_objects'][identity]['sha256']:
+                raise ValueError('Selected input differs from registered SHA256; new design inputs require registered object bindings')
+            definition['external_objects'][identity]['path'] = str(source)
+        return definition
+
     def _runtime_root(self, task_id):
         """任务记录持有产物位置；所有查询、恢复及展示使用同一位置。"""
         task = runtime.read(self._directory(task_id) / 'task.json')
@@ -149,19 +167,7 @@ class Application:
             if request["workflow"] not in self.workflows:
                 raise ValueError("Workflow is not registered")
             runtime.values_for(self.workflows[request["workflow"]]["parameters"], request["parameters"])
-            definition = copy.deepcopy(self.workflows[request['workflow']])
-            input_paths = request.get('input_paths', {})
-            if not isinstance(input_paths, dict) or set(input_paths) - set(definition.get('external_objects', {})):
-                raise ValueError('Input paths must refer to registered inputs')
-            for identity, value in input_paths.items():
-                if not isinstance(value, str) or not value or not Path(value).is_absolute():
-                    raise ValueError('Selected input must be an absolute CATPart path')
-                source = Path(value).resolve(strict=True)
-                if not source.is_file() or source.suffix.lower() != '.catpart':
-                    raise ValueError('Selected input must be a CATPart file')
-                if runtime.digest(source) != definition['external_objects'][identity]['sha256']:
-                    raise ValueError('Selected input differs from registered SHA256')
-                definition['external_objects'][identity]['path'] = str(source)
+            definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             runtime_root = directory / 'runtime'
             external = definition.get('external_objects', {})
             primary = request.get('primary_input')
