@@ -1,4 +1,5 @@
 import hashlib
+import copy
 import json
 import tempfile
 import threading
@@ -80,6 +81,18 @@ class PanelInteractionTests(unittest.TestCase):
         self.assertIn('length：通过', text)
 
     def test_real_tk_three_actions_and_stage_popup_never_auto_confirms(self):
+        self.exercise_panel()
+
+    def test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings(self):
+        self.exercise_panel('complete')
+
+    def test_cancelled_or_stale_selection_never_submits_a_task(self):
+        for outcome in ('cancel_guides', 'cancel_spokes', 'cancel_sections',
+                        'stale_guides', 'stale_sections', 'section_error'):
+            with self.subTest(outcome=outcome):
+                self.exercise_panel(outcome)
+
+    def exercise_panel(self, outcome=None):
         import tkinter as tk
         from tkinter import ttk
         with tempfile.TemporaryDirectory() as folder:
@@ -99,10 +112,38 @@ class PanelInteractionTests(unittest.TestCase):
                 client.record['pending'] = False; client.snapshot = snapshot
                 return snapshot
             client.propose.side_effect = propose; client.review_proposal.side_effect = accept; client.refresh.side_effect = refresh
+            roles = [f'Section{clock}Source{i}' for clock in ('12', '6') for i in range(1, 6)]
+            candidates = [{'length_mm': i+1, 'samples_mm': [[i, j, 0] for j in range(7)]} for i in range(10)]
+            guides = dict(zip(('twelve', 'nine', 'six'), ([candidates[i]] for i in range(3))))
+            spokes = {name: {'edges': candidates[i:i+2], 'anchor_endpoints':
+                      [{'edge': 0, 'endpoint': 0}, {'edge': 1, 'endpoint': 1}]}
+                      for name, i in [('middle', 0), ('baffle', 2)]}
+            sections = dict(zip(roles, candidates))
+            entered = {key: threading.Event() for key in ('guides', 'sections')}
+            released = {key: threading.Event() for key in entered}
+            self.addCleanup(lambda: [event.set() for event in released.values()])
+            def wait_for_ui(key):
+                entered[key].set()
+                if not released[key].wait(5): raise RuntimeError('UI did not release '+key)
+            def choose(parent, curves, **options):
+                key = 'sections' if options.get('sections') else 'spokes' if options.get('spoke_boundaries') else 'guides'
+                return None if outcome == 'cancel_'+key else copy.deepcopy({'guides': guides, 'spokes': spokes, 'sections': sections}[key])
             def transport(conn, method, route, payload=None, **options):
                 if route == '/capabilities': return {'reference_generated_armature': {}}
                 if route == '/input-selection': return {'ready': False, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': []}], 'issues': ['需要角色绑定'], 'input_paths': {}, 'primary_input': None}
-                if route == '/input-catalog': return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': []}
+                if route == '/input-catalog':
+                    if 'surface' in payload:
+                        wait_for_ui('guides')
+                        surface = {**payload['surface'], 'candidates': candidates}
+                        if outcome == 'stale_guides': surface['sha256'] = 'b'*64
+                        return {'surface_edges': surface, 'spoke_boundaries': True, 'section_roles': roles}
+                    if 'sections' in payload:
+                        wait_for_ui('sections')
+                        if outcome == 'section_error': raise RuntimeError('Intersection could not be created')
+                        frozen = copy.deepcopy(payload['sections'])
+                        if outcome == 'stale_sections': frozen['sources']['new']['sha256'] = 'b'*64
+                        return {'section_curves': {'input_snapshot': frozen, 'roles': roles, 'candidates': candidates}}
+                    return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': [], 'guide_roles': ['twelve', 'nine', 'six'] if outcome else []}
                 if route.startswith('/reports/'): return [{'results': [{'id': 'sample', 'passed': True}]}]
                 self.fail('Unexpected route: '+route)
             def widgets(widget):
@@ -136,6 +177,24 @@ class PanelInteractionTests(unittest.TestCase):
                     selector.current(0)
                     next(w for w in widgets(window) if isinstance(w, ttk.Checkbutton) and '毫米' in w.cget('text')).invoke()
                     button('使用所选对象').invoke()
+                    if outcome:
+                        wait(lambda: entered['guides'].is_set())
+                        self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
+                        self.assertEqual(str(button('添加文件（多选）').cget('state')), 'disabled')
+                        client.propose.assert_not_called()
+                        released['guides'].set()
+                        if outcome not in ('cancel_guides', 'cancel_spokes', 'stale_guides'):
+                            wait(lambda: entered['sections'].is_set())
+                            self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
+                            client.propose.assert_not_called()
+                            released['sections'].set()
+                        if outcome != 'complete':
+                            wait(lambda: str(button('选择对象角色').cget('state')) == 'normal')
+                            self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
+                            button('开始任务').invoke(); window.update()
+                            client.propose.assert_not_called(); client.submit.assert_not_called()
+                            client.review_proposal.assert_not_called()
+                            return
                     wait(lambda: str(button('开始任务').cget('state')) == 'normal')
                     prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
                     prompt.insert('1.0', '构建方向盘')
@@ -146,6 +205,9 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertIn('design_inputs', sent)
                     self.assertNotIn('input_paths', sent)
                     self.assertEqual(sent['design_inputs']['bindings']['A面']['source'], 'new')
+                    if outcome:
+                        for name, expected in [('guide_selections', guides), ('spoke_selections', spokes), ('section_selections', sections)]:
+                            self.assertEqual(sent['design_inputs'][name], expected)
                     client.confirm.assert_not_called()
                     button('返回任务').invoke(); window.update()
                     client.confirm.assert_not_called()
@@ -154,9 +216,11 @@ class PanelInteractionTests(unittest.TestCase):
                     button('继续下一步').invoke()
                     wait(lambda: client.confirm.called)
                     client.confirm.assert_called_once_with('plugin-user-stage-confirmation')
-                finally: window.destroy()
+                finally:
+                    for event in released.values(): event.set()
+                    window.destroy()
             argv = ['panel', '--connection', str(connection), '--pid', '123', '--journals', str(root)]
-            with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
+            with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch.object(panel, 'choose_guides', side_effect=choose), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
                 panel.main()
             # 在主线程回收Tk回调闭包，避免后续CAD worker触发跨线程Tcl析构。
             import gc

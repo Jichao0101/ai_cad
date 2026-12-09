@@ -824,9 +824,11 @@
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_confirmation_report_does_not_dump_internal_step_configuration",
-        "test_real_tk_three_actions_and_stage_popup_never_auto_confirms"
+        "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
+        "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
+        "test_cancelled_or_stale_selection_never_submits_a_task"
       ],
-      "source_sha256": "82a6c3e6bc2c50c562a64607c00c1114ae23fdc6453b4e9f35cfdb6f337b6eb0"
+      "source_sha256": "d2bbd415c7498d107da59f91e8f841051ff132ac341c8204f4498784e0a1f80b"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
