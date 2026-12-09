@@ -8968,5 +8968,79 @@
       "status": "open",
       "problem": "DS标志No与包覆规则列不一致"
     }
+  ],
+  "engineering_checks": [
+    {
+      "id": "Q01",
+      "name": "偏心距",
+      "source_cells": "T13:W13",
+      "criterion": "DS30015；V13偏心距≤6 mm，W13另写X向距离",
+      "implementation_status": "not_implemented",
+      "reason": "轮毂/管柱中心身份及X向或三维距离冲突，用户确认暂无定义",
+      "next_action": "明确中心对象、设计轴系、距离定义和适用DS版本后实现测量"
+    },
+    {
+      "id": "Q02",
+      "name": "3/9点区域最小截面积",
+      "source_cells": "T14:W14",
+      "criterion": "DS30015；截面积≥140 mm²",
+      "implementation_status": "not_implemented",
+      "reason": "截面方向、搜索范围及最小值求法未定义；单次截面或体积不能代替",
+      "next_action": "定义区域和搜索口径，生成截面并测量区域最小值"
+    },
+    {
+      "id": "Q03",
+      "name": "区域拔模",
+      "source_cells": "T15:V15",
+      "criterion": "DS30015；非定位、非连接区域拔模≥3°",
+      "implementation_status": "not_implemented",
+      "reason": "脱模方向及排除区域未定义；Draft参数读回不是实际面拔模测量",
+      "next_action": "绑定脱模方向和区域，对实际面法向进行分析"
+    },
+    {
+      "id": "Q04",
+      "name": "12点包覆",
+      "source_cells": "H42、L42、T42:W42",
+      "criterion": "DS30014/30001/30012；样件皮革1.2＋垫子2＋发泡3＝6.2 mm",
+      "implementation_status": "not_implemented",
+      "reason": "配置适用性、向内法向及实际距离检查未闭环",
+      "next_action": "以包覆配置派生厚度，测量实际截面偏置方向与距离"
+    },
+    {
+      "id": "Q05",
+      "name": "6点包覆",
+      "source_cells": "H44、L44、T44:W44",
+      "criterion": "样件包覆总厚6.2 mm；符号与对象存在冲突",
+      "implementation_status": "not_implemented",
+      "reason": "H/L为6点，T写12点；H/L与W偏置符号不一致",
+      "next_action": "先统一对象及偏置方向，再实施实际距离检查"
+    },
+    {
+      "id": "Q06",
+      "name": "辐板厚度与中性面",
+      "source_cells": "K45、L45、V45",
+      "criterion": "样件发泡3 mm、辐板8.4 mm；8.4不是跨平台固定验收阈值",
+      "implementation_status": "not_implemented",
+      "reason": "厚度派生公式和样件重跑已验证；业务允许范围、实际厚度和间隙工程检查未闭环",
+      "next_action": "复用厚度→中性面/半厚关联证据，补实际几何厚度测量并确认业务范围"
+    },
+    {
+      "id": "Q07",
+      "name": "底罩偏置",
+      "source_cells": "H81、L81、S81:W81",
+      "criterion": "DS30001；样件偏置3 mm",
+      "implementation_status": "not_implemented",
+      "reason": "构造距离或最终厚度下限的用途、比较对象、方向和完整面域未定义",
+      "next_action": "先绑定选区与消费者，再测量完整面域距离；不以删面成功代替通过"
+    },
+    {
+      "id": "Q08",
+      "name": "桥接区域包覆偏置",
+      "source_cells": "H83、L83、S83:W83",
+      "criterion": "样件1.2＋2＋3＝6.2 mm，引用包覆DS",
+      "implementation_status": "not_implemented",
+      "reason": "S83=No与规则列冲突；完整面域和比较对象未定义",
+      "next_action": "保留派生约束，明确DS归属、选区、比较对象及干涉/距离判据"
+    }
   ]
 }

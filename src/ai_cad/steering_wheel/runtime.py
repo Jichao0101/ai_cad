@@ -51,6 +51,10 @@ def verify_versions(state):
 
 def publish(folder,state):
     state['revision']+=1
+    engineering = checks.engineering_report(state)
+    if engineering is not None:
+        state['engineering_report'] = engineering
+        state['ds_status'] = engineering['ds_status']
     temporary=folder/'state.tmp'
     temporary.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding='utf-8')
     os.replace(temporary,folder/'state.json')
@@ -161,6 +165,7 @@ def drive(folder,state):
 
 def start(definition,parameters,root):
     definition=flow.expand_spoke_layouts(definition)
+    checks.engineering_report({'flow': definition, 'run_id': 'validation', 'revision': 0})
     ordered=flow.ordered_steps(definition)
     for step in ordered:
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',step['id']):raise ValueError('Invalid step ID')

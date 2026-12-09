@@ -30,6 +30,22 @@ class ServiceTests(unittest.TestCase):
         return {"request_id": uuid.uuid4().hex, "command": "start",
                 "workflow": "basis", "binding": {}, "parameters": {}}
 
+    def test_engineering_gaps_reach_client_reports_and_stage_index(self):
+        definition=copy.deepcopy(self.definition)
+        definition['engineering_checks']=['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']
+        self.application.workflows['basis']=definition
+        request=self.request();self.application.submit(request)
+        self.assertEqual(self.wait(request['request_id'])['phase'],'returned')
+        snapshot=self.application.inspect(request['request_id'])
+        state=snapshot['state']
+        self.assertEqual(state['status'],'completed')  # 纯计算夹具完成不提升DS状态。
+        report=next(r for r in self.application.reports(request['request_id']) if r.get('kind')=='engineering_checks')
+        self.assertEqual(report['not_implemented'],8)
+        self.assertEqual(report['revision'],state['revision'])
+        folder=Path(snapshot['runtime_root'])/state['run_id']
+        stage=json.loads((folder/'stages/stage-01/index.json').read_text(encoding='utf-8'))
+        self.assertEqual(stage['engineering_report'],report)
+
     def wait(self, identity):
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:

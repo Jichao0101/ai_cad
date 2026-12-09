@@ -2,6 +2,30 @@
 import math
 
 
+def engineering_report(state):
+    """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
+    identities = state.get('flow', {}).get('engineering_checks', [])
+    if not identities:
+        return None
+    from ai_cad import capability_catalog
+    catalog = capability_catalog.load()
+    entries = {item['id']: item for item in catalog['engineering_checks']}
+    if not isinstance(identities, list) or len(set(identities)) != len(identities) or set(identities)-set(entries):
+        raise ValueError('Unknown or duplicate engineering check')
+    results = []
+    for identity in identities:
+        item = entries[identity]
+        # 当前尚无已批准的业务测量/判据组合；不能从技术checks推定结果。
+        if item['implementation_status'] != 'not_implemented':
+            raise ValueError('Engineering check requires an implemented measurement evaluator')
+        results.append({**item, 'status': 'not_implemented', 'actual': None})
+    return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+            'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
+            'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
+            'total': len(results), 'passed': 0, 'failed': 0, 'not_executed': 0,
+            'not_implemented': len(results), 'pass_rate': None}
+
+
 def rules_for(step):
     """只接受带来源、版本和单位的checks列表；旧工作流不可续跑。"""
     if 'check' in step:

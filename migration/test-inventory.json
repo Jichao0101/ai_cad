@@ -16,6 +16,7 @@
       "category": "service_contract",
       "scope": "认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身",
       "test_functions": [
+        "test_engineering_gaps_reach_client_reports_and_stage_index",
         "test_http_authentication_and_idempotent_real_request",
         "test_selected_output_is_used_for_execution_and_all_readers",
         "test_selected_input_preserves_registered_identity_and_is_task_local",
@@ -34,7 +35,7 @@
         "test_failed_inner_session_restores_outer_task_binding"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "33886e15e6fe489b822ebc2a717bd1e59c8e482a96ebf3561dbefc42c999816e"
+      "source_sha256": "6090de6921894bc40ca37419af70e47f858b7f93675e83109a56542f597bf8a2"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -500,6 +501,8 @@
       "category": "unit",
       "scope": "数值比较、非法值分类和报告产物绑定；不执行几何测量",
       "test_functions": [
+        "test_engineering_gaps_cannot_be_promoted_by_technical_success",
+        "test_engineering_report_is_persisted_for_current_revision",
         "test_all_results_including_upper_bound_failure",
         "test_invalid_measurements_are_technical_errors",
         "test_invalid_rules_rejected",
@@ -507,7 +510,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "63e9732998143ff2fcc9e45143e26d14ff8dfcce635060f61c63e91f6ffeb9ae"
+      "source_sha256": "38346a8d7ea18942425b9a4f97c785692b02de9a0f3a54bdda373aaa397b7b77"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -752,7 +755,7 @@
   "inventory_review": {
     "date": "2026-12-09",
     "automated_files": 52,
-    "methods": 213,
+    "methods": 216,
     "added_files": [
       "tests/test_cad_persistence.py",
       "tests/test_clearance_scope.py",

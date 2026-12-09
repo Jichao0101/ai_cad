@@ -116,6 +116,8 @@ class Application:
             if not path.is_relative_to(folder.resolve()) or runtime.digest(path) != record["sha256"]:
                 raise ValueError("Report asset changed")
             result.append(runtime.read(path))
+        if state.get('engineering_report') is not None:
+            result.append(state['engineering_report'])
         return result
 
     def submit(self, request):

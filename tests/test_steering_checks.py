@@ -5,6 +5,31 @@ from ai_cad.steering_wheel import checks,runtime
 
 
 class CheckTests(unittest.TestCase):
+    def test_engineering_gaps_cannot_be_promoted_by_technical_success(self):
+        state={'flow':{'engineering_checks':['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']},
+               'run_id':'fixture','revision':4,'status':'completed','ds_status':'passed',
+               'outputs':{'solid':{'measurements':{'volume_mm3':1000,'draft_angle_deg':10}}}}
+        report=checks.engineering_report(state)
+        self.assertEqual(report['total'],8)
+        self.assertEqual(report['not_implemented'],8)
+        self.assertEqual(report['passed'],0)
+        self.assertIsNone(report['pass_rate'])
+        self.assertEqual(report['ds_status'],'not_evaluated')
+        for result in report['results']:
+            self.assertTrue(result['reason']);self.assertTrue(result['next_action'])
+            self.assertTrue(result['source_cells']);self.assertIsNone(result['actual'])
+
+    def test_engineering_report_is_persisted_for_current_revision(self):
+        with tempfile.TemporaryDirectory() as name:
+            state={'flow':{'engineering_checks':['Q06']},'run_id':'fixture','revision':2}
+            runtime.publish(Path(name),state)
+            saved=runtime.read(Path(name)/'state.json')
+            self.assertEqual(saved['engineering_report']['revision'],saved['revision'])
+            self.assertEqual(saved['ds_status'],'not_evaluated')
+        for identities in (['Q01','Q01'],['not-a-rule']):
+            with self.assertRaises(ValueError):
+                checks.engineering_report({'flow':{'engineering_checks':identities},'run_id':'f','revision':0})
+
     def setUp(self):
         self.step={'id':'part','output':'part_asset','checks':[
             {'id':'volume','measurement':'volume_mm3','minimum':900,'maximum':1100,

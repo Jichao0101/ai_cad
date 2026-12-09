@@ -35,6 +35,8 @@ def write_index(folder, state):
                'run_status':state['status'],'completed_steps':[s['id'] for s in steps if s['id'] in state['completed']],
                'confirmation':state.get('confirmations',{}).get(exit_step),'artifacts':records,
                'authority':'../../state.json'}
+        if state.get('engineering_report') is not None:
+            stage['engineering_report'] = state['engineering_report']
         directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
         temporary=directory/'index.tmp'
         temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')
