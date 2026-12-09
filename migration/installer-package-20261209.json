@@ -1,0 +1,38 @@
+{
+  "source_commit": "72b6260",
+  "package": "D:\\ai_cad\\delivery\\AI CAD 安装维护版 20261209 R1",
+  "zip": "D:\\ai_cad\\delivery\\AI CAD 安装维护版 20261209 R1.zip",
+  "zip_sha256": "cfde51ac3a02c5e1fd02c0d3515a06db0cf5444854dff08c07c97decb72d6764",
+  "zip_entries": 1033,
+  "installer": "source API with real WMI and DPAPI",
+  "service": "actual frozen EXE",
+  "service_pids": [
+    25928,
+    25928
+  ],
+  "launcher_exited_before_reconnect": true,
+  "shutdown": "服务已正常退出。",
+  "program_removed": true,
+  "business_sentinel_preserved": true,
+  "model_calls": false,
+  "cad_calls": false,
+  "gui_tested": "previous build same UI; no install button exercised",
+  "native_included": false,
+  "evidence": [
+    {
+      "path": "runs/installer-build-20261209-r1.log",
+      "sha256": "fc578ca8f68349acd00c08d2a468a9ab88cb7a314c5e3321a1c5987c0b238298"
+    },
+    {
+      "path": "runs/installer-lifecycle-20261209-r1/report.json",
+      "sha256": "359aebeb9bd73548563b0b75fe2538868574307ee4130c083e6b180c116705d8"
+    },
+    {
+      "path": "runs/installer-frozen-20261209-r1.json",
+      "sha256": "9ecbe1da7c39acf46a1db1152c99b14af370970bf4da75865db844a6564f8cff"
+    }
+  ],
+  "one_click_build": "passed for 20261209 and R1; earlier WinError 5 not reproduced; root cause unproven",
+  "gui": "First build maintenance window visually inspected via Computer Use and closed; R1 setup.py unchanged; GUI install not exercised",
+  "next": "User maintenance-window acceptance; CAA plugin and real CAD remain unverified"
+}
