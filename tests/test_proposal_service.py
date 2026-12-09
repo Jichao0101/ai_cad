@@ -79,6 +79,43 @@ class ProposalTests(unittest.TestCase):
             if record['status']!='generating':return record
             time.sleep(.01)
         self.fail('Proposal did not return')
+    def customer_request(self):
+        from ai_cad.steering_wheel import runtime
+        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_basis_flow.json').read_text(encoding='utf-8'))
+        self.app.workflows['sample']=definition
+        asset=Path(self.temp.name)/'customer.CATPart';asset.write_bytes(b'customer geometry fixture')
+        request=self.request()
+        request['design_inputs']={'sources':{'customer':{'path':str(asset),'sha256':runtime.digest(asset),'unit':'mm','coordinate_system':'design_global'}},
+             'bindings':{role:{'source':'customer','object_path':[{'collection':'HybridShapes','name':role}]} for role in definition['input_roles']}}
+        self.model.return_value={'decision':'propose','parameters':{},'reason':'customer fixture'}
+        return request,asset
+
+    def test_changed_customer_source_rejected_before_execution_submission(self):
+        request,asset=self.customer_request();record=self.ready(request)
+        self.assertEqual(record['status'],'ready')
+        asset.write_bytes(b'changed after proposal')
+        self.app.submit=Mock()
+        with self.assertRaisesRegex(ValueError,'version changed'):
+            self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+        self.app.submit.assert_not_called()
+        self.assertEqual(self.app.proposals.inspect(record['id'])['status'],'ready')
+
+    def test_customer_snapshot_forwarded_without_exposing_paths_to_model(self):
+        request,asset=self.customer_request();record=self.ready(request)
+        frozen=copy.deepcopy(record['input_snapshot'])
+        request['design_inputs']['bindings']['A面']['object_path'][0]['name']='caller mutation'
+        self.assertNotIn(str(asset),str(self.model.call_args))
+        self.app.submit=Mock(return_value={'phase':'accepted','task_id':record['id']})
+        self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+        sent=self.app.submit.call_args.args[0]['design_inputs']
+        self.assertEqual(sent,{k:frozen[k] for k in ('sources','bindings')})
+        self.assertNotIn('required_roles',sent)
+
+    def test_customer_input_cannot_mix_sample_override(self):
+        request,asset=self.customer_request();request['input_paths']={}
+        with self.assertRaisesRegex(ValueError,'cannot mix'):self.app.proposals.create(request)
+        self.model.assert_not_called()
+
     def test_reject_feedback_reproposal_and_accept_use_stored_parameters(self):
         request=self.request();record=self.ready(request)
         self.assertEqual(record['status'],'ready')

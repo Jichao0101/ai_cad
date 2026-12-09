@@ -5,7 +5,7 @@ import json
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from . import model_adapter
+from . import model_adapter, input_bindings
 from .steering_wheel import runtime
 
 
@@ -43,8 +43,9 @@ class ProposalService:
             return runtime.read(self._path(identity))
 
     def create(self, request):
+        request = copy.deepcopy(request)
         required = {'proposal_id', 'workflow', 'requirement', 'binding'}
-        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'primary_input', 'previous_proposal'}
+        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'primary_input', 'previous_proposal', 'design_inputs'}
         if not isinstance(request, dict) or required - set(request) or set(request) - required - optional:
             raise ValueError('Invalid proposal request fields')
         if not isinstance(request['requirement'], str) or not request['requirement'].strip():
@@ -61,16 +62,25 @@ class ProposalService:
             if self.proposer is None: raise ValueError('Model service is not configured')
             workflow = self.application.capabilities()[request['workflow']]
             state = None
+            input_snapshot = None
             if 'task_id' in request:
                 task = runtime.read(self.application._directory(request['task_id']) / 'task.json')
                 if task['binding'] != request['binding'] or task['workflow'] != request['workflow']:
                     raise ValueError('Proposal belongs to another task binding/workflow')
-                if set(request) & {'input_paths', 'output_directory', 'primary_input'}:
+                if set(request) & {'input_paths', 'output_directory', 'primary_input', 'design_inputs'}:
                     raise ValueError('Recovery cannot change task inputs or output location')
                 state = self.application.model_context(request['task_id'])['state']
                 if not state or state['revision'] != request['expected_revision'] or state['status'] not in {'check_failed','waiting_confirmation','completed'}:
                     raise ValueError('Task proposal requires current failed check or stage review/completion')
                 state['proposal_purpose'] = 'check_recovery' if state['status']=='check_failed' else 'user_change'
+            elif 'design_inputs' in request:
+                supplied = request['design_inputs']
+                if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
+                        or set(supplied) != {'sources', 'bindings'}):
+                    raise ValueError('Explicit design inputs cannot mix with sample path overrides')
+                prepared, _ = input_bindings.compile_workflow(self.application.workflows[request['workflow']],
+                                                              supplied['sources'], supplied['bindings'])
+                input_snapshot = prepared['input_snapshot']
             else:
                 self.application._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             previous = None
@@ -87,6 +97,8 @@ class ProposalService:
                       'state_revision': state['revision'] if state else None,
                       'purpose': state['proposal_purpose'] if state else 'initial_design',
                       'review_history': copy.deepcopy(previous['review_history']) if previous else []}
+            if input_snapshot is not None:
+                record['input_snapshot'] = input_snapshot
             if previous:
                 record['review_history'].append({'proposal': previous['proposal'], 'feedback': previous['feedback']})
             self._save(record)
@@ -96,6 +108,8 @@ class ProposalService:
 
     def _generate(self, record, workflow, state):
         try:
+            if 'input_snapshot' in record:
+                input_bindings.verify(record['input_snapshot'])
             proposal = self.proposer(requirement=record['request']['requirement'], workflow=workflow,
                                      state=state, reviews=record['review_history'])
             record['proposal'] = model_adapter.validate_proposal(proposal, workflow, state)
@@ -128,6 +142,8 @@ class ProposalService:
             if record['code_signature'] != runtime.execution_signature() or record['workflow_signature'] != signature:
                 raise ValueError('Code or workflow changed after proposal')
             if record['proposal']['decision'] != 'propose': raise ValueError('Stop proposal cannot execute')
+            if 'input_snapshot' in record:
+                input_bindings.verify(record['input_snapshot'])
             command = {'request_id': record['id'], 'command': 'resume' if 'task_id' in source else 'start'}
             if 'task_id' in source:
                 command.update(task_id=source['task_id'], expected_revision=record['state_revision'],
@@ -135,6 +151,8 @@ class ProposalService:
             else:
                 command.update(workflow=source['workflow'], binding=source['binding'], parameters=record['proposal']['parameters'])
                 command.update({k: source[k] for k in ('input_paths', 'output_directory', 'primary_input') if k in source})
+                if 'input_snapshot' in record:
+                    command['design_inputs'] = {k: copy.deepcopy(record['input_snapshot'][k]) for k in ('sources', 'bindings')}
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:

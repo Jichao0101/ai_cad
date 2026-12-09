@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 提案已固定客户输入快照（2026-12-09）
+
+proposal_service已接入显式design_inputs，生成前固定并验证输入快照，接受提案前再次验证文件版本，提交应用任务时只传递已保存的sources/bindings。模型上下文不接收客户路径，改参恢复禁止替换任务输入；不增加新的服务层或任意执行接口。9项提案服务测试通过，新增覆盖源文件变化拒绝执行、调用者修改请求不影响已固定绑定、客户绑定与样件覆盖不能混用。测试使用合成文件及替身模型，未调用CATIA或公网模型。
+
+用户授权的后续实机测试采用包含A面的原始CATPart副本，在标准V5合法修改备注或独立测试参数并保存，生成不同SHA256；原件不变。该测试用于验证文件身份与内部角色绑定，不作为不同几何/拓扑适配证明。客户端对象角色选择和实机副本导入仍待完成；此次不打包、不修改本地env配置。
+
 ## 显式输入已接入应用任务编译（2026-12-09）
 
 四个登记流程新增服务持有的input_roles（asset/binding/family）。input_bindings.compile_workflow校验完整角色覆盖，按客户sources固定版本、重新生成external_objects，重连design_inputs的多源端口及后续switch_clearance消费对象；原流程/检查规则和下游工序不改写。Application.start接受design_inputs={sources,bindings}，不允许混用样件input_paths/primary_input；A面绑定确定默认输出父目录，任务专属definition保存input_snapshot。旧样件路径仅供尚未迁移的演示/客户端调用，新绑定失败不回落旧输入。
