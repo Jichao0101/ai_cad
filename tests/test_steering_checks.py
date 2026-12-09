@@ -37,6 +37,23 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(result['measurement_status'],'not_executed')
         self.assertEqual(result['measurement_evidence'],[])
 
+    def test_q06_table_target_is_not_replaced_by_requested_thickness(self):
+        state={'flow':{'engineering_checks':['Q06'],'steps':[{'id':'solid','operation':'reference_baffle_solid','output':'baffle'}]},
+               'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'hash',
+               'measurements':{'q06_measurement':{'status':'measured','cap_separation_mm':9.0,
+               'expected_thickness_mm':9.0,'technical_consistency':True}}}}}
+        report=checks.engineering_report(state)
+        rule=report['results'][0]['rule_results'][0]
+        self.assertEqual(rule['status'],'failed')
+        self.assertEqual(rule['target_mm'],8.4)
+        self.assertAlmostEqual(rule['deviation_mm'],0.6)
+        self.assertEqual(report['ds_status'],'not_evaluated')
+        for value,status in [(8.4,'passed'),(8.4+1e-10,'passed'),(float('nan'),'not_executed'),(True,'not_executed'),(None,'not_executed')]:
+            state['outputs']['baffle']['measurements']['q06_measurement']['cap_separation_mm']=value
+            self.assertEqual(checks.engineering_report(state)['results'][0]['rule_results'][0]['status'],status)
+        state['outputs']={}
+        self.assertEqual(checks.engineering_report(state)['results'][0]['rule_results'][0]['status'],'not_executed')
+
     def test_engineering_gaps_cannot_be_promoted_by_technical_success(self):
         state={'flow':{'engineering_checks':['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']},
                'run_id':'fixture','revision':4,'status':'completed','ds_status':'passed',

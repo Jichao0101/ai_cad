@@ -35,6 +35,21 @@ def engineering_report(state):
             result['measurement_evidence'] = evidence
             result['measurement_status'] = 'not_executed' if not evidence else (
                 'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
+        if identity == 'Q06':
+            # V45规定样件辐板8.4mm；请求参数不能改变检查目标。
+            rule = {'id': 'Q06.baffle_thickness', 'name': '辐板端面厚度', 'source_cells': 'V45',
+                    'target_mm': 8.4, 'actual_mm': None, 'deviation_mm': None,
+                    'numerical_tolerance_mm': 1e-6, 'status': 'not_executed',
+                    'scope': 'parallel cap separation only; not foam thickness or regional minimum wall'}
+            if len(evidence) == 1:
+                measurement = evidence[0]['measurement']
+                actual = measurement.get('cap_separation_mm')
+                if (measurement.get('status') == 'measured' and not isinstance(actual, bool)
+                        and isinstance(actual, (float, int)) and math.isfinite(actual) and actual > 0):
+                    deviation = actual - rule['target_mm']
+                    rule.update(actual_mm=actual, deviation_mm=deviation,
+                                status='passed' if abs(deviation) <= rule['numerical_tolerance_mm'] else 'failed')
+            result['rule_results'] = [rule]
         results.append(result)
     return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',

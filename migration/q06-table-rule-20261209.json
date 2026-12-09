@@ -1,0 +1,38 @@
+{
+  "source": "knowledge tree V45",
+  "scope": "offline evaluation of previously measured saved parts; no new CAD execution or full DS acceptance",
+  "measurement_evidence": "migration\\q06-cap-measurement-20261209.json",
+  "measurement_evidence_sha256": "06ca9dc6d70e2d9f3b3d9ea86c546dfe998c18a26b0565622b84c025515d5db8",
+  "results": [
+    {
+      "asset": "D:\\ai_cad\\runs\\baffle-derived-default-20261206\\baffle_solid.CATPart",
+      "sha256": "be2a9e235ca319f9ae7b82cca49f12409bf1851d443a48d983a3e308674f19ad",
+      "rule_result": {
+        "id": "Q06.baffle_thickness",
+        "name": "辐板端面厚度",
+        "source_cells": "V45",
+        "target_mm": 8.4,
+        "actual_mm": 8.400000000000004,
+        "deviation_mm": 3.552713678800501e-15,
+        "numerical_tolerance_mm": 1e-06,
+        "status": "passed",
+        "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+      }
+    },
+    {
+      "asset": "D:\\ai_cad\\runs\\baffle-derived-thickness9-20261206\\baffle_solid.CATPart",
+      "sha256": "ef6dea21a3cc23be276a36860dd7837ba97a74841fb3d7db685e7f9bf25ab1d0",
+      "rule_result": {
+        "id": "Q06.baffle_thickness",
+        "name": "辐板端面厚度",
+        "source_cells": "V45",
+        "target_mm": 8.4,
+        "actual_mm": 9.000000000000004,
+        "deviation_mm": 0.6000000000000032,
+        "numerical_tolerance_mm": 1e-06,
+        "status": "failed",
+        "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+      }
+    }
+  ]
+}

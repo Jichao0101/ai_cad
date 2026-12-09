@@ -82,6 +82,14 @@ def export(folder,expected_revision,asset_id,destination):
                 cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in values)
                 color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(result['status'], '#eeeeee')
                 rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+                for rule in result.get('rule_results', []):
+                    detail = [rule['id'], rule['name'], labels.get(rule['status'], rule['status']),
+                              str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm',
+                              rule.get('actual_mm'), '偏差 '+str(rule.get('deviation_mm'))+' mm；数值容差 '+
+                              str(rule['numerical_tolerance_mm'])+' mm', rule['scope']]
+                    cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
+                    color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(rule['status'], '#eeeeee')
+                    rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
             gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
                           '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
                           for gap in engineering.get('scope_gaps', []))
@@ -122,6 +130,9 @@ def export(folder,expected_revision,asset_id,destination):
             for result in engineering['results']:
                 text += (f"- {result['id']} {result['name']}：{result['status']}。"
                          f"原因：{result.get('reason', '')}；下一动作：{result.get('next_action', '')}。\n")
+                for rule in result.get('rule_results', []):
+                    text += (f"  - {rule['id']}：{rule['status']}；目标{rule['target_mm']} mm，"
+                             f"实际{rule.get('actual_mm')} mm，偏差{rule.get('deviation_mm')} mm。\n")
             for gap in engineering.get('scope_gaps', []):
                 text += f"- 范围缺项：{gap.get('subject', '')}；{gap.get('reason', '')}。\n"
         (destination/'README.md').write_text(text,encoding='utf-8')
