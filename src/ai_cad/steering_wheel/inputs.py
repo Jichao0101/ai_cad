@@ -46,7 +46,8 @@ def load(folder,manifest):
         try:
             shutil.copyfile(source,copied)
             if hashlib.sha256(copied.read_bytes()).hexdigest()!=spec['sha256']:raise ValueError('Source changed while copying')
-            doc=app.Documents.Open(str(copied))
+            # 文件副本保留原SHA256；会话内用NewFrom创建独立身份，避开已打开原件的UUID。
+            doc=app.Documents.NewFrom(str(copied))
             for name,path in spec['objects'].items():
                 try:resolve_object(doc.Part,path)
                 except Exception as error:

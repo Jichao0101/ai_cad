@@ -52,13 +52,14 @@ class DesignInputTests(unittest.TestCase):
         from pathlib import Path
         from ai_cad.steering_wheel import cad_execution
         app=Mock();first=Mock()
-        app.Documents.Open.side_effect=[first,RuntimeError('second source failed')]
+        app.Documents.NewFrom.side_effect=[first,RuntimeError('second source failed')]
         inputs={k:{'file':k+'.CATPart','input_manifest':{'objects':{'shape':[]}}} for k in ('a','b')}
         parameters={'bindings':{k:{'source':k,'binding':'shape'} for k in inputs},'expected_families':{'a':'surface','b':'curve'}}
         with patch.object(cad_execution.cad_session,'connect',return_value=app):
             with self.assertRaisesRegex(RuntimeError,'second source failed'):
                 cad_execution.execute(Path.cwd(),{'operation':'design_inputs'},parameters,inputs,Path.cwd()/'output')
         first.Close.assert_called_once();app.Documents.Add.assert_not_called()
+        app.Documents.Open.assert_not_called()
 
 
 

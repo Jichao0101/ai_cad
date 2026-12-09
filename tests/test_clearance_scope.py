@@ -11,7 +11,7 @@ class ClearanceScopeTests(unittest.TestCase):
         for i,doc in enumerate(docs):
             body=doc.Part.MainBody;body.Name='Body'+str(i);body.Shapes.Count=3
             doc.Part.CreateReferenceFromObject.side_effect=lambda feature:feature
-        app=MagicMock();app.Documents.Open.side_effect=docs
+        app=MagicMock();app.Documents.NewFrom.side_effect=docs
         measured=docs[0].GetWorkbench.return_value.GetMeasurable.return_value
         measured.GetMinimumDistance.return_value=0.
         with patch('win32com.client.VARIANT',return_value=SimpleNamespace(value=[0.]*9)):
@@ -19,6 +19,7 @@ class ClearanceScopeTests(unittest.TestCase):
         docs[0].GetWorkbench.return_value.GetMeasurable.assert_called_once_with(docs[0].Part.MainBody)
         measured.GetMinimumDistance.assert_called_once_with(docs[1].Part.MainBody)
         self.assertEqual(result['first_object']['scope'],'whole_body')
+        app.Documents.Open.assert_not_called()
         for doc in docs:
             doc.Part.MainBody.Shapes.Item.assert_not_called()
             doc.Close.assert_called_once()

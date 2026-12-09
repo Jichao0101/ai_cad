@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "scope": "Open input UUID collision avoidance for registered input validation/import and clearance; not arbitrary geometry or DS acceptance",
+  "method": "Keep exact disk input snapshots and hashes; open independent transient NewFrom documents without saving them",
+  "standard_v5_pid": 6784,
+  "basis_steps_completed": 4,
+  "input_windows_preserved": true,
+  "clearance_same_surface_mm": 0.0,
+  "evidence": [
+    {
+      "path": "runs/customer-multisource-20261209-192459/result.json",
+      "sha256": "b6497da2f113f4a402f2f79115d5dad4acd8f11e018b3c09a89f90829a915ce2"
+    },
+    {
+      "path": "runs/customer-multisource-20261209-192459/clearance-open-inputs.json",
+      "sha256": "608314ed399021baad26db5792a0e9aea33e58377096161e30d7176a2cd8318d"
+    },
+    {
+      "path": "runs/open-input-regression-20261209.log",
+      "sha256": "9e6ea6156c39ea55e9c9ad7c10e048bedb17a933c26e356f86f7be0a3e27a89b"
+    }
+  ],
+  "tests_passed": 265,
+  "installed_service": "Stopped through idle shutdown API, test held service mutex, installed service restored after verification",
+  "delivery_package": "v0.1.0 unchanged; fix in source only"
+}

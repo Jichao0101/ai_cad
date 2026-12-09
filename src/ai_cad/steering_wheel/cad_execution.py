@@ -83,7 +83,8 @@ def execute(folder, step, parameters, inputs, path):
             for role in dict.fromkeys(binding['source'] for binding in selected.values()):
                 filename = str((folder/inputs[role]['file']).resolve())
                 if filename not in opened:
-                    original = app.Documents.Open(filename)
+                    # 仅从已固定输入读取几何，临时文档不保存，用户原件可保持打开。
+                    original = app.Documents.NewFrom(filename)
                     owned.callback(original.Close)
                     opened[filename] = original
                 originals[role] = opened[filename]

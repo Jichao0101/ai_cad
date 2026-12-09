@@ -7,7 +7,8 @@ def measure(app,first_path,second_path,object_paths=(None,None)):
     import pythoncom,win32com.client
     documents=[]
     try:
-        for path in (first_path,second_path):documents.append(app.Documents.Open(str(path)))
+        # 测量不修改产物；独立临时文档避免当前展示件/输入件与磁盘副本的标识冲突。
+        for path in (first_path,second_path):documents.append(app.Documents.NewFrom(str(path)))
         references=[];objects=[]
         for doc,object_path in zip(documents,object_paths):
             if object_path is not None:

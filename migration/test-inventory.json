@@ -113,7 +113,7 @@
       "test_functions": [
         "test_default_reference_is_whole_body_not_last_feature"
       ],
-      "source_sha256": "70c634d645108d1df3c2b20e45f08598659b3373050860c51a8d2be5148906c1"
+      "source_sha256": "d81bf9206eafe2faef2ab6ceac2f81a80ef48db94942927b7b30b96d856c2374"
     },
     {
       "path": "tests/test_client_entrypoint.py",
@@ -148,10 +148,12 @@
         "test_location_scale_or_family_change_rejected",
         "test_invalid_bindings_rejected_before_document_access",
         "test_wrong_role_family_rejected_before_copy_or_container_creation",
-        "test_missing_family_rejected_before_document_access"
+        "test_missing_family_rejected_before_document_access",
+        "test_all_sources_are_checked_before_any_copy",
+        "test_partial_source_open_failure_closes_owned_document"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "b713971caa59952c0ab6c796158738510fe3a7d14f2e52d513534c1dacfda8d4"
+      "source_sha256": "89877682ba44781adcc296a4d2ab74cb73cddde57a1e40ea9fec2b4f29063f05"
     },
     {
       "path": "tests/test_development_package.py",
@@ -622,11 +624,12 @@
       "category": "unit",
       "scope": "输入清单和对象唯一定位；COM集合替身",
       "test_functions": [
+        "test_same_identity_disk_snapshot_is_read_through_independent_document",
         "test_unique_path_does_not_select_first_duplicate",
         "test_missing_unit_hash_and_path_report_before_cad"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "f63b3208129dcb922daf429d3a56451baaf24a10ca62e397cd07e702670a19d2"
+      "source_sha256": "345077f49808585b437af72d171465a395a26ab698bd8c76afaeccd4846e9432"
     },
     {
       "path": "tests/test_steering_placement.py",
@@ -801,11 +804,11 @@
       "path": "tests/cad/verify_customer_input_copies.py",
       "disposition": "retain",
       "category": "real_cad_integration",
-      "scope": "标准V5不同哈希双源输入及四步基准链；几何仍为样件",
+      "scope": "标准V5不同哈希双源输入保持打开时完成四步基准链；测试持有服务互斥；原件不变，不证明新拓扑",
       "real_cad_acceptance": true,
       "test_functions": [],
-      "source_sha256": "0c40afb3c5cf9a065f3151e0133db2fc7b0b7e5830c639d6e7e7c2682d50afe0",
-      "evidence": "migration/customer-input-acceptance-20261209.json"
+      "source_sha256": "48cffb0ebbfeb0fd43e059dde4e8a5271a9c80914079d35773ac29a8471fc02d",
+      "evidence": "migration/open-input-identity-acceptance.json"
     },
     {
       "path": "tests/test_final_profile_clearance.py",

@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 已打开输入件的UUID冲突已修复（2026-12-09）
+
+检查生产链发现inputs.load及design_inputs执行分支直接Open字节副本，会与用户已打开原输入共享CATIA内部标识；clearance的外部包络同样存在该入口。三处改为NewFrom读取临时文档，磁盘输入副本及SHA256保持原样；临时文档只读、不保存，仅由本调用关闭，不关闭用户文档。没有修改阶段构建文件的保存机制或全局连接方式。
+
+标准V5 PID6784验证两个源副本在任务期间保持打开，4步基准链完成、原件与两个输入哈希/窗口不变。随后两源继续打开时实测同一A面副本的距离为0，测量输入仍保留。test harness现在持有Windows服务互斥，调用正常shutdown停止空闲已安装服务后验证，结束恢复已安装服务，未调用模型或改配置。证据migration/open-input-identity-acceptance.json；265项回归通过。v0.1.0包不变，源码修复尚未重新冻结交付。
+
+下一步按剩余清单推进；Q04等待明确距离判定口径，不据此自动通过DS。知识库最近为050bb11，Q04测量、4边界证据对齐和本修复待下一批集中同步，不重复实施。
+
 ## 轮圈四边界消费证据已对齐（2026-12-09）
 
 有限核对旧清单中的Loft消费缺口，未操作CAD或重跑建模。plugin-flow-acceptance登记的default-state指纹匹配，四处端面/边界输出、两项Loft输出及后续轮圈完成产物共3个CATPart哈希均匹配。原状态包含同运行rim_end_sections→rim_bridges→rim_finish依赖、4个零偏移关联闭合点及实际Loft消费读回；与reference_rim_bridges中GetSectionFromLoft的边界/方向核对一致。
