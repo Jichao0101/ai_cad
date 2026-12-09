@@ -87,5 +87,33 @@ class GuideSelectionTests(unittest.TestCase):
         self.root.after(50,cancel)
         self.assertIsNone(choose(self.root,self.edges,spoke_boundaries=True))
 
+    def test_section_roles_are_distinct_and_return_single_curve_geometry(self):
+        edges = [{'candidate_id':str(i),'length_mm':i+1,
+                  'samples_mm':[i,0,0,i,1,0,i,2,0]} for i in range(10)]
+        def accept():
+            boxes = [w for w in self.widgets() if isinstance(w,tk.Listbox)]
+            self.assertEqual(len(boxes),10)
+            buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+            for box in boxes:box.selection_set(0)
+            buttons['确认选区'].invoke()
+            self.assertTrue(buttons['取消'].winfo_exists())
+            for i,box in enumerate(boxes):
+                box.selection_clear(0,'end');box.selection_set(i);box.event_generate('<<ListboxSelect>>')
+            buttons['确认选区'].invoke()
+        self.root.after(50,accept)
+        result = choose(self.root,edges,sections=True)
+        self.assertEqual(list(result),[f'Section{clock}Source{i}' for clock in ('12','6') for i in range(1,6)])
+        self.assertEqual(list(result.values()),[{k:e[k] for k in ('length_mm','samples_mm')} for e in edges])
+        result['Section12Source1']['samples_mm'][0]=99
+        self.assertEqual(edges[0]['samples_mm'][0],0)
+
+    def test_section_cancel_does_not_return_default_roles(self):
+        def cancel():
+            buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+            buttons['确认选区'].invoke()
+            buttons['取消'].invoke()
+        self.root.after(50,cancel)
+        self.assertIsNone(choose(self.root,self.edges,sections=True))
+
 
 if __name__ == '__main__': unittest.main()

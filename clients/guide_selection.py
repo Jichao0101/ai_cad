@@ -32,41 +32,52 @@ def outline_order(candidates, axes=(1, 2)):
     return sorted(candidates, key=score)
 
 
-def choose(parent, candidates, *, spoke_boundaries=False):
+def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
     """以三个采样点的投影辅助辨认；取消不提交选区。"""
     import tkinter as tk
     from tkinter import ttk
 
-    candidates = outline_order(candidates)
+    if sections and spoke_boundaries:
+        raise ValueError('Choose one selection purpose')
+    candidates = list(candidates) if sections else outline_order(candidates)
 
     dialog = tk.Toplevel(parent)
-    dialog.title('确认辐条切除边界' if spoke_boundaries else '确认轮圈引导线选区')
+    dialog.title('确认12点与6点截交曲线' if sections else '确认辐条切除边界' if spoke_boundaries else '确认轮圈引导线选区')
     dialog.transient(parent)
     dialog.grab_set()
     instruction = ('分别选择中间段、辐板段的两条A面边及其间距约束端点。每栏只选一条边；彩色圆点表示所选端点。'
                    if spoke_boundaries else '分别选择A面最外侧轮廓中12、9、6点的边，可多选。')
-    ttk.Label(dialog, text=instruction+'候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。预览为三点采样折线，非精确CAD曲线。',
+    explanation = '候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。'
+    if sections:
+        instruction = '请选择12点、6点截面各五条源曲线，编号对应登记截面构造的曲线顺序。每栏选一条，十条曲线不能重复。'
+        explanation = '候选来自当前A面与本次关联对称面的实际求交。'
+    ttk.Label(dialog, text=instruction+explanation+'预览为三点采样折线，非精确CAD曲线。',
               wraplength=820, padding=10).pack(fill='x')
     projection = tk.StringVar(value='YZ')
     views = ttk.Combobox(dialog, textvariable=projection, values=['YZ', 'XZ', 'XY'], state='readonly', width=8)
     views.pack(anchor='w', padx=10)
-    canvas = tk.Canvas(dialog, width=820, height=320, background='white')
+    canvas = tk.Canvas(dialog, width=820, height=240 if sections else 320, background='white')
     canvas.pack(fill='both', expand=True, padx=10)
     groups = ttk.Frame(dialog); groups.pack(fill='x', padx=10)
     selectors = {}
     endpoints = {}
     keys = ('middle_0','middle_1','baffle_0','baffle_1') if spoke_boundaries else ('twelve','nine','six')
     labels = ('中间段第一边','中间段第二边','辐板段第一边','辐板段第二边') if spoke_boundaries else ('12点','9点','6点')
-    colors = ('#1668bb', '#c24b17', '#218143', '#8b3ba8')
+    if sections:
+        keys = tuple(f'Section{clock}Source{i}' for clock in ('12','6') for i in range(1,6))
+        labels = tuple(f'{clock}点曲线{i}' for clock in ('12','6') for i in range(1,6))
+    colors = ('#1668bb', '#c24b17', '#218143', '#8b3ba8', '#926d00')*2
     for column, (key, label) in enumerate(zip(keys, labels)):
-        frame = ttk.Frame(groups); frame.grid(row=0, column=column, sticky='nsew', padx=4)
-        groups.columnconfigure(column, weight=1)
+        row,col = divmod(column,5) if sections else (0,column)
+        frame = ttk.Frame(groups); frame.grid(row=row, column=col, sticky='nsew', padx=4)
+        groups.columnconfigure(col, weight=1)
         ttk.Label(frame, text=label).pack()
         if spoke_boundaries:
             endpoint = ttk.Combobox(frame, values=['首端','末端'], state='readonly', width=8)
             endpoint.set('选择端点'); endpoint.pack()
             endpoints[key] = endpoint
-        box = tk.Listbox(frame, selectmode='browse' if spoke_boundaries else 'extended', exportselection=False, height=7)
+        box = tk.Listbox(frame, selectmode='browse' if spoke_boundaries or sections else 'extended',
+                         exportselection=False, height=4 if sections else 7, width=16 if sections else 20)
         scroll = ttk.Scrollbar(frame, command=box.yview)
         box.configure(yscrollcommand=scroll.set)
         scroll.pack(side='right', fill='y'); box.pack(fill='both', expand=True)
@@ -104,6 +115,13 @@ def choose(parent, candidates, *, spoke_boundaries=False):
         nonlocal result
         if any(not box.curselection() for box in selectors.values()):
             note.set('请为每栏选择所需的边。'); return
+        if sections:
+            indices = [box.curselection()[0] for box in selectors.values()]
+            if len(set(indices)) != 10:
+                note.set('十个截面角色需要十条不同的曲线。'); return
+            result = {key:{field:copy.deepcopy(candidates[index][field]) for field in ('length_mm','samples_mm')}
+                      for key,index in zip(keys,indices)}
+            dialog.destroy(); return
         if spoke_boundaries:
             if any(combo.current()<0 for combo in endpoints.values()):
                 note.set('请明确选择每条边的约束端点。'); return

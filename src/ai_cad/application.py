@@ -158,6 +158,8 @@ class Application:
             step['operation'] == 'rim_guides' for step in self.workflows[request['workflow']]['steps']) else []
         result['spoke_boundaries'] = any(step['operation'] == 'reference_spoke_locators'
                                         for step in self.workflows[request['workflow']]['steps'])
+        result['section_roles'] = [f'Section{clock}Source{i}' for clock in ('12','6') for i in range(1,6)] if any(
+            step['operation']=='section_sources' for step in self.workflows[request['workflow']]['steps']) else []
         return result
 
     def _input_catalog(self, connector, paths, surface, section_definition=None):

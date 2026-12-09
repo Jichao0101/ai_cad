@@ -856,13 +856,15 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "60ef06957c617d080ee782e7b61523dd679cd428d446fec5c69f12a51e0f3658",
+      "source_sha256": "987d7a9620e27d98409de87b5125fdeabbf943d75855e491086d74dbde779f6e",
       "test_functions": [
         "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
         "test_real_tk_confirm_returns_geometry_not_display_ids",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
         "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
-        "test_spoke_confirmation_requires_endpoint_and_distinct_edges"
+        "test_spoke_confirmation_requires_endpoint_and_distinct_edges",
+        "test_section_roles_are_distinct_and_return_single_curve_geometry",
+        "test_section_cancel_does_not_return_default_roles"
       ]
     },
     {

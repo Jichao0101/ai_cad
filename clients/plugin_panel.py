@@ -458,10 +458,34 @@ def main():
                     input_note.set('辐条切除选区未确认，请重新选择对象角色后继续。')
                 else:
                     if boundaries: inputs['spoke_selections'] = boundaries
-                    selection['ready'] = True
-                    input_note.set('输入对象与A面选区已确认。截交曲线选择仍待接入，当前不代表任意新件已适配。')
+                    if value['guide_catalog'].get('section_roles'):
+                        selection['ready'] = False
+                        request = {'workflow':workflow,'files':list(selected_paths),'binding':client.binding,
+                                   'sections':{key:inputs[key] for key in ('sources','bindings')}}
+                        input_note.set('正在按当前输入生成关联对称面并读取截交曲线，请稍候。')
+                        launch(lambda: {'section_catalog':call(connection,'POST','/input-catalog',request,timeout=120)})
+                    else:
+                        selection['ready'] = True
+                        input_note.set('输入对象与A面选区已确认。')
             else:
                 input_note.set('选区未确认，请重新选择对象角色后继续。')
+            update_controls()
+        elif 'section_catalog' in value:
+            curves = value['section_catalog']['section_curves']
+            inputs = selection['design_inputs']
+            frozen = curves['input_snapshot']
+            if (any(frozen[key] != inputs[key] for key in ('sources','bindings'))
+                    or curves['roles'] != [f'Section{clock}Source{i}' for clock in ('12','6') for i in range(1,6)]):
+                selection['ready'] = False
+                input_note.set('截交候选与当前输入不一致，请重新选择对象角色。')
+                update_controls(); window.after(100,receive); return
+            chosen = choose_guides(window,curves['candidates'],sections=True)
+            selection['ready'] = chosen is not None
+            if chosen is not None:
+                inputs['section_selections'] = chosen
+                input_note.set('输入对象、A面选边及截交曲线已确认，可以开始任务。')
+            else:
+                input_note.set('截交曲线未确认，请重新选择对象角色后继续。')
             update_controls()
         elif 'catalog' in value:
             status.set('请选择各设计角色对应的对象。')
