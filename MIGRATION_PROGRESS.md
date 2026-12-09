@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## v0.1.1交付完成，等待用户验收（2026-12-09）
+
+源码6e975d0通过270项回归，单次build.cmd --with-native --zip完成CAA编译、PyInstaller冻结、自检与最终发布，退出0。交付delivery/AI_CAD_v0.1.1_20261209.zip，SHA256 ed632dd635563ca0d7c55824fe9c4e633955acb87f321765a62468ff68e20faf；目录与ZIP的1040项逐一核验，通过从D:/工作目录启动最终EXE离线check。证据migration/v011-delivery.json。
+
+尚未安装、未运行新版插件/CAD链，用户验收pending；Q04仍未判定，完整DS及任意拓扑未完成。本次成功不证明历史WinError5根因消失。已向用户发送验收问题，按其先前“包完成后真实验收、窗口期间未回复则暂停”要求等待；不要再次构建同版、自动安装或继续扩展任务。此前三项源码整理与本次交付待下一批知识库同步；恢复以本条为准。
+
 ## 旧合成曲面演示归档（2026-12-09）
 
 demo_steering_surface.py已原样移到archive/legacy-steering-project，哈希与原审计一致。该脚本固定合成几何和示例检查，直接连接COM，已被真实产品链替代；不再为它补兼容入口。流程夹具仍被test_steering_spoke_layout使用，因此保留；历史验证事实未删除。四份迁移/测试清单及tests/cad说明同步，档案DEMO_ARCHIVE.md说明替代边界。未运行CAD或重新打包，知识库待下一批同步。
