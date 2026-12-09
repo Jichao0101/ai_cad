@@ -291,14 +291,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--installation', type=Path, required=True)
     parser.add_argument('--pid', type=int, required=True)
-    parser.add_argument('--document', required=True)
+    parser.add_argument('--document')
     args = parser.parse_args()
     try:
         connection = ensure_service(args.installation)
         root = Path(read(args.installation)['root'])
-        return subprocess.call([str(root/'ai-cad.exe'), 'panel', '--connection', str(connection),
-            '--pid', str(args.pid), '--document', args.document,
-            '--journals', str(args.installation.parent/'panel-journals')], creationflags=subprocess.CREATE_NO_WINDOW)
+        command = [str(root/'ai-cad.exe'), 'panel', '--connection', str(connection),
+            '--pid', str(args.pid), '--journals', str(args.installation.parent/'panel-journals')]
+        if args.document:
+            command.extend(['--document', args.document])
+        return subprocess.call(command, creationflags=subprocess.CREATE_NO_WINDOW)
     except Exception as error:
         import tkinter as tk
         from tkinter import messagebox

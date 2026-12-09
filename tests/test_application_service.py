@@ -292,6 +292,20 @@ class ServiceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "ambiguous"):
                     connector()
 
+    def test_new_design_binds_empty_standard_host_without_document(self):
+        app = SimpleNamespace(Caption="CATIA V5", FullName="D:/catia/CNEXT.exe")
+        connector = cad_session.bound_connector({"pid": 123})
+        with patch("win32com.client.GetActiveObject", return_value=app):
+            with patch.object(cad_session, "application_processes", return_value=[123]):
+                self.assertIs(connector(), app)
+            for candidates in ([456], [123, 456], []):
+                with patch.object(cad_session, "application_processes", return_value=candidates):
+                    with self.assertRaisesRegex(ValueError, "process"):
+                        connector()
+            app.Caption = "CATIA V5 for Student"
+            with self.assertRaisesRegex(ValueError, "standard CATIA V5"):
+                connector()
+
     def test_changed_code_requires_service_restart(self):
         with patch("ai_cad.application.runtime.execution_signature", return_value="changed"):
             with self.assertRaisesRegex(ValueError, "restart service"):

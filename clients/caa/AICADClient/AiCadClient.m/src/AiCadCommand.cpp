@@ -1,8 +1,5 @@
 ﻿#include "CATStateCommand.h"
 #include "CATCreateExternalObject.h"
-#include "CATFrmEditor.h"
-#include "CATDocument.h"
-#include "CATUnicodeString.h"
 #include "AiCadTrace.h"
 #include <string>
 #include <vector>
@@ -25,35 +22,19 @@ static std::wstring Argument(const std::wstring &value)
 }
 class AiCadCommand : public CATStateCommand
 {
- std::wstring _document;
  public:
- AiCadCommand():CATStateCommand("AiCadCommand")
- {
-  // CAA要求在命令构造时读取当前Editor；不把CAA/COM对象交给外部进程。
-  CATFrmEditor *editor=CATFrmEditor::GetCurrentEditor();
-  CATDocument *doc=editor?editor->GetDocument():NULL;
-  if(doc) {
-   CATUnicodeString name=doc->StorageName();
-   std::vector<wchar_t> buffer(name.GetLengthInChar()+1,0);
-   name.ConvertToWChar(&buffer[0]); _document=&buffer[0];
-  }
- }
+ AiCadCommand():CATStateCommand("AiCadCommand") {}
  virtual ~AiCadCommand() {}
  virtual void BuildGraph()
  {
   AiCadTrace("callback");
   std::wstring client=Environment(L"AI_CAD_CLIENT"),installation=Environment(L"AI_CAD_INSTALLATION");
-  DWORD attributes=GetFileAttributesW(_document.c_str());
-  if(_document.empty() || attributes==INVALID_FILE_ATTRIBUTES || attributes&FILE_ATTRIBUTE_DIRECTORY) {
-   MessageBoxW(NULL,L"Open a saved target document before starting AI CAD.",L"AI CAD",MB_OK|MB_ICONINFORMATION);
-   AiCadTrace("no_saved_document"); RequestDelayedDestruction(); return;
-  }
   if(client.empty()||installation.empty()) {
    MessageBoxW(NULL,L"AI CAD launch configuration is missing. Use the isolated CATEnv launcher.",L"AI CAD",MB_OK|MB_ICONERROR);
    AiCadTrace("missing_launch_configuration"); RequestDelayedDestruction(); return;
   }
   wchar_t pid[32];swprintf_s(pid,L"%lu",GetCurrentProcessId());
-  std::wstring line=Argument(client)+L" launch --pid "+pid+L" --document "+Argument(_document)+L" --installation "+Argument(installation);
+  std::wstring line=Argument(client)+L" launch --pid "+pid+L" --installation "+Argument(installation);
   std::vector<wchar_t> command(line.begin(),line.end());command.push_back(0);
   STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
   if(CreateProcessW(client.c_str(),&command[0],NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process)) {

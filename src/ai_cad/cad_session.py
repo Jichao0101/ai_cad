@@ -27,18 +27,22 @@ def connect():
 
 
 def bound_connector(binding):
-    """拒绝错误宿主或已关闭文档；不凭当前活动文档推测用户目标。"""
-    if set(binding) != {"pid", "document"} or type(binding["pid"]) is not int or binding["pid"] <= 0:
-        raise ValueError("Binding requires positive pid and saved document")
-    if not isinstance(binding["document"], str) or not Path(binding["document"]).is_absolute():
-        raise ValueError("Binding requires an absolute saved document path")
-    document = str(Path(binding["document"]).resolve())
+    """新建设计绑定宿主；显式文档绑定另用于已有文档操作，不猜测活动文档。"""
+    if set(binding) not in ({"pid"}, {"pid", "document"}) or type(binding["pid"]) is not int or binding["pid"] <= 0:
+        raise ValueError("Binding requires a positive pid and optional saved document")
+    document = None
+    if "document" in binding:
+        if not isinstance(binding["document"], str) or not Path(binding["document"]).is_absolute():
+            raise ValueError("Binding requires an absolute saved document path")
+        document = str(Path(binding["document"]).resolve())
     def acquire():
         import win32com.client
         app = _require_standard_v5(win32com.client.GetActiveObject("CATIA.Application"))
         candidates = application_processes(app.FullName)
         if candidates != [binding["pid"]]:
             raise ValueError("CATIA process does not match client binding")
+        if document is None:
+            return app
         matches = []
         for index in range(1, app.Documents.Count + 1):
             doc = app.Documents.Item(index)

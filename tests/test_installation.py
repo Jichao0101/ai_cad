@@ -126,6 +126,16 @@ class InstallationTests(unittest.TestCase):
             self.assertTrue(record['plugin_configured'])
             shortcut.assert_called_once(); spawn.assert_not_called()
 
+    def test_plugin_launch_without_open_document_starts_panel(self):
+        self.install()
+        registration = self.data/'installation.json'
+        with patch('sys.argv', ['ai-cad', '--installation', str(registration), '--pid', '123']), patch.object(product, 'ensure_service', return_value=self.data/'connection.json'), patch.object(product.subprocess, 'call', return_value=0) as launch:
+            self.assertEqual(product.main(), 0)
+            command = launch.call_args.args[0]
+            self.assertIn('panel', command)
+            self.assertNotIn('--document', command)
+            self.assertEqual(command[command.index('--pid')+1], '123')
+
     def test_version_mismatch_refuses_reusing_live_service(self):
         self.install()
         product.write(self.data/'service-process.json', {'pid': 123, 'package_hash': 'old'})

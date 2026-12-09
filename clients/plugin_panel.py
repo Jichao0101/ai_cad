@@ -121,16 +121,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--connection", type=Path, required=True)
     parser.add_argument("--pid", type=int, required=True)
-    parser.add_argument("--document", required=True)
+    parser.add_argument("--document")
     parser.add_argument("--journals", type=Path, required=True)
     parser.add_argument("--auto-confirm-technical", action="store_true")
     args = parser.parse_args()
     connection = json.loads(args.connection.read_text(encoding="utf-8"))
-    binding = {"pid": args.pid, "document": args.document}
+    binding = {"pid": args.pid}
+    if args.document:
+        binding["document"] = args.document
     identity = hashlib.sha256(json.dumps([binding, connection["url"]], sort_keys=True).encode()).hexdigest()[:20]
     client = TaskClient(connection, binding, args.journals / (identity + ".json"))
     window = tk.Tk(); window.title("AI CAD — 本地设计任务"); window.geometry("850x740")
-    ttk.Label(window, text="宿主 PID：" + str(args.pid) + "    目标：" + args.document, wraplength=750).pack(anchor="w", padx=12, pady=8)
+    ttk.Label(window, text="宿主 PID：" + str(args.pid) + "    目标：" + (args.document or "新建设计：请选择下方输入"), wraplength=750).pack(anchor="w", padx=12, pady=8)
     row = ttk.Frame(window); row.pack(fill="x", padx=12)
     ttk.Label(row, text="登记流程").pack(side="left")
     workflow = ttk.Combobox(row, state="readonly", width=30); workflow.pack(side="left", padx=8)

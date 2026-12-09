@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 空白宿主启动修复（2026-12-09）
+
+用户实际安装后反馈插件仍要求打开已保存文件。移除CAA按钮的Editor/StorageName前置检查，日常入口只传当前PID。launch/panel允许无document；CAD连接仍要求唯一标准V5匹配PID。显式文档绑定保留用于已有文档调试操作并继续校验，不将活动文档当设计输入。面板选择主输入后，现有服务在其旁AI_CAD_Output/独立任务目录保存阶段产物及报告。仍仅支持登记样件位置迁移，不宣称任意新A面适配。
+
+237项测试通过，覆盖空文档宿主、错误/多个PID、学生版拒绝、无document启动面板及原有同目录输出契约。删除了失效的CAA文档读取和旧使用说明。未修改.env.local/env.local。下一步一次构建配套原生R2包，交由用户从空白标准V5窗口验收；尚未宣称实机按钮及建模验收通过。
+
 ## 用户安装反馈修复（2026-12-09）
 
 首个含原生包实际点击安装因CATEnv/设置路径缺失失败，保存模型配置继续读取不存在installation.json。用户明确默认应继承所选CATIA环境，高级选项仅覆盖。现新增限定所选根目录的CATIA*.txt匹配（排除CAA_RADE），读取其CATInstallPath并解析CATUserSettingPath/CSIDL_APPDATA；多匹配或缺失时才要求高级覆盖。不扫描或自动选择其他CATIA安装，不改系统全局环境。
