@@ -765,6 +765,47 @@
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
       "source_sha256": "2797c75d56d52dbe28cadaa487e4e69155e55566d567a01cfa305dd0f8aeed12"
+    },
+    {
+      "path": "tests/test_input_catalog.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "输入构造树唯一定位、源件生命周期及串行互斥",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_nested_paths_and_duplicate_names",
+        "test_open_user_document_is_preserved_and_only_owned_document_closes",
+        "test_unsaved_user_document_is_rejected_without_closing",
+        "test_service_uses_serial_worker_and_releases_busy_on_error"
+      ],
+      "source_sha256": "ba0c32bea27c24398c7c63006b056c46ac670006457045ea3361149e0030a5a5"
+    },
+    {
+      "path": "tests/test_design_panel.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "多文件识别、未知输入对象选择、三动作及阶段确认",
+      "real_cad_acceptance": false,
+      "test_functions": [
+        "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
+        "test_unknown_input_never_uses_registered_default",
+        "test_duplicate_roles_are_ambiguous_but_same_file_is_deduplicated",
+        "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
+        "test_report_is_readable_and_preserves_unimplemented_status",
+        "test_confirmation_report_does_not_dump_internal_step_configuration",
+        "test_real_tk_three_actions_and_stage_popup_never_auto_confirms"
+      ],
+      "source_sha256": "5ed55c0ec969ca2c16a64a15934782add8528a890cd2e34f81e95664a4d56524"
+    },
+    {
+      "path": "tests/cad/verify_customer_input_copies.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "标准V5不同哈希双源输入及四步基准链；几何仍为样件",
+      "real_cad_acceptance": true,
+      "test_functions": [],
+      "source_sha256": "0c40afb3c5cf9a065f3151e0133db2fc7b0b7e5830c639d6e7e7c2682d50afe0",
+      "evidence": "migration/customer-input-acceptance-20261209.json"
     }
   ],
   "pending": [

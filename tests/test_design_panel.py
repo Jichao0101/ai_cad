@@ -93,9 +93,10 @@ class PanelInteractionTests(unittest.TestCase):
                 client.record['pending'] = False; client.snapshot = snapshot
                 return snapshot
             client.propose.side_effect = propose; client.review_proposal.side_effect = accept; client.refresh.side_effect = refresh
-            def transport(conn, method, route, payload=None):
+            def transport(conn, method, route, payload=None, **options):
                 if route == '/capabilities': return {'reference_generated_armature': {}}
-                if route == '/input-selection': return {'ready': True, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': ['A面']}], 'issues': [], 'input_paths': {'source': str(root/'A.CATPart')}, 'primary_input': 'source'}
+                if route == '/input-selection': return {'ready': False, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': []}], 'issues': ['需要角色绑定'], 'input_paths': {}, 'primary_input': None}
+                if route == '/input-catalog': return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': []}
                 if route.startswith('/reports/'): return [{'results': [{'id': 'sample', 'passed': True}]}]
                 self.fail('Unexpected route: '+route)
             def widgets(widget):
@@ -121,12 +122,24 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertFalse(button('按意见重新执行').winfo_manager())
                     next(w for w in widgets(window) if isinstance(w, ttk.Radiobutton) and w.cget('text') == 'AI驱动设计').invoke()
                     button('添加文件（多选）').invoke()
+                    wait(lambda: str(button('选择对象角色').cget('state')) == 'normal')
+                    self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
+                    button('选择对象角色').invoke()
+                    wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '选择设计输入对象' for w in widgets(window)))
+                    selector = next(w for w in widgets(window) if isinstance(w, ttk.Combobox))
+                    selector.current(0)
+                    next(w for w in widgets(window) if isinstance(w, ttk.Checkbutton) and '毫米' in w.cget('text')).invoke()
+                    button('使用所选对象').invoke()
                     wait(lambda: str(button('开始任务').cget('state')) == 'normal')
                     prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
                     prompt.insert('1.0', '构建方向盘')
                     button('开始任务').invoke()
                     wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))
                     client.review_proposal.assert_called_once()
+                    sent = client.propose.call_args.kwargs
+                    self.assertIn('design_inputs', sent)
+                    self.assertNotIn('input_paths', sent)
+                    self.assertEqual(sent['design_inputs']['bindings']['A面']['source'], 'new')
                     client.confirm.assert_not_called()
                     button('返回任务').invoke(); window.update()
                     client.confirm.assert_not_called()
@@ -139,6 +152,9 @@ class PanelInteractionTests(unittest.TestCase):
             argv = ['panel', '--connection', str(connection), '--pid', '123', '--journals', str(root)]
             with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
                 panel.main()
+            # 在主线程回收Tk回调闭包，避免后续CAD worker触发跨线程Tcl析构。
+            import gc
+            gc.collect()
 
 
 if __name__ == '__main__': unittest.main()

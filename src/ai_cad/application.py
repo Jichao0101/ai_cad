@@ -96,6 +96,65 @@ class Application:
                 'issues': issues, 'ready': not issues,
                 'scope': 'recognized sample bindings only; new geometry binding remains pending'}
 
+    def input_catalog(self, request):
+        """对象选择与建模共用串行worker；HTTP等待期间不允许第二个CAD任务。"""
+        if set(request) != {'workflow', 'files', 'binding'} or request['workflow'] not in self.workflows:
+            raise ValueError('Invalid input catalog request')
+        roles = self.workflows[request['workflow']].get('input_roles')
+        if not roles:
+            raise ValueError('Workflow does not declare input roles')
+        files = request['files']
+        if not isinstance(files, list) or not files:
+            raise ValueError('请选择设计输入CATPart文件')
+        paths = []
+        for filename in files:
+            if not isinstance(filename, str):
+                raise ValueError('Invalid input path')
+            path = Path(filename)
+            if not path.is_absolute() or path.suffix.lower() != '.catpart' or not path.is_file():
+                raise ValueError('设计输入必须是存在的CATPart文件')
+            resolved = str(path.resolve())
+            if resolved.casefold() not in {p.casefold() for p in paths}:
+                paths.append(resolved)
+        connector = self.connector_factory(request['binding'])
+        with self.guard:
+            if self.closed:
+                raise ValueError('Service is closing')
+            if self.active is not None:
+                raise BusyError('CAD worker is busy')
+            self.active = 'input-catalog'
+            try:
+                future = self.pool.submit(self._input_catalog, connector, paths)
+            except Exception:
+                self.active = None
+                raise
+        result = future.result()
+        result['roles'] = {name: spec['family'] for name, spec in roles.items()}
+        return result
+
+    def _input_catalog(self, connector, paths):
+        initialized = False
+        try:
+            if self.worker_context:
+                self.worker_context(True)
+            else:
+                import pythoncom
+                pythoncom.CoInitialize()
+            initialized = True
+            from .input_catalog import inspect
+            return inspect(connector(), paths)
+        finally:
+            try:
+                if initialized:
+                    if self.worker_context:
+                        self.worker_context(False)
+                    else:
+                        import pythoncom
+                        pythoncom.CoUninitialize()
+            finally:
+                with self.guard:
+                    self.active = None
+
     def _workflow_with_inputs(self, name, input_paths):
         """提案和执行共用登记输入校验；换路径不改变文件身份或对象绑定。"""
         if name not in self.workflows:

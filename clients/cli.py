@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
-def call(connection, method, route, payload=None):
+def call(connection, method, route, payload=None, *, timeout=10):
     address = urlparse(connection["url"])
     if address.scheme != "http" or address.hostname != "127.0.0.1" or address.path:
         raise ValueError("Connection must point to the local loopback service")
@@ -14,7 +14,7 @@ def call(connection, method, route, payload=None):
     request = urllib.request.Request(connection["url"] + route, data=data, method=method,
         headers={"Authorization": "Bearer " + connection["token"], "Content-Type": "application/json"})
     # 回环请求不经过系统代理，避免携带凭据或设计参数离开本机。
-    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=10) as response:
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=timeout) as response:
         return json.load(response)
 
 

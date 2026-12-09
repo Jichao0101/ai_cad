@@ -239,7 +239,7 @@ def main():
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
-        for control in [add_button, remove_button, output_entry, output_button, *mode_controls]:
+        for control in [add_button, remove_button, bind_button, output_entry, output_button, *mode_controls]:
             control.config(state='normal' if editing else 'disabled')
         if mode.get() == 'ai':
             if not prompt_frame.winfo_manager(): prompt_frame.pack(fill='x', pady=(12, 0), before=advanced_toggle)
@@ -280,8 +280,58 @@ def main():
         for index in sorted((int(i) for i in files.selection()), reverse=True): selected_paths.pop(index)
         select_files()
 
+    def bind_files():
+        if not selected_paths:
+            status.set('请先选择设计输入文件。'); return
+        request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding}
+        status.set('正在读取输入构造树，请等待…')
+        launch(lambda: {'catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
+
+    def choose_roles(catalog):
+        dialog = tk.Toplevel(window); dialog.title('选择设计输入对象'); dialog.transient(window); dialog.grab_set()
+        ttk.Label(dialog, text='为每个设计角色选择对象；同一零件可以提供多个角色。几何类型将在导入时检查。',
+                  wraplength=740, padding=12).grid(row=0, column=0, columnspan=2, sticky='w')
+        candidates = catalog['objects']
+        labels = [str(i+1) + '. ' + item['file'] + ' / ' + item['label'] for i, item in enumerate(candidates)]
+        selectors = {}
+        families = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
+        for row, (role, family) in enumerate(catalog['roles'].items(), 1):
+            ttk.Label(dialog, text=role + '（' + families[family] + '）').grid(row=row, column=0, padx=12, pady=5, sticky='w')
+            combo = ttk.Combobox(dialog, values=labels, state='readonly', width=85)
+            combo.grid(row=row, column=1, padx=12, pady=5, sticky='ew'); selectors[role] = combo
+        row = len(selectors) + 1
+        common_coordinates = tk.BooleanVar(value=False)
+        ttk.Checkbutton(dialog, text='这些输入以毫米为单位，且位于同一设计坐标系（不执行坐标变换）',
+                        variable=common_coordinates).grid(row=row, column=0, columnspan=2, padx=12, pady=8, sticky='w')
+        note = tk.StringVar(value='；'.join(catalog['issues']))
+        ttk.Label(dialog, textvariable=note, wraplength=740).grid(row=row+1, column=0, columnspan=2, padx=12, sticky='w')
+
+        def accept():
+            nonlocal selection
+            if not common_coordinates.get():
+                note.set('请确认输入单位和共同坐标系。'); return
+            if any(combo.current() < 0 for combo in selectors.values()):
+                note.set('请为所有设计角色选择对象。'); return
+            bindings = {role: {key: candidates[combo.current()][key] for key in ('source', 'object_path')}
+                        for role, combo in selectors.items()}
+            used = {item['source'] for item in bindings.values()}
+            if used != set(catalog['sources']):
+                note.set('存在未使用的输入文件，请关闭此窗口并移除多余文件后重新选择。'); return
+            sources = {key: {**value, 'unit': 'mm', 'coordinate_system': 'design_global'}
+                       for key, value in catalog['sources'].items()}
+            selection = {'ready': True, 'design_inputs': {'sources': sources, 'bindings': bindings}}
+            for item in files.get_children(): files.delete(item)
+            for index, (key, source) in enumerate(sources.items()):
+                roles = [role for role, binding in bindings.items() if binding['source'] == key]
+                files.insert('', 'end', iid=str(index), values=(Path(source['path']).name, '、'.join(roles)))
+            input_note.set('对象角色已绑定，开始任务后校验几何并导入。')
+            dialog.destroy(); update_controls()
+
+        ttk.Button(dialog, text='使用所选对象', command=accept).grid(row=row+2, column=1, padx=12, pady=12, sticky='e')
+
     add_button = ttk.Button(file_bar, text='添加文件（多选）', command=add_files); add_button.pack(side='right')
     remove_button = ttk.Button(file_bar, text='移除所选', command=remove_files); remove_button.pack(side='right', padx=8)
+    bind_button = ttk.Button(file_bar, text='选择对象角色', command=bind_files); bind_button.pack(side='right')
 
     def poll():
         if busy: window.after(300, poll); return
@@ -300,8 +350,12 @@ def main():
         nonlocal authorized_proposal
         if not selection or not selection['ready']:
             status.set('请先补齐设计输入；新件需要完成角色绑定后才能构建。'); return
-        fields = {'workflow': workflow, 'input_paths': dict(selection['input_paths'])}
-        if selection['primary_input']: fields['primary_input'] = selection['primary_input']
+        fields = {'workflow': workflow}
+        if 'design_inputs' in selection:
+            fields['design_inputs'] = selection['design_inputs']
+        else:
+            fields['input_paths'] = dict(selection['input_paths'])
+            if selection['primary_input']: fields['primary_input'] = selection['primary_input']
         if destination.get().strip(): fields['output_directory'] = destination.get().strip()
         if mode.get() == 'demo':
             status.set('正在启动流程演示…')
@@ -371,6 +425,9 @@ def main():
             status.set('请选择设计输入，然后开始任务。' if ready else '服务未提供方向盘设计流程。')
             if client.proposal_record: window.after(200, poll_proposal)
             elif client.record: window.after(200, poll)
+        elif 'catalog' in value:
+            status.set('请选择各设计角色对应的对象。')
+            choose_roles(value['catalog'])
         elif 'selection' in value:
             selection = value['selection']
             for item in files.get_children(): files.delete(item)

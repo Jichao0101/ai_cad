@@ -60,7 +60,7 @@ def create_server(application, token, port=0):
                         self.answer(404, {"error": "Unknown route"})
                         return
                     self.answer(200, result)
-                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews'], ['shutdown'], ['input-selection']):
+                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews'], ['shutdown'], ['input-selection'], ['input-catalog']):
                     length = int(self.headers.get("Content-Length", "0"))
                     if not 0 < length <= 1048576:
                         raise ValueError("Invalid request length")
@@ -74,7 +74,7 @@ def create_server(application, token, port=0):
                         threading.Thread(target=self.server.shutdown, daemon=True).start()
                         return
                     action = {'commands': application.submit, 'proposals': application.proposals.create,
-                              'proposal-reviews': application.proposals.review, 'input-selection': application.select_inputs}[pieces[0]]
+                              'proposal-reviews': application.proposals.review, 'input-selection': application.select_inputs, 'input-catalog': application.input_catalog}[pieces[0]]
                     self.answer(202, action(request))
                 else:
                     self.answer(404, {"error": "Unknown route"})
