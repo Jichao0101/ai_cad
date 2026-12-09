@@ -924,6 +924,20 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "d5a6b9fc3527704518dc00ba83a29fe1ecb62cd7c729160671b1adf64a057b14"
+    },
+    {
+      "path": "tests/test_section_catalog.py",
+      "disposition": "retain",
+      "category": "service_contract",
+      "scope": "Temporary section preview same registered symmetry, document ownership, before/after version check",
+      "test_functions": [
+        "test_same_registered_symmetry_and_serializable_candidates",
+        "test_intersection_failure_closes_owned_documents",
+        "test_unknown_prefix_rejected_before_any_cad_creation",
+        "test_source_version_change_after_read_rejects_preview"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "768ce2470d18c53d29fbd64eccb95df4eef25fda0690763780e1795346513754"
     }
   ],
   "pending": [

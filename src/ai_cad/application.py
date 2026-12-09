@@ -98,7 +98,8 @@ class Application:
 
     def input_catalog(self, request):
         """对象选择与建模共用串行worker；HTTP等待期间不允许第二个CAD任务。"""
-        if (set(request) not in ({'workflow', 'files', 'binding'}, {'workflow', 'files', 'binding', 'surface'})
+        if (set(request) not in ({'workflow', 'files', 'binding'}, {'workflow', 'files', 'binding', 'surface'},
+                                {'workflow', 'files', 'binding', 'sections'})
                 or request['workflow'] not in self.workflows):
             raise ValueError('Invalid input catalog request')
         roles = self.workflows[request['workflow']].get('input_roles')
@@ -126,6 +127,16 @@ class Application:
                     or any(c not in '0123456789abcdef' for c in surface['sha256'])
                     or not isinstance(surface['object_path'], list) or not surface['object_path']):
                 raise ValueError('Invalid surface catalog selection')
+        section_definition = None
+        if 'sections' in request:
+            from .input_bindings import compile_workflow
+            supplied = request['sections']
+            if not isinstance(supplied, dict) or set(supplied) != {'sources','bindings'}:
+                raise ValueError('Section preview requires explicit input bindings')
+            section_definition, _ = compile_workflow(self.workflows[request['workflow']],
+                                                     supplied['sources'], supplied['bindings'])
+            if {str(Path(v['path']).resolve()).casefold() for v in supplied['sources'].values()} != {p.casefold() for p in paths}:
+                raise ValueError('Section sources must match selected files')
         connector = self.connector_factory(request['binding'])
         with self.guard:
             if self.closed:
@@ -134,7 +145,10 @@ class Application:
                 raise BusyError('CAD worker is busy')
             self.active = 'input-catalog'
             try:
-                future = self.pool.submit(self._input_catalog, connector, paths, surface)
+                if section_definition is None:
+                    future = self.pool.submit(self._input_catalog, connector, paths, surface)
+                else:
+                    future = self.pool.submit(self._input_catalog, connector, paths, surface, section_definition)
             except Exception:
                 self.active = None
                 raise
@@ -146,7 +160,7 @@ class Application:
                                         for step in self.workflows[request['workflow']]['steps'])
         return result
 
-    def _input_catalog(self, connector, paths, surface):
+    def _input_catalog(self, connector, paths, surface, section_definition=None):
         initialized = False
         try:
             if self.worker_context:
@@ -155,7 +169,9 @@ class Application:
                 import pythoncom
                 pythoncom.CoInitialize()
             initialized = True
-            from .input_catalog import inspect
+            from .input_catalog import inspect, section_curves
+            if section_definition is not None:
+                return {'section_curves':section_curves(connector(),section_definition)}
             return inspect(connector(), paths, surface)
         finally:
             try:

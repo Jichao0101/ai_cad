@@ -102,3 +102,50 @@ def inspect(app, files, surface=None):
                                    'object_path': surface['object_path'], 'candidates': edges,
                                    'scope': 'current input edges; no outer-contour or guide-role inference'}
     return result
+
+
+def section_curves(app, definition):
+    """在自有临时Part重用输入导入及关联对称面工序，返回截交选择候选后关闭。"""
+    from contextlib import ExitStack
+    from . import input_bindings
+    from .steering_wheel import design_inputs, native_symmetry, section_sources, flow, checks
+
+    frozen = definition['input_snapshot']
+    input_bindings.verify(frozen)
+    steps = definition['steps']
+    if [s['operation'] for s in steps[:2]] != ['design_inputs','native_symmetry']:
+        raise ValueError('Section preview requires the registered import/symmetry prefix')
+    sections = [s for s in steps if s['operation']=='section_sources']
+    if len(sections) != 1:
+        raise ValueError('Section preview requires one registered intersection step')
+    defaults = {key:value['default'] for key,value in definition['parameters'].items()}
+    imported = flow.resolve(steps[0]['parameters'], defaults)
+    symmetry = flow.resolve(steps[1]['parameters'], defaults)
+    section = flow.resolve(sections[0]['parameters'], defaults)
+    with ExitStack() as owned:
+        originals, selected = {}, {}
+        for name,binding in imported['bindings'].items():
+            identity = steps[0]['inputs'][binding['source']]
+            source = definition['external_objects'][identity]
+            if binding['source'] not in originals:
+                document = app.Documents.NewFrom(source['path'])
+                owned.callback(document.Close)
+                originals[binding['source']] = document
+            selected[name] = {'source':binding['source'], 'object_path':source['objects'][binding['binding']]}
+        document = app.Documents.Add('Part')
+        owned.callback(document.Close)
+        imported_measurements = design_inputs.create(originals,document,selected,imported['expected_families'])
+        paths = symmetry['object_paths']
+        symmetry_measurements = native_symmetry.create(document,
+            [[paths[name] for name in pair] for pair in symmetry['point_pairs']],
+            paths[symmetry['column_binding']],symmetry['positive_normal'])
+        # 预览也检查登记的技术出口，不以显示候选代替基准有效性。
+        for step, measurements in zip(steps[:2], [imported_measurements,symmetry_measurements]):
+            if any(not result['passed'] for result in checks.evaluate(step,measurements)):
+                raise ValueError('Section preview basis check failed: '+step['id'])
+        edges = section_sources.intersect(document,section['surface_path'],section['plane_path'])
+        candidates = [{'candidate_id':str(i), 'length_mm':e['length_mm'], 'samples_mm':e['samples_mm']}
+                      for i,e in enumerate(edges)]
+    input_bindings.verify(frozen)
+    return {'input_snapshot':frozen, 'candidates':candidates, 'roles':list(section_sources.CURVE_NAMES),
+            'scope':'Intersection with current registered associative symmetry; temporary geometry, no saved design task'}

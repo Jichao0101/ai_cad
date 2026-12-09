@@ -38,12 +38,11 @@ def validate_curves(curves):
         seen.add(identity)
 
 
-def create(document, parameters):
-    """关联求交并唯一选边；拒绝重放，不复制来源Part的冻结样条。"""
-    validate(parameters)
+def intersect(document, surface_path, plane_path):
+    """预览和正式构造共用真实面面求交；引用只在当前CAD线程内使用。"""
     part = document.Part
-    surface = resolve_object(part, parameters['surface_path'])
-    plane = resolve_object(part, parameters['plane_path'])
+    surface = resolve_object(part, surface_path)
+    plane = resolve_object(part, plane_path)
     if any(part.HybridBodies.Item(i).Name == CONTAINER for i in range(1, part.HybridBodies.Count+1)):
         raise ValueError('Section sources already exist; inspect prior result before retrying')
     spa = document.GetWorkbench('SPAWorkbench')
@@ -61,6 +60,19 @@ def create(document, parameters):
         measured = spa.GetMeasurable(ref)
         candidates.append({'reference': ref, 'length_mm': float(measured.Length),
                            'samples_mm': _values(measured, 'GetPointsOnCurve', 9)})
+    if not candidates or any(not math.isfinite(e['length_mm']) or e['length_mm'] <= 0 for e in candidates):
+        raise ValueError('Intersection has no valid curve candidates')
+    return candidates
+
+
+def create(document, parameters):
+    """关联求交并唯一选边；拒绝重放，不复制来源Part的冻结样条。"""
+    validate(parameters)
+    candidates = intersect(document, parameters['surface_path'], parameters['plane_path'])
+    part = document.Part
+    support = part.HybridBodies.Item(CONTAINER)
+    crossing = support.HybridShapes.Item('ASurfaceSymmetryIntersection')
+    factory = part.HybridShapeFactory
     bindings = {name: _match_edge(selector, candidates) for name, selector in parameters['curves'].items()}
     if len(set(bindings.values())) != len(bindings):
         raise ValueError('Different section sources resolved to the same edge')
