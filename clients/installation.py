@@ -73,11 +73,13 @@ def _require_idle(data):
     import pythoncom
     import win32com.client
     pythoncom.CoInitialize()
+    service = None
     try:
         service = win32com.client.GetObject('winmgmts:')
         if list(service.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE Name='CNEXT.exe'")):
             raise ValueError('请先关闭CATIA，再安装或卸载插件')
     finally:
+        service = None
         pythoncom.CoUninitialize()
 
 
@@ -85,6 +87,7 @@ def _shortcut(data, catia, host):
     import pythoncom
     import win32com.client
     pythoncom.CoInitialize()
+    shortcut = None
     try:
         shortcut = win32com.client.Dispatch('WScript.Shell').CreateShortcut(str(data/'CATIA - AI CAD.lnk'))
         shortcut.TargetPath = str(catia/'code/bin/CATSTART.exe')
@@ -92,6 +95,7 @@ def _shortcut(data, catia, host):
         shortcut.WorkingDirectory = str(catia/'code/bin')
         shortcut.Save()
     finally:
+        shortcut = None
         pythoncom.CoUninitialize()
 
 
