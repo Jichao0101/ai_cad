@@ -10,7 +10,7 @@ def main():
     import tkinter
     from ai_cad.steering_wheel.runtime import execution_signature
     names = ['section9_profile.json', 'section_pair_profiles.json',
-             'section_sources.json', 'reference_rim_bridges.json']
+             'reference_rim_bridges.json']
     for name in names:
         json.loads(files('ai_cad.steering_wheel').joinpath(name).read_text(encoding='utf-8'))
     json.loads(files('ai_cad').joinpath('capabilities.json').read_text(encoding='utf-8'))

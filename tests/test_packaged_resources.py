@@ -28,7 +28,7 @@ assert section_pair_profiles._specification('6')
 assert reference_rim_bridges._specification()
 with patch.object(section_profile,'create',side_effect=lambda doc,path,spec,width:spec):
  assert section_profile.build(None,{'surface_path':[],'width_mm':13})['constraints']
-assert json.loads(section_sources.files(section_sources.__package__).joinpath('section_sources.json').read_text(encoding='utf-8'))['curves']
+assert len(section_sources.CURVE_NAMES) == 10
 """
             result = subprocess.run([sys.executable, '-I', '-c', code, str(bundle)],
                                     cwd=temporary,capture_output=True,text=True,timeout=30)

@@ -15,7 +15,7 @@ def package_files(root):
         'skills/steering-wheel-design/SKILL.md']]
     selected += [root/'src/ai_cad/steering_wheel'/name for name in (
         'section9_profile.json', 'section_pair_profiles.json',
-        'section_sources.json', 'reference_rim_bridges.json')]
+        'reference_rim_bridges.json')]
     config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
     selected += [(root/'clients'/relative).resolve() for relative in config['workflows'].values()]
     for source in selected:

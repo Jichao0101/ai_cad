@@ -136,7 +136,7 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='section_profile':
                 measured=section_profile.build(doc,parameters)
             elif step['operation']=='section_sources':
-                measured=section_sources.create(doc,parameters['surface_path'],parameters['plane_path'])
+                measured=section_sources.create(doc,parameters)
             elif step['operation']=='section_pair_offsets':
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'))
             elif step['operation']=='section_pair_profiles':

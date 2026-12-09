@@ -170,7 +170,7 @@
         "test_registered_workflow_runtime_resources_are_included",
         "test_native_runtime_requires_complete_explicit_project_artifacts"
       ],
-      "source_sha256": "d011814a7eed27afb9be499b3db1fe31c4359c1d7b3768b3ab4a2e4ba19c47b4"
+      "source_sha256": "82af51043904792b1a5271745bc41aa6fdbb6dcda099936c4f912767af4646b9"
     },
     {
       "path": "tests/test_execution_signature.py",
@@ -327,7 +327,7 @@
       "test_functions": [
         "test_resources_without_source_tree_or_original_module_filename"
       ],
-      "source_sha256": "66bdb0b412c410bc828736bb96834fa2da7bd442fcc3a7f88c92fe723b6e0326"
+      "source_sha256": "c38c34bd32293db95609bd79ec0c7c658f0b9bf3918bca77e36198248a395231"
     },
     {
       "path": "tests/test_plugin_client.py",
@@ -866,6 +866,19 @@
       "real_cad_acceptance": true,
       "evidence": "migration/changed-surface-guides-acceptance.json",
       "source_sha256": "4fe4cbdf24108ab05474fb24512d2b2ea129acf75b4d367fb1af593c2a423925"
+    },
+    {
+      "path": "tests/test_section_sources.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "Explicit section curve contract and preserved registered sample selectors; no CAD acceptance",
+      "real_cad_acceptance": false,
+      "source_sha256": "7203176aad1277fa981090929c2dfa146c87f691ff2f95d029faacef6dddcf6a",
+      "test_functions": [
+        "test_registered_flows_preserve_sample_selectors_explicitly",
+        "test_missing_explicit_selection_rejected_before_document_access",
+        "test_changed_geometry_is_allowed_but_roles_and_finite_values_required"
+      ]
     }
   ],
   "pending": [

@@ -117,7 +117,7 @@ class PackageTests(unittest.TestCase):
         spec.loader.exec_module(builder)
         selected = {p.resolve().relative_to(root).as_posix() for p in builder.package_files(root)}
         for name in ('section9_profile.json', 'section_pair_profiles.json',
-                     'section_sources.json', 'reference_rim_bridges.json'):
+                     'reference_rim_bridges.json'):
             self.assertIn('src/ai_cad/steering_wheel/'+name, selected)
         self.assertFalse(any(p.startswith(('runs/', 'archive/', 'examples/')) for p in selected))
         self.assertFalse(any('reference_armature_flow.json' in p or

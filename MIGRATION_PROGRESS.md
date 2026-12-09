@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 截面源曲线显式契约与形变保存验证（2026-12-09）
+
+section_sources不再内部读取样件JSON；create接收surface_path、plane_path及十个curves显式选择。三个登记流程迁入原样件选择，旧数据原样移到tests/fixtures/section_sources_sample.json作一致性夹具；生产打包与离线check移除该独立资源。旧签名调用已同步，measure按下游固定十个角色读回，不改变偏置方向/工程规则。
+
+3项截面契约、1项独立ZIP资源、7项打包、6项完整流程配置测试通过。标准V5对上一步已保存1.01缩放模型使用NewFrom创建独立验证文档，在Y=0对称面求交并以已知缩放关系作为测试选区真值，十条曲线均成功生成、保存重开长度一致，输入文件哈希不变。证据migration/changed-section-sources-acceptance.json及runs/changed-surface-sections-20261209-233819/result.json，当前测试模型保持打开。
+
+本次证明显式选择在受控形变后的截交提取工序可执行；任务输入中section选区、生成截线的预览确认、后续约束截面及完整骨架形变尚未接通。下一步接任务选区冻结，再推进完整链；不把固定模板移进流程等同泛化完成。当前无运行中命令，没有新包，知识库待下一批同步。
+
 ## 受控A面形变后的引导线保存验证（2026-12-09）
 
 标准V5 PID2140，服务互斥内运行tests/cad/verify_changed_surface_guides.py：从原件隔离导入A面到空Part，原点为中心做1.01统一缩放，仅用于技术测试。通过已知变换作测试选区真值，在变化后实际边中唯一匹配，再以实际测量选择创建三组引导线。外推5→6mm使12/6点裁剪长度各增加约0.6mm，9点分支不变。保存关闭重开后原始/裁剪长度与保存前一致，原件哈希不变，最终CATPart保持可见。
