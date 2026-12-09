@@ -5,7 +5,7 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', nargs='?', default='setup', choices=['setup', 'service', 'panel', 'model', 'cli', 'configure', 'check'])
+    parser.add_argument('command', nargs='?', default='setup', choices=['setup', 'service', 'panel', 'model', 'cli', 'configure', 'check', 'launch'])
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.command == 'service':
@@ -13,6 +13,8 @@ def main():
     elif __package__:
         if args.command == 'setup':
             from .setup import main as run
+        elif args.command == 'launch':
+            from .installation import main as run
         elif args.command == 'panel':
             from .plugin_panel import main as run
         elif args.command == 'model':
@@ -27,6 +29,8 @@ def main():
         # 直接运行入口脚本及PyInstaller入口均可解析同目录模块；不补仓库sys.path。
         if args.command == 'setup':
             from setup import main as run
+        elif args.command == 'launch':
+            from installation import main as run
         elif args.command == 'panel':
             from plugin_panel import main as run
         elif args.command == 'model':

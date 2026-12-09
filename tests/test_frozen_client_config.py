@@ -19,12 +19,14 @@ class FrozenClientConfigTests(unittest.TestCase):
             base=root/'base.txt';base.write_text('PATH=original-bin\nCATDLLPath=original-dll\nAI_CAD_PYTHON=old-python\nAI_CAD_PANEL=old-script\n',encoding='utf-8')
             output=root/'host'
             argv=['configure','--client',str(client),'--catia',str(catia),
-                  '--runtime',str(runtime),'--connection',str(connection),'--base-env',str(base),
+                  '--runtime',str(runtime),'--installation',str(connection),'--base-env',str(base),
                   '--settings-source',str(settings),'--output',str(output)]
             with patch('sys.argv',argv),patch('builtins.print'):
                 configure.main()
             env=(output/'AICAD.txt').read_text(encoding='utf-8')
             self.assertIn('AI_CAD_CLIENT='+str(client.resolve()),env)
+            self.assertIn('AI_CAD_INSTALLATION='+str(connection.resolve()),env)
+            self.assertNotIn('AI_CAD_CONNECTION=',env)
             self.assertIn(';original-bin',env);self.assertIn(';original-dll',env)
             self.assertNotIn('AI_CAD_PYTHON=',env);self.assertNotIn('AI_CAD_PANEL=',env)
             self.assertEqual((output/'settings/License.CATSettings').read_bytes(),b'fixture')

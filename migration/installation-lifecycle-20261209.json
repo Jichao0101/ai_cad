@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-09",
+  "scope": "installation maintenance and on-demand plugin bootstrap source implementation",
+  "tests": {
+    "command": "python -X utf8 -m unittest tests.test_installation tests.test_setup_launcher tests.test_client_entrypoint tests.test_frozen_client_config tests.test_plugin_client tests.test_development_package tests.test_application_service",
+    "passed": 43,
+    "cad": "not run",
+    "process_launch": "mocked",
+    "dpapi": "actual current-user encrypt/decrypt",
+    "filesystem": "actual temporary Chinese/space paths"
+  },
+  "unverified": [
+    "new PyInstaller package",
+    "new CAA DLL build/load/button click",
+    "actual GUI maintenance flow",
+    "actual installed service startup and CAD flow"
+  ],
+  "known_blocker": "prior one-click publish WinError 5 unchanged; no repeated freeze",
+  "source_sha256": {
+    "clients\\installation.py": "ddd58e786b227f34c6bc2231a79d96b301a3337d15dcdbc4286ebea251ae9617",
+    "clients\\setup.py": "9eeb91c189229d8ee90eb658b3f0dc4992737b1e1f34841d2c500d163f223854",
+    "clients\\caa\\configure.py": "ea4c43d222e8070c36a5be63ea25e9507e6f8c6c3da8523c4e67442522d669c6",
+    "clients\\caa\\AICADClient\\AiCadClient.m\\src\\AiCadCommand.cpp": "25e69313b5caa84d6c1419ec9436edd2a9876444cbc5930b29f94918b765c500",
+    "tests\\test_installation.py": "5125960bb1233b29ca36bbe59135faf6e67220335b80807149df8087c37115a9"
+  }
+}

@@ -1,0 +1,133 @@
+"""部署生命周期：真实文件与DPAPI，服务/宿主启动用替身，不碰业务模型。"""
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch, Mock
+from clients import installation as product
+
+
+class InstallationTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='AI CAD 安装 ')
+        self.addCleanup(temp.cleanup); self.root = Path(temp.name)
+        self.source = self.root/'发行包'; self.target = self.root/'用户 程序'; self.data = self.root/'配置'
+        self.source.mkdir()
+        files = {}
+        for name, content in {'ai-cad.exe': b'fake-executable', 'config/workflows.json': b'{}',
+                              'skills/steering-wheel-design/SKILL.md': b'skill'}.items():
+            path = self.source/name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(content)
+            files[name] = hashlib.sha256(content).hexdigest()
+        product.write(self.source/'package-manifest.json', {'files': files})
+        catia = self.root/'CATIA/win_b64/code/bin'; catia.mkdir(parents=True)
+        (catia/'CATSTART.exe').write_bytes(b'fake')
+        self.settings = {'catia': str(self.root/'CATIA'), 'endpoint': 'http://127.0.0.1:11434/v1',
+                         'model': 'fixture', 'mode': 'local', 'base_env': '', 'settings_source': ''}
+        idle = patch.object(product, '_require_idle'); idle.start(); self.addCleanup(idle.stop)
+
+    def install(self):
+        return product.install(self.source, self.target, self.data, self.settings, 'test-secret')
+
+    def test_install_copies_manifest_only_and_protects_key(self):
+        (self.source/'unlisted-secret.env').write_text('do not deploy')
+        record = self.install()
+        self.assertFalse(record['plugin_configured'])
+        self.assertFalse((self.target/'unlisted-secret.env').exists())
+        self.assertEqual(product.unprotect((self.data/'model-key.dpapi').read_bytes()), 'test-secret')
+        self.assertNotIn('test-secret', (self.data/'installation.json').read_text())
+        self.assertNotIn(b'test-secret', (self.data/'model-key.dpapi').read_bytes())
+
+    def test_corrupt_or_escaping_package_is_rejected_before_copy(self):
+        (self.source/'ai-cad.exe').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, '校验'): self.install()
+        self.assertFalse(self.target.exists())
+        product.write(self.source/'package-manifest.json', {'files': {'../escape': '', 'ai-cad.exe': ''}})
+        with self.assertRaisesRegex(ValueError, '越界'): self.install()
+
+    def test_uninstall_preserves_user_results_and_modified_files(self):
+        self.install()
+        (self.target/'客户模型.CATPart').write_bytes(b'business')
+        (self.target/'config/workflows.json').write_text('user edit')
+        preserved = product.uninstall(self.data, clear_settings=True)
+        self.assertEqual(preserved, ['config/workflows.json'])
+        self.assertEqual((self.target/'客户模型.CATPart').read_bytes(), b'business')
+        self.assertFalse((self.target/'ai-cad.exe').exists())
+        self.assertFalse((self.data/'model-key.dpapi').exists())
+        self.assertFalse((self.data/'installation.json').exists())
+
+    def test_uninstall_then_reinstall_same_directory(self):
+        self.install(); product.uninstall(self.data)
+        self.assertFalse(self.target.exists())
+        self.install()
+        self.assertTrue((self.data/'installation.json').exists())
+
+    def test_busy_maintenance_does_not_delete_files(self):
+        self.install()
+        with patch.object(product, '_require_idle', side_effect=ValueError('busy')):
+            with self.assertRaises(ValueError): product.uninstall(self.data)
+        self.assertTrue((self.target/'ai-cad.exe').exists())
+
+    def test_reuses_authenticated_live_service_and_refuses_uncertain_result(self):
+        self.install()
+        connection = self.data/'connection.json'; product.write(connection, {'url': 'http://127.0.0.1:1', 'token': 'fixture'})
+        record = product.read(self.data/'installation.json')
+        product.write(self.data/'service-process.json', {'pid': 123, 'package_hash': record['package_hash'], 'connection': str(connection)})
+        with patch('win32process.EnumProcesses', return_value=[123]), patch.object(product, 'call') as call, patch.object(product.subprocess, 'Popen') as spawn:
+            self.assertEqual(product.ensure_service(self.data/'installation.json'), connection)
+            self.assertEqual(product.ensure_service(self.data/'installation.json'), connection)
+            spawn.assert_not_called()
+            call.side_effect = TimeoutError
+            with self.assertRaises(TimeoutError): product.ensure_service(self.data/'installation.json')
+            spawn.assert_not_called()
+
+    def test_cold_start_uses_installed_exe_and_no_secret_in_arguments(self):
+        self.install()
+        process = Mock(pid=123); process.poll.return_value = None
+        def spawn(args, **kwargs):
+            self.assertEqual(args[:2], [str(self.target/'ai-cad.exe'), 'service'])
+            self.assertNotIn('test-secret', str(args))
+            self.assertEqual(kwargs['env']['AI_CAD_MODEL_API_KEY'], 'test-secret')
+            workspace = Path(args[args.index('--workspace')+1])
+            product.write(workspace/'connection.json', {'url': 'http://127.0.0.1:1', 'token': 'fixture'})
+            return process
+        with patch('win32process.EnumProcesses', return_value=[]), patch.object(product, 'call'), patch.object(product.subprocess, 'Popen', side_effect=spawn) as launch:
+            connection = product.ensure_service(self.data/'installation.json')
+            self.assertTrue(connection.exists()); self.assertEqual(launch.call_count, 1)
+
+    def test_model_configuration_preserves_key_and_refuses_host_change(self):
+        self.install(); updated = dict(self.settings, model='new-model')
+        product.configure_model(self.data, updated, '')
+        self.assertEqual(product.read(self.data/'installation.json')['settings']['model'], 'new-model')
+        self.assertEqual(product.unprotect((self.data/'model-key.dpapi').read_bytes()), 'test-secret')
+        with self.assertRaisesRegex(ValueError, 'CATIA'):
+            product.configure_model(self.data, dict(updated, catia='other'), '')
+
+    def test_native_install_uses_persistent_registration_without_starting_service(self):
+        manifest = product.read(self.source/'package-manifest.json')
+        for relative in ('code/bin/AiCadClient.dll','code/bin/AiCadNativeRead.dll','code/bin/AiCadNativeCommands.dll',
+                         'code/dictionary/AICADClient.dico','resources/msgcatalog/AiCadHeader.CATRsc',
+                         'resources/msgcatalog/AiCadHeader.CATNls','resources/msgcatalog/AiCadAddin.CATNls',
+                         'resources/graphic/icons/normal/I_AiCadSteeringWheel.bmp'):
+            name = 'native/win_b64/'+relative
+            path = self.source/name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(b'fixture')
+            manifest['files'][name] = hashlib.sha256(b'fixture').hexdigest()
+        product.write(self.source/'package-manifest.json', manifest)
+        self.settings.update(base_env=str(self.source/'package-manifest.json'), settings_source=str(self.source))
+        with patch.object(product.subprocess, 'run', return_value=Mock(returncode=0, stdout=b'', stderr=b'')) as configure, patch.object(product, '_shortcut') as shortcut, patch.object(product.subprocess, 'Popen') as spawn:
+            record = self.install()
+            command = configure.call_args.args[0]
+            self.assertIn('--installation', command); self.assertNotIn('--connection', command)
+            self.assertTrue(record['plugin_configured'])
+            shortcut.assert_called_once(); spawn.assert_not_called()
+
+    def test_version_mismatch_refuses_reusing_live_service(self):
+        self.install()
+        product.write(self.data/'service-process.json', {'pid': 123, 'package_hash': 'old'})
+        with patch('win32process.EnumProcesses', return_value=[123]), patch.object(product.subprocess, 'Popen') as spawn:
+            with self.assertRaisesRegex(ValueError, '版本'):
+                product.ensure_service(self.data/'installation.json')
+            spawn.assert_not_called()
+
+
+if __name__ == '__main__': unittest.main()

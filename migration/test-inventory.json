@@ -123,7 +123,7 @@
         "test_all_commands_from_unrelated_directory",
         "test_dispatch_preserves_arguments_exit_code_and_restores_argv"
       ],
-      "source_sha256": "512c722d426fb14d99b85b753ff60cfb5b6a045afea8e31d7f9e5b642da32e3d"
+      "source_sha256": "7df58aeabe4e3c126dae2e61ec9018d76fe02ffc9f9dd8aaebff42a25c16b277"
     },
     {
       "path": "tests/test_deployment_paths.py",
@@ -186,7 +186,7 @@
       "test_functions": [
         "test_explicit_client_and_host_paths_preserve_base_environment"
       ],
-      "source_sha256": "f2bd8f027b71907fc2283ac4f57ef8831e47ff63bfcf68f3ee2ee0e473dd5e6c"
+      "source_sha256": "9fa16692d8fc8189e04464db642f2ef70bc7c3f9bd7ce3ef00f360da9c790f6a"
     },
     {
       "path": "tests/test_generated_armature_flow.py",
@@ -444,15 +444,13 @@
       "scope": "启动配置契约；不启动CATIA、模型服务或实际GUI。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_temporary_panel_binds_saved_standard_host_before_launch",
-        "test_stop_waits_for_normal_exit_and_never_terminates_process",
         "test_no_arguments_selects_setup_without_changing_business_entry",
         "test_secret_only_enters_child_environment",
         "test_public_endpoint_requires_cloud_mode_and_https",
         "test_partial_native_runtime_cannot_report_installation",
         "test_frozen_command_never_uses_source_python_script"
       ],
-      "source_sha256": "df8654bce351dfd7bbd3e63c8756cd4053748026164084d17ec81e5fcdf4978c"
+      "source_sha256": "b8ff7dddc675c52d2bb814ae48d56876ec14337fb66c472a2856d3ac2bcd7e35"
     },
     {
       "path": "tests/test_spoke_edge_binding.py",
@@ -724,6 +722,26 @@
         "test_native_failure_does_not_update_or_fall_back"
       ],
       "source_sha256": "daf24d1f5ceba4dbb47a911e932ce9e3ee37c1089fada39ff25a94363bbe2302"
+    },
+    {
+      "path": "tests/test_installation.py",
+      "disposition": "retain",
+      "category": "deployment_contract",
+      "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
+      "real_cad_acceptance": false,
+      "source_sha256": "5125960bb1233b29ca36bbe59135faf6e67220335b80807149df8087c37115a9",
+      "test_functions": [
+        "test_install_copies_manifest_only_and_protects_key",
+        "test_corrupt_or_escaping_package_is_rejected_before_copy",
+        "test_uninstall_preserves_user_results_and_modified_files",
+        "test_uninstall_then_reinstall_same_directory",
+        "test_busy_maintenance_does_not_delete_files",
+        "test_reuses_authenticated_live_service_and_refuses_uncertain_result",
+        "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
+        "test_model_configuration_preserves_key_and_refuses_host_change",
+        "test_native_install_uses_persistent_registration_without_starting_service",
+        "test_version_mismatch_refuses_reusing_live_service"
+      ]
     }
   ],
   "pending": [
@@ -732,9 +750,9 @@
   ],
   "scope": "All current tests/test_*.py plus retained CAD readback entry; remaining CAD scripts tracked separately in migration/cad-script-move.json.",
   "inventory_review": {
-    "date": "2026-12-08",
-    "automated_files": 51,
-    "methods": 205,
+    "date": "2026-12-09",
+    "automated_files": 52,
+    "methods": 213,
     "added_files": [
       "tests/test_cad_persistence.py",
       "tests/test_clearance_scope.py",
@@ -758,6 +776,6 @@
       "tests/test_stage_artifacts.py",
       "tests/test_surface_offset.py"
     ],
-    "verification": "AST and hashes only; no tests or CAD executed during inventory update"
+    "verification": "本次仅刷新安装及受影响入口测试的AST/哈希；43项相关测试另见installation-lifecycle-20261209.json"
   }
 }

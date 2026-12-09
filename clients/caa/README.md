@@ -14,12 +14,14 @@ clients\caa\build.cmd D:\ai_cad\runs\my-plugin\build
 python -m ai_cad.server --config clients/workflows.json --workspace runs/my-plugin/service
 ```
 
-服务启动后另开终端生成独立CATEnv：
+产品安装窗口负责生成独立CATEnv。手动开发配置使用持久安装登记，而非会话connection.json：
 
 ```powershell
-python clients/caa/configure.py --client <新构建ai-cad.exe绝对路径> --catia D:/catia/win_b64 --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --settings-source "$env:APPDATA/DassaultSystemes/CATSettings" --runtime runs/my-plugin/build/win_b64 --connection runs/my-plugin/service/connection.json --output runs/my-plugin/host
-& .\runs\my-plugin\host\launch.cmd
+python clients/caa/configure.py --client <新构建ai-cad.exe绝对路径> --catia <标准V5的win_b64目录> --base-env <正常V5的CATEnv文件> --settings-source <正常设置目录> --runtime <本次插件win_b64目录> --installation <用户数据目录/installation.json> --output <新的独立CATEnv目录>
 ```
+
+插件通过`AI_CAD_CLIENT`和`AI_CAD_INSTALLATION`启动`launch`命令，后者自动发现/启动服务再打开面板；不再读取临时连接配置。必须配套编译新DLL；下文历史加载/点击证据不覆盖本次启动协议。
+
 
 配置只写本次host目录，不改系统全局变量。PATH和CATDLLPath前置插件code/bin，CATDictionaryPath前置code/dictionary，CATMsgCatalogPath前置resources/msgcatalog，CATInstallPath前置win_b64；全部保留CATIA原值。方向盘图标需要CATGraphicPath同时前置resources/graphic和resources/graphic/icons，保留原CATIA路径；不能只配置graphic，也不能把normal直接作为图标搜索根。
 
@@ -33,7 +35,7 @@ CAA的DataExtension目标为AiCadExtension，字典两个接口均登记同一�
 
 保持唯一CATIA会话，打开并激活已保存目标文档，点击方向盘按钮打开任务面板。选择登记流程，填写初始参数JSON并开始；面板自动查询状态。检查失败后填写一个新参数并点击“单参修改并继续”，由执行器决定回退，不改变检查条件。待确认时读取报告后确认。技术异常及未返回请求保留供核对，不自动重放。
 
-开发者已获明确授权时，configure.py可加--auto-confirm-technical，归因固定为user-authorized-automatic-technical-confirmation；默认不启用，不伪称人工目视或DS批准。面板当前接受结构化参数；自然语言模型客户端仍为clients/model_cli.py，不将两者混称已联合验收。
+当前插件默认等待用户确认。开发调试如需自动技术确认，仅在已明确授权时使用panel调试命令的--auto-confirm-technical；安装及日常插件不启用该选项。提案与自然语言交互复用任务面板，真实交付仍需验收。
 
 四步各自判定：
 

@@ -12,9 +12,9 @@ class EntryPointTests(unittest.TestCase):
     def test_all_commands_from_unrelated_directory(self):
         script=Path(__file__).resolve().parents[1]/'clients/entrypoint.py'
         with tempfile.TemporaryDirectory(prefix='AI CAD 启动 ') as directory:
-            for command in ('setup','service','panel','model','cli','configure'):
+            for command in ('setup','service','panel','model','cli','configure','launch'):
                 with self.subTest(command=command):
-                    result=subprocess.run([sys.executable,str(script),command,'--help'],
+                    result=subprocess.run([sys.executable,"-X","utf8",str(script),command,'--help'],
                         cwd=directory,capture_output=True,text=True,timeout=15)
                     self.assertEqual(result.returncode,0,result.stderr)
                     self.assertIn('usage:',result.stdout)

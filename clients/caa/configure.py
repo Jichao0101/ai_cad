@@ -43,20 +43,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-env", type=Path, required=True)
     parser.add_argument("--runtime", type=Path, required=True)
-    parser.add_argument("--connection", type=Path, required=True)
+    parser.add_argument("--installation", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--settings-source", type=Path, required=True,
                         help="Resolved CATUserSettingPath of the working CATIA V5 session; copied to a new isolated profile")
     parser.add_argument("--catia", type=Path, required=True)
     parser.add_argument("--client", type=Path, required=True, help="Built AI CAD executable supporting the panel subcommand")
-    parser.add_argument("--auto-confirm-technical", action="store_true")
     args = parser.parse_args()
     client = args.client.resolve(strict=True)
     catstart = (args.catia / "code/bin/CATSTART.exe").resolve(strict=True)
     if not client.is_file() or not catstart.is_file():
         raise ValueError("Client and CATSTART must be executable files")
     runtime = args.runtime.resolve(strict=True); output = args.output.resolve()
-    connection = args.connection.resolve(strict=True)
+    installation = args.installation.resolve()
     output.mkdir(parents=True, exist_ok=True)
     additions = {"PATH": str(runtime / "code/bin"), "CATDLLPath": str(runtime / "code/bin"),
                  "CATDictionaryPath": str(runtime / "code/dictionary"),
@@ -67,11 +66,9 @@ def main():
     seed = seed_settings(args.settings_source, output / "settings")
     (output / "settings-seed.json").write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
     overrides = {"CATUserSettingPath": str(output / "settings"),
-                 "AI_CAD_CLIENT": str(client), "AI_CAD_CONNECTION": str(connection),
-                 "AI_CAD_CLIENT_JOURNALS": str(output / "client-journals"),
-                 "AI_CAD_TRACE": str(output / "addin-trace.log"),
-                 "AI_CAD_AUTO_CONFIRM": "1" if args.auto_confirm_technical else "0"}
-    lines = [line for line in body.splitlines() if line.partition("=")[0] not in set(overrides) | {"AI_CAD_PYTHON", "AI_CAD_PANEL"}]
+                 "AI_CAD_CLIENT": str(client), "AI_CAD_INSTALLATION": str(installation),
+                 "AI_CAD_TRACE": str(output / "addin-trace.log")}
+    lines = [line for line in body.splitlines() if line.partition("=")[0] not in set(overrides) | {"AI_CAD_PYTHON", "AI_CAD_PANEL", "AI_CAD_CONNECTION", "AI_CAD_CLIENT_JOURNALS", "AI_CAD_AUTO_CONFIRM"}]
     lines.extend(name + "=" + value for name, value in overrides.items())
     (output / "AICAD.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     # %~dp0以反斜杠结尾；追加点避免原生命令将其与闭引号一起误解析。
