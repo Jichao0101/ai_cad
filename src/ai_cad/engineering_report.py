@@ -22,6 +22,14 @@ def render_html(engineering, evidence_file):
             cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
             color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(rule['status'], '#eeeeee')
             rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+        for evidence in result.get('final_profile_evidence', []):
+            measured = evidence['measurement']
+            detail = ['Q04.final_profile_distance', '最终12点轮廓到A面截线',
+                      '已测量，未判定' if measured['status'] == 'measured' else '未测全',
+                      '无向最小距离；判定口径未定义', measured.get('minimum_distance_mm'),
+                      '不代表向内包覆、分层厚度或整轮余量', '完整测量与失败原因见JSON报告']
+            cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
+            rows.append('<tr style="background:#eeeeee">'+cells+'</tr>')
     gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
                   '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
                   for gap in engineering.get('scope_gaps', []))

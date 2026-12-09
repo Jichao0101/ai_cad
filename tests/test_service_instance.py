@@ -3,6 +3,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import uuid
+from unittest.mock import patch
 from pathlib import Path
 from ai_cad.application import BusyError
 from ai_cad.server import _service_instance
@@ -10,11 +12,25 @@ from ai_cad.server import _service_instance
 
 @unittest.skipUnless(sys.platform == 'win32', 'Windows service contract')
 class ServiceInstanceTests(unittest.TestCase):
+    def setUp(self):
+        import win32event
+        self.mutex_name = 'Local\\AI_CAD_Test_' + uuid.uuid4().hex
+        original = win32event.CreateMutex
+        guard = patch.object(win32event, 'CreateMutex', side_effect=lambda security, owner, name:
+                             original(security, owner, self.mutex_name))
+        guard.start()
+        self.addCleanup(guard.stop)
+        # 子进程采用同一专用内核名称，生产服务可以继续运行。
+        self.prefix = ('import win32event; original=win32event.CreateMutex; '
+                       'win32event.CreateMutex=lambda security,owner,name: original(security,owner,'
+                       + repr(self.mutex_name) + '); ')
+
     def test_second_process_rejected_before_workspace_creation(self):
         with tempfile.TemporaryDirectory() as directory:
             workspace = Path(directory) / 'second-service'
             with _service_instance():
-                result = subprocess.run([sys.executable, '-m', 'ai_cad.server',
+                result = subprocess.run([sys.executable, '-c', self.prefix +
+                    'import runpy; runpy.run_module("ai_cad.server",run_name="__main__")',
                     '--config', str(Path(directory) / 'missing-config.json'),
                     '--workspace', str(workspace)], capture_output=True, text=True, timeout=15)
                 self.assertNotEqual(result.returncode, 0)
@@ -28,7 +44,7 @@ class ServiceInstanceTests(unittest.TestCase):
                 pass
 
     def test_process_exit_releases_instance(self):
-        script = ('import os; from ai_cad.server import _service_instance; '
+        script = self.prefix + ('import os; from ai_cad.server import _service_instance; '
                   'guard=_service_instance(); guard.__enter__(); os._exit(0)')
         result = subprocess.run([sys.executable, '-c', script],
                                 capture_output=True, text=True, timeout=15)

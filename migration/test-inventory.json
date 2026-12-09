@@ -440,13 +440,13 @@
       "path": "tests/test_service_instance.py",
       "disposition": "retain",
       "category": "process_integration",
-      "scope": "实际Windows内核互斥验收；不启动CATIA或提交CAD任务。",
+      "scope": "实际Windows测试专用内核互斥；跨进程拒绝和退出释放，不抢占生产服务互斥",
       "real_cad_acceptance": false,
       "test_functions": [
         "test_second_process_rejected_before_workspace_creation",
         "test_process_exit_releases_instance"
       ],
-      "source_sha256": "1457128582f98dd4b480fea39e74a5c8099dbdc03881db87faa848031307816d"
+      "source_sha256": "8bc08edbb312e5a9b2f841c2af5076a64ce487f70204d49d3dcabf183eb2a3c4"
     },
     {
       "path": "tests/test_setup_launcher.py",
@@ -806,6 +806,19 @@
       "test_functions": [],
       "source_sha256": "0c40afb3c5cf9a065f3151e0133db2fc7b0b7e5830c639d6e7e7c2682d50afe0",
       "evidence": "migration/customer-input-acceptance-20261209.json"
+    },
+    {
+      "path": "tests/test_final_profile_clearance.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "最终轮廓各边和5来源测量完整性、无判据不判DS、输出失效移除证据",
+      "test_functions": [
+        "test_all_edges_and_sources_contribute_including_zero_distance",
+        "test_missing_or_invalid_pair_never_becomes_complete_minimum",
+        "test_report_keeps_unjudged_evidence_and_drops_invalidated_output"
+      ],
+      "source_sha256": "3a9c30b8d51921bf7b7a11020316d5123d076ce2ba68dbb86cbca77bafbd4503",
+      "real_cad_acceptance": false
     }
   ],
   "pending": [

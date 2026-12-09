@@ -152,6 +152,11 @@ def report_text(reports):
             for rule in item.get('rule_results', []):
                 lines.append('  ' + str(rule.get('name', rule.get('id', '子检查'))) + '：' + labels.get(rule.get('status'), str(rule.get('status', '未评价'))))
                 lines.append('    实测 ' + str(rule.get('actual_mm', '未测量')) + ' mm；目标 ' + str(rule.get('target_mm', '未定义')) + ' mm')
+            for evidence in item.get('final_profile_evidence', []):
+                measured = evidence['measurement']
+                value = measured.get('minimum_distance_mm')
+                lines.append('  最终12点轮廓到A面截线最小距离：' + ('未测全' if value is None else str(value)+' mm'))
+                lines.append('    无向距离实测；包覆判定口径未定义，不代表DS通过。')
         if report.get('scope_gaps'):
             for gap in report['scope_gaps']:
                 lines.append('未完成范围：' + (str(gap.get('subject', '')) + '；' + str(gap.get('reason', '')) if isinstance(gap, dict) else str(gap)))

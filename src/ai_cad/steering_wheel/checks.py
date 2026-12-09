@@ -53,6 +53,15 @@ def engineering_report(state):
             result['measurement_status'] = 'not_executed' if not evidence else (
                 'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
         if identity == 'Q04':
+            result['final_profile_evidence'] = []
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != 'section_pair_profiles':
+                    continue
+                output = state.get('outputs', {}).get(step['output'], {})
+                measured_profile = output.get('measurements', {}).get('q04_profile_measurement')
+                if measured_profile is not None:
+                    result['final_profile_evidence'].append({'step': step['id'], 'file': output['file'],
+                        'sha256': output['sha256'], 'measurement': measured_profile})
             result['rule_results'] = []
             measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
             actuals = measured.get('signed_offsets_mm', [])
