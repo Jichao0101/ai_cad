@@ -6,12 +6,17 @@
   "manifest_file_count": 1040,
   "native_included": true,
   "publication": "First rename failed WinError 5; same verified directory and ZIP published without rebuilding. One-command publication reliability unresolved.",
-  "user_acceptance": "pending; user requested pause",
+  "user_acceptance": "passed_by_user",
   "installed_by_this_turn": false,
   "cad_evidence": "migration/customer-input-acceptance-20261209.json",
   "limitations": [
     "Changed-hash sample copies, not new geometry/topology",
     "Full armature input and packaged plugin integration pending",
     "DS gaps remain"
-  ]
+  ],
+  "user_acceptance_record": {
+    "date": "2026-12-09",
+    "statement": "验收通过，继续后续优化",
+    "scope": "AI_CAD_v0.1.0_20261209 delivery acceptance; no detailed scenario log supplied; does not close DS or arbitrary geometry gaps"
+  }
 }
