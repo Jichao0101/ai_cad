@@ -98,8 +98,13 @@ def create(source, target, objects, expected_families):
         finally:
             selected.Clear()
         part.Update()
-        if container.HybridShapes.Count != count + 1 or part.HybridBodies.Count != 1 or part.Bodies.Count != 1:
-            raise ValueError('Import must produce exactly one isolated geometric result')
+        imported_count = container.HybridShapes.Count
+        set_count, body_count = part.HybridBodies.Count, part.Bodies.Count
+        if imported_count != count + 1 or set_count != 1 or body_count != 1:
+            raise ValueError(
+                f'Import must produce exactly one isolated geometric result: input={name!r}, '
+                f'features_before={count}, features_after={imported_count}, '
+                f'geometrical_sets={set_count}, bodies={body_count}')
         imported = container.HybridShapes.Item(count + 1)
         imported.Name = name
         after = _measure(target, imported)
