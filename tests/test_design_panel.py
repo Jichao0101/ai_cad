@@ -1,0 +1,144 @@
+import hashlib
+import json
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from ai_cad.application import Application
+from ai_cad.server import create_server
+from clients.cli import call
+from clients import plugin_panel as panel
+
+
+class InputSelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        step = json.loads((Path(__file__).parent/'fixtures/steering_baffle_flow.json').read_text(encoding='utf-8'))['steps'][0]
+        self.assets = []
+        external = {}
+        for identity, roles in [('source', ['A面', '管柱轴线']), ('envelope', ['switch_envelope'])]:
+            path = self.root/(identity+'.CATPart'); path.write_bytes(identity.encode()); self.assets.append(str(path))
+            external[identity] = {'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'objects': dict.fromkeys(roles, [])}
+        self.app = Application(self.root/'service', {'sample': {'steps': [step], 'parameters': {}, 'max_attempts': 3, 'external_objects': external}})
+        self.addCleanup(self.app.close)
+
+    def test_multifile_http_roles_and_primary_do_not_depend_on_file_order(self):
+        server = create_server(self.app, 'x'*32)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close); self.addCleanup(server.shutdown)
+        connection = {'url': 'http://127.0.0.1:'+str(server.server_port), 'token': 'x'*32}
+        result = call(connection, 'POST', '/input-selection', {'workflow': 'sample', 'files': self.assets[::-1]})
+        self.assertTrue(result['ready']); self.assertEqual(result['primary_input'], 'source')
+        self.assertEqual(result['files'][0]['roles'], ['开关包络'])
+        self.assertEqual(set(result['input_paths']), {'source', 'envelope'})
+
+    def test_unknown_input_never_uses_registered_default(self):
+        unknown = self.root/'new.CATPart'; unknown.write_bytes(b'new geometry')
+        result = self.app.select_inputs({'workflow': 'sample', 'files': [str(unknown), self.assets[1]]})
+        self.assertFalse(result['ready']); self.assertNotIn('source', result['input_paths'])
+        self.assertEqual(result['files'][0]['status'], 'needs_binding')
+        self.assertTrue(any('新件' in issue for issue in result['issues']))
+
+    def test_duplicate_roles_are_ambiguous_but_same_file_is_deduplicated(self):
+        result = self.app.select_inputs({'workflow': 'sample', 'files': self.assets + [self.assets[0]]})
+        self.assertTrue(result['ready']); self.assertEqual(len(result['files']), 2)
+        duplicate = self.root/'duplicate.CATPart'; duplicate.write_bytes(Path(self.assets[0]).read_bytes())
+        self.assertFalse(self.app.select_inputs({'workflow': 'sample', 'files': self.assets + [str(duplicate)]})['ready'])
+
+
+class PanelInteractionTests(unittest.TestCase):
+    def test_stage_actions_do_not_allow_continue_after_failure_or_during_execution(self):
+        snapshot = {'state': {'status': 'check_failed', 'pending_confirmation': {'fingerprint': 'old'}}}
+        self.assertFalse(panel.action_states('ai', snapshot)['continue'])
+        self.assertTrue(panel.action_states('ai', snapshot)['change'])
+        self.assertFalse(panel.action_states('demo', snapshot)['change'])
+        snapshot['state']['status'] = 'waiting_confirmation'
+        self.assertTrue(panel.action_states('ai', snapshot)['continue'])
+        self.assertFalse(any(panel.action_states('ai', snapshot, pending=True).values()))
+
+    def test_report_is_readable_and_preserves_unimplemented_status(self):
+        text = panel.report_text([{'ds_status': 'not_evaluated', 'results': [
+            {'name': '区域拔模', 'status': 'not_implemented', 'reason': '区域未明确'},
+            {'name': '厚度', 'passed': False, 'actual': 9, 'value': 8.4}]}])
+        for value in ('未评价', '区域拔模：未实现', '区域未明确', '厚度：未通过', '实测：9', '要求：8.4'):
+            self.assertIn(value, text)
+
+    def test_confirmation_report_does_not_dump_internal_step_configuration(self):
+        text = panel.report_text([{'step': {'id': 'stage', 'parameters': {'private_name': 1}},
+                                  'checks': [{'id': 'length', 'actual': 10, 'passed': True}]}])
+        self.assertNotIn('private_name', text)
+        self.assertIn('length：通过', text)
+
+    def test_real_tk_three_actions_and_stage_popup_never_auto_confirms(self):
+        import tkinter as tk
+        from tkinter import ttk
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); connection = root/'connection.json'; connection.write_text(json.dumps({'url': 'http://127.0.0.1:1'}))
+            client = Mock(record={}, proposal_record=None, proposal_snapshot=None, snapshot=None)
+            state = {'status': 'waiting_confirmation', 'run_id': 'run', 'revision': 2, 'completed': ['one'],
+                     'pending_confirmation': {'fingerprint': 'report'}}
+            snapshot = {'workflow': 'reference_generated_armature', 'state': state}
+            def propose(**kwargs):
+                client.proposal_snapshot = {'id': 'p', 'status': 'ready', 'proposal': {'decision': 'propose', 'reason': '按要求构建'}}
+                return {'proposal': client.proposal_snapshot}
+            def accept(*args):
+                client.record = {'task_id': 'task', 'pending': True}
+                client.proposal_snapshot = {'id': 'p', 'status': 'accepted'}
+                return {'proposal': client.proposal_snapshot}
+            def refresh():
+                client.record['pending'] = False; client.snapshot = snapshot
+                return snapshot
+            client.propose.side_effect = propose; client.review_proposal.side_effect = accept; client.refresh.side_effect = refresh
+            def transport(conn, method, route, payload=None):
+                if route == '/capabilities': return {'reference_generated_armature': {}}
+                if route == '/input-selection': return {'ready': True, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': ['A面']}], 'issues': [], 'input_paths': {'source': str(root/'A.CATPart')}, 'primary_input': 'source'}
+                if route.startswith('/reports/'): return [{'results': [{'id': 'sample', 'passed': True}]}]
+                self.fail('Unexpected route: '+route)
+            def widgets(widget):
+                result = [widget]
+                for child in widget.winfo_children(): result.extend(widgets(child))
+                return result
+            def loop(window):
+                window.withdraw()
+                def wait(predicate):
+                    deadline = time.monotonic()+4
+                    while time.monotonic()<deadline:
+                        window.update()
+                        if predicate(): return
+                        time.sleep(.01)
+                    self.fail('Tk interaction timed out')
+                def button(label): return next(w for w in widgets(window) if isinstance(w, ttk.Button) and w.cget('text') == label)
+                try:
+                    wait(lambda: str(button('添加文件（多选）').cget('state')) == 'normal')
+                    texts = [str(w.cget('text')) for w in widgets(window) if isinstance(w, (ttk.Button, ttk.Label))]
+                    self.assertFalse(any('JSON' in text or 'switch_environment' in text or '登记流程' in text for text in texts))
+                    radio = next(w for w in widgets(window) if isinstance(w, ttk.Radiobutton) and w.cget('text') == '流程演示（临时）')
+                    radio.invoke(); window.update()
+                    self.assertFalse(button('按意见重新执行').winfo_manager())
+                    next(w for w in widgets(window) if isinstance(w, ttk.Radiobutton) and w.cget('text') == 'AI驱动设计').invoke()
+                    button('添加文件（多选）').invoke()
+                    wait(lambda: str(button('开始任务').cget('state')) == 'normal')
+                    prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
+                    prompt.insert('1.0', '构建方向盘')
+                    button('开始任务').invoke()
+                    wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))
+                    client.review_proposal.assert_called_once()
+                    client.confirm.assert_not_called()
+                    button('返回任务').invoke(); window.update()
+                    client.confirm.assert_not_called()
+                    self.assertEqual(str(button('继续下一步').cget('state')), 'normal')
+                    client.confirm.return_value = {'phase': 'accepted'}
+                    button('继续下一步').invoke()
+                    wait(lambda: client.confirm.called)
+                    client.confirm.assert_called_once_with('plugin-user-stage-confirmation')
+                finally: window.destroy()
+            argv = ['panel', '--connection', str(connection), '--pid', '123', '--journals', str(root)]
+            with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
+                panel.main()
+
+
+if __name__ == '__main__': unittest.main()

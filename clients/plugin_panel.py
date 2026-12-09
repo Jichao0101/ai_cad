@@ -115,187 +115,324 @@ class TaskClient:
                            fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by)
 
 
+def action_states(mode, snapshot, pending=False, busy=False, proposal=None):
+    """界面动作由服务状态派生；不持有另一套建模状态。"""
+    state = (snapshot or {}).get('state') or {}
+    status = state.get('status')
+    proposal_status = (proposal or {}).get('status')
+    blocked = busy or pending or proposal_status in {'generating', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}
+    return {
+        'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
+        'continue': not blocked and status == 'waiting_confirmation' and bool(state.get('pending_confirmation')),
+        'change': not blocked and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
+    }
+
+
+def report_text(reports):
+    """面向用户呈现检查结论；不要求理解JSON或内部请求协议。"""
+    labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '未实现',
+              'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
+    lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
+    for report in reports:
+        if report.get('kind') == 'engineering_checks' or 'ds_status' in report:
+            lines.append('工程检查：' + labels.get(report.get('ds_status'), str(report.get('ds_status', '未评价'))))
+        if report.get('step'):
+            step = report['step']
+            lines.append('工序：' + str(step.get('id', '') if isinstance(step, dict) else step))
+        if 'passed' in report:
+            lines.append('检查结论：' + ('通过' if report['passed'] else '未通过'))
+        for item in report.get('results', report.get('checks', [])):
+            title = item.get('name', item.get('id', '检查项'))
+            status = item.get('status', 'passed' if item.get('passed') else 'failed')
+            lines.append(str(title) + '：' + labels.get(status, status))
+            for key, label in [('actual', '实测'), ('value', '要求'), ('minimum', '下限'), ('maximum', '上限'),
+                               ('criterion', '判据'), ('reason', '说明'), ('next_action', '待处理')]:
+                if key in item:
+                    lines.append('  ' + label + '：' + str(item[key]))
+            for rule in item.get('rule_results', []):
+                lines.append('  ' + str(rule.get('name', rule.get('id', '子检查'))) + '：' + labels.get(rule.get('status'), str(rule.get('status', '未评价'))))
+                lines.append('    实测 ' + str(rule.get('actual_mm', '未测量')) + ' mm；目标 ' + str(rule.get('target_mm', '未定义')) + ' mm')
+        if report.get('scope_gaps'):
+            for gap in report['scope_gaps']:
+                lines.append('未完成范围：' + (str(gap.get('subject', '')) + '；' + str(gap.get('reason', '')) if isinstance(gap, dict) else str(gap)))
+        lines.append('')
+    return '\n'.join(lines) if reports else '当前没有可读取的检查报告。'
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk, filedialog
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--connection", type=Path, required=True)
-    parser.add_argument("--pid", type=int, required=True)
-    parser.add_argument("--document")
-    parser.add_argument("--journals", type=Path, required=True)
-    parser.add_argument("--auto-confirm-technical", action="store_true")
+    parser.add_argument('--connection', type=Path, required=True)
+    parser.add_argument('--pid', type=int, required=True)
+    parser.add_argument('--document')
+    parser.add_argument('--journals', type=Path, required=True)
     args = parser.parse_args()
-    connection = json.loads(args.connection.read_text(encoding="utf-8"))
-    binding = {"pid": args.pid}
+    connection = json.loads(args.connection.read_text(encoding='utf-8'))
+    binding = {'pid': args.pid}
     if args.document:
-        binding["document"] = args.document
-    identity = hashlib.sha256(json.dumps([binding, connection["url"]], sort_keys=True).encode()).hexdigest()[:20]
-    client = TaskClient(connection, binding, args.journals / (identity + ".json"))
-    window = tk.Tk(); window.title("AI CAD — 本地设计任务"); window.geometry("850x740")
-    ttk.Label(window, text="宿主 PID：" + str(args.pid) + "    目标：" + (args.document or "新建设计：请选择下方输入"), wraplength=750).pack(anchor="w", padx=12, pady=8)
-    row = ttk.Frame(window); row.pack(fill="x", padx=12)
-    ttk.Label(row, text="登记流程").pack(side="left")
-    workflow = ttk.Combobox(row, state="readonly", width=30); workflow.pack(side="left", padx=8)
-    ttk.Label(window, text="设计输入：选择登记资产的位置，留空沿用服务配置；不等同支持任意新设计件。").pack(anchor="w", padx=12, pady=(8, 0))
-    input_frame = ttk.Frame(window); input_frame.pack(fill="x", padx=12)
-    input_paths = {}; capabilities = {}
-    primary_row=ttk.Frame(window);primary_row.pack(fill='x',padx=12)
-    ttk.Label(primary_row,text='主输入（决定默认输出位置）').pack(side='left')
-    primary_input=ttk.Combobox(primary_row,state='readonly');primary_input.pack(side='left',padx=6)
-    output_row = ttk.Frame(window); output_row.pack(fill="x", padx=12, pady=4)
-    ttk.Label(output_row, text="输出目录").pack(side="left")
-    output_directory = tk.StringVar()
-    ttk.Entry(output_row, textvariable=output_directory).pack(side="left", fill="x", expand=True, padx=6)
+        binding['document'] = args.document
+    identity = hashlib.sha256(json.dumps([binding, connection['url']], sort_keys=True).encode()).hexdigest()[:20]
+    client = TaskClient(connection, binding, args.journals / (identity + '.json'))
+    window = tk.Tk(); window.title('AI CAD — 方向盘设计'); window.geometry('840x650'); window.minsize(720, 650)
+    outer = ttk.Frame(window, padding=18); outer.pack(fill='both', expand=True)
+    ttk.Label(outer, text='方向盘设计', font=('Microsoft YaHei UI', 16, 'bold')).pack(anchor='w')
+    mode = tk.StringVar(value='ai')
+    modes = ttk.Frame(outer); modes.pack(fill='x', pady=(12, 10))
+    ttk.Label(modes, text='工作模式').pack(side='left', padx=(0, 16))
+    mode_controls = []
+    for title, value in [('流程演示（临时）', 'demo'), ('AI驱动设计', 'ai')]:
+        button = ttk.Radiobutton(modes, text=title, value=value, variable=mode, command=lambda: update_controls())
+        button.pack(side='left', padx=6); mode_controls.append(button)
+    file_bar = ttk.Frame(outer); file_bar.pack(fill='x')
+    ttk.Label(file_bar, text='设计输入').pack(side='left')
+    files = ttk.Treeview(outer, columns=('file', 'roles'), show='headings', height=4, selectmode='extended')
+    files.heading('file', text='文件'); files.heading('roles', text='用途 / 识别结果')
+    files.column('file', width=330); files.column('roles', width=400)
+    files.pack(fill='x', pady=(6, 4))
+    input_note = tk.StringVar(value='选择A面、管柱、开关包络等设计文件，可一次选择多个。')
+    ttk.Label(outer, textvariable=input_note, wraplength=780).pack(anchor='w')
+    prompt_frame = ttk.Frame(outer); prompt_frame.pack(fill='x', pady=(12, 0))
+    ttk.Label(prompt_frame, text='设计要求 / 本阶段修改意见').pack(anchor='w')
+    prompt = tk.Text(prompt_frame, height=4, wrap='word', font=('Microsoft YaHei UI', 10))
+    prompt.pack(fill='x', pady=(5, 0))
+    advanced_open = tk.BooleanVar(value=False)
+    advanced = ttk.Frame(outer)
+    destination = tk.StringVar()
+    def toggle_advanced():
+        if advanced_open.get(): advanced.pack(fill='x', after=advanced_toggle, pady=4)
+        else: advanced.pack_forget()
+    advanced_toggle = ttk.Checkbutton(outer, text='高级设置', variable=advanced_open, command=toggle_advanced)
+    advanced_toggle.pack(anchor='w', pady=(10, 0))
+    ttk.Label(advanced, text='输出目录').pack(side='left')
+    output_entry = ttk.Entry(advanced, textvariable=destination); output_entry.pack(side='left', fill='x', expand=True, padx=8)
     def choose_output():
-        selected = filedialog.askdirectory(parent=window, title="选择任务产物目录", mustexist=True)
-        if selected: output_directory.set(selected)
-    ttk.Button(output_row, text="选择目录", command=choose_output).pack(side="left")
-    ttk.Label(window, text="输出目录留空使用主输入旁AI_CAD_Output；每个任务新建独立子目录。").pack(anchor="w", padx=12)
-    def show_inputs(event=None):
-        for child in input_frame.winfo_children(): child.destroy()
-        input_paths.clear()
-        identities=capabilities.get(workflow.get(), {}).get('required_inputs', [])
-        primary_input['values']=identities
-        primary_input.set(identities[0] if len(identities)==1 else '')
-        for identity in capabilities.get(workflow.get(), {}).get('required_inputs', []):
-            row = ttk.Frame(input_frame); row.pack(fill="x", pady=2)
-            value = tk.StringVar(); input_paths[identity] = value
-            ttk.Label(row, text=identity, width=20).pack(side="left")
-            ttk.Entry(row, textvariable=value).pack(side="left", fill="x", expand=True, padx=6)
-            def choose_input(target=value):
-                selected = filedialog.askopenfilename(parent=window, title="选择登记CATPart", filetypes=[("CATIA Part", "*.CATPart")])
-                if selected: target.set(selected)
-            ttk.Button(row, text="选择文件", command=choose_input).pack(side="left")
-    workflow.bind('<<ComboboxSelected>>', show_inputs)
-    ttk.Label(window, text='参数 JSON（开始任务为初始参数，改参时只填写一个参数）').pack(anchor="w", padx=12, pady=(10, 0))
-    parameters = tk.Text(window, height=3); parameters.insert("1.0", "{}"); parameters.pack(fill="x", padx=12)
-    ttk.Label(window, text='设计要求（生成提案不建模，接受后才提交任务）').pack(anchor='w', padx=12)
-    requirement = tk.Text(window, height=2); requirement.pack(fill='x', padx=12)
-    modify_current=tk.BooleanVar(value=True)
-    ttk.Checkbutton(window,text='有当前任务时修改当前任务（取消勾选则为新任务提案）',variable=modify_current).pack(anchor='w',padx=12)
-    ttk.Label(window, text='审阅意见（拒绝时必填；重新提案沿用原要求、输入和任务版本）').pack(anchor='w', padx=12)
-    feedback = tk.Text(window, height=2); feedback.pack(fill='x', padx=12)
-    proposal_buttons = ttk.Frame(window); proposal_buttons.pack(fill='x', padx=12, pady=4)
-    buttons = ttk.Frame(window); buttons.pack(fill="x", padx=12, pady=8)
-    status = tk.StringVar(value="正在连接本机服务")
-    ttk.Label(window, textvariable=status).pack(anchor="w", padx=12)
-    report = tk.Text(window, wrap="word"); report.pack(fill="both", expand=True, padx=12, pady=8)
-    results = queue.Queue(); busy = False
-    controls = []
+        value = filedialog.askdirectory(parent=window, title='选择输出目录', mustexist=True)
+        if value: destination.set(value)
+    output_button = ttk.Button(advanced, text='选择', command=choose_output); output_button.pack(side='left')
+    ttk.Label(outer, text='默认在A面文件旁的 AI_CAD_Output 中保存阶段产物和报告。').pack(anchor='w', pady=(4, 12))
+    status = tk.StringVar(value='正在连接本机服务…')
+    ttk.Label(outer, textvariable=status, wraplength=780).pack(anchor='w')
+    history_bar = ttk.Frame(outer); history_bar.pack(fill='x', pady=(10, 4))
+    ttk.Label(history_bar, text='阶段记录').pack(side='left')
+    history = tk.Text(outer, height=6, wrap='word', state='disabled', font=('Microsoft YaHei UI', 10))
+    buttons = ttk.Frame(outer); buttons.pack(side='bottom', fill='x', pady=(14, 0))
+    history.pack(fill='both', expand=True)
+    results = queue.Queue()
+    busy = False; workflow = None; selected_paths = []; selection = None
+    reports = []; noticed = set(); authorized_proposal = None; ready = False; recovery_query_used = False
+
+    def append(text):
+        history.config(state='normal'); history.insert('end', text + '\n'); history.see('end'); history.config(state='disabled')
+
+    def read_report():
+        dialog = tk.Toplevel(window); dialog.title('AI CAD — 检查报告'); dialog.geometry('780x620')
+        text = tk.Text(dialog, wrap='word', font=('Microsoft YaHei UI', 10)); text.pack(fill='both', expand=True, padx=12, pady=12)
+        text.insert('1.0', report_text(reports)); text.config(state='disabled')
+        ttk.Button(dialog, text='关闭报告', command=dialog.destroy).pack(pady=(0, 12))
+
+    report_button = ttk.Button(history_bar, text='阅读检查报告', command=read_report)
+    report_button.pack(side='right')
+
+    def update_controls():
+        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready, client.proposal_snapshot)
+        for name, button in task_buttons.items():
+            button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
+        editing = flags['start']
+        for control in [add_button, remove_button, output_entry, output_button, *mode_controls]:
+            control.config(state='normal' if editing else 'disabled')
+        if mode.get() == 'ai':
+            if not prompt_frame.winfo_manager(): prompt_frame.pack(fill='x', pady=(12, 0), before=advanced_toggle)
+        else: prompt_frame.pack_forget()
+        if mode.get() == 'demo': task_buttons['change'].pack_forget()
+        elif not task_buttons['change'].winfo_manager(): task_buttons['change'].pack(side='left', padx=(0, 12))
+        prompt.config(state='normal' if not busy and not client.record.get('pending') else 'disabled')
+        report_button.config(state='normal' if reports else 'disabled')
 
     def launch(action):
         nonlocal busy
         if busy: return
-        busy = True
-        for control in controls: control.config(state="disabled")
+        busy = True; update_controls()
         def work():
             try: results.put((True, action()))
             except Exception as error: results.put((False, str(error)))
         threading.Thread(target=work, daemon=True).start()
 
+    def select_files():
+        nonlocal selection
+        selection = None
+        for item in files.get_children(): files.delete(item)
+        for number, path in enumerate(selected_paths):
+            files.insert('', 'end', iid=str(number), values=(Path(path).name, '正在识别…'))
+        if not selected_paths:
+            input_note.set('请选择设计输入文件。'); return
+        request = {'workflow': workflow, 'files': list(selected_paths)}
+        launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request)})
+
+    def add_files():
+        values = filedialog.askopenfilenames(parent=window, title='选择设计输入（支持多选）', filetypes=[('CATIA Part', '*.CATPart')])
+        for value in values:
+            if str(Path(value).resolve()).casefold() not in {str(Path(p).resolve()).casefold() for p in selected_paths}:
+                selected_paths.append(value)
+        if values: select_files()
+
+    def remove_files():
+        for index in sorted((int(i) for i in files.selection()), reverse=True): selected_paths.pop(index)
+        select_files()
+
+    add_button = ttk.Button(file_bar, text='添加文件（多选）', command=add_files); add_button.pack(side='right')
+    remove_button = ttk.Button(file_bar, text='移除所选', command=remove_files); remove_button.pack(side='right', padx=8)
+
     def poll():
-        if client.record: launch(client.refresh)
+        if busy: window.after(300, poll); return
+        def fetch():
+            value = client.refresh()
+            if value.get('state'):
+                value['reports'] = call(connection, 'GET', '/reports/' + client.record['task_id'])
+            return value
+        launch(fetch)
 
-    def submit(change=False):
-        try:
-            values = json.loads(parameters.get("1.0", "end"))
-            if not isinstance(values, dict): raise ValueError("参数应为JSON对象")
-            if change:
-                if not client.snapshot: raise ValueError("先查询当前任务")
-                revision = client.snapshot["state"]["revision"]
-                launch(lambda: client.submit("resume", expected_revision=revision, parameter_changes=values))
-            else:
-                selected = workflow.get()
-                # Tk变量仅在界面线程读取；后台线程只提交固定请求快照。
-                locations = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
-                destination = output_directory.get().strip()
-                fields = {'input_paths': locations}
-                if primary_input.get():fields['primary_input']=primary_input.get()
-                if destination: fields['output_directory'] = destination
-                launch(lambda: client.submit("start", workflow=selected, parameters=values, **fields))
-        except Exception as error: status.set(str(error))
+    def poll_proposal():
+        if busy: window.after(300, poll_proposal); return
+        launch(client.refresh_proposal)
 
-    def reports():
-        launch(lambda: {"reports": call(connection, "GET", "/reports/" + client.record["task_id"])})
-
-    def propose():
-        fields = {'workflow': workflow.get(), 'requirement': requirement.get('1.0', 'end').strip()}
-        if modify_current.get() and client.snapshot and client.snapshot['state']:
-            if client.snapshot['state']['status'] not in {'check_failed','waiting_confirmation','completed'}:
-                status.set('当前任务状态不允许设计改参，请先处理输入或技术错误。');return
-            fields['workflow']=client.snapshot['workflow']
-            fields.update(task_id=client.record['task_id'], expected_revision=client.snapshot['state']['revision'])
+    def start():
+        nonlocal authorized_proposal
+        if not selection or not selection['ready']:
+            status.set('请先补齐设计输入；新件需要完成角色绑定后才能构建。'); return
+        fields = {'workflow': workflow, 'input_paths': dict(selection['input_paths'])}
+        if selection['primary_input']: fields['primary_input'] = selection['primary_input']
+        if destination.get().strip(): fields['output_directory'] = destination.get().strip()
+        if mode.get() == 'demo':
+            status.set('正在启动流程演示…')
+            launch(lambda: client.submit('start', parameters={}, **fields))
         else:
-            fields['input_paths'] = {key: value.get().strip() for key, value in input_paths.items() if value.get().strip()}
-            if primary_input.get():fields['primary_input']=primary_input.get()
-            if output_directory.get().strip(): fields['output_directory'] = output_directory.get().strip()
-        launch(lambda: client.propose(**fields))
+            requirement = prompt.get('1.0', 'end').strip()
+            if not requirement: status.set('请输入设计要求。'); return
+            authorized_proposal = 'new'
+            status.set('正在解析设计要求…')
+            launch(lambda: client.propose(requirement=requirement, **fields))
 
-    def review(decision):
-        comment = feedback.get('1.0', 'end').strip()
-        launch(lambda: client.review_proposal(decision, comment))
+    def change():
+        nonlocal authorized_proposal
+        feedback = prompt.get('1.0', 'end').strip()
+        if not feedback: status.set('请输入本阶段修改意见。'); return
+        authorized_proposal = 'new'
+        status.set('正在解析修改意见…')
+        if client.proposal_snapshot and client.proposal_snapshot['status'] == 'ready':
+            def revise():
+                client.review_proposal('reject', feedback)
+                return client.repropose()
+            launch(revise)
+        else:
+            state = client.snapshot['state']
+            fields = {'workflow': client.snapshot['workflow'], 'requirement': feedback,
+                      'task_id': client.record['task_id'], 'expected_revision': state['revision']}
+            launch(lambda: client.propose(**fields))
 
-    for label, action in [('生成提案', propose), ('查询提案', lambda: launch(client.refresh_proposal)),
-                          ('接受并执行', lambda: review('accept')), ('拒绝并记录意见', lambda: review('reject')),
-                          ('按意见重新提案', lambda: launch(client.repropose))]:
-        control = ttk.Button(proposal_buttons, text=label, command=action)
-        control.pack(side='left', padx=3); controls.append(control)
+    task_buttons = {}
+    for name, title, action in [('start', '开始任务', start),
+                                ('continue', '继续下一步', lambda: launch(lambda: client.confirm('plugin-user-stage-confirmation'))),
+                                ('change', '按意见重新执行', change)]:
+        button = ttk.Button(buttons, text=title, command=action); button.pack(side='left', padx=(0, 12)); task_buttons[name] = button
 
-    for label, action in [("开始新任务", lambda: submit()), ("查询状态", poll),
-                          ("单参修改并继续", lambda: submit(True)),
-                          ("确认当前报告", lambda: launch(lambda: client.confirm("plugin-user-confirmation"))),
-                          ("读取检查报告", reports)]:
-        control = ttk.Button(buttons, text=label, command=action); control.pack(side="left", padx=3); controls.append(control)
+    def stage_popup(state):
+        key = (state['run_id'], state['revision'])
+        if key in noticed: return
+        noticed.add(key)
+        dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
+        text = '本阶段已生成检查报告。任务已暂停，请阅读后选择继续下一步或按意见重新执行。'
+        if state['status'] == 'check_failed': text = '本阶段检查未通过。任务已暂停，请阅读报告并提出修改意见。'
+        if state['status'] == 'completed': text = '当前流程已完成。请阅读检查报告；未实现的DS检查不计作通过。'
+        ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
+        ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
+        ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)
+        # 关闭弹窗仅返回任务，绝不提交confirm。
 
     def receive():
-        nonlocal busy
+        nonlocal busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used
         try: ok, value = results.get_nowait()
         except queue.Empty: window.after(100, receive); return
         busy = False
-        for control in controls: control.config(state="normal")
         if not ok:
-            status.set("请求未完成：" + value + "；可查询原请求，勿重复建模")
-        elif "capabilities" in value:
-            capabilities.update(value['capabilities'])
-            workflow["values"] = list(value["capabilities"])
-            workflow.set("reference_generated_armature" if "reference_generated_armature" in value["capabilities"] else next(iter(value["capabilities"])))
-            show_inputs()
-            status.set("服务已连接；参数与检查由登记流程约束")
-            if client.proposal_record: window.after(200, lambda: launch(client.refresh_proposal))
+            authorized_proposal = None
+            status.set('操作未完成：' + value)
+            append(status.get())
+            # 超时只查询原请求一次；查询也失败时不创建新请求或无限重试。
+            if client.record.get('pending') and not recovery_query_used:
+                recovery_query_used = True
+                window.after(1000, poll)
+            elif client.proposal_record and not recovery_query_used:
+                recovery_query_used = True
+                window.after(1000, poll_proposal)
+        elif 'capabilities' in value:
+            workflow = 'reference_generated_armature' if 'reference_generated_armature' in value['capabilities'] else None
+            ready = workflow is not None
+            status.set('请选择设计输入，然后开始任务。' if ready else '服务未提供方向盘设计流程。')
+            if client.proposal_record: window.after(200, poll_proposal)
             elif client.record: window.after(200, poll)
+        elif 'selection' in value:
+            selection = value['selection']
+            for item in files.get_children(): files.delete(item)
+            for number, item in enumerate(selection['files']):
+                files.insert('', 'end', iid=str(number), values=(item['name'], '、'.join(item['roles']) or '待绑定新件角色'))
+            selected_paths[:] = [item['path'] for item in selection['files']]
+            input_note.set('输入已识别。' if selection['ready'] else '；'.join(selection['issues']))
         elif 'proposal' in value:
-            proposal = value['proposal']
-            status.set('提案状态：' + proposal['status'])
-            shown = {key: proposal[key] for key in ('id', 'status', 'purpose', 'proposal', 'feedback', 'review_history', 'error', 'state_revision') if key in proposal}
-            report.delete('1.0', 'end'); report.insert('end', json.dumps(shown, ensure_ascii=False, indent=2))
-            if proposal['status'] == 'generating':
-                window.after(500, lambda: launch(client.refresh_proposal))
-            elif proposal['status'] == 'accepted':
-                window.after(500, poll)
-        elif "reports" in value:
-            report.delete("1.0", "end"); report.insert("end", json.dumps(value, ensure_ascii=False, indent=2))
-        elif "phase" in value:
-            status.set("任务请求已接纳"); window.after(500, poll)
-        else:
-            state = value.get("state")
-            if state:
-                status.set(state["status"] + "    revision=" + str(state["revision"]) + "    DS=" + state.get("ds_status", "not_evaluated"))
-                shown = {key: state[key] for key in ["run_id", "parameters", "completed", "check", "error", "recovery", "pending_confirmation"] if key in state}
-                shown["measurements"] = {key: entry.get("measurements", {}) for key, entry in state.get("outputs", {}).items()}
-                shown['output_directory'] = value.get('runtime_root')
-                report.delete("1.0", "end"); report.insert("end", json.dumps(shown, ensure_ascii=False, indent=2))
-                if state["status"] == "waiting_confirmation" and args.auto_confirm_technical:
-                    launch(lambda: client.confirm("user-authorized-automatic-technical-confirmation"))
+            proposal = value['proposal']; state = proposal['status']
+            if authorized_proposal == 'new': authorized_proposal = proposal['id']
+            if state == 'generating': window.after(500, poll_proposal)
+            elif state == 'ready':
+                explanation = proposal['proposal'].get('reason', '')
+                append('设计决策：' + explanation)
+                if proposal['proposal']['decision'] == 'stop':
+                    authorized_proposal = None
+                    status.set('需要补充说明：' + explanation)
+                elif authorized_proposal == proposal['id']:
+                    authorized_proposal = None
+                    launch(lambda: client.review_proposal('accept', '用户通过开始任务/按意见重新执行授权本次参数决策；不代签阶段确认'))
+                else:
+                    status.set('恢复到尚未执行的设计建议；请填写意见并按意见重新执行。')
+            elif state == 'accepted':
+                authorized_proposal = None; status.set('正在构建…'); window.after(500, poll)
             else:
-                status.set(value["receipt"]["phase"])
-                report.delete("1.0", "end"); report.insert("end", json.dumps(value["receipt"], ensure_ascii=False, indent=2))
-                if value["receipt"]["phase"] in {"accepted", "running"}: window.after(1000, poll)
+                authorized_proposal = None; status.set('设计请求未执行：' + state)
+                append('设计请求未执行，请核对模型配置或补充设计要求。')
+        elif 'phase' in value:
+            recovery_query_used = False
+            status.set('任务已接纳，正在构建…'); window.after(500, poll)
+        else:
+            state = value.get('state')
+            if state:
+                reports = value.get('reports', [])
+                titles = {'waiting_confirmation': '阶段完成，等待确认', 'check_failed': '检查未通过，等待修改',
+                          'completed': '流程完成', 'execution_error': '技术错误，已停止', 'needs_input': '输入校验未通过'}
+                stage = 1
+                target = state.get('pending_confirmation', {}).get('step') or state.get('check', {}).get('step')
+                for step in state.get('flow', {}).get('steps', []):
+                    if step['id'] == target: break
+                    if step.get('requires_confirmation') and step['id'] in state.get('completed', []): stage += 1
+                status.set('第 ' + str(stage) + ' 阶段：' + titles.get(state['status'], state['status']))
+                key = (state['run_id'], state['revision'])
+                if key not in noticed:
+                    append(status.get() + '；已完成 ' + str(len(state.get('completed', []))) + ' 项工序。')
+                    if value.get('runtime_root'): append('产物目录：' + value['runtime_root'])
+                if state['status'] in {'waiting_confirmation', 'check_failed', 'completed'}:
+                    stage_popup(state)
+                elif state.get('error'): append(str(state['error']))
+            else:
+                phase = value['receipt']['phase']
+                status.set('正在构建…' if phase in {'accepted', 'running'} else '任务停止：' + phase)
+                if phase in {'accepted', 'running'}: window.after(1000, poll)
+                elif value['receipt'].get('error'): append(str(value['receipt']['error']))
+        update_controls()
         window.after(100, receive)
 
-    launch(lambda: {"capabilities": call(connection, "GET", "/capabilities")})
+    update_controls()
+    launch(lambda: {'capabilities': call(connection, 'GET', '/capabilities')})
     window.after(100, receive)
     window.mainloop()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

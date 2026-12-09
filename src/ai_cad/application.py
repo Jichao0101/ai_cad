@@ -50,6 +50,52 @@ class Application:
                        'required_inputs': list(definition.get('external_objects', {}))}
                 for name, definition in self.workflows.items()}
 
+    def select_inputs(self, request):
+        """多文件选择解析为已知语义角色；未知几何不默认为旧样件或按文件顺序猜测。"""
+        if set(request) != {'workflow', 'files'} or request['workflow'] not in self.workflows:
+            raise ValueError('Invalid input selection request')
+        paths = request['files']
+        if not isinstance(paths, list) or not paths or any(not isinstance(p, str) for p in paths):
+            raise ValueError('请选择设计输入CATPart文件')
+        external = self.workflows[request['workflow']].get('external_objects', {})
+        locations, selected, issues = {}, [], []
+        seen = set()
+        for value in paths:
+            source = Path(value)
+            if not source.is_absolute() or source.suffix.lower() != '.catpart' or not source.is_file():
+                raise ValueError('设计输入必须是存在的CATPart文件')
+            source = source.resolve()
+            if str(source).casefold() in seen:
+                continue
+            seen.add(str(source).casefold())
+            digest = runtime.digest(source)
+            roles = [name for name, spec in external.items() if spec['sha256'] == digest]
+            labels = []
+            for name in roles:
+                labels.extend('开关包络' if role == 'switch_envelope' else role
+                              for role in external[name].get('objects', {}))
+                if name in locations:
+                    issues.append('同一输入角色对应多个文件，请移除重复副本：' + source.name)
+                else:
+                    locations[name] = str(source)
+            if not roles:
+                issues.append(source.name + '：新件尚未建立几何角色绑定，不能沿用参考件对象或参数构造。')
+            selected.append({'path': str(source), 'name': source.name, 'roles': labels,
+                             'status': 'recognized' if roles else 'needs_binding'})
+        missing = [name for name in external if name not in locations]
+        for name in missing:
+            labels = [('开关包络' if role == 'switch_envelope' else role)
+                      for role in external[name].get('objects', {})]
+            issues.append('缺少设计输入：' + '、'.join(labels or ['未绑定输入']))
+        primary = next((name for name, spec in external.items() if 'A面' in spec.get('objects', {})), None)
+        if primary is None and len(external) == 1:
+            primary = next(iter(external))
+        if primary is None and external:
+            issues.append('尚未定义A面主输入角色，无法确定默认输出位置')
+        return {'files': selected, 'input_paths': locations, 'primary_input': primary,
+                'issues': issues, 'ready': not issues,
+                'scope': 'recognized sample bindings only; new geometry binding remains pending'}
+
     def _workflow_with_inputs(self, name, input_paths):
         """提案和执行共用登记输入校验；换路径不改变文件身份或对象绑定。"""
         if name not in self.workflows:
