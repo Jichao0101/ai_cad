@@ -73,6 +73,38 @@ class BindingTests(unittest.TestCase):
             step if step['id']!='switch_clearance' else envelope for step in original['steps'][1:]])
         verify(compiled['input_snapshot'])
 
+    def test_current_input_guide_selection_changes_only_edges_and_is_frozen(self):
+        import json
+        from ai_cad.input_bindings import compile_workflow
+        definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        bindings = {role: {'source': 'column' if role == '管柱轴线' else 'appearance',
+                          'object_path': [{'collection': 'HybridShapes', 'name': role}]}
+                    for role in definition['input_roles']}
+        ordinary, _ = compile_workflow(definition, self.sources, bindings)
+        selected = {name: [{'length_mm': 10.0 + i, 'samples_mm': [i, 0, 0, i, 5, 0, i, 10, 0]}]
+                    for i, name in enumerate(('twelve', 'nine', 'six'))}
+        compiled, _ = compile_workflow(definition, self.sources, bindings, selected)
+        expected = copy.deepcopy(ordinary)
+        expected['input_snapshot']['guide_selections'] = copy.deepcopy(selected)
+        guides = next(s for s in expected['steps'] if s['operation'] == 'rim_guides')['parameters']['guides']
+        for name, edges in selected.items(): guides[name]['edges'] = copy.deepcopy(edges)
+        self.assertEqual(compiled, expected)
+        selected['twelve'][0]['length_mm'] = 99
+        self.assertEqual(compiled['input_snapshot']['guide_selections']['twelve'][0]['length_mm'], 10)
+        verify(compiled['input_snapshot'])
+        definition['steps'] = [s for s in definition['steps'] if s['operation'] != 'rim_guides']
+        with self.assertRaisesRegex(ValueError, 'does not declare'):
+            compile_workflow(definition, self.sources, bindings, selected)
+
+    def test_invalid_and_reversed_duplicate_guide_selections_rejected(self):
+        edge = {'length_mm': 10, 'samples_mm': [0, 0, 0, 0, 5, 0, 0, 10, 0]}
+        selections = {name: [copy.deepcopy(edge)] for name in ('twelve', 'nine', 'six')}
+        for bad in ({}, {**selections, 'nine': []},
+                    {**selections, 'nine': [{**edge, 'length_mm': float('nan')}]},
+                    {**selections, 'nine': [edge, {**edge, 'samples_mm': [0, 10, 0, 0, 5, 0, 0, 0, 0]}]}):
+            with self.subTest(selection=bad), self.assertRaises(ValueError):
+                snapshot(self.sources, self.bindings, self.roles, bad)
+
     def test_application_persists_customer_definition_and_uses_a_surface_directory(self):
         import json,uuid
         from unittest.mock import patch

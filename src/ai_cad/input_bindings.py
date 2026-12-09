@@ -1,6 +1,7 @@
 """客户输入快照：固定文件版本和显式对象绑定，不推断几何或继承参考件身份。"""
 import copy
 import hashlib
+import math
 import re
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from pathlib import Path
 _COLLECTIONS = {'Bodies', 'Shapes', 'Sketches', 'HybridSketches', 'HybridBodies', 'HybridShapes', 'AxisSystems', 'Parameters'}
 
 
-def snapshot(sources, bindings, required_roles):
+def snapshot(sources, bindings, required_roles, guide_selections=None):
     """编译可序列化输入快照；required_roles由服务流程提供，不能来自模型或客户端。"""
     if not isinstance(required_roles, dict) or not required_roles or any(
             not isinstance(role, str) or not role.strip() or family not in {'point', 'curve', 'surface'}
@@ -62,25 +63,47 @@ def snapshot(sources, bindings, required_roles):
         if actual != expected:
             raise ValueError('Source version changed: ' + identity)
         normalized[identity] = {**source, 'path': str(path)}
-    return {'sources': normalized, 'bindings': copy.deepcopy(bindings),
-            'required_roles': copy.deepcopy(required_roles)}
+    result = {'sources': normalized, 'bindings': copy.deepcopy(bindings),
+              'required_roles': copy.deepcopy(required_roles)}
+    if guide_selections is not None:
+        if (required_roles.get('A面') != 'surface' or not isinstance(guide_selections, dict)
+                or set(guide_selections) != {'twelve', 'nine', 'six'}):
+            raise ValueError('Guide selections require A surface and three clock regions')
+        for edges in guide_selections.values():
+            if not isinstance(edges, list) or not edges:
+                raise ValueError('Each guide requires selected current-input edges')
+            seen = set()
+            for edge in edges:
+                if (not isinstance(edge, dict) or set(edge) != {'length_mm', 'samples_mm'}
+                        or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
+                        or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                               for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0):
+                    raise ValueError('Invalid guide edge geometry')
+                points = edge['samples_mm']
+                identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9] + points[3:6] + points[:3])))
+                if identity in seen:
+                    raise ValueError('Duplicate guide edge selection')
+                seen.add(identity)
+        result['guide_selections'] = copy.deepcopy(guide_selections)
+    return result
 
 
 def verify(frozen):
     """接受提案/执行前复核已固定的快照；绝不以新哈希刷新旧提案。"""
-    if not isinstance(frozen, dict) or set(frozen) != {'sources', 'bindings', 'required_roles'}:
+    if not isinstance(frozen, dict) or set(frozen) not in (
+            {'sources', 'bindings', 'required_roles'}, {'sources', 'bindings', 'required_roles', 'guide_selections'}):
         raise ValueError('Invalid input snapshot')
-    checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'])
+    checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'], frozen.get('guide_selections'))
     if checked != frozen:
         raise ValueError('Input snapshot changed during resolution')
 
 
-def compile_workflow(definition, sources, bindings):
+def compile_workflow(definition, sources, bindings, guide_selections=None):
     """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
     roles = definition.get('input_roles', {})
     if not roles:
         raise ValueError('Workflow has no declared input roles')
-    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()})
+    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections)
     original = definition.get('external_objects', {})
     lookup = {}
     for role, spec in roles.items():
@@ -94,6 +117,12 @@ def compile_workflow(definition, sources, bindings):
     if set(lookup) != expected:
         raise ValueError('Every external object requires a declared role')
     result = copy.deepcopy(definition)
+    if guide_selections is not None:
+        steps = [step for step in result['steps'] if step['operation'] == 'rim_guides']
+        if len(steps) != 1 or set(steps[0]['parameters']['guides']) != set(guide_selections):
+            raise ValueError('Workflow does not declare the selected rim guides')
+        for name, edges in frozen['guide_selections'].items():
+            steps[0]['parameters']['guides'][name]['edges'] = copy.deepcopy(edges)
     ids = {name: 'customer_input_' + str(i) for i, name in enumerate(sorted(frozen['sources']))}
     if set(ids.values()) & {step['output'] for step in result['steps']}:
         raise ValueError('Input IDs conflict with workflow outputs')

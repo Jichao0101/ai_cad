@@ -111,6 +111,23 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(sent,{k:frozen[k] for k in ('sources','bindings')})
         self.assertNotIn('required_roles',sent)
 
+    def test_confirmed_guide_selection_survives_model_proposal_and_acceptance(self):
+        request, asset = self.customer_request()
+        definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        self.app.workflows['sample'] = definition
+        request['design_inputs']['bindings'] = {role: {'source': 'customer',
+            'object_path': [{'collection': 'HybridShapes', 'name': role}]} for role in definition['input_roles']}
+        selection = {name: [{'length_mm': 10+i, 'samples_mm': [i,0,0,i,5,0,i,10,0]}]
+                     for i, name in enumerate(('twelve', 'nine', 'six'))}
+        request['design_inputs']['guide_selections'] = copy.deepcopy(selection)
+        record = self.ready(request)
+        self.assertEqual(record['status'], 'ready')
+        request['design_inputs']['guide_selections']['nine'] = []
+        self.assertNotIn('samples_mm', str(self.model.call_args))
+        self.app.submit = Mock(return_value={'phase': 'accepted', 'task_id': record['id']})
+        self.app.proposals.review({'proposal_id': record['id'], 'decision': 'accept', 'feedback': ''})
+        self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['guide_selections'], selection)
+
     def test_customer_input_cannot_mix_sample_override(self):
         request,asset=self.customer_request();request['input_paths']={}
         with self.assertRaisesRegex(ValueError,'cannot mix'):self.app.proposals.create(request)

@@ -76,10 +76,10 @@ class ProposalService:
             elif 'design_inputs' in request:
                 supplied = request['design_inputs']
                 if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
-                        or set(supplied) != {'sources', 'bindings'}):
+                        or set(supplied) not in ({'sources', 'bindings'}, {'sources', 'bindings', 'guide_selections'})):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
                 prepared, _ = input_bindings.compile_workflow(self.application.workflows[request['workflow']],
-                                                              supplied['sources'], supplied['bindings'])
+                                                              supplied['sources'], supplied['bindings'], supplied.get('guide_selections'))
                 input_snapshot = prepared['input_snapshot']
             else:
                 self.application._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
@@ -153,6 +153,8 @@ class ProposalService:
                 command.update({k: source[k] for k in ('input_paths', 'output_directory', 'primary_input') if k in source})
                 if 'input_snapshot' in record:
                     command['design_inputs'] = {k: copy.deepcopy(record['input_snapshot'][k]) for k in ('sources', 'bindings')}
+                    if 'guide_selections' in record['input_snapshot']:
+                        command['design_inputs']['guide_selections'] = copy.deepcopy(record['input_snapshot']['guide_selections'])
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:
