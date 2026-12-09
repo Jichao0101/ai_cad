@@ -1,9 +1,21 @@
 """由执行器状态派生阶段目录；索引不是第二套运行状态，不复制CATPart。"""
 import json
+from .engineering_report import render_html
 from .steering_wheel import flow, runtime
 
 
 def write_index(folder, state):
+    engineering_html = None
+    if state.get('engineering_report') is not None:
+        report = state['engineering_report']
+        if report['run_id'] != state['run_id'] or report['revision'] != state['revision']:
+            raise ValueError('Engineering report does not match stage revision')
+        path = folder/'engineering-checks.html'
+        temporary = folder/'engineering-checks.html.tmp'
+        temporary.write_text(render_html(report, 'state.json'), encoding='utf-8')
+        temporary.replace(path)
+        engineering_html = {'file': '../../'+path.name, 'sha256': runtime.digest(path),
+                            'scope': 'whole run at current revision; not this stage alone'}
     groups=[];current=[]
     for step in flow.ordered_steps(state['flow']):
         current.append(step)
@@ -37,6 +49,7 @@ def write_index(folder, state):
                'authority':'../../state.json'}
         if state.get('engineering_report') is not None:
             stage['engineering_report'] = state['engineering_report']
+            stage['engineering_html'] = engineering_html
         directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
         temporary=directory/'index.tmp'
         temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')

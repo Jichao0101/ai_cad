@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 正常服务输出HTML工程报告（2026-12-09）
+
+修复HTML只在开发移交导出生成的消费缺口。stage_artifacts每次服务命令结束后在运行根目录写engineering-checks.html，阶段索引携带相对路径及哈希，标明整次运行当前revision范围。检查失败/待确认也有报告，不等待完整流程完成。报告run/revision需匹配；临时文件替换刷新。
+
+将原handover内嵌HTML提取至engineering_report.render_html，移交与阶段共用一个纯呈现函数，不引入另一套检查或状态；删除原重复呈现实现。27项移交/服务/阶段测试通过，含刷新、错版本拒绝、实际服务输出文件及哈希。未运行CAD/模型或打包，未提升工程验收。下一项继续实际客户链路及已定义几何检查，CAA集成仍保持已记录限制，不重复轮询同一宿主。
+
 ## 新工程规则的Skill判读及宿主边界（2026-12-09）
 
 只读复核标准V5 PID28816仍为11:24:57启动的同一进程，Get-Process模块中无AiCad/Validation；结合既存q04-host-context记录，本轮未发CAA命令、未重启/重复建模。原生规则实机验收保留。psutil在venv不可用，采用系统进程查询完成检查，不安装调查依赖。

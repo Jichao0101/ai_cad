@@ -8,6 +8,21 @@ from ai_cad.stage_artifacts import write_index
 
 
 class StageArtifactTests(unittest.TestCase):
+    def test_engineering_html_refreshes_at_failed_and_waiting_revisions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            report={'run_id':'fixture','revision':2,'ds_status':'not_evaluated','results':[]}
+            state={'flow':{'steps':[{'id':'step','operation':'datum','inputs':{},'output':'part','parameters':{}}],'parameters':{}},'run_id':'fixture','revision':2,'status':'check_failed',
+                   'completed':[],'engineering_report':report}
+            write_index(root,state)
+            self.assertIn('revision：2',(root/'engineering-checks.html').read_text(encoding='utf-8'))
+            state.update(revision=3,status='waiting_confirmation')
+            with self.assertRaisesRegex(ValueError,'revision'):write_index(root,state)
+            report['revision']=3
+            write_index(root,state)
+            self.assertIn('revision：3',(root/'engineering-checks.html').read_text(encoding='utf-8'))
+            self.assertFalse((root/'engineering-checks.html.tmp').exists())
+
     def test_stage_gate_groups_and_invalidated_outputs_refresh_without_copying_parts(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)

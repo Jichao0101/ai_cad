@@ -45,6 +45,11 @@ class ServiceTests(unittest.TestCase):
         folder=Path(snapshot['runtime_root'])/state['run_id']
         stage=json.loads((folder/'stages/stage-01/index.json').read_text(encoding='utf-8'))
         self.assertEqual(stage['engineering_report'],report)
+        html=folder/'engineering-checks.html'
+        self.assertEqual(stage['engineering_html']['sha256'],hashlib.sha256(html.read_bytes()).hexdigest())
+        self.assertEqual(stage['engineering_html']['file'],'../../engineering-checks.html')
+        self.assertIn('Q06.baffle_thickness',html.read_text(encoding='utf-8'))
+        self.assertIn('state.json',html.read_text(encoding='utf-8'))
 
     def wait(self, identity):
         deadline = time.monotonic() + 5
