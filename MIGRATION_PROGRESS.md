@@ -4,6 +4,8 @@
 
 ## 输入角色真实集成（2026-12-09）
 
+后续有限验证：使用bound_connector和独立CoInitialize STA线程直接调用现有cad_execution.execute，仅执行design_inputs。六输入保存worker-import.CATPart后重新打开，类型及尺寸检查通过，位置最大差2.48e-10 mm（原技术容差1e-6 mm），证据并入同一索引。未证明完整HTTP流程恢复，也未确定首次失败原因。69b2a51使错误信息包含输入名、复制前后特征数及容器/Body数，判定逻辑不变，无自动重试。5项输入契约单测通过。下一步回到DS逐项清单；服务复制缺项保持登记，后续实际流程遇到时使用增强诊断，不再单独重复试跑。
+
 reference_basis当前实际四步，不是上一条计划所写五步。标准V5服务任务e9a7678bfbf14b42930cacbbdce0921b在design_inputs复制后数量检查失败，未完成任何构造步骤；原运行保留execution_error，不重复提交。仅一次独立复制诊断成功，六个输入几何族、位置及尺寸一致；该未保存临时Part已关闭，不能替代服务或保存重开验收。原因尚未确定，不归因于模型、线程或剪贴板。服务已正常关闭，Host及用户原Product保留。
 
 证据及哈希见migration/basis-role-integration-20261209.json。Q01仍在本次报告标为not_implemented；Q01–Q08总体工程缺项不变。下一步只对照服务复制与独立调用的执行上下文，补充失败对象及数量诊断，再有限验证，不盲目重跑或重开其他几何调查。

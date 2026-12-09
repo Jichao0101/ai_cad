@@ -23,5 +23,16 @@
       "path": "runs\\basis-role-integration-20261209\\copy-diagnostic.json",
       "sha256": "3aa5260f8450674c6f3bae5a32e05ccbc6ed4c59d1f973ec464fb9646e61f75d"
     }
-  ]
+  ],
+  "worker_copy_followup": {
+    "status": "saved_and_reopened",
+    "scope": "single design_inputs executor call on bound STA worker; not full service or DS acceptance",
+    "report": "runs\\basis-role-integration-20261209\\worker-copy-diagnostic.json",
+    "sha256": "34f1d5031061a09ec1399b2cb951c4d3bd81629235969cd0e5c2badd47fc24a9",
+    "asset": "D:\\ai_cad\\runs\\basis-role-integration-20261209\\worker-import.CATPart",
+    "asset_sha256": "ec04f60b24a75289b0b678133963c7bb40b0d364b88beb7e62ceec581448dd6c",
+    "readback_count": 6,
+    "maximum_position_error_mm": 2.479814701260715e-10,
+    "root_cause": "unresolved; success does not establish cause of first service failure"
+  }
 }
