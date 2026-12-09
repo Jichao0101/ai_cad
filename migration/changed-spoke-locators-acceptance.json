@@ -1,0 +1,70 @@
+{
+  "scope": "Nine locator construction/cut/draft stages on saved controlled 1.01 scaled upstream baffle. Test oracle transforms selection signatures only. Not full workflow, customer adaptation, or DS acceptance.",
+  "source_commit": "a8d500b",
+  "passed": true,
+  "initial_observation": "middle_blank body status needed whole-part Update; same document continued after Update, volume unchanged; no upstream rebuild.",
+  "stages": [
+    {
+      "stage": "middle_blank",
+      "volume_mm3": 48000.000000000015
+    },
+    {
+      "stage": "middle_cut",
+      "volume_mm3": 6076.181842553151
+    },
+    {
+      "stage": "middle_draft",
+      "volume_mm3": 5875.004246053626
+    },
+    {
+      "stage": "baffle_blank",
+      "volume_mm3": 89852.53613915225
+    },
+    {
+      "stage": "baffle_cut",
+      "volume_mm3": 17435.507034418653
+    },
+    {
+      "stage": "baffle_draft",
+      "volume_mm3": 16944.491896638745
+    },
+    {
+      "stage": "rim_blank",
+      "volume_mm3": 4941.782623192145
+    },
+    {
+      "stage": "rim_cut",
+      "volume_mm3": 3432.5158589583602
+    },
+    {
+      "stage": "rim_draft",
+      "volume_mm3": 3359.3024678231122
+    }
+  ],
+  "reopened": {
+    "middle_draft": 5875.004246053625,
+    "baffle_draft": 16944.491896638745,
+    "rim_draft": 3359.3024678231623
+  },
+  "source_unchanged": true,
+  "reports": [
+    {
+      "path": "runs\\changed-spoke-locators-20261209-235945\\result.json",
+      "sha256": "59a8b9261fad3e4c831ad2e5fcd867a6d0388a279b4f24eb0e3528ce1ec9767b"
+    },
+    {
+      "path": "runs\\changed-spoke-locators-20261209-235945\\continued.json",
+      "sha256": "167c69d9fdfe167bac61061aee77da5f89338416ef131bca90a12c33f994efc6"
+    },
+    {
+      "path": "runs\\changed-spoke-locators-20261209-235945\\ChangedLocators.CATPart",
+      "sha256": "8a3658b04ced3d1b6d3c2e43d1eaaf1168db0de5d8d4a48a5baa238610c9ef7a"
+    }
+  ],
+  "remaining": [
+    "Continuous registered workflow with frozen new selections",
+    "Spoke bridges and assembly on changed geometry",
+    "Selection UI and independent customer input",
+    "Engineering criteria and model recovery loop"
+  ]
+}

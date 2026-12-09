@@ -886,6 +886,16 @@
         "test_changed_geometry_is_allowed_but_roles_and_finite_values_required",
         "test_same_curve_cannot_fill_two_roles_even_with_reversed_samples"
       ]
+    },
+    {
+      "path": "tests/cad/verify_changed_spoke_locators.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Nine locator construction/cut/draft stages on saved controlled 1.01 scaled upstream baffle. Test oracle transforms selection signatures only. Not full workflow, customer adaptation, or DS acceptance.",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/changed-spoke-locators-acceptance.json",
+      "source_sha256": "503ab6dcb745f10cd943bd426cdbefd51b42c8bde93e9afd617bc10e4aa185ba"
     }
   ],
   "pending": [
