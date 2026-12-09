@@ -754,6 +754,14 @@
         "test_native_install_uses_persistent_registration_without_starting_service",
         "test_version_mismatch_refuses_reusing_live_service"
       ]
+    },
+    {
+      "path": "tests/test_input_bindings.py",
+      "disposition": "retain",
+      "category": "input_contract",
+      "scope": "Multi-file explicit role snapshots and version rejection; synthetic bytes, no CAD geometry acceptance",
+      "real_cad_acceptance": false,
+      "source_sha256": "499ebc12ca8578472cfdd749c8712063c1cf72728e1e2f778cac4278a1e3d317"
     }
   ],
   "pending": [

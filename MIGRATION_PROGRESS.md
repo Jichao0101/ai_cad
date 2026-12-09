@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 输入快照实现进度（2026-12-09）
+
+已增加src/ai_cad/input_bindings.py的snapshot/verify纯函数：显式sources/bindings与服务声明的required_roles校验，多个文件或一个文件多个角色，固定当前输入SHA256，对象路径结构校验，拒绝未绑定文件和同路径重复文件标识；要求mm和共同design_global，不假设跨文件局部坐标相同。verify只复核服务持有的快照，不能把客户端可改写对象当受信快照；后续接入须保留此边界。
+
+6项输入契约测试通过（tests/test_input_bindings.py已登记test-inventory），使用合成字节验证文件版本，不宣称CATPart有效或几何通过。输入对象结构深复制，源变化拒绝且不刷新旧指纹。尚未接入Application/proposal_service/多源CAD导入和UI；现有样件准入仍在，生产能力不宣称已转换。下一步服务接入及任务专属definition编译，然后多源导入和提案快照固定；此次未调用CAD/模型或打包。
+
 ## 恢复实施：新输入绑定边界评审（2026-12-09）
 
 用户重新激活目标，上一节暂停记录保留为历史。本轮读取application、proposal_service、inputs、design_inputs、cad_execution及直接调用关系，按deep-module-design-review审计；尚未修改生产接口或运行CAD。
