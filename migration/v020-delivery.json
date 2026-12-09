@@ -1,0 +1,38 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.0_20261210.zip",
+  "sha256": "c968ab225a9bfd8434c8078d20c6d283f83c33600f6792ae334e355dc1449359",
+  "source_commit": "f95d8a8bb1d1ba0825eacdd2034691e2724a2a2a",
+  "files_verified": 1039,
+  "tests_passed": 306,
+  "build_exit_code": 0,
+  "native_included": true,
+  "frozen_check": {
+    "frozen": true,
+    "execution_signature": "a882f7a861ab1f08a248073aadb11add6579394d8b9611d49389166325a27d61",
+    "resources_checked": 4,
+    "cad_connected": false
+  },
+  "installed": false,
+  "user_acceptance": "pending",
+  "local_model_config_unchanged": true,
+  "evidence": [
+    {
+      "path": "runs\\v020-source-regression.log",
+      "sha256": "d1bb98650747f5572ed46e79ac1a2a254de9ccfe27b1a8ce4897130db6873e15"
+    },
+    {
+      "path": "runs\\v020-build.log",
+      "sha256": "a072fd5b03cecb20f4f4567132d7403b5ad11fcbc20608c7b60087460f2785f5"
+    },
+    {
+      "path": "runs\\v020-frozen-check.json",
+      "sha256": "04d8fce578da61c78d2c8baed8f96e61c62a3748cee47413d699da74247f3267"
+    }
+  ],
+  "limitations": [
+    "Controlled uniform scale, not arbitrary customer topology",
+    "Complete DS and missing business definitions remain open",
+    "Installed current package awaits user acceptance",
+    "Formal local model and target environment pending"
+  ]
+}
