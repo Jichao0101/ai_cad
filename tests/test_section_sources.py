@@ -36,5 +36,14 @@ class SectionSourcesTests(unittest.TestCase):
         del changed['curves']['Section6Source5']
         with self.assertRaisesRegex(ValueError, 'five curves'): section_sources.validate(changed)
 
+    def test_same_curve_cannot_fill_two_roles_even_with_reversed_samples(self):
+        curves = copy.deepcopy(self.parameters['curves'])
+        edge = copy.deepcopy(curves['Section12Source1'])
+        points = edge['samples_mm']
+        edge['samples_mm'] = points[6:9]+points[3:6]+points[:3]
+        curves['Section6Source5'] = edge
+        with self.assertRaisesRegex(ValueError, 'same curve'):
+            section_sources.validate_curves(curves)
+
 
 if __name__ == '__main__': unittest.main()

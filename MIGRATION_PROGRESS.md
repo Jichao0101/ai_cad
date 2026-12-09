@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 截面选择进入任务快照（2026-12-09）
+
+新增section_selections输入：与A面文件版本和对象绑定一起冻结，唯一section_sources工序消费，提案接受后完整传递；可与guide_selections同时提供。共享validate_curves用于任务与CAD入口，十个角色完整且不能选同一曲线（含反向采样）。不允许修改阶段顺序、偏置规则或阈值。
+
+10项输入绑定、10项提案、4项截面契约测试通过；验证仅替换曲线定义、冻结副本不受调用者修改、选区不发送给模型。截交选区UI仍未接入。下一步通过登记流程运行六输入1.01缩放技术件，确认连续流程的实际阻碍，停止在首次检查失败/技术错误，不盲目重试。知识库待下一批同步。
+
 ## 截面源曲线显式契约与形变保存验证（2026-12-09）
 
 section_sources不再内部读取样件JSON；create接收surface_path、plane_path及十个curves显式选择。三个登记流程迁入原样件选择，旧数据原样移到tests/fixtures/section_sources_sample.json作一致性夹具；生产打包与离线check移除该独立资源。旧签名调用已同步，measure按下游固定十个角色读回，不改变偏置方向/工程规则。

@@ -9,7 +9,7 @@ from pathlib import Path
 _COLLECTIONS = {'Bodies', 'Shapes', 'Sketches', 'HybridSketches', 'HybridBodies', 'HybridShapes', 'AxisSystems', 'Parameters'}
 
 
-def snapshot(sources, bindings, required_roles, guide_selections=None):
+def snapshot(sources, bindings, required_roles, guide_selections=None, section_selections=None):
     """编译可序列化输入快照；required_roles由服务流程提供，不能来自模型或客户端。"""
     if not isinstance(required_roles, dict) or not required_roles or any(
             not isinstance(role, str) or not role.strip() or family not in {'point', 'curve', 'surface'}
@@ -85,25 +85,33 @@ def snapshot(sources, bindings, required_roles, guide_selections=None):
                     raise ValueError('Duplicate guide edge selection')
                 seen.add(identity)
         result['guide_selections'] = copy.deepcopy(guide_selections)
+    if section_selections is not None:
+        from .steering_wheel.section_sources import validate_curves
+        if required_roles.get('A面') != 'surface':
+            raise ValueError('Section selections require an A surface binding')
+        validate_curves(section_selections)
+        result['section_selections'] = copy.deepcopy(section_selections)
     return result
 
 
 def verify(frozen):
     """接受提案/执行前复核已固定的快照；绝不以新哈希刷新旧提案。"""
-    if not isinstance(frozen, dict) or set(frozen) not in (
-            {'sources', 'bindings', 'required_roles'}, {'sources', 'bindings', 'required_roles', 'guide_selections'}):
+    required = {'sources', 'bindings', 'required_roles'}
+    if (not isinstance(frozen, dict) or not required <= set(frozen)
+            or set(frozen) - required - {'guide_selections','section_selections'}):
         raise ValueError('Invalid input snapshot')
-    checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'], frozen.get('guide_selections'))
+    checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'],
+                       frozen.get('guide_selections'), frozen.get('section_selections'))
     if checked != frozen:
         raise ValueError('Input snapshot changed during resolution')
 
 
-def compile_workflow(definition, sources, bindings, guide_selections=None):
+def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None):
     """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
     roles = definition.get('input_roles', {})
     if not roles:
         raise ValueError('Workflow has no declared input roles')
-    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections)
+    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections, section_selections)
     original = definition.get('external_objects', {})
     lookup = {}
     for role, spec in roles.items():
@@ -117,6 +125,11 @@ def compile_workflow(definition, sources, bindings, guide_selections=None):
     if set(lookup) != expected:
         raise ValueError('Every external object requires a declared role')
     result = copy.deepcopy(definition)
+    if section_selections is not None:
+        steps = [step for step in result['steps'] if step['operation'] == 'section_sources']
+        if len(steps) != 1:
+            raise ValueError('Workflow must declare exactly one section source step')
+        steps[0]['parameters']['curves'] = copy.deepcopy(frozen['section_selections'])
     if guide_selections is not None:
         steps = [step for step in result['steps'] if step['operation'] == 'rim_guides']
         if len(steps) != 1 or set(steps[0]['parameters']['guides']) != set(guide_selections):

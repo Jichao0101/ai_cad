@@ -17,14 +17,25 @@ def validate(parameters):
         raise ValueError('Section sources require surface_path, plane_path and explicit curves')
     if any(not isinstance(parameters[key],list) or not parameters[key] for key in ('surface_path','plane_path')):
         raise ValueError('Explicit section source paths required')
-    if not isinstance(parameters['curves'], dict) or set(parameters['curves']) != set(CURVE_NAMES):
+    validate_curves(parameters['curves'])
+
+
+def validate_curves(curves):
+    """任务冻结与CAD执行共用曲线角色契约，不在校验时读取CAD。"""
+    if not isinstance(curves, dict) or set(curves) != set(CURVE_NAMES):
         raise ValueError('Section source roles must cover five curves at each clock')
-    for edge in parameters['curves'].values():
+    seen = set()
+    for edge in curves.values():
         if (not isinstance(edge, dict) or set(edge) != {'length_mm','samples_mm'}
                 or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
                 or any(type(v) not in (int,float) or not math.isfinite(v) for v in [edge['length_mm'],*edge['samples_mm']])
                 or edge['length_mm'] <= 0):
             raise ValueError('Invalid section curve selector')
+        points = edge['samples_mm']
+        identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9]+points[3:6]+points[:3])))
+        if identity in seen:
+            raise ValueError('Different section roles cannot select the same curve')
+        seen.add(identity)
 
 
 def create(document, parameters):

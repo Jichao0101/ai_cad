@@ -120,13 +120,17 @@ class ProposalTests(unittest.TestCase):
         selection = {name: [{'length_mm': 10+i, 'samples_mm': [i,0,0,i,5,0,i,10,0]}]
                      for i, name in enumerate(('twelve', 'nine', 'six'))}
         request['design_inputs']['guide_selections'] = copy.deepcopy(selection)
+        sections = copy.deepcopy(next(s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])
+        request['design_inputs']['section_selections'] = copy.deepcopy(sections)
         record = self.ready(request)
         self.assertEqual(record['status'], 'ready')
         request['design_inputs']['guide_selections']['nine'] = []
+        request['design_inputs']['section_selections'] = {}
         self.assertNotIn('samples_mm', str(self.model.call_args))
         self.app.submit = Mock(return_value={'phase': 'accepted', 'task_id': record['id']})
         self.app.proposals.review({'proposal_id': record['id'], 'decision': 'accept', 'feedback': ''})
         self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['guide_selections'], selection)
+        self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['section_selections'], sections)
 
     def test_customer_input_cannot_mix_sample_override(self):
         request,asset=self.customer_request();request['input_paths']={}

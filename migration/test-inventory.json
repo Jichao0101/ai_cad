@@ -361,7 +361,7 @@
         "test_reproposal_cannot_silently_change_input_context",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "3c2f12e9f2869c2876d28ad5bdf303ac39f8a4f3b4c79c8db23fff6400112ab5"
+      "source_sha256": "d4ac9e7ef25620a5363794dbe1c06226f18812bab3188695e39211cac4f138b4"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -772,7 +772,7 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "1fabb603268159232dd985a6f261cc80168451b1c058c215e614dac99e418023",
+      "source_sha256": "6f1b3174dee2dc00eb5b16c582797279f6e78f9d7026aa95153e5e889062cda7",
       "test_functions": [
         "test_customer_multifile_snapshot_is_independent_of_registered_sample",
         "test_shared_source_can_supply_multiple_roles",
@@ -873,11 +873,12 @@
       "category": "unit",
       "scope": "Explicit section curve contract and preserved registered sample selectors; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "7203176aad1277fa981090929c2dfa146c87f691ff2f95d029faacef6dddcf6a",
+      "source_sha256": "5929c25d2cae567b3b3b369ab421396d5ef50022b8030a3f4f4b2e017a81590e",
       "test_functions": [
         "test_registered_flows_preserve_sample_selectors_explicitly",
         "test_missing_explicit_selection_rejected_before_document_access",
-        "test_changed_geometry_is_allowed_but_roles_and_finite_values_required"
+        "test_changed_geometry_is_allowed_but_roles_and_finite_values_required",
+        "test_same_curve_cannot_fill_two_roles_even_with_reversed_samples"
       ]
     }
   ],

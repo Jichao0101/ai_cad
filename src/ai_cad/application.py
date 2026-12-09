@@ -290,10 +290,11 @@ class Application:
                 from .input_bindings import compile_workflow
                 supplied = request['design_inputs']
                 if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
-                        or set(supplied) not in ({'sources', 'bindings'}, {'sources', 'bindings', 'guide_selections'})):
+                        or not {'sources', 'bindings'} <= set(supplied)
+                        or set(supplied) - {'sources', 'bindings', 'guide_selections', 'section_selections'}):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
                 definition, primary = compile_workflow(self.workflows[request['workflow']], supplied['sources'], supplied['bindings'],
-                                                       supplied.get('guide_selections'))
+                                                       supplied.get('guide_selections'), supplied.get('section_selections'))
             else:
                 definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             runtime_root = directory / 'runtime'

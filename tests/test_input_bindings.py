@@ -83,15 +83,29 @@ class BindingTests(unittest.TestCase):
         ordinary, _ = compile_workflow(definition, self.sources, bindings)
         selected = {name: [{'length_mm': 10.0 + i, 'samples_mm': [i, 0, 0, i, 5, 0, i, 10, 0]}]
                     for i, name in enumerate(('twelve', 'nine', 'six'))}
-        compiled, _ = compile_workflow(definition, self.sources, bindings, selected)
+        section_choices = copy.deepcopy(next(s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])
+        for edge in section_choices.values():
+            edge['length_mm'] *= 1.01
+            edge['samples_mm'] = [v*1.01 for v in edge['samples_mm']]
+        compiled, _ = compile_workflow(definition, self.sources, bindings, selected, section_choices)
         expected = copy.deepcopy(ordinary)
         expected['input_snapshot']['guide_selections'] = copy.deepcopy(selected)
+        expected['input_snapshot']['section_selections'] = copy.deepcopy(section_choices)
+        next(s for s in expected['steps'] if s['operation']=='section_sources')['parameters']['curves'] = copy.deepcopy(section_choices)
         guides = next(s for s in expected['steps'] if s['operation'] == 'rim_guides')['parameters']['guides']
         for name, edges in selected.items(): guides[name]['edges'] = copy.deepcopy(edges)
         self.assertEqual(compiled, expected)
         selected['twelve'][0]['length_mm'] = 99
         self.assertEqual(compiled['input_snapshot']['guide_selections']['twelve'][0]['length_mm'], 10)
         verify(compiled['input_snapshot'])
+        sections_only, _ = compile_workflow(definition, self.sources, bindings, section_selections=section_choices)
+        verify(sections_only['input_snapshot'])
+        section_choices['Section12Source1']['length_mm'] = 99
+        self.assertNotEqual(compiled['input_snapshot']['section_selections']['Section12Source1']['length_mm'], 99)
+        no_section = copy.deepcopy(definition)
+        no_section['steps'] = [s for s in no_section['steps'] if s['operation'] != 'section_sources']
+        with self.assertRaisesRegex(ValueError, 'exactly one section'):
+            compile_workflow(no_section, self.sources, bindings, section_selections=section_choices)
         definition['steps'] = [s for s in definition['steps'] if s['operation'] != 'rim_guides']
         with self.assertRaisesRegex(ValueError, 'does not declare'):
             compile_workflow(definition, self.sources, bindings, selected)
