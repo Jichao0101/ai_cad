@@ -146,10 +146,12 @@
       "test_functions": [
         "test_curve_direction_reversal_preserves_geometry",
         "test_location_scale_or_family_change_rejected",
-        "test_invalid_bindings_rejected_before_document_access"
+        "test_invalid_bindings_rejected_before_document_access",
+        "test_wrong_role_family_rejected_before_copy_or_container_creation",
+        "test_missing_family_rejected_before_document_access"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "964d1eb9fec16446a349426a228837a8c3fb6af9af2ff86918efcf30316dbfce"
+      "source_sha256": "dc020126eaba2343dd307028b5abdf9ad51725295408c83ae62057ef3ad09dac"
     },
     {
       "path": "tests/test_development_package.py",

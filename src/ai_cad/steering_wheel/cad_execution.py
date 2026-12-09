@@ -70,13 +70,13 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation']=='design_inputs':
         if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']
-        if set(parameters)!={'bindings'}:raise ValueError('Design input step requires explicit bindings only')
+        if set(parameters)!={'bindings','expected_families'}:raise ValueError('Design input step requires bindings and expected_families')
         selected={name:bindings[binding] for name,binding in parameters['bindings'].items()}
         original=app.Documents.Open(str((folder/source['file']).resolve()))
         doc=None
         try:
             doc=app.Documents.Add('Part')
-            measured=design_inputs.create(original,doc,selected)
+            measured=design_inputs.create(original,doc,selected,parameters['expected_families'])
             path=path.with_suffix('.CATPart')
             doc.SaveAs(str(path.resolve()))
         finally:

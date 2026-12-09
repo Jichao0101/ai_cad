@@ -49,7 +49,7 @@ def main():
         column_direction=manifest['column_direction']
         doc=app.Documents.Add('Part')
         report['document']=doc.Name
-        report['inputs']=design_inputs.create(original,doc,manifest['objects'])
+        report['inputs']=design_inputs.create(original,doc,manifest['objects'], {name: ('surface' if name == 'A面' else 'curve' if name == '管柱轴线' else 'point') for name in manifest['objects']})
         objects=report['inputs']['objects']
         assert report['inputs']['imported_count']==6
         assert doc.Part.HybridBodies.Count==1 and doc.Part.AxisSystems.Count==0

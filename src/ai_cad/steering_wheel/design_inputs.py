@@ -55,10 +55,13 @@ def _compare(before, after):
     return error
 
 
-def create(source, target, objects):
+def create(source, target, objects, expected_families):
     """只接受空Part；所有源对象唯一定位并检查类型后，才开始导入。"""
     if not isinstance(objects, dict) or not objects or any(not isinstance(k, str) or not k.strip() for k in objects):
         raise ValueError('Explicit named input bindings required')
+    if (not isinstance(expected_families, dict) or set(expected_families) != set(objects)
+            or any(value not in ('point', 'curve', 'surface') for value in expected_families.values())):
+        raise ValueError('Every input binding requires an explicit point/curve/surface family')
     if source.FullName == target.FullName:
         raise ValueError('Source and target must be different documents')
     part = target.Part
@@ -69,6 +72,9 @@ def create(source, target, objects):
         raise ValueError('Design inputs require an empty target Part')
     features = {name: resolve_object(source.Part, path) for name, path in objects.items()}
     before = {name: _measure(source, feature) for name, feature in features.items()}
+    for name, measured in before.items():
+        if measured['family'] != expected_families[name]:
+            raise ValueError('Input geometry family mismatch: '+name+' requires '+expected_families[name])
     container = part.HybridBodies.Add()
     container.Name = CONTAINER
     bindings, measurements = {}, {}
@@ -98,7 +104,8 @@ def create(source, target, objects):
         imported.Name = name
         after = _measure(target, imported)
         error = _compare(before[name], after)
-        measurements[name] = {'before': before[name], 'after': after, 'position_error_mm': error}
+        measurements[name] = {'expected_family': expected_families[name],
+                              'before': before[name], 'after': after, 'position_error_mm': error}
         bindings[name] = [{'collection': 'HybridBodies', 'name': CONTAINER},
                           {'collection': 'HybridShapes', 'name': name}]
     return {'imported_count': len(bindings), 'objects': bindings, 'geometry': measurements,
