@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-09",
+  "code_commit": "ffc6483",
+  "task_id": "e9a7678bfbf14b42930cacbbdce0921b",
+  "status": "integration_failed",
+  "step_count": 4,
+  "failed_step": "design_inputs",
+  "error": "Import must produce exactly one isolated geometric result",
+  "standalone_copy": "six inputs imported with matching families, positions and sizes; unsaved diagnostic target closed",
+  "cause": "not determined; no automatic retry",
+  "engineering_status": "Q01 not_implemented; no DS acceptance",
+  "service": "gracefully stopped",
+  "evidence": [
+    {
+      "path": "runs\\basis-role-integration-20261209\\request.json",
+      "sha256": "d98cef825c85cb6458ccc83f0d846d167644baccc4f833a4fe8abbce9cda8590"
+    },
+    {
+      "path": "runs\\basis-role-integration-20261209\\task-snapshot.json",
+      "sha256": "84d366ed03c32e649b23831eccfa5bbf7a424e4374d0253cf13c31126f2132fc"
+    },
+    {
+      "path": "runs\\basis-role-integration-20261209\\copy-diagnostic.json",
+      "sha256": "3aa5260f8450674c6f3bae5a32e05ccbc6ed4c59d1f973ec464fb9646e61f75d"
+    }
+  ]
+}

@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 输入角色真实集成（2026-12-09）
+
+reference_basis当前实际四步，不是上一条计划所写五步。标准V5服务任务e9a7678bfbf14b42930cacbbdce0921b在design_inputs复制后数量检查失败，未完成任何构造步骤；原运行保留execution_error，不重复提交。仅一次独立复制诊断成功，六个输入几何族、位置及尺寸一致；该未保存临时Part已关闭，不能替代服务或保存重开验收。原因尚未确定，不归因于模型、线程或剪贴板。服务已正常关闭，Host及用户原Product保留。
+
+证据及哈希见migration/basis-role-integration-20261209.json。Q01仍在本次报告标为not_implemented；Q01–Q08总体工程缺项不变。下一步只对照服务复制与独立调用的执行上下文，补充失败对象及数量诊断，再有限验证，不盲目重跑或重开其他几何调查。
+
 ## 全量自动化回归（2026-12-09）
 
 225项test_*.py通过，日志及哈希见migration/regression-20261209.json。首次发现两个旧测试契约失配：能力查询未包含required_inputs/既有空proposals目录；超时夹具阻塞未被工序替身调用的COM连接器。现改为真实worker入口事件同步，继续验证同一请求恢复、仅一个任务；能力查询验证不新增运行产物。没有放宽生产契约，未运行CAD调查脚本、外部模型或打包；日志注入异常是预期恢复用例。
