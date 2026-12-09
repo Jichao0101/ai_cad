@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-09",
+  "authorization": "用户本轮持续实施目标；环境输入与发泡CAE暂无资料，暂挂。",
+  "previous": {
+    "plan_items": [
+      {
+        "id": "P4-freeze",
+        "state": "not_implemented",
+        "next_action": "完成内部资源、可执行入口、签名及可写路径改造，然后PyInstaller一键构建。"
+      },
+      {
+        "id": "P4-input-ui",
+        "state": "implemented_source_contract_tests_passed_ui_cad_acceptance_pending",
+        "next_action": "实际界面验证选择与报告显示；确认输入旁默认输出策略后补齐，随后接入自然语言和意见重提。",
+        "evidence": [
+          {
+            "path": "clients/plugin_panel.py",
+            "sha256": "578a00bbbd92afadfe8de183eaff7488df13f39dea176e1590c82aca4e09f085"
+          },
+          {
+            "path": "clients/caa/AICADClient/AiCadClient.m/src/AiCadCommand.cpp",
+            "sha256": "8b9d17fb5be499c3343fa21b6fab779c2087102f9d16772f21f35beb66d905ef"
+          },
+          {
+            "path": "src/ai_cad/application.py",
+            "sha256": "cc0e4e91c7a1c8d208c0543f3bc23d97a32187432d368c26a3adf93a37b87ae3"
+          },
+          {
+            "path": "src/ai_cad/server.py",
+            "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
+          }
+        ],
+        "previous_findings": [
+          "CAA only captures saved active document and PID as session binding; no geometric design input selection",
+          "Panel start request contains workflow/binding/parameters only; no asset-path override or output destination",
+          "Application workspace comes from service launch; requested input-adjacent AI_CAD_Output behavior not implemented"
+        ],
+        "implementation": "Panel selects registered input paths and output directory. Application freezes per-task definition/runtime_root; existing identity checks retained.",
+        "validation": "22 service/model/client tests passed; no GUI or CAD acceptance for new selectors.",
+        "remaining": "Input-adjacent AI_CAD_Output default behavior, arbitrary new CAS adaptation, and frozen plugin integration not yet validated/implemented."
+      },
+      {
+        "id": "P4-model-review",
+        "state": "panel_and_service_implemented_contract_tests_passed_user_acceptance_pending",
+        "next_action": "用户真实验收第二包后处理反馈；不得将替身模型HTTP测试提升为GUI/CAD或DS通过。",
+        "evidence": [
+          {
+            "path": "clients/plugin_panel.py",
+            "sha256": "578a00bbbd92afadfe8de183eaff7488df13f39dea176e1590c82aca4e09f085"
+          },
+          {
+            "path": "clients/caa/AICADClient/AiCadClient.m/src/AiCadCommand.cpp",
+            "sha256": "8b9d17fb5be499c3343fa21b6fab779c2087102f9d16772f21f35beb66d905ef"
+          },
+          {
+            "path": "clients/model_cli.py",
+            "sha256": "81660deac6d9fcdc5a96803fa81c719c02a130d0a8bada6acc1d8b4f354f5f6e"
+          },
+          {
+            "path": "src/ai_cad/application.py",
+            "sha256": "cc0e4e91c7a1c8d208c0543f3bc23d97a32187432d368c26a3adf93a37b87ae3"
+          },
+          {
+            "path": "src/ai_cad/server.py",
+            "sha256": "15856fa1f3898c935f2846488bbfe3f35505ffce2ebb7b0d4e4ff827205dbdff"
+          }
+        ],
+        "previous_findings": [
+          "Panel has raw parameter JSON and confirm button; no natural-language field or model proposal preview",
+          "No reject-with-comment command in Application; resume is parameter modification, not a recorded review rejection",
+          "Model run_session exists in development CLI; does not prove plugin interactive requirement/feedback integration"
+        ],
+        "implementation": "ProposalService async records; panel generation/query/rejection with feedback/reproposal/acceptance; registered rules and revision retained."
+      },
+      {
+        "id": "P4-deployment",
+        "state": "not_verified",
+        "next_action": "无开发仓/无Python环境、迁移盘符/中文/空格/cwd、包内插件点击和CAD流程验收。"
+      },
+      {
+        "id": "SOR-environment",
+        "state": "deferred_or_missing_inputs",
+        "next_action": "正式本地模型、R2024/V6/VDI独立验证；平台附件/CAE/发泡按用户需求核对，未定义业务值不编造。"
+      }
+    ],
+    "next_execution_order": [
+      "固定资源/配置/状态/业务输入/可执行入口的路径契约，并检查冻结签名",
+      "改造源码与冻结共用入口及CAA调用协议",
+      "接入交付所需输入/输出和模型审阅交互",
+      "PyInstaller一键构建与目录迁移验收",
+      "按逐项清单处理可确定CAD缺项/证据不足及工程规则阻塞",
+      "目标环境及归档收口"
+    ]
+  },
+  "sources": [
+    "migration/v011-delivery.json",
+    "MIGRATION_PROGRESS.md",
+    "clients/plugin_panel.py",
+    "src/ai_cad/input_bindings.py",
+    "src/ai_cad/steering_wheel/rim_guides.py",
+    "src/ai_cad/steering_wheel/checks.py"
+  ],
+  "findings": {
+    "freeze": "One-command native/freeze/check/publication exists; installed v0.1.1 acceptance pending.",
+    "inputs": "Role binding exists; rim edge selectors still require sample length and sampled positions.",
+    "engineering": "Q04 signed offsets and Q06 baffle thickness executable; complete engineering checks unproven."
+  },
+  "acceptance_axes_changed": false,
+  "knowledge_sync": "pending",
+  "scope": "Current planning correction only; no new CAD, model, build or product acceptance."
+}
