@@ -1,0 +1,133 @@
+{
+  "scope": "Controlled 1.01 scaled six design inputs in registered 23-step armature workflow. Technical test, not independent customer or DS acceptance.",
+  "source_commit": "2801122a707077a9b91717166aeacc6173631e19",
+  "task_id": "55753e52b06a4de5a5da9c5f68cf3da8",
+  "run_id": "steering-531629837826478eb5e45d0aa6fb6145",
+  "status": "execution_error",
+  "completed_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish",
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly"
+  ],
+  "failed_step": "spoke_locators",
+  "error": "Source A-face edge binding is missing or ambiguous: [0, 0]",
+  "inputs_unchanged": true,
+  "verified_saved_outputs": [
+    {
+      "name": "customer_input_0",
+      "sha256": "3f4532692f9acc2a73bedd4bd7036017f201a774d220ab4543a242842a1fb414"
+    },
+    {
+      "name": "customer_input_1",
+      "sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+    },
+    {
+      "name": "isolated_inputs",
+      "sha256": "87141b4c8abf2ae9cc7a2f77427770f7cf8f374d34e77f245e974d1402dabe4a"
+    },
+    {
+      "name": "symmetry_part",
+      "sha256": "aeef74885c100e33aa622c21cad91115194fd03707f7a1adac32680c9739d2c7"
+    },
+    {
+      "name": "distance_part",
+      "sha256": "936a2520db05a9b062bfc686a3e614e5c7600f6e06c1f1829ac71e5121ac0c3f"
+    },
+    {
+      "name": "basis_part",
+      "sha256": "c19429bcfe05577869553acbfbb42c20f0c8b0a84843283c6eb67703380396e9"
+    },
+    {
+      "name": "rim_guides_part",
+      "sha256": "bae67fe6d4153f7ef56cd8a0672430f4b5611beb09cefe3d8db66fa2b0d49047"
+    },
+    {
+      "name": "section9_offset_part",
+      "sha256": "ab2324a7416d493fe1ea64a3c2d1dc6b9604930b467f4e933f8b4e1dc922f370"
+    },
+    {
+      "name": "section9_profile_part",
+      "sha256": "ce3f368a9d1358f67759ce3db87687bae8dd5b80e50c496b0e6a043178c65751"
+    },
+    {
+      "name": "section_sources_part",
+      "sha256": "d5966418cd40c0ca2d8d06b06a92e629a2d091c836f24d99b48dd036a9d055f5"
+    },
+    {
+      "name": "section12_offsets_part",
+      "sha256": "bde3ddb9ae92a243e780b09637f82553726d4003853971a0a5e38d5adbe74370"
+    },
+    {
+      "name": "section12_profile_part",
+      "sha256": "e18bbdb50ebbf400f9100333c0bf583370695e1982fbe432a8e9410153cad315"
+    },
+    {
+      "name": "section6_offsets_part",
+      "sha256": "4252339700b8bfb7994d5341264477bbe884a0b15e6cc08209b40c40aa5fa770"
+    },
+    {
+      "name": "section6_profile_part",
+      "sha256": "f67a20013e04d8a4de91720f7bf15c2162cdd2d50fbffab6b0455821117737e7"
+    },
+    {
+      "name": "rim_segments_part",
+      "sha256": "5b39a32e40ad29f823f9405a12930b50db541a4a272064977fb3dee739feef29"
+    },
+    {
+      "name": "rim_end_sections_part",
+      "sha256": "485288fb69c7c24f927c4be99d068ae620d83d65171f61e571b76a7bbe0fdc23"
+    },
+    {
+      "name": "rim_bridges_part",
+      "sha256": "89825974ac63a08387f356847e4398d41776bc09fea338392712fe8f2539e2b0"
+    },
+    {
+      "name": "rim_finish_part",
+      "sha256": "d18b4c4ee13914e241f4e66dc4128b30363d1c0aa1f272345cdb4f22d8e619d8"
+    },
+    {
+      "name": "profile_part",
+      "sha256": "739b46f5525ea64d24d6bb08687bcc2078ca7b22b2919bbc431316d1861f2719"
+    },
+    {
+      "name": "solid_part",
+      "sha256": "c7faec9fff75abd8beefad7618e141d5757c71fa30f37522a6d5978f88a1b537"
+    },
+    {
+      "name": "step3_part",
+      "sha256": "3acf302458e853ae7f7174e0dedb726e564b16e7cbb7019a990f26e3bcff181b"
+    }
+  ],
+  "reports": [
+    {
+      "path": "runs\\changed-input-armature-flow-20261209-234811\\request.json",
+      "sha256": "b77153ee4ba14ecf45c131a44999f779afc0373dc25cc80f6cf93153ab567ad1"
+    },
+    {
+      "path": "runs\\changed-input-armature-flow-20261209-234811\\result.json",
+      "sha256": "38fb636ab9f08ff7afaf8e76dc738810faafb218d4c3c11f50e09735c9cd57c6"
+    }
+  ],
+  "findings": [
+    "Middle boundary A-surface edge selectors still contain original sample geometry; both have zero matches on changed input.",
+    "Middle boundary and baffle boundary also select projected endpoints by original sample UV coordinates; replacing edge signatures alone is insufficient.",
+    "No saved/reopened full armature, downstream spoke geometry or clearance result exists for this changed-input test."
+  ],
+  "next_action": "Bind middle/baffle cut source edges to current input and derive explicit projected endpoint anchors from those edges in the actual sketch frame. Preserve design clearances, cut method and checks; do not scale business dimensions or widen matching tolerances."
+}
