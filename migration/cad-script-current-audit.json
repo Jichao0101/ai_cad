@@ -2,7 +2,7 @@
   "scope": "All remaining tests/cad Python files; source inspection only, not invocation approval or geometry acceptance",
   "files": [
     {
-      "path": "tests/cad/demo_steering_surface.py",
+      "path": "archive/legacy-steering-project/demo_steering_surface.py",
       "sha256": "4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5",
       "purpose": "曲面辐条主演示：固定示例检查失败后改参恢复，保留成功CATIA窗口。",
       "observed_source_flags": {
@@ -13,9 +13,10 @@
         "direct_runtime": true,
         "glovebox": false
       },
-      "disposition": "retain_scoped_fixture",
-      "next_action": "review_host_and_document_binding_before_execution",
-      "live_acceptance": "not_run_in_this_audit"
+      "disposition": "archived_superseded_synthetic_demo",
+      "next_action": "Historical source only; fixture remains in tests for unit regression. Do not run archived script against current CAD.",
+      "live_acceptance": "not_run_in_this_audit",
+      "previous_path": "tests/cad/demo_steering_surface.py"
     },
     {
       "path": "tests/cad/reset_v5_part.py",

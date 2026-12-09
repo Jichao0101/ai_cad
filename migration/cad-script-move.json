@@ -377,12 +377,13 @@
     },
     {
       "source": "tools/demo_steering_surface.py",
-      "current": "tests/cad/demo_steering_surface.py",
-      "disposition": "retained_opt_in_cad_test",
+      "current": "archive/legacy-steering-project/demo_steering_surface.py",
+      "disposition": "archived_superseded_synthetic_demo",
       "source_sha256": "45f648cc8796a30820113935021c09cc326dd4da436897c3f27687e303b9ace0",
       "purpose": "曲面辐条主演示：固定示例检查失败后改参恢复，保留成功CATIA窗口。",
       "assertions": 12,
-      "current_sha256": "4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5"
+      "current_sha256": "4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5",
+      "previous_current": "tests/cad/demo_steering_surface.py"
     },
     {
       "source": "tools/steering_cli.py",

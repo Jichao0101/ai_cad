@@ -1,0 +1,7 @@
+# 合成曲面演示脚本归档
+
+2026-12-09将tests/cad/demo_steering_surface.py原样移入本目录，SHA256：4ed17389054a6db7fd826791f8973252ac9738356096c2cfd295ab558c73d7f5。
+
+脚本曾验证示例曲面在平面内收窄与高度隆起，以及固定曲线长度阈值下的参数恢复。它不是知识树真实样件生成或DS验收入口。现有插件及服务登记流程承担产品建模；此处保留历史源码，不按当前位置继续执行，也不为旧路径增加兼容层。
+
+原tests/fixtures/steering_surface_demo_flow.json仍被tests/test_steering_spoke_layout.py使用，故保留回归夹具。运行证据、旧STATUS和IMPLEMENTATION均保留原时点事实；其中旧tools入口不再有效，以本说明为后续归档状态。

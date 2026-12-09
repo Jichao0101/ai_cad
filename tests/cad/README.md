@@ -2,7 +2,7 @@
 
 本目录保留原tools中的几何验收脚本，便于按能力缺项选择已有用例；不由默认unittest发现执行。脚本直接调用CAD适配或历史执行器，属于开发集成测试，不是产品客户端，也不代表完整SOR或DS验收。
 
-运行前先查migration/cad-script-current-audit.json。当前49份脚本中35份包含直接GetActiveObject，4份依赖归档流程；这些用例尚需迁移或复核宿主/文档绑定，不能仅因位于tests/cad就直接运行。仅在需要相应证据且入口核对完成后，从仓库根目录使用源码虚拟环境显式执行；不批量重跑已通过用例。
+运行前先查migration/cad-script-current-audit.json。原盘点49份脚本中35份包含直接GetActiveObject，4份依赖归档流程（后续逐项迁移记录以清单为准）；这些用例尚需迁移或复核宿主/文档绑定，不能仅因位于tests/cad就直接运行。仅在需要相应证据且入口核对完成后，从仓库根目录使用源码虚拟环境显式执行；不批量重跑已通过用例。
 
 旧support/steering_cli.py及其4个直接运行时流程测试已归档至archive/legacy-direct-cli-tests，不再维护旧JSON入口。日常任务统一使用clients/cli.py或模型客户端，经本地服务核对宿主与文档。恢复、确认和移交契约测试保留；归档不代表当前服务已通过这些旧脚本的全部真实CAD几何检查。
 
@@ -19,3 +19,5 @@
 早期独立会话的读取启动脚本及AiCadSketchInspect.m已移至archive/standalone-caa-inspection，仅保留调查历史，不作为运行入口。当前读取使用标准V5宿主内的原生命令，见src/ai_cad/cad_native/README.md；报告解析测试直接依赖ai_cad.native_report，不经归档脚本导入。
 
 轮圈引导读回脚本已改用task.json的runtime_root，支持与服务任务目录分离的业务输出路径。文件夹具已验证外置目录发现与哈希校验后到达被替换的CAD连接边界；未执行真实重开或几何测量。
+
+2026-12-09：合成曲面主演示demo_steering_surface.py已归档到archive/legacy-steering-project，当前产品使用插件/服务登记流程；不再运行旧演示补充产品验收。其steering_surface_demo_flow.json夹具仍供test_steering_spoke_layout单元回归使用，历史CAD结果保留。

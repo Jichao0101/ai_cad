@@ -2,6 +2,10 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 旧合成曲面演示归档（2026-12-09）
+
+demo_steering_surface.py已原样移到archive/legacy-steering-project，哈希与原审计一致。该脚本固定合成几何和示例检查，直接连接COM，已被真实产品链替代；不再为它补兼容入口。流程夹具仍被test_steering_spoke_layout使用，因此保留；历史验证事实未删除。四份迁移/测试清单及tests/cad说明同步，档案DEMO_ARCHIVE.md说明替代边界。未运行CAD或重新打包，知识库待下一批同步。
+
 ## 轮圈真实读回入口互斥迁移（2026-12-09）
 
 verify_rim_guides_readback虽已绑定宿主，原先会在已安装服务运行时直接关闭/重开指定模型。本轮入口复用_service_instance，在任务读取和CAD访问之前取得互斥；不新增连接回退或关闭其他进程。3项Windows互斥测试通过，新增真实子进程拒绝场景使用独立测试锁，未操作CATIA或停止已安装服务。
