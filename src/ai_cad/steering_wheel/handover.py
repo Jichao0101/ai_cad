@@ -1,5 +1,6 @@
 """导出可复核的开发阶段移交包；不授予工程发布状态。"""
 import hashlib,json,shutil
+from html import escape
 from pathlib import Path
 from . import runtime
 
@@ -69,6 +70,37 @@ def export(folder,expected_revision,asset_id,destination):
                 shutil.copyfile(folder/record['file'],destination/record['file'])
                 if runtime.digest(destination/record['file'])!=record['sha256']:raise ValueError('Basis changed during export')
                 files[record['file']]=record['sha256'];basis_files.append(record['file'])
+        if engineering is not None:
+            # 报告只呈现运行快照；未实现/未执行没有通过率，不用颜色伪造验收。
+            rows = []
+            labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现',
+                      'not_executed': '未执行'}
+            for result in engineering['results']:
+                values = [result['id'], result['name'], labels.get(result['status'], result['status']),
+                          result.get('criterion', ''), result.get('actual'),
+                          result.get('reason', ''), result.get('next_action', '')]
+                cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in values)
+                color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(result['status'], '#eeeeee')
+                rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+            gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
+                          '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
+                          for gap in engineering.get('scope_gaps', []))
+            rate = engineering.get('pass_rate')
+            rate_text = '未计算（检查尚未完整执行）' if rate is None else str(rate)
+            html = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
+                    '<title>工程检查报告</title><style>body{font-family:sans-serif;margin:2em}'
+                    'table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:.5em;'
+                    'text-align:left;vertical-align:top}</style><body><h1>工程检查报告</h1><p>运行：'+
+                    escape(state['run_id'])+'；revision：'+str(state['revision'])+'；DS：'+
+                    escape(state['ds_status'])+'</p><p>范围：'+escape(engineering.get('scope', ''))+
+                    '</p><p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
+                    '<table><thead><tr><th>编号</th><th>检查项</th><th>状态</th><th>依据</th>'
+                    '<th>实际值</th><th>原因</th><th>下一动作</th></tr></thead><tbody>'+''.join(rows)+
+                    '</tbody></table><h2>范围缺项</h2><ul>'+gaps+'</ul>'
+                    '<p>完整来源、测量证据和文件哈希见 handover.json。</p></body></html>')
+            report_path = destination/'engineering-checks.html'
+            report_path.write_text(html, encoding='utf-8')
+            files[report_path.name] = runtime.digest(report_path)
         manifest={'release_status':'development_only','fixture_only':state['flow'].get('fixture_only',False),
                   'run_id':state['run_id'],'revision':state['revision'],'workflow_status':state['status'],
                   'flow_signature':state['flow_signature'],'execution_signature':state.get('execution_signature'),

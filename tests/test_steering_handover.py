@@ -61,7 +61,24 @@ class HandoverTests(unittest.TestCase):
         readme=(self.target/'README.md').read_text(encoding='utf-8')
         for text in ['Q06','not_implemented','区域规则未定义','明确区域','时钟弹簧']:
             self.assertIn(text,readme)
+        html=(self.target/'engineering-checks.html').read_text(encoding='utf-8')
+        self.assertIn('待实现',html)
+        self.assertIn('未计算（检查尚未完整执行）',html)
+        self.assertNotIn('#d9ead3',html)
+        self.assertEqual(runtime.digest(self.target/'engineering-checks.html'),
+                         manifest['files']['engineering-checks.html'])
         self.assertEqual((self.folder/'state.json').read_bytes(),before)
+
+    def test_html_report_escapes_design_text(self):
+        self.state['engineering_report']={'run_id':self.state['run_id'],'revision':self.state['revision'],
+                'ds_status':'not_evaluated','results':[{'id':'Q01','name':'<script>alert(1)</script>',
+                'status':'not_implemented','reason':'A&B < C','next_action':'等待'}]}
+        (self.folder/'state.json').write_text(json.dumps(self.state),encoding='utf-8')
+        handover.export(self.folder,self.state['revision'],'model',self.target)
+        html=(self.target/'engineering-checks.html').read_text(encoding='utf-8')
+        self.assertNotIn('<script>',html)
+        self.assertIn('&lt;script&gt;',html)
+        self.assertIn('A&amp;B &lt; C',html)
 
     def test_registered_checks_cannot_silently_lose_report(self):
         self.state['flow']['engineering_checks']=['Q01']
