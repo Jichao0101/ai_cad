@@ -241,10 +241,14 @@ class Application:
             report = state['engineering_report']
             # 模型获得逐项缺口，不发送测量证据中的本机路径、原始COM异常或CAD内容。
             fields = {'id', 'name', 'status', 'measurement_status', 'reason', 'next_action'}
+            rule_fields = {'id','name','source_cells','target_mm','actual_mm','deviation_mm',
+                           'numerical_tolerance_mm','status','scope'}
             result['engineering_checks'] = {
                 'ds_status': report['ds_status'],
                 'scope_gaps': report.get('scope_gaps', []),
-                'results': [{key: value for key, value in item.items() if key in fields}
+                'results': [{**{key: value for key, value in item.items() if key in fields},
+                             'rule_results':[{key:value for key,value in rule.items() if key in rule_fields}
+                                             for rule in item.get('rule_results',[])]}
                             for item in report['results']]}
         if state.get('check'):
             check = state['check']
@@ -258,6 +262,27 @@ class Application:
         produced = {step['output'] for step in state['flow']['steps']}
         result['saved_cad_outputs'] = [name for name, record in state['outputs'].items()
                                       if name in produced and record['file'].lower().endswith('.catpart')]
+        remaining = max(0,state['flow'].get('max_attempts',0)-len(state.get('attempts',[])))
+        eligible = state['status'] in {'check_failed','waiting_confirmation','completed'} and remaining>0
+        failed = state.get('check',{}).get('step') if state['status']=='check_failed' else None
+        adjustable = {}
+        if eligible:
+            for name,spec in state['flow'].get('parameters',{}).items():
+                affected = flow.rebuild_plan(state['flow'],{name},[s['id'] for s in state['flow']['steps']])['invalidated']
+                if failed and failed not in affected:
+                    continue
+                adjustable[name] = {**{key:value for key,value in spec.items()
+                                      if key in {'min','max','unit','business_range_status'}},
+                                    'current':state['parameters'][name], 'affected_steps':affected}
+                adjustable[name].setdefault('business_range_status','not_provided')
+        actions = ['read_report','stop']
+        if state['status']=='waiting_confirmation': actions.append('confirm_stage')
+        if adjustable: actions.append('propose_single_parameter_change')
+        result['decision_context'] = {'allowed_actions':actions,'remaining_attempts':remaining,
+                                      'failed_step':failed or state.get('failed_step'),
+                                      'adjustable_parameters':adjustable,
+                                      'check_rules_mutable':False,
+                                      'scope':'Declared parameter bounds are technical contracts; unknown business ranges remain unknown. Confirmation belongs to the application user.'}
         return {'task_id': task_id, 'workflow': snapshot['workflow'], 'state': result}
 
     def receipt(self, request_id):

@@ -369,10 +369,11 @@
       "category": "service_contract",
       "scope": "模型上下文省略私有输入、保存产物哈希；不调用Qwen",
       "test_functions": [
-        "test_saved_output_evidence_and_source_metadata_omission"
+        "test_saved_output_evidence_and_source_metadata_omission",
+        "test_recovery_context_filters_parameters_and_preserves_unknown_business_ranges"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "dc855b3975308ffebe2e4897d302066b3350d64a8e13337193c5d990c24447a2"
+      "source_sha256": "52560ab119e7d4db91e580303141d4f78f0500021a95d44f68376d005087a1fb"
     },
     {
       "path": "tests/test_reference_baffle_flow.py",

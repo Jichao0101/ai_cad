@@ -1,0 +1,333 @@
+{
+  "scope": "Read-only model context on saved completed technical run; no model request or CAD rerun",
+  "task_id": "a7b4e3ee33f841f08603bbd8fa4ec1ca",
+  "rule_results": [
+    {
+      "id": "Q04.offset_1",
+      "name": "12点偏置1",
+      "source_cells": "H42,W42",
+      "target_mm": -6.2,
+      "actual_mm": -6.2,
+      "deviation_mm": 0.0,
+      "numerical_tolerance_mm": 1e-09,
+      "status": "passed",
+      "scope": "native signed offset parameter; not final profile clearance"
+    },
+    {
+      "id": "Q04.offset_2",
+      "name": "12点偏置2",
+      "source_cells": "H42,W42",
+      "target_mm": -6.2,
+      "actual_mm": -6.2,
+      "deviation_mm": 0.0,
+      "numerical_tolerance_mm": 1e-09,
+      "status": "passed",
+      "scope": "native signed offset parameter; not final profile clearance"
+    },
+    {
+      "id": "Q04.offset_3",
+      "name": "12点偏置3",
+      "source_cells": "H42,W42",
+      "target_mm": -6.2,
+      "actual_mm": -6.2,
+      "deviation_mm": 0.0,
+      "numerical_tolerance_mm": 1e-09,
+      "status": "passed",
+      "scope": "native signed offset parameter; not final profile clearance"
+    },
+    {
+      "id": "Q04.offset_4",
+      "name": "12点偏置4",
+      "source_cells": "H42,W42",
+      "target_mm": -6.2,
+      "actual_mm": -6.2,
+      "deviation_mm": 0.0,
+      "numerical_tolerance_mm": 1e-09,
+      "status": "passed",
+      "scope": "native signed offset parameter; not final profile clearance"
+    },
+    {
+      "id": "Q04.offset_5",
+      "name": "12点偏置5",
+      "source_cells": "H42,W42",
+      "target_mm": 6.2,
+      "actual_mm": 6.2,
+      "deviation_mm": 0.0,
+      "numerical_tolerance_mm": 1e-09,
+      "status": "passed",
+      "scope": "native signed offset parameter; not final profile clearance"
+    },
+    {
+      "id": "Q06.baffle_thickness",
+      "name": "辐板端面厚度",
+      "source_cells": "V45",
+      "target_mm": 8.4,
+      "actual_mm": 8.399999999999999,
+      "deviation_mm": -1.7763568394002505e-15,
+      "numerical_tolerance_mm": 1e-06,
+      "status": "passed",
+      "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+    }
+  ],
+  "decision_context": {
+    "allowed_actions": [
+      "read_report",
+      "stop",
+      "propose_single_parameter_change"
+    ],
+    "remaining_attempts": 1,
+    "failed_step": null,
+    "adjustable_parameters": {
+      "reference_offset_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 300.0,
+        "affected_steps": [
+          "reference_distance",
+          "origin",
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources",
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "guide_extension_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 5.0,
+        "affected_steps": [
+          "rim_guides",
+          "section9_offset",
+          "section9_profile",
+          "section_sources",
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section9_offset_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": -6.2,
+        "affected_steps": [
+          "section9_offset",
+          "section9_profile",
+          "section_sources",
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section9_width_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 13.0,
+        "affected_steps": [
+          "section9_profile",
+          "section_sources",
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section12_width_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 13.0,
+        "affected_steps": [
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section6_width_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 13.0,
+        "affected_steps": [
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "draft_second_angle_deg": {
+        "unit": "deg",
+        "business_range_status": "not_provided",
+        "current": 10.0,
+        "affected_steps": [
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "first_spline_start_tension": {
+        "unit": "ratio",
+        "business_range_status": "not_provided",
+        "current": 0.9,
+        "affected_steps": [
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "baffle_thickness_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 8.4,
+        "affected_steps": [
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section12_leather_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 1.2,
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section12_mat_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 2.0,
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      },
+      "section12_foam_mm": {
+        "unit": "mm",
+        "business_range_status": "not_provided",
+        "current": 3.0,
+        "affected_steps": [
+          "section12_offsets",
+          "section12_profile",
+          "section6_offsets",
+          "section6_profile",
+          "rim_segments",
+          "rim_end_sections",
+          "rim_bridges",
+          "rim_finish",
+          "baffle_profile",
+          "baffle_solid",
+          "baffle_assembly",
+          "spoke_locators",
+          "spoke_bridges",
+          "spoke_assembly",
+          "switch_clearance"
+        ]
+      }
+    },
+    "check_rules_mutable": false,
+    "scope": "Declared parameter bounds are technical contracts; unknown business ranges remain unknown. Confirmation belongs to the application user."
+  },
+  "ds_status": "not_evaluated",
+  "passed": true
+}

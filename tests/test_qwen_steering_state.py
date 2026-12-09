@@ -24,6 +24,8 @@ class ModelStateTests(unittest.TestCase):
             state['engineering_report'] = {'ds_status':'not_evaluated','results':[{
                 'id':'Q04','name':'12点包覆','status':'not_implemented','measurement_status':'measured',
                 'reason':'向内方向及最终轮廓余量尚未定义','next_action':'确认容许域后实现检查',
+                'rule_results':[{'id':'Q04.offset_1','source_cells':'W42','actual_mm':-6.2,
+                                 'target_mm':-6.2,'status':'passed','file':'private-rule-file'}],
                 'measurement_evidence':[{'file':'private-model.CATPart','measurement':{'reason':'private COM error'}}]}]}
             state['engineering_report']['scope_gaps']=[{'subject':'时钟弹簧','status':'not_implemented'}]
             save(folder / 'state.json', state)
@@ -37,9 +39,42 @@ class ModelStateTests(unittest.TestCase):
             self.assertEqual(result['engineering_checks']['scope_gaps'],state['engineering_report']['scope_gaps'])
             self.assertNotIn('private-model',str(result))
             self.assertNotIn('private COM error',str(result))
+            rule = result['engineering_checks']['results'][0]['rule_results'][0]
+            self.assertEqual(rule['actual_mm'],-6.2)
+            self.assertEqual(rule['source_cells'],'W42')
+            self.assertNotIn('private-rule-file',str(result))
             (folder / 'output.CATPart').write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError, 'Persisted asset'):
                 app.model_context('a' * 32)
+
+    def test_recovery_context_filters_parameters_and_preserves_unknown_business_ranges(self):
+        with tempfile.TemporaryDirectory() as name:
+            app=Application(name,{})
+            self.addCleanup(app.close)
+            task=Path(name)/('b'*32);folder=task/'runtime'/'run';folder.mkdir(parents=True)
+            save(task/'task.json',{'workflow':'sample','runtime_root':str(task/'runtime')})
+            state={'run_id':'run','status':'check_failed','revision':2,'outputs':{},'completed':['first'],
+                   'parameters':{'width':2,'other':3},'attempts':[{'width':2,'other':3}],
+                   'check':{'step':'first','results':[{'id':'width-check','actual':2,'minimum':3,'passed':False}]},
+                   'flow':{'max_attempts':2,'external_objects':{},'parameters':{'width':{'default':2,'min':1,'max':5,'unit':'mm'},'other':{'default':3}},
+                           'steps':[{'id':'first','operation':'test','inputs':{},'output':'one','parameters':{'width':{'parameter':'width'}}},
+                                    {'id':'second','operation':'test','inputs':{},'output':'two','parameters':{'value':{'parameter':'other'}}}]}}
+            save(folder/'state.json',state)
+            context=app.model_context('b'*32)['state']['decision_context']
+            self.assertEqual(set(context['adjustable_parameters']),{'width'})
+            self.assertEqual(context['adjustable_parameters']['width']['business_range_status'],'not_provided')
+            self.assertEqual(context['remaining_attempts'],1)
+            self.assertIn('propose_single_parameter_change',context['allowed_actions'])
+            self.assertNotIn('confirm_stage',context['allowed_actions'])
+            self.assertFalse(context['check_rules_mutable'])
+            for status in ('execution_error','interrupted_unknown','running'):
+                state['status']=status;save(folder/'state.json',state)
+                self.assertEqual(app.model_context('b'*32)['state']['decision_context']['adjustable_parameters'],{})
+            state['status']='waiting_confirmation';state['attempts']*=2;save(folder/'state.json',state)
+            context=app.model_context('b'*32)['state']['decision_context']
+            self.assertEqual(context['remaining_attempts'],0)
+            self.assertNotIn('propose_single_parameter_change',context['allowed_actions'])
+            self.assertIn('confirm_stage',context['allowed_actions'])
 
 
 if __name__ == '__main__':
