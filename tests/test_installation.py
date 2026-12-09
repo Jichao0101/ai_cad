@@ -29,6 +29,11 @@ class InstallationTests(unittest.TestCase):
     def install(self):
         return product.install(self.source, self.target, self.data, self.settings, 'test-secret')
 
+    def test_model_configuration_before_install_has_actionable_error(self):
+        with self.assertRaisesRegex(ValueError,'尚未安装'):
+            product.configure_model(self.data,self.settings,'')
+        self.assertFalse(self.data.exists())
+
     def test_install_copies_manifest_only_and_protects_key(self):
         (self.source/'unlisted-secret.env').write_text('do not deploy')
         record = self.install()

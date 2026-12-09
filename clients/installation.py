@@ -104,6 +104,12 @@ def install(source, destination, data, settings, key):
     source = Path(source).resolve(strict=True)
     destination = Path(destination).resolve()
     data = Path(data).resolve()
+    if (source/'native/win_b64').is_dir():
+        if __package__:
+            from .setup import plugin_environment
+        else:
+            from setup import plugin_environment
+        settings = plugin_environment(settings)
     if destination == source or destination.is_relative_to(source) or source.is_relative_to(destination):
         raise ValueError('安装目录与发行包目录必须独立')
     if data.is_relative_to(destination) or destination.is_relative_to(data):
@@ -201,6 +207,8 @@ def uninstall(data, clear_settings=False):
 def configure_model(data, settings, key):
     """模型配置可独立维护；宿主路径变化需要重新安装插件环境。"""
     data = Path(data).resolve()
+    if not (data/'installation.json').is_file():
+        raise ValueError('产品尚未安装：请先点击安装产品，安装时会一并保存模型配置')
     with maintenance_lock(data):
         process = data/'service-process.json'
         import win32process

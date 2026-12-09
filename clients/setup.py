@@ -15,6 +15,40 @@ def command(root, name, *arguments):
     return [*prefix, name, *map(str, arguments)]
 
 
+def plugin_environment(settings):
+    """继承所选安装的唯一CATEnv及其设置；手动覆盖保留，不扫描其他CATIA安装。"""
+    result = dict(settings)
+    catia = Path(settings['catia']).resolve(strict=True)
+    if (catia/'win_b64/code/bin/CATSTART.exe').is_file(): catia /= 'win_b64'
+    def read_env(path):
+        return dict(line.split('=', 1) for line in path.read_text(encoding='utf-8-sig').splitlines()
+                    if '=' in line and not line.lstrip().startswith('#'))
+    if not result.get('base_env'):
+        directories = {Path(os.environ.get('PROGRAMDATA', 'C:/ProgramData'))/'DassaultSystems/CATEnv',
+                       Path(catia.anchor)/'ProgramData/DassaultSystems/CATEnv', catia.parent/'CATEnv'}
+        matches = []
+        for directory in sorted(directories):
+            for path in sorted(directory.glob('CATIA*.txt')):
+                env = read_env(path)
+                locations = env.get('CATInstallPath', '').split(';')
+                if any(value and Path(os.path.expandvars(value)).resolve() == catia for value in locations):
+                    matches.append(path)
+        if len(matches) != 1:
+            raise ValueError('无法唯一确定所选CATIA的CATEnv，请在高级选项指定正常V5的CATEnv文件')
+        result['base_env'] = str(matches[0])
+    env = read_env(Path(result['base_env']))
+    if not result.get('settings_source'):
+        value = env.get('CATUserSettingPath', '')
+        for token, variable in [('CSIDL_APPDATA','APPDATA'), ('CSIDL_LOCAL_APPDATA','LOCALAPPDATA')]:
+            if value.startswith(token): value = os.environ.get(variable, '') + value[len(token):]
+        value = os.path.expandvars(value)
+        path = Path(value)
+        if not value or ';' in value or not path.is_absolute() or not path.is_dir():
+            raise ValueError('CATEnv中的设置目录无法使用，请在高级选项指定正常V5的CATSettings目录')
+        result['settings_source'] = str(path)
+    return result
+
+
 def prepare(root, session, settings, key, *, installing=True):
     """只生成非敏感配置与子进程环境；凭据不落盘或进入命令行。"""
     root = Path(root).resolve(strict=True)
@@ -106,13 +140,10 @@ def main():
           directory=True, parent=advanced)
     native = (root/'native/win_b64').exists() or bool(existing and existing['plugin_configured'])
     if native:
-        field('正常V5 CATEnv文件', 'base_env', file=True, parent=advanced)
-        field('正常V5设置目录', 'settings_source', str(Path(os.environ.get('APPDATA', ''))/'DassaultSystemes/CATSettings'),
-              directory=True, parent=advanced)
-        ttk.Label(advanced, text='尚未自动识别插件环境：首次安装需选择正常V5的CATEnv及其设置目录。',
+        field('CATEnv（空白自动继承）', 'base_env', file=True, parent=advanced)
+        field('设置目录（空白自动继承）', 'settings_source', directory=True, parent=advanced)
+        ttk.Label(advanced, text='默认继承所选CATIA的CATEnv及其设置目录；仅无法确定或需要覆盖时填写。',
                   wraplength=800).pack(anchor='w', padx=15)
-        if not defaults.get('base_env') or not defaults.get('settings_source'):
-            expanded.set(True); toggle_advanced()
     else:
         # 无插件的发行包不要求用户提供不会消费的CATEnv路径。
         for name in ('base_env', 'settings_source'):
@@ -120,7 +151,7 @@ def main():
     clear = tk.BooleanVar(value=False)
     ttk.Checkbutton(window, text='卸载时清除模型配置和保存的Key（业务模型、报告始终保留）', variable=clear).pack(anchor='w', padx=15, pady=10)
     status = tk.StringVar(value='已安装；日常无需打开本窗口。' if existing else
-                         ('选择CATIA和模型；安装位置使用用户目录，可在高级选项修改。' if native else
+                         ('尚未安装：选择CATIA并填写模型配置，安装时自动继承插件环境并保存配置。' if native else
                           '本包仅安装服务，不含CAA插件。选择CATIA和模型即可，安装位置默认使用用户目录。'))
     ttk.Label(window, textvariable=status, wraplength=800).pack(anchor='w', padx=15, pady=10)
     events = queue.Queue(); busy = False; controls = []
@@ -128,6 +159,7 @@ def main():
         nonlocal busy
         if busy: return
         busy = True
+        status.set('正在处理，请稍候……')
         for control in controls: control.config(state='disabled')
         def run():
             try: events.put((True, action()))
@@ -163,12 +195,27 @@ def main():
     row = ttk.Frame(window); row.pack(fill='x', padx=15, pady=8)
     for text, action in [('安装产品', install), ('保存模型配置', configure_model), ('正常停止服务', stop), ('卸载产品', remove), ('启动已配置CATIA', launch_catia)]:
         button = ttk.Button(row, text=text, command=action); button.pack(side='left', padx=3); controls.append(button)
+    def refresh_controls():
+        installed = registration.exists()
+        configured = installed and installation.read(registration).get('plugin_configured', False)
+        for control in controls:
+            label = control.cget('text')
+            enabled = not busy and (label == '安装产品' if not installed else label != '安装产品')
+            if label == '启动已配置CATIA': enabled = not busy and configured
+            control.config(state='normal' if enabled else 'disabled')
+    refresh_controls()
     def receive():
         nonlocal busy
         try:
             ok, message = events.get_nowait(); status.set(message); busy = False
-            if ok: values['key'].set('')
-            for control in controls: control.config(state='normal')
+            if ok:
+                values['key'].set('')
+                if registration.exists():
+                    saved = installation.read(registration)['settings']
+                    for name in ('base_env','settings_source'):
+                        values[name].set(saved.get(name, ''))
+            refresh_controls()
+            if not ok: messagebox.showerror('操作未完成', message, parent=window)
         except queue.Empty: pass
         window.after(100, receive)
     def close():

@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 用户安装反馈修复（2026-12-09）
+
+首个含原生包实际点击安装因CATEnv/设置路径缺失失败，保存模型配置继续读取不存在installation.json。用户明确默认应继承所选CATIA环境，高级选项仅覆盖。现新增限定所选根目录的CATIA*.txt匹配（排除CAA_RADE），读取其CATInstallPath并解析CATUserSettingPath/CSIDL_APPDATA；多匹配或缺失时才要求高级覆盖。不扫描或自动选择其他CATIA安装，不改系统全局环境。
+
+本机只填D:/catia已实测解析到标准P3 CATEnv及当前用户CATSettings。安装前禁用保存模型/卸载/启动等操作；安装成功后刷新按钮及继承路径，安装时保存模型配置。操作显示处理中，错误弹窗且保留状态文字。17项安装/设置测试通过，包括未安装配置提示、自动继承、RADE排除、多匹配及手动覆盖。本轮未触碰用户Key或调用模型。R1含插件包一次构建成功，冻结自检、目录与ZIP全部清单哈希通过；真实Tk控件检查确认高级路径折叠、未安装按钮状态正确。交付delivery/AI CAD 原生插件版 20261209 R1，索引migration/native-installer-package-20261209-r1.json；仍待用户实际安装和插件验收。
+
 ## 配套原生包构建进行中（2026-12-09）
 
 纠正上一条恢复方向：实际delivery存在12月9日安装维护版及R1，migration/installer-package-20261209.json和本文件较早记录证明两次自动发布成功。12月8日WinError5未复现，不再据旧README重复修复。现存两包均native=false，仍需从当前源码构建含插件配套包。README同步当前依据并保留旧失败来源。

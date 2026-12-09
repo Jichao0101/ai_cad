@@ -18,6 +18,21 @@ class SetupTests(unittest.TestCase):
             p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('{}')
         self.settings={'catia':str(self.root/'catia'),'endpoint':'http://127.0.0.1:11434/v1',
                        'model':'test-model','mode':'local','base_env':'','settings_source':''}
+    def test_plugin_environment_inherits_selected_install_and_setting_path(self):
+        envdir=self.root/'catia/CATEnv';envdir.mkdir()
+        settingsdir=self.root/'user-settings';settingsdir.mkdir()
+        envfile=envdir/'CATIA_standard.txt'
+        envfile.write_text('CATInstallPath='+str(self.root/'catia/win_b64')+'\nCATUserSettingPath='+str(settingsdir),encoding='utf-8')
+        (envdir/'CAA_RADE.txt').write_bytes(envfile.read_bytes())
+        resolved=setup.plugin_environment(self.settings)
+        self.assertEqual(resolved['base_env'],str(envfile))
+        self.assertEqual(resolved['settings_source'],str(settingsdir))
+        self.assertEqual(self.settings['base_env'],'')
+        (envdir/'CATIA_other.txt').write_bytes(envfile.read_bytes())
+        with self.assertRaisesRegex(ValueError,'无法唯一'):setup.plugin_environment(self.settings)
+        self.settings.update(base_env=str(envfile),settings_source=str(settingsdir))
+        self.assertEqual(setup.plugin_environment(self.settings),self.settings)
+
     def test_no_arguments_selects_setup_without_changing_business_entry(self):
         with patch.object(sys,'argv',['ai-cad']),patch('clients.setup.main',return_value=7) as run:
             self.assertEqual(entrypoint.main(),7);run.assert_called_once()
