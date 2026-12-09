@@ -1,0 +1,85 @@
+{
+  "scope": "Registered 23-step controlled 1.01 input flow plus same-task tension rerun; technical selections, not arbitrary topology or full DS acceptance",
+  "source_commit": "7193795",
+  "task_id": "a7b4e3ee33f841f08603bbd8fa4ec1ca",
+  "run_id": "steering-9c3ce90588ad4309a7c57adb5784bbb8",
+  "passed": true,
+  "completed_steps": 23,
+  "revision": 39,
+  "change": {
+    "parameter": "first_spline_start_tension",
+    "from": 0.8,
+    "to": 0.9,
+    "business_range": false
+  },
+  "retained_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish",
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly",
+    "spoke_locators"
+  ],
+  "retained_outputs_unchanged": true,
+  "rebuilt_steps": [
+    "spoke_bridges",
+    "spoke_assembly",
+    "switch_clearance"
+  ],
+  "reopened": {
+    "volume_mm3": 281016.7843451318,
+    "area_mm2": 112823.52338918425
+  },
+  "final_file": "D:\\ai_cad\\runs\\changed-input-rim-flow-20261209-234252\\AI_CAD_Output\\ai-cad-a7b4e3ee33f841f08603bbd8fa4ec1ca\\steering-9c3ce90588ad4309a7c57adb5784bbb8\\spoke_assembly-b52f8e27ef9744008bd8bea8b371df77.CATPart",
+  "sha256": "623b3529b7619906afd5ae2e172293bee839d6c76b8988a5ffc904c7afd42656",
+  "inputs_unchanged": true,
+  "ds_status": "not_evaluated",
+  "reports": [
+    {
+      "path": "runs\\changed-armature-complete-20261210-001430\\request.json",
+      "sha256": "3c4d10aaed93c1d79ffa492870174e29dc756dd3993004d2ca9bb01e426e5169"
+    },
+    {
+      "path": "runs\\changed-armature-complete-20261210-001430\\initial.json",
+      "sha256": "5b061176ac179b82ad11165c8ca8736a1eef89f44ece33900d20c13096df1a34"
+    },
+    {
+      "path": "runs\\changed-armature-complete-20261210-001430\\resume-request.json",
+      "sha256": "54cfb76bdd6ea492384b0586c3e8a9794e11e3157c554328d5cfa09509154d03"
+    },
+    {
+      "path": "runs\\changed-armature-complete-20261210-001430\\resumed.json",
+      "sha256": "c378f0a88b867e99b1ec13bf4104adaa4e20a9f27b57e0cd523b79cc3c82b102"
+    },
+    {
+      "path": "runs\\changed-armature-complete-20261210-001430\\result.json",
+      "sha256": "6a4d69a28be2a0395fc0ab9361affb888fe1a353791ee2bdc2c1775e4b9872bd"
+    }
+  ],
+  "source_regression": {
+    "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -p test_*.py",
+    "tests": 295,
+    "passed": true,
+    "evidence_kind": "observed command output, session 93132, exit 0"
+  },
+  "remaining": [
+    "Section/spoke selection UI",
+    "Model context and changed-input language loop",
+    "Missing engineering definitions and independent customer input",
+    "Updated installable delivery and user acceptance"
+  ]
+}
