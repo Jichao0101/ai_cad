@@ -1,0 +1,12 @@
+{
+  "command": ".venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -p test_*.py",
+  "tests": 225,
+  "result": "passed",
+  "log": "runs\\regression-20261209.log",
+  "sha256": "022b7388e9124a30687478d876934bbd377aa2e9cca55b5143f2ca803d43b20d",
+  "scope": "automated unit/service/contract tests; not real CAD, external model, frozen build or DS acceptance",
+  "fixes": [
+    "timeout fixture waits at serial worker boundary, not unused COM connector",
+    "capabilities assertion includes required_inputs; query must preserve initial service entries including empty proposals directory"
+  ]
+}

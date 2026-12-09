@@ -144,12 +144,13 @@ class ModelServiceTests(unittest.TestCase):
 
     def test_timeout_then_resume_queries_same_request(self):
         entered, release = threading.Event(), threading.Event()
-        def factory(binding):
-            def acquire():
+        def worker_context(entering):
+            if entering:
                 entered.set()
-                release.wait(3)
-            return acquire
-        self.app.connector_factory = factory
+                if not release.wait(5):
+                    raise TimeoutError('Test worker was not released')
+        # 工序使用替身，不会获取COM连接；在真实串行worker入口建立可观察等待。
+        self.app.worker_context = worker_context
         self.addCleanup(release.set)
         path = self.root / 'client.json'
         proposal = lambda *args: {'decision': 'propose', 'parameters': {'size': 2}, 'reason': 'fixture'}
@@ -157,7 +158,7 @@ class ModelServiceTests(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 run_session(self.connection, 'sample', {}, 'fixture', self.skill, path, proposal,
                     timeout=.02, poll_interval=.01)
-            self.assertTrue(entered.is_set())
+            self.assertTrue(entered.wait(2), 'Submitted request never entered the worker')
             request_id = json.loads(path.read_text())['pending_request']['request_id']
         finally:
             release.set()

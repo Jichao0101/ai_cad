@@ -42,6 +42,7 @@ class DescriptionTests(unittest.TestCase):
             def forbidden_connection(binding):
                 self.fail('Description must not acquire CAD')
             app=Application(root/'service',{'fixture':definition},connector_factory=forbidden_connection)
+            initial_entries=set((root/'service').rglob('*'))
             server=create_server(app,'x'*32)
             thread=threading.Thread(target=server.serve_forever,daemon=True)
             thread.start()
@@ -51,8 +52,9 @@ class DescriptionTests(unittest.TestCase):
                 result=subprocess.run([sys.executable,'-X','utf8',str(self.root/'clients/cli.py'),
                     '--connection',str(connection),'capabilities'],capture_output=True,text=True,encoding='utf-8',timeout=10)
                 self.assertEqual(result.returncode,0,result.stderr)
-                self.assertEqual(json.loads(result.stdout),{'fixture':flow.describe(definition)})
-                self.assertEqual(list((root/'service').iterdir()),[])
+                self.assertEqual(json.loads(result.stdout),{'fixture':{
+                    **flow.describe(definition), 'required_inputs':['cas']}})
+                self.assertEqual(set((root/'service').rglob('*')),initial_entries)
                 self.assertNotIn('missing.CATPart',result.stdout)
             finally:
                 server.shutdown();thread.join(timeout=5);server.server_close();app.close()
