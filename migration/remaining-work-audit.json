@@ -5667,7 +5667,6 @@
       "category": "implementation_evidence_review",
       "pending_axes": [
         "parameter_update",
-        "workflow_consumption",
         "engineering_check"
       ],
       "current_acceptance": {
@@ -5690,15 +5689,18 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
           "evidence": []
         }
       },
-      "catalog_gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "catalog_gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -5717,10 +5719,11 @@
         }
       ],
       "evidence_refs": [
-        "migration/rim-end-sections-acceptance.json"
+        "migration/rim-end-sections-acceptance.json",
+        "migration/rim-boundary-consumption-review.json"
       ],
-      "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "next_action": "保留参数更新、复杂拓扑与工程检查缺项；不再为Loft消费重复重跑样件。",
+      "review_status": "existing_flow_evidence_reconciled_2026-12-09",
       "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
@@ -5793,7 +5796,6 @@
       "category": "implementation_evidence_review",
       "pending_axes": [
         "parameter_update",
-        "workflow_consumption",
         "engineering_check"
       ],
       "current_acceptance": {
@@ -5816,15 +5818,18 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
           "evidence": []
         }
       },
-      "catalog_gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "catalog_gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -5843,10 +5848,11 @@
         }
       ],
       "evidence_refs": [
-        "migration/rim-end-sections-acceptance.json"
+        "migration/rim-end-sections-acceptance.json",
+        "migration/rim-boundary-consumption-review.json"
       ],
-      "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "next_action": "保留参数更新、复杂拓扑与工程检查缺项；不再为Loft消费重复重跑样件。",
+      "review_status": "existing_flow_evidence_reconciled_2026-12-09",
       "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
@@ -5919,7 +5925,6 @@
       "category": "implementation_evidence_review",
       "pending_axes": [
         "parameter_update",
-        "workflow_consumption",
         "engineering_check"
       ],
       "current_acceptance": {
@@ -5942,15 +5947,18 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
           "evidence": []
         }
       },
-      "catalog_gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "catalog_gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -5969,10 +5977,11 @@
         }
       ],
       "evidence_refs": [
-        "migration/rim-end-sections-acceptance.json"
+        "migration/rim-end-sections-acceptance.json",
+        "migration/rim-boundary-consumption-review.json"
       ],
-      "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "next_action": "保留参数更新、复杂拓扑与工程检查缺项；不再为Loft消费重复重跑样件。",
+      "review_status": "existing_flow_evidence_reconciled_2026-12-09",
       "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
@@ -6044,7 +6053,6 @@
       "capability": "boundary",
       "category": "implementation_evidence_review",
       "pending_axes": [
-        "workflow_consumption",
         "engineering_check"
       ],
       "current_acceptance": {
@@ -6070,15 +6078,18 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
           "evidence": []
         }
       },
-      "catalog_gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "catalog_gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6097,10 +6108,11 @@
         }
       ],
       "evidence_refs": [
-        "migration/rim-end-sections-acceptance.json"
+        "migration/rim-end-sections-acceptance.json",
+        "migration/rim-boundary-consumption-review.json"
       ],
-      "next_action": "逐轴核对已有运行与实现，缺证据不能直接归为无实现；工程轴单独保留。",
-      "review_status": "planning_triage_complete_acceptance_unchanged",
+      "next_action": "保留参数更新、复杂拓扑与工程检查缺项；不再为Loft消费重复重跑样件。",
+      "review_status": "existing_flow_evidence_reconciled_2026-12-09",
       "remaining_reason": "已定位实现符号及现存证据；pending轴缺逐项充分证据，保留能力复核工作，不判定代码缺失。"
     },
     {
@@ -8626,5 +8638,18 @@
     "PyInstaller一键构建与目录迁移验收",
     "按逐项清单处理可确定CAD缺项/证据不足及工程规则阻塞",
     "目标环境及归档收口"
+  ],
+  "incremental_reviews": [
+    {
+      "date": "2026-12-09",
+      "ids": [
+        "0105",
+        "0108",
+        "0110",
+        "0112"
+      ],
+      "evidence": "migration/rim-boundary-consumption-review.json",
+      "scope": "Only four boundary consumption axes reconciled; catalog_sha256 remains original R1 snapshot; other rows not reaudited."
+    }
   ]
 }

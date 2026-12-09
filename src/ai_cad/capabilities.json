@@ -6665,7 +6665,7 @@
       "capability": "boundary",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6679,6 +6679,11 @@
         },
         {
           "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
@@ -6703,8 +6708,11 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
@@ -6775,7 +6783,7 @@
       "capability": "boundary",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6789,6 +6797,11 @@
         },
         {
           "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
@@ -6813,8 +6826,11 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
@@ -6885,7 +6901,7 @@
       "capability": "boundary",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -6899,6 +6915,11 @@
         },
         {
           "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
@@ -6923,8 +6944,11 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",
@@ -6995,7 +7019,7 @@
       "capability": "boundary",
       "stage": "K30",
       "static_coverage": "局部实测",
-      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "gap": "本运行四处端面边界已由两项Loft在23步样件链中消费；创建/重开旧证据保留，参数更新轴、复杂拓扑适配和工程检查仍待完成。",
       "implementation_refs": [
         {
           "path": "examples/glovebox/handle_base/_handlers.py",
@@ -7009,6 +7033,11 @@
         },
         {
           "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
           "symbol": "create",
           "role": "implementation_reference"
         }
@@ -7036,8 +7065,11 @@
           "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
         },
         "workflow_consumption": {
-          "status": "pending",
-          "evidence": []
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-boundary-consumption-review.json"
+          ],
+          "scope": "Four generated rim boundaries consumed by two Loft bridges in the recorded 23-step sample flow, followed by rim finishing; no new CAD run, arbitrary topology, parameter-update or DS claim."
         },
         "engineering_check": {
           "status": "pending",

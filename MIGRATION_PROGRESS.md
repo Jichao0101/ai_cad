@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 轮圈四边界消费证据已对齐（2026-12-09）
+
+有限核对旧清单中的Loft消费缺口，未操作CAD或重跑建模。plugin-flow-acceptance登记的default-state指纹匹配，四处端面/边界输出、两项Loft输出及后续轮圈完成产物共3个CATPart哈希均匹配。原状态包含同运行rim_end_sections→rim_bridges→rim_finish依赖、4个零偏移关联闭合点及实际Loft消费读回；与reference_rim_bridges中GetSectionFromLoft的边界/方向核对一致。
+
+能力目录0105/0108/0110/0112仅workflow_consumption轴改为sample_verified，其他四轴原样保留。索引migration/rim-boundary-consumption-review.json保存原记录及替代范围；remaining-work-audit仅同步这4条，不把原R1快照哈希改称全表最新，也不批量改其他未验收项。4项能力目录契约测试通过。此前“Loft消费待完成”不再作为这4项的重复执行理由；新拓扑、参数更新和工程检查仍待完成。
+
+Q04异步判定问题尚无回复，维持已测未判定。后续按仍有效缺项推进；不重开已停止的Pocket/选面探索，不重新打包。源码绘制行为本轮未改。
+
 ## Q04最终轮廓距离已接入并实测（2026-12-09）
 
 只读复核知识树骨架建模知识树H42/L42/T42:W42：五条符号偏置与皮革1.2+垫子2+发泡3=6.2明确；最终闭合轮廓无向最小距离应等于还是至少6.2，表内未直接定义。新增section_pair_profiles.measure_wrap_clearance，在12点轮廓工序完成后对所有非构造边与5条本运行A面截线逐对测距。任一对失败则对应区域/总体minimum为None，保留成功值及失败原因，不以剩余样本冒充完整最小值。Q04报告收录产物哈希与实测，输出失效时证据随之移除；HTML/插件显示已测未判定，未改业务阈值或DS总状态。

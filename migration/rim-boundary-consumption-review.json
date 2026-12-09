@@ -1,0 +1,273 @@
+{
+  "date": "2026-12-09",
+  "requirement_ids": [
+    "0105",
+    "0108",
+    "0110",
+    "0112"
+  ],
+  "scope": "Existing evidence reconciliation only; no CAD operation or parameter changes",
+  "source_index": "migration/plugin-flow-acceptance.json",
+  "source_index_sha256": "d8d2a9c23a42bc373951f711294cca0bf6862050e84671631807a84584413237",
+  "evidence": [
+    {
+      "path": "runs/plugin-icon-20261206/default-state.json",
+      "sha256": "97c94dad4db99f4d1953be100df1701362fe6797daed1cbb55f6cbe305bc6d28"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_end_sections-832b02c9ea284fa5b17e25907c73a062.CATPart",
+      "sha256": "37344a3147997d5fcd1a6a55bcd609bf0999e68ea9e925eec5fe973c1ae7613f"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_bridges-3af2901ffee64a209a4b9f99601950ac.CATPart",
+      "sha256": "e3b91787de949c1c828acd480b05ab58e140f1939ae07a437440338f997f8172"
+    },
+    {
+      "path": "runs/plugin-icon-20261206/service/f7c94fa1106e4a7cb8f5e7653d7a22b8/runtime/steering-40ee6a84f39644678c3a2378ce4b50f0/rim_finish-65c8e7024bd446b79f1c0bd6028f559f.CATPart",
+      "sha256": "d5044afdd7320c93a2910f3e80de670382eaf2297772c1eea7b74fd1e04e7dee"
+    }
+  ],
+  "verified_chain": [
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish"
+  ],
+  "end_names": [
+    "Rim12_end",
+    "Rim6_start",
+    "Rim9_end",
+    "Rim9_start"
+  ],
+  "supersedes": "workflow_consumption pending and Loft consumption gap for these four requirements only",
+  "unchanged_axes": [
+    "creation",
+    "parameter_update",
+    "save_reopen",
+    "engineering_check"
+  ],
+  "previous_records": {
+    "0110": {
+      "id": "0110",
+      "tree_row": 79,
+      "feature_type": "GSMBoundary",
+      "feature_name": "边界.1",
+      "capability": "boundary",
+      "stage": "K30",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "0112": {
+      "id": "0112",
+      "tree_row": 79,
+      "feature_type": "GSMBoundary",
+      "feature_name": "边界.2",
+      "capability": "boundary",
+      "stage": "K30",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "0105": {
+      "id": "0105",
+      "tree_row": 79,
+      "feature_type": "GSMBoundary",
+      "feature_name": "边界.3",
+      "capability": "boundary",
+      "stage": "K30",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "parameter_update": {
+          "status": "pending",
+          "evidence": []
+        },
+        "save_reopen": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    },
+    "0108": {
+      "id": "0108",
+      "tree_row": 79,
+      "feature_type": "GSMBoundary",
+      "feature_name": "边界.4",
+      "capability": "boundary",
+      "stage": "K30",
+      "static_coverage": "局部实测",
+      "gap": "本运行Rib端面及边界关联创建/重开通过；仅6点宽度变化已实测，Loft消费、复杂拓扑与工程检查待完成",
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "acceptance": {
+        "creation": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "parameter_update": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "save_reopen": {
+          "status": "sample_verified",
+          "evidence": [
+            "migration/rim-end-sections-acceptance.json"
+          ],
+          "scope": "Four sample cap extracts/boundaries; only 6-point width14→13 update, no complete rim or DS."
+        },
+        "workflow_consumption": {
+          "status": "pending",
+          "evidence": []
+        },
+        "engineering_check": {
+          "status": "pending",
+          "evidence": []
+        }
+      }
+    }
+  }
+}
