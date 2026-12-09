@@ -943,6 +943,16 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "768ce2470d18c53d29fbd64eccb95df4eef25fda0690763780e1795346513754"
+    },
+    {
+      "path": "tests/cad/verify_model_changed_input.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Real model/HTTP changed-input Q06 failure and recovery; technical confirmations; separate readback evidence",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/model-changed-input-acceptance.json",
+      "source_sha256": "b5b694a1b36ab06450348aa1f4a8342f53c7b30dcfaec0c30d3b2e002abd571a"
     }
   ],
   "pending": [

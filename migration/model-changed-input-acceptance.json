@@ -1,0 +1,114 @@
+{
+  "scope": "Real Qwen / production HTTP ProposalService / controlled changed-input CAD / fixed Q06 failure and same-task recovery; technical confirmation only, not whole DS or independent customer acceptance",
+  "passed": true,
+  "task_id": "1d38fd0901a9448984b3ffff215f7119",
+  "completed_steps": 23,
+  "initial_thickness_mm": 9.0,
+  "recovered_thickness_mm": 8.4,
+  "failed_rule": {
+    "step": "baffle_solid",
+    "id": "Q06.baffle_thickness",
+    "measurement": "q06_cap_separation_mm",
+    "minimum": 8.399999000000001,
+    "maximum": 8.400001,
+    "unit": "mm",
+    "source": "知识树骨架建模知识树V45辐板8.4 mm；1e-6仅为数值比较容差",
+    "version": "knowledge-tree-1124-V45",
+    "actual": 8.999999999999998,
+    "passed": false,
+    "results": [
+      {
+        "id": "solid_updated",
+        "measurement": "up_to_date",
+        "minimum": 1,
+        "maximum": 1,
+        "unit": "boolean-as-integer",
+        "source": "CATIA constraint solution/update status; technical geometry check, not business DS",
+        "version": "1",
+        "actual": 1,
+        "passed": true
+      },
+      {
+        "id": "draft_parameters_applied",
+        "measurement": "draft_parameter_mismatches",
+        "minimum": 0,
+        "maximum": 0,
+        "unit": "count",
+        "source": "Requested native draft angles must equal readback, numerical tolerance 1e-9 deg; execution consistency, not business DS",
+        "version": "1",
+        "actual": 0,
+        "passed": true
+      },
+      {
+        "id": "Q06.baffle_thickness",
+        "measurement": "q06_cap_separation_mm",
+        "minimum": 8.399999000000001,
+        "maximum": 8.400001,
+        "unit": "mm",
+        "source": "知识树骨架建模知识树V45辐板8.4 mm；1e-6仅为数值比较容差",
+        "version": "knowledge-tree-1124-V45",
+        "actual": 8.999999999999998,
+        "passed": false
+      }
+    ]
+  },
+  "retained_steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish"
+  ],
+  "reopened": {
+    "volume_1_mm3": 281148.3353916987,
+    "area_1_mm2": 112844.44673056582
+  },
+  "ds_status": "not_evaluated",
+  "reports": [
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\result.json",
+      "sha256": "19ffd6b6d315c986f7ceec9d731ee84fc7315297bf6b0036596e4436375a4bf6"
+    },
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\readback-audit.json",
+      "sha256": "ea3b31d7cf2d48060222f873f6c134454fc5c91d0455d17c75dbf051b35a054c"
+    },
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\model-context-0.json",
+      "sha256": "76cb063cb436e0fd8e320711fee4f04c8ff6031d4f8e131bda75d87e94a40f41"
+    },
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\model-context-1.json",
+      "sha256": "fa783c35c41a329c39f39db27fb3ad01ef6ee04805ee795f1310991dca1f01f6"
+    },
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\stage-23.json",
+      "sha256": "3f54c731d4124389aab0680f5b2f850b655ad9c1eb1af5e184bd1d4fc9da1559"
+    },
+    {
+      "path": "runs\\model-changed-input-20261210-003951\\stage-36.json",
+      "sha256": "64c9d9896b8677c537fd4f09f1dfdf2263e2c056c2add59c01bf9050982d33f1"
+    }
+  ],
+  "harness_corrections": [
+    "Initial model may explicitly include unchanged defaults; first pre-CAD run rejected by overly narrow test assertion",
+    "Original result false compared all failed-state outputs including two deliberately invalidated outputs; readback-audit validates 16 retained steps without rerunning CAD"
+  ],
+  "remaining": [
+    "Installed panel user acceptance",
+    "Independent customer geometry",
+    "Undefined engineering criteria",
+    "Local model and customer target environment"
+  ]
+}
