@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 引导能力过时缺口说明已纠正（2026-12-09）
+
+0036–0047的验收轴本来已有sample_verified，但gap仍称仅内存/重开待完成。本轮核验standard-rim-guides-acceptance的8项证据哈希与两份CATPart哈希，并读取5/6mm保存重开测量及当前measure。只修正能力目录和剩余清单的gap/next_action，不提升任何验收轴。原文及验收轴快照保存在migration/rim-guides-gap-reconciliation.json。新A面选边语义、拓扑适配和工程检查继续缺失；不再因过时gap重跑相同样件。
+
+本轮未操作CAD或修改模型，待下一批知识库同步。下一项应处理真正剩余能力或迁移项，不将旧pending文字当成实现依据。
+
 ## 发布错误处理补齐（2026-12-09）
 
 本轮有限核对历史WinError5日志：只证明目录rename失败，未找到当时占用进程证据，不宣称根因已定位。现有三次目录重试保留；同一有限重试现在也用于ZIP发布及目录回退。回退也失败时打印原产物位置并重新抛出最初的ZIP错误，不再被回退异常掩盖。没有复制覆盖已发布目录、终止外部进程或新增无限重试。
