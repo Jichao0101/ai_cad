@@ -76,8 +76,8 @@ def main():
     window = tk.Tk(); window.title('AI CAD — 安装与维护'); window.geometry('850x630')
     ttk.Label(window, text='安装整套产品并配置插件。日常使用：启动配置过的CATIA → 点击方向盘插件。', wraplength=800).pack(anchor='w', padx=15, pady=12)
     values = {}
-    def field(label, name, initial='', directory=False, file=False, secret=False):
-        row = ttk.Frame(window); row.pack(fill='x', padx=15, pady=4)
+    def field(label, name, initial='', directory=False, file=False, secret=False, parent=None):
+        row = ttk.Frame(parent or window); row.pack(fill='x', padx=15, pady=4)
         ttk.Label(row, text=label, width=23).pack(side='left')
         value = tk.StringVar(value=defaults.get(name, initial)); values[name] = value
         ttk.Entry(row, textvariable=value, show='*' if secret else '').pack(side='left', fill='x', expand=True)
@@ -86,7 +86,6 @@ def main():
                 selected = filedialog.askdirectory(parent=window, mustexist=False) if directory else filedialog.askopenfilename(parent=window)
                 if selected: value.set(selected)
             ttk.Button(row, text='选择', command=choose).pack(side='left')
-    field('产品安装目录', 'destination', existing['root'] if existing else str(data.parent/'Programs/AI-CAD'), directory=True)
     field('标准CATIA安装目录', 'catia', directory=True)
     field('模型Base URL', 'endpoint', 'http://127.0.0.1:11434/v1')
     field('Model名称', 'model')
@@ -95,11 +94,34 @@ def main():
     row = ttk.Frame(window); row.pack(fill='x', padx=15, pady=5)
     ttk.Radiobutton(row, text='本地模型', variable=mode, value='local').pack(side='left')
     ttk.Radiobutton(row, text='开发公网模型', variable=mode, value='cloud').pack(side='left')
-    field('正常V5 CATEnv文件', 'base_env', file=True)
-    field('正常V5设置目录', 'settings_source', str(Path(os.environ.get('APPDATA', ''))/'DassaultSystemes/CATSettings'), directory=True)
+    advanced_box = ttk.Frame(window); advanced_box.pack(fill='x', pady=5)
+    advanced = ttk.Frame(advanced_box)
+    expanded = tk.BooleanVar(value=False)
+    def toggle_advanced():
+        if expanded.get(): advanced.pack(fill='x')
+        else: advanced.pack_forget()
+    ttk.Checkbutton(advanced_box, text='高级选项：安装位置与插件环境', variable=expanded,
+                    command=toggle_advanced).pack(anchor='w', padx=15)
+    field('产品安装目录', 'destination', existing['root'] if existing else str(data.parent/'Programs/AI-CAD'),
+          directory=True, parent=advanced)
+    native = (root/'native/win_b64').exists() or bool(existing and existing['plugin_configured'])
+    if native:
+        field('正常V5 CATEnv文件', 'base_env', file=True, parent=advanced)
+        field('正常V5设置目录', 'settings_source', str(Path(os.environ.get('APPDATA', ''))/'DassaultSystemes/CATSettings'),
+              directory=True, parent=advanced)
+        ttk.Label(advanced, text='尚未自动识别插件环境：首次安装需选择正常V5的CATEnv及其设置目录。',
+                  wraplength=800).pack(anchor='w', padx=15)
+        if not defaults.get('base_env') or not defaults.get('settings_source'):
+            expanded.set(True); toggle_advanced()
+    else:
+        # 无插件的发行包不要求用户提供不会消费的CATEnv路径。
+        for name in ('base_env', 'settings_source'):
+            values[name] = tk.StringVar(value=defaults.get(name, ''))
     clear = tk.BooleanVar(value=False)
     ttk.Checkbutton(window, text='卸载时清除模型配置和保存的Key（业务模型、报告始终保留）', variable=clear).pack(anchor='w', padx=15, pady=10)
-    status = tk.StringVar(value='已安装；日常无需打开本窗口。' if existing else '选择安装位置和模型配置。无CAA的包只安装服务，不能宣称插件已安装。')
+    status = tk.StringVar(value='已安装；日常无需打开本窗口。' if existing else
+                         ('选择CATIA和模型；安装位置使用用户目录，可在高级选项修改。' if native else
+                          '本包仅安装服务，不含CAA插件。选择CATIA和模型即可，安装位置默认使用用户目录。'))
     ttk.Label(window, textvariable=status, wraplength=800).pack(anchor='w', padx=15, pady=10)
     events = queue.Queue(); busy = False; controls = []
     def work(action):

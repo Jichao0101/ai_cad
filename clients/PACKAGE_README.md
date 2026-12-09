@@ -4,7 +4,7 @@
 
 ## 安装一次
 
-关闭CATIA，选择产品安装目录、标准V5目录、模型URL/Model/Key及本地或开发公网模式。包内含匹配CAA时，还需选择正常V5的CATEnv和设置目录。点击“安装产品”，程序按发行清单校验并复制程序、资源、Skill和工作流，生成独立CATEnv，保留原CATIA环境和许可设置。
+关闭CATIA，选择标准V5目录、模型URL/Model/Key及本地或开发公网模式。产品安装目录默认采用用户目录，可在“高级选项”修改。包内含匹配CAA且正常环境尚未配置时，高级选项展开，需选择正常V5的CATEnv和设置目录；不含CAA时隐藏这两项。当前CATIA路径尚需手动选择。点击“安装产品”，程序按发行清单校验并复制程序、资源、Skill和工作流，生成独立CATEnv，保留原CATIA环境和许可设置。
 
 程序默认安装到LOCALAPPDATA/Programs/AI-CAD，安装登记、日志及用户配置位于LOCALAPPDATA/AI-CAD。Key通过Windows当前用户DPAPI加密保存，不进入命令行或普通JSON。安装不启动模型调用或CAD建模。
 
