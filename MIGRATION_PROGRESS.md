@@ -2,6 +2,14 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 执行契约逐入口审查：基准与轮圈批次（2026-12-10）
+
+在execution-contract-audit.json新增11组实际入口审查，覆盖关联基准、参考距离、引导线、端面边界、Rib、Loft、分割镜像和独立圆角；逐组记录前置校验、实际后置检查、局部效果、消费者及源码hash。34类目录仍是部分形式已审，未宣称全部原子完成；本轮没有修改生产代码、运行CAD或打包。
+
+F01：reference_rim.create仍忽略section_profile/section_pair_profiles.measure返回的profile_geometry_valid，rim_end_sections还依赖失败时不再返回的area_mm2；主流程gate能拦截，但直接调用契约不完整。F02：reference_rim_bridges闭合点仍是10顶点和样件corner_hint选择，与已替换的辐条切向无关。两项登记待统一修复，不进入局部探索。
+
+下一批审查reference_spoke与reference_spoke_bridges以及组合/封闭/拔模/切除的实际生产入口，继续填同一矩阵。不要将本批部分读取升级为全能力验收。交付仍3/5，第四次发布失败不重试，知识库完整矩阵入口1a6afa3有效；待入口审查收敛后同步其详细状态。
+
 ## 用户纠偏：先执行契约矩阵，暂停局部功能扩展（2026-12-10）
 
 用户要求先按完整生命周期构建原子操作与基本步骤需求，再逐行核对；输入/运行/输出/恢复/回退只是示例，不是固定五栏。已读取指定Inbox文章1.1—1.5，建立migration/execution-contract-audit.json：25项共性契约逐项核对、23步声明/公共执行接入核对、34项知识树能力入口清单。34项不等同已逐函数验收：仅导入、多重提取、偏置和草图相关入口有本轮局部审查，其余明确待审，不冒充全部完成。

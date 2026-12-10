@@ -964,7 +964,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -977,7 +977,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_rim.create / measure"
+      ]
     },
     {
       "id": "explicit_input",
@@ -1061,7 +1064,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1074,7 +1077,12 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_symmetry.create",
+        "native_datum.create",
+        "sections.rectangle / circle"
+      ]
     },
     {
       "id": "axis_system",
@@ -1094,7 +1102,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1107,7 +1115,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_datum.create"
+      ]
     },
     {
       "id": "extract",
@@ -1139,7 +1150,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1152,7 +1163,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_datum.create_reference_distance",
+        "rim_end_sections.create / _end_face"
+      ]
     },
     {
       "id": "multi_extract",
@@ -1197,7 +1212,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "部分已读",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1210,7 +1225,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_guides.create / _extend"
+      ]
     },
     {
       "id": "line",
@@ -1271,7 +1289,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1284,7 +1302,12 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_symmetry.create",
+        "native_datum.create",
+        "native_datum.create_reference_distance"
+      ]
     },
     {
       "id": "point",
@@ -1329,7 +1352,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1342,7 +1365,14 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_symmetry.create",
+        "native_datum.create_reference_distance",
+        "rim_guides.create / _extend",
+        "sections.rectangle / circle",
+        "reference_rim_bridges.create / measure"
+      ]
     },
     {
       "id": "intersection",
@@ -1378,7 +1408,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1391,7 +1421,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_datum.create"
+      ]
     },
     {
       "id": "surface_offset",
@@ -1428,7 +1461,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "部分已读",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1441,7 +1474,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "native_datum.create_reference_distance"
+      ]
     },
     {
       "id": "extrapolate",
@@ -1462,7 +1498,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1475,7 +1511,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_guides.create / _extend"
+      ]
     },
     {
       "id": "curve_split",
@@ -1497,7 +1536,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1510,7 +1549,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_guides.create / _extend"
+      ]
     },
     {
       "id": "constrained_sketch",
@@ -1574,7 +1616,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "部分已读",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1587,7 +1629,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "sections.rectangle / circle"
+      ]
     },
     {
       "id": "surface_sweep",
@@ -1677,7 +1722,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1690,7 +1735,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_rim.create / measure",
+        "sections.sweep / bridge"
+      ]
     },
     {
       "id": "pad",
@@ -1912,7 +1961,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1925,7 +1974,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_end_sections.create / _end_face"
+      ]
     },
     {
       "id": "solid_loft",
@@ -1946,7 +1998,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1959,7 +2011,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "sections.sweep / bridge",
+        "reference_rim_bridges.create / measure"
+      ]
     },
     {
       "id": "solid_split",
@@ -1979,7 +2035,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -1992,7 +2048,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_finish.create / measure"
+      ]
     },
     {
       "id": "solid_assemble",
@@ -2052,7 +2111,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -2065,7 +2124,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "edge_fillet.create"
+      ]
     },
     {
       "id": "close_surface",
@@ -2109,7 +2171,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "已审部分生产形式；其余入口仍待审",
       "required_contracts": [
         "C02",
         "C03",
@@ -2122,7 +2184,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_finish.create / measure"
+      ]
     },
     {
       "id": "measure_eccentricity",
@@ -2333,5 +2398,345 @@
       "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
       "sha256": "fe4060cbe192b9807de3b223b7ea11a14b3437380fd2652844200dd0c0f6c7eb"
     }
-  ]
+  ],
+  "entry_reviews": [
+    {
+      "entry": "native_symmetry.create",
+      "capabilities": [
+        "plane",
+        "line",
+        "point"
+      ],
+      "consumers": [
+        "symmetry"
+      ],
+      "preconditions": "同Part两对点与管柱线，唯一容器，SPA点/方向与对称计算先完成",
+      "execution_and_postconditions": "六个关联特征逐个更新；measure复算中点/平面/管柱共面并返回引用与误差",
+      "failure_and_limits": "创建后异常可留下容器及部分特征；无局部补偿；由执行端丢弃自有副本，尚无部分效果回执",
+      "source": "src/ai_cad/steering_wheel/native_symmetry.py",
+      "source_sha256": "ce386154498383329fa5e5edc5e50351d54b5ca652c6f6cbd0b969669444c0a8",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "native_datum.create",
+      "capabilities": [
+        "plane",
+        "axis_system",
+        "line",
+        "intersection"
+      ],
+      "consumers": [
+        "origin"
+      ],
+      "preconditions": "显式方向/线界限/共面政策、四支撑唯一定位；重复容器/轴拒绝",
+      "execution_and_postconditions": "辅助线→平面→交线→原点→关联轴系；唯一交点、线长、右手正交和引用读回",
+      "failure_and_limits": "原点多解到生成中才发现；无清理/效果回执；该计算依赖不能假设全部提前校验",
+      "source": "src/ai_cad/steering_wheel/native_datum.py",
+      "source_sha256": "b172712443227a0b158865c984276b72b837976daa2fe65539c07327a64d09cd",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "native_datum.create_reference_distance",
+      "capabilities": [
+        "surface_offset",
+        "point",
+        "line",
+        "extract"
+      ],
+      "consumers": [
+        "reference_distance"
+      ],
+      "preconditions": "正偏距、显式反向/极值、平面可测、重复容器拒绝",
+      "execution_and_postconditions": "偏置→极值→唯一最近点→投影→距离线；SPA最短距离和端点域残差对照",
+      "failure_and_limits": "平面-曲面分离及极值唯一性在部分创建后判定；不等于任意两曲面距离",
+      "source": "src/ai_cad/steering_wheel/native_datum.py",
+      "source_sha256": "b172712443227a0b158865c984276b72b837976daa2fe65539c07327a64d09cd",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "rim_guides.create / _extend",
+      "capabilities": [
+        "multi_extract",
+        "extrapolate",
+        "point",
+        "curve_split"
+      ],
+      "consumers": [
+        "rim_guides"
+      ],
+      "preconditions": "全部settings、比例区间校验；当前边唯一匹配及组内去重在建容器前完成",
+      "execution_and_postconditions": "多重提取→外推→比例点→分割；实际总长/外推长/比例/保留区间读回",
+      "failure_and_limits": "外推端点唯一性在该组提取后检查；后组失败留下前组效果，无分组效果记录",
+      "source": "src/ai_cad/steering_wheel/rim_guides.py",
+      "source_sha256": "f066dad3255568016e75d70f97073871a4a103bea3493b8de817777a3fbd3ab8",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "rim_end_sections.create / _end_face",
+      "capabilities": [
+        "extract",
+        "boundary"
+      ],
+      "consumers": [
+        "rim_end_sections"
+      ],
+      "preconditions": "先测轮圈及截面，按端点平面与面积唯一选择四端盖再创建容器",
+      "execution_and_postconditions": "面提取及边界关联；测正面积/正周长、闭合、更新",
+      "failure_and_limits": "依赖profile.area_mm2；新失败返回无area时可能KeyError，需显式消费几何检查结果",
+      "source": "src/ai_cad/steering_wheel/rim_end_sections.py",
+      "source_sha256": "c2e4cabb8e9e0cdbc6d22e2aeaae2eb6660b38172e9f4b99af9269a55ce7a0f5",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_rim.create / measure",
+      "capabilities": [
+        "rib",
+        "body"
+      ],
+      "consumers": [
+        "rim_segments"
+      ],
+      "preconditions": "重复Body拒绝，三截面measure和引导更新检查在新Body前",
+      "execution_and_postconditions": "三段原生Rib；检查profile/guide引用、薄壁标志、移动选项、体积/面积",
+      "failure_and_limits": "measure返回profile_geometry_valid=0未被消费；旧raise契约变化后直接入口不再阻止自交进入内核",
+      "source": "src/ai_cad/steering_wheel/reference_rim.py",
+      "source_sha256": "a974af86b2c08981f686f318a2e7eb09d58941be8c8f485204378af6a20942bc",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "sections.rectangle / circle",
+      "capabilities": [
+        "constrained_sketch",
+        "plane",
+        "point"
+      ],
+      "consumers": [],
+      "preconditions": "正尺寸与合法frame；矩形validate_profile、圆正交校验在创建前",
+      "execution_and_postconditions": "创建支撑/草图，CloseEdition在finally；返回原生sketch，矩形另返corners",
+      "failure_and_limits": "没有完整测量与重复名门禁；依赖调用方领域检查，非当前23步主轮廓入口",
+      "source": "src/ai_cad/steering_wheel/sections.py",
+      "source_sha256": "16cdbeed10f65d1af0faa698a9917f93d003f3bf5cfcabec55d678a7910d0502",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "sections.sweep / bridge",
+      "capabilities": [
+        "rib",
+        "solid_loft"
+      ],
+      "consumers": [
+        "rim_segments"
+      ],
+      "preconditions": "sweep直接消费引用；bridge校验截面/闭合点配对数量和双端切向",
+      "execution_and_postconditions": "创建Rib/Loft并Update，返回特征；调用方负责匹配及后置检查",
+      "failure_and_limits": "未证明引用归属/几何有效与特征属性读回；不是独立完整运行契约",
+      "source": "src/ai_cad/steering_wheel/sections.py",
+      "source_sha256": "16cdbeed10f65d1af0faa698a9917f93d003f3bf5cfcabec55d678a7910d0502",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_rim_bridges.create / measure",
+      "capabilities": [
+        "solid_loft",
+        "point"
+      ],
+      "consumers": [
+        "rim_bridges"
+      ],
+      "preconditions": "先测端盖、检查已存在桥接名，全部截面及闭合点唯一选择后创建",
+      "execution_and_postconditions": "零偏移关联点及Loft；读回耦合/端切向/方向/闭合点引用与固体量",
+      "failure_and_limits": "闭合点仍用样件corner_hint和10顶点约束；默认/统一缩放证据不能覆盖任意新拓扑；创建后无补偿",
+      "source": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
+      "source_sha256": "a0cd7163b188b073914c0317fb538b74f26fa2513fbcc392df7322af1f9f2782",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "rim_finish.create / measure",
+      "capabilities": [
+        "solid_split",
+        "mirror"
+      ],
+      "consumers": [
+        "rim_finish"
+      ],
+      "preconditions": "拒重复，测上游桥接；关联轴XOZ面/保留侧与更新校验",
+      "execution_and_postconditions": "分割负Y半体→镜像；测侧别/引用/体积/重心及两半体积",
+      "failure_and_limits": "分割后先产生持久内存效果再判侧别，错误时需副本处置；全域对称不能仅凭重心判断",
+      "source": "src/ai_cad/steering_wheel/rim_finish.py",
+      "source_sha256": "3b47b93c675dc444df1957776c0e0228042db08ff4900b3a20f9253bc92cfa3a",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "edge_fillet.create",
+      "capabilities": [
+        "edge_fillet"
+      ],
+      "consumers": [],
+      "preconditions": "正半径/有限端点、长度与端点唯一选边；清理选择集",
+      "execution_and_postconditions": "最小传播圆角，读回半径及体积/面积差",
+      "failure_and_limits": "无重复请求/独立补偿；体积和更新完整后置保证不足；不是当前主链辐板内部圆角的同一入口",
+      "source": "src/ai_cad/steering_wheel/edge_fillet.py",
+      "source_sha256": "1232edbedcde56d27e7f46b327c1227a76d44ffe45118958be3c9789a7b0a652",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "contracts": [
+        "C08",
+        "C09"
+      ],
+      "source": "reference_rim.create; rim_end_sections.create",
+      "issue": "截面measure从抛异常改为返回profile_geometry_valid后，内部消费者尚未同步；主流程已有gate，但直接原子/基本步骤调用不完整",
+      "priority": "P1_interface_contract",
+      "action": "在完整入口审查后统一修复所有消费者，并测试失败轮廓在首次实体修改前拒绝",
+      "status": "open"
+    },
+    {
+      "id": "F02",
+      "contracts": [
+        "C04",
+        "C25"
+      ],
+      "source": "reference_rim_bridges._closing_vertex",
+      "issue": "原子签名仍要求10顶点及样件corner_hint；与辐条桥接已替换的切向选择是不同支撑",
+      "priority": "P2_input_adaptation",
+      "action": "先登记适配范围与消费者；完成共性契约后再处理新拓扑语义，不立即局部探索",
+      "status": "open"
+    }
+  ],
+  "next_review": "审查reference_spoke及reference_spoke_bridges实际组合、solid_assemble/close_surface/draft/pocket等；明确生产/历史/仅目录，不实施F01或F02直到审查收敛"
 }
