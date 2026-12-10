@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 恢复开发：新增五包后暂停（2026-12-10用户更新）
+
+用户将交付等待策略改为每次新包交付后询问，无回复继续开发，累计五个新增开发包后暂停。以已完成v0.2.0为基线，本次恢复后计数0/5；机器可读记录migration/development-delivery-cycle.json是本周期包计数入口。只计实际开发变化及完整核验后的新增包，未回复保持验收待定。此策略替代下方旧“无回复即暂停”，既有历史验收事实不变。
+
+下一项针对新几何适配的剩余全局方向依赖：reference_spoke_bridges已按构造关系选择顶点，但切向支撑边以curve_samples_mm方向评分，正反仍对照spline_tangent全局向量。先核对现有生成定位体邻接关系，能明确绑定后再替换并验证；不改变张力、业务尺寸和检查判据，不重开Pocket或辅助面探索。阶段完成后出包询问并累计，不为凑五包拆分琐碎变更。
+
 ## v0.2.0配套交付包完成，等待用户验收（2026-12-10）
 
 源码f95d8a8，306项回归通过，一次build.cmd --output delivery/AI_CAD_v0.2.0_20261210 --with-native --zip完成CAA、冻结、自检和发布。独立中文/空格cwd、去开发Python环境的冻结HTTP启动退出通过；目录/ZIP的1039文件逐项哈希核对，本地.env.local原哈希保持。证据migration/v020-delivery.json，ZIP SHA256 c968ab225a9bfd8434c8078d20c6d283f83c33600f6792ae334e355dc1449359。
