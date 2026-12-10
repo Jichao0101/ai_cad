@@ -998,6 +998,25 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "c14e8d37ff73a8c28bdd4e962e8a1668f8ab09d58dfaff9fa999ecb1c084d256"
+    },
+    {
+      "path": "tests/test_cad_document_cleanup.py",
+      "disposition": "retain",
+      "category": "workflow_contract",
+      "scope": "文档归属、双重失败主错误保留、多文档清理、关闭中断及失败记录持久化；COM替身",
+      "test_functions": [
+        "test_owned_document_closes_after_success",
+        "test_primary_failure_survives_close_failure",
+        "test_cleanup_success_is_attached_to_primary_failure",
+        "test_close_failure_after_success_is_not_swallowed",
+        "test_wrong_document_is_neither_used_nor_closed",
+        "test_interrupted_close_is_not_recorded_as_closed",
+        "test_all_owned_documents_are_attempted_and_original_error_preserved",
+        "test_runtime_persists_primary_and_cleanup_errors",
+        "test_execution_branch_preserves_build_error_and_closes_only_matching_copy"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "e8627e9a5470c5ce2d30c61782d4528aec05749ac31c722663342a881a99fedb"
     }
   ],
   "pending": [

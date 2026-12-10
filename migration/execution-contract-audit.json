@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3已加入执行意图/返回/产物登记记录；下一步接入自有文档清理及效果证据，再实现重试准入和对账。CAD会话59898仍运行，保持同一次调用；全量332项测试通过。LC1/LC2真实验证未关闭，交付仍3/5。",
+  "next_review": "LC3执行端直接持有的文档已统一身份检查、关闭及主错误保留，runtime记录失败清理结果。下一步迁移clearance/combine及其他下层自有文档生命周期，再接入保存效果与重试准入；closed只表示Close返回，不表示回滚。59898仍运行，真实CAD待释放后验证；交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3809,6 +3809,47 @@
         "log_sha256": "f743d1778d0a7972aff6e52704f9f94c2e4890ef8b81321b4468337096c7a46e"
       },
       "remaining": "尚无执行端保存/清理效果回执，技术重试准入未改变；不得据本记录宣布LC3完成或未知调用可安全重放。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C11",
+        "C12",
+        "C19"
+      ],
+      "scope": "cad_execution直接创建/打开文档的分支统一使用_owned_document，身份不符不修改/关闭；ExitStack尝试释放全部自有文档，关闭异常不覆盖原建模错误，runtime持久化cad_cleanup。",
+      "design_decision": "内部contextmanager拥有明确文档释放生命周期；复用原异常及state记录，不新增异常包装类，不改变execute返回协议。下层自行开文档尚未迁移，不据closed宣称补偿成功。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "a70f8eae61a825ca578539d514426a224e29da51dc0f02784d023259ab10c4f5"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "bdabec9e8883aca59cd1f42b4cb5f28c3a7c413f68128627fb2340e9035d33c2"
+        },
+        {
+          "path": "tests/test_cad_document_cleanup.py",
+          "sha256": "e8627e9a5470c5ce2d30c61782d4528aec05749ac31c722663342a881a99fedb"
+        }
+      ],
+      "validation": [
+        {
+          "tests": 339,
+          "passed": true,
+          "scope": "全量回归；随后补充关闭中断处理及两项测试",
+          "log": "runs/lc3-cleanup-regression.log",
+          "log_sha256": "2796ecc39899cf3d4653ea8f9487ab656feb8700aaed11be67ae9ad43b38f575"
+        },
+        {
+          "tests": 9,
+          "passed": true,
+          "scope": "最终清理契约及执行分支集成测试，含关闭中断",
+          "log": "runs/lc3-cleanup-unit-final.log",
+          "log_sha256": "e59f146c12bcfb260e6ee7b5b8e174cd6e5c781c33486cbbf37de3496d5a548a"
+        }
+      ],
+      "remaining": "下层测量/组合自行开文档的清理、保存效果、结果对账和重试准入仍待实施；没有新增真实CAD通过证据。"
     }
   ]
 }

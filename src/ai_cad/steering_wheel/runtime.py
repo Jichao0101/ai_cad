@@ -168,6 +168,7 @@ def drive(folder,state):
     except input_assets.InputSelectionError as error:
         if execution is not None and execution['phase'] in {'in_flight','returned'}:
             execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
+            if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
         # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
         state['status']='needs_input';state['failed_step']=current_step
         state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
@@ -179,6 +180,7 @@ def drive(folder,state):
         traceback.print_exc()
         if execution is not None and execution['phase'] in {'in_flight','returned'}:
             execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
+            if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)
