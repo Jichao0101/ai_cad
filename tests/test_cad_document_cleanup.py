@@ -11,6 +11,21 @@ from ai_cad.steering_wheel import column_axis, symmetry_points, surface_projecti
 
 
 class DocumentCleanupTests(unittest.TestCase):
+    def test_stage_scope_rejects_external_inputs_and_existing_outputs_before_cad(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);folder=root/'run';folder.mkdir()
+            existing=folder/'existing.CATPart';existing.write_bytes(b'keep')
+            cases=[(root/'outside',{}),
+                   (folder/'fresh',{'source':{'file':'../outside.CATPart'}}),
+                   (folder/'existing',{})]
+            for path,inputs in cases:
+                with self.subTest(path=path,inputs=inputs):
+                    with patch.object(cad_execution.cad_session,'connect') as connect:
+                        with self.assertRaises(ValueError):
+                            cad_execution.execute(folder,{'operation':'edge_fillet'},{},inputs,path)
+                        connect.assert_not_called()
+            self.assertEqual(existing.read_bytes(),b'keep')
+
     def test_acquisition_intent_is_persisted_before_host_call_and_unknown_result_blocks_retry(self):
         definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
         definition['steps']=definition['steps'][:1]

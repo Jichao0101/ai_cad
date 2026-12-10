@@ -5,7 +5,7 @@
 """
 import hashlib, json, math, shutil
 from contextlib import ExitStack
-from .cad_documents import acquire_document, save_document
+from .cad_documents import acquire_document, save_document, declare_stage_scope
 from pathlib import Path
 from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
@@ -31,6 +31,9 @@ def read(path):
 
 def execute(folder, step, parameters, inputs, path):
     """执行一个完整工序；失败向上抛出，由运行时记录失败状态。"""
+    # 此契约要求所有文档经acquire_document取得、保存经save_document执行。
+    # 新增操作若修改宿主全局状态，须先扩展效果契约，不能沿用此声明。
+    declare_stage_scope(folder, path, inputs)
     import win32com.client
     app = None
     if step['operation']=='datum':

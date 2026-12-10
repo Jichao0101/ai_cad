@@ -17,16 +17,36 @@ def observe_effects(observer):
         _effect_observer.reset(token)
 
 
-def save_document(doc, path, *, save_as=False, previous_sha256=None):
+def declare_stage_scope(folder, path, inputs):
+    """登记受审计执行路径：自有文档、只读上游与全新的阶段产物。"""
+    root = Path(folder).resolve()
+    path = Path(path).resolve()
+    if path.parent != root:
+        raise ValueError('Stage output must belong to the run directory')
+    if any(path.with_suffix(suffix).exists() for suffix in ('', '.CATPart', '.json', '.stp')):
+        raise ValueError('Stage output already exists')
+    for record in inputs.values():
+        if not (root/record['file']).resolve().is_relative_to(root):
+            raise ValueError('Stage input must belong to the run directory')
+    observer = _effect_observer.get()
+    if observer is not None:
+        observer({'kind':'scope', 'contract':'isolated_stage_v1'})
+
+
+def save_document(doc, path, *, save_as=False, previous_sha256=None, export_format=None):
     """核对磁盘写入并上报证据；哈希变化不替代保存重开的几何验证。"""
     path = Path(path)
-    record = {'kind': 'save', 'file': path.name, 'phase': 'started', 'method': 'SaveAs' if save_as else 'Save'}
+    if export_format is not None and (save_as or export_format!='stp'):
+        raise ValueError('Only explicit STEP export without SaveAs is supported')
+    record = {'kind': 'save', 'file': path.name, 'phase': 'started',
+              'method': 'ExportData' if export_format else 'SaveAs' if save_as else 'Save'}
     if previous_sha256 is not None:
         record['before_sha256'] = previous_sha256.hex()
     observer = _effect_observer.get()
     try:
         if observer is not None: observer(dict(record))
-        if save_as: doc.SaveAs(str(path.resolve()))
+        if export_format: doc.ExportData(str(path.resolve()), export_format)
+        elif save_as: doc.SaveAs(str(path.resolve()))
         else: doc.Save()
         record['phase'] = 'returned'
         if observer is not None: observer(dict(record))

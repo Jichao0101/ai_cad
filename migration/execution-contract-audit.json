@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3文档获取/释放意图与结果已进入运行记录和输入事件；获取异常及未闭合文档拒绝重放。下一步整理普通失败的可重试证明，并实现结果核对恢复；present保持用户展示不自动关闭。59898仍运行，全量356项测试通过，交付3/5。",
+  "next_review": "LC3普通失败重试现需isolated_stage_v1范围声明及文档全闭合/未保存，现有上游hash仍在续跑前核对；无范围证据拒绝。STEP ExportData已纳入保存证据。下一步收敛结果核对后的恢复入口与真实CAD验证，59898仍运行不能重复启动，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4081,6 +4081,63 @@
         "log_sha256": "a3d25256317dea291b2b00612348c516021c672caf10ff5d39416e4f6cdf82bb"
       },
       "remaining": "真实标准V5验证仍待原调用结束；结果核对恢复、普通失败可重试证明仍需推进，未关闭LC3。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C12",
+        "C13",
+        "C15"
+      ],
+      "scope": "执行入口核对全新阶段产物及输入均属运行目录后声明isolated_stage_v1；已失败且缺少声明则拒绝续跑。已闭合、未保存自有副本的失败允许在旧上游hash校验后用新UUID重建。STEP导出纳入保存证据。",
+      "design_decision": "范围声明依据已审计生产路径的文档和保存入口，不是自动证明任意新增代码无副作用；新增全局宿主操作需扩展契约。保存/导出后失败继续要求核对，不能仅据closed重放。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/cad_documents.py",
+          "sha256": "4c3e22afa61d2a8dc99e5596c506cab9738747945978ed0832e03c7c0fc3eaea"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "946cb5c475748a35b8f8976b1bb71084cfb3075c70a756a661ff5ebf32120862"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "a21e41d887a18d092a4b2ac5c5d92e67518955dbd64db2be038c5f951c5fbecf"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/solid_domains.py",
+          "sha256": "592b951a005dc358889e5da9d4454c225a426e76833c7f76455cfb80b0db156a"
+        },
+        {
+          "path": "tests/test_cad_document_cleanup.py",
+          "sha256": "161450a5940cd9da1cb232ebc6fd635562fdb4ed3aa20eaa4f6c7149c176d89f"
+        },
+        {
+          "path": "tests/test_cad_persistence.py",
+          "sha256": "83acb9286e416a23175bc94ab353d3974769e56a239464507b68c574d333526a"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "7c23d9d16bf6a25cbb3a806b0ed956612baa0f24252a54cdbd7751225434dd2e"
+        }
+      ],
+      "validation": [
+        {
+          "tests": 359,
+          "passed": true,
+          "scope": "范围声明及正反重试全量回归；随后接入STEP导出",
+          "log": "runs/lc3-effect-scope-regression.log",
+          "log_sha256": "a04b6fe5a90a658fa904a937108ce437748fd2679bbdc08fbb80783a06fa60c5"
+        },
+        {
+          "tests": 8,
+          "passed": true,
+          "scope": "最终保存/导出契约测试，另4项实体域解析通过",
+          "log": "runs/lc3-effect-scope-export.log",
+          "log_sha256": "62e1d80513e696b1881c194c90610768718e07e721e4337a7f6650d3e018cdbf"
+        }
+      ],
+      "remaining": "核对后的恢复入口与标准V5实测仍待完成；技术替身重试不计作真实CAD恢复验收。"
     }
   ]
 }

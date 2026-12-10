@@ -2,7 +2,7 @@
 import math,re
 from pathlib import Path
 from contextlib import ExitStack
-from .cad_documents import acquire_document
+from .cad_documents import acquire_document, save_document
 
 
 def read_step(path):
@@ -46,6 +46,6 @@ def measure(app,source,path):
         copied=target.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(part.MainBody)).Volume*1e9
         if not math.isfinite(original) or original<=0 or not math.isfinite(copied) or abs(original-copied)>max(1e-6,original*1e-9):
             raise ValueError('Isolated main body volume differs from source')
-        target.ExportData(str(path),'stp')
+        save_document(target,path,export_format='stp')
         return {**read_step(path),'source_volume_mm3':original,'copied_volume_mm3':copied,
                 'measurement_method':'isolated_main_body_step_export'}

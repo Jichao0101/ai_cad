@@ -1,10 +1,45 @@
 import copy,json,tempfile,unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_unclassified_failure_is_not_assumed_safe(self):
+        with patch.object(runtime.cad_execution,'execute',side_effect=RuntimeError('unknown origin')):
+            folder,state=runtime.start(self.definition,{},self.root)
+        before=(folder/'state.json').read_bytes()
+        with self.assertRaisesRegex(ValueError,'audited effect scope'):
+            runtime.retry(folder,state['revision'])
+        self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_unsaved_owned_copy_failure_can_rebuild_from_unchanged_upstream(self):
+        self.definition['steps'][1].update(operation='edge_fillet',inputs={'source':'basis'},parameters={})
+        app=Mock();documents=[]
+        def opened(filename):
+            doc=Mock(FullName=filename)
+            doc.Save.side_effect=lambda:Path(filename).write_bytes(b'updated test geometry')
+            documents.append(doc)
+            return doc
+        app.Documents.Open.side_effect=opened
+        with patch.object(runtime.cad_execution.cad_session,'connect',return_value=app), \
+             patch.object(runtime.cad_execution.edge_fillet,'create',side_effect=ValueError('geometry failed')):
+            folder,state=runtime.start(self.definition,{},self.root)
+        upstream=dict(state['outputs']['basis'])
+        failed=state['executions'][-1]
+        self.assertEqual(failed['effect_scope'],'isolated_stage_v1')
+        self.assertEqual(failed['documents'][-1]['phase'],'closed')
+        self.assertNotIn('saves',failed)
+        documents[0].Save.assert_not_called()
+        with patch.object(runtime.cad_execution.cad_session,'connect',return_value=app), \
+             patch.object(runtime.cad_execution.edge_fillet,'create',return_value={'volume_mm3':1}):
+            result=runtime.retry(folder,state['revision'])
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(result['outputs']['basis'],upstream)
+        self.assertEqual(runtime.digest(folder/upstream['file']),upstream['sha256'])
+        self.assertNotEqual(documents[0].FullName,documents[1].FullName)
+        for doc in documents:doc.Close.assert_called_once()
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name)

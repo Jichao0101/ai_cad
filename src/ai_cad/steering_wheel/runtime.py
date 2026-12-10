@@ -139,7 +139,8 @@ def drive(folder,state):
     current_step=None
     execution=None
     def record_effect(record):
-        execution.setdefault('saves' if record['kind']=='save' else 'documents',[]).append(record)
+        if record['kind']=='scope':execution['effect_scope']=record['contract']
+        else:execution.setdefault('saves' if record['kind']=='save' else 'documents',[]).append(record)
         publish(folder,state)
     try:
         for step in flow.ordered_steps(state['flow']):
@@ -261,6 +262,8 @@ def _reject_recorded_uncertainty(state):
             raise ValueError('CAD effects require reconciliation: failed execution reached document saving')
         if any(item['status'] != 'closed' for item in execution.get('cleanup', [])):
             raise ValueError('CAD effects require reconciliation: document ownership or cleanup is unresolved')
+        if execution['phase']=='failed' and execution.get('effect_scope')!='isolated_stage_v1':
+            raise ValueError('CAD effects require reconciliation: failed execution has no audited effect scope')
     if any(event.get('event') == 'input_cleanup_failed' for event in state['events']):
         raise ValueError('CAD effects require reconciliation: input document cleanup failed')
     documents={event['effect']['id']:event['effect'] for event in state['events']

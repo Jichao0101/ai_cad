@@ -33,7 +33,7 @@ class CadPersistenceTests(unittest.TestCase):
     def test_partial_save_exception_and_post_save_failure_both_require_reconciliation(self):
         definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
         definition['steps']=definition['steps'][:1]
-        for failure in ('during_save','after_save'):
+        for failure in ('during_save','after_save','after_export'):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
                 def execute(folder,step,parameters,inputs,path):
                     path=path.with_suffix('.CATPart');doc=Mock()
@@ -41,13 +41,17 @@ class CadPersistenceTests(unittest.TestCase):
                         Path(filename).write_bytes(b'CAD output')
                         if failure=='during_save':raise OSError('save interrupted')
                     doc.SaveAs.side_effect=save
+                    doc.ExportData.side_effect=lambda filename,format:save(filename)
                     with cad_documents.owned_document(doc):
-                        cad_documents.save_document(doc,path,save_as=True)
+                        if failure=='after_export':
+                            cad_documents.save_document(doc,path.with_suffix('.stp'),export_format='stp')
+                        else:cad_documents.save_document(doc,path,save_as=True)
                         raise RuntimeError('reply failed after save')
                 with patch.object(cad_execution,'execute',side_effect=execute):
                     folder,state=runtime.start(definition,{},directory)
                 record=state['executions'][-1]
                 self.assertEqual(record['saves'][-1]['phase'],'started' if failure=='during_save' else 'verified')
+                self.assertEqual(record['saves'][-1]['method'],'ExportData' if failure=='after_export' else 'SaveAs')
                 self.assertEqual(record['cleanup'][0]['status'],'closed')
                 self.assertEqual(state['completed'],[])
                 self.assertEqual(state['outputs'],{})

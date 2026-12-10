@@ -79,7 +79,7 @@
         "test_save_exception_is_preserved_without_retry",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "6fc1a6dbf864935a2c1843a2a0a47fe0f1751c6c8a06ab3f2c750565428e8279"
+      "source_sha256": "83acb9286e416a23175bc94ab353d3974769e56a239464507b68c574d333526a"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -680,6 +680,8 @@
       "category": "workflow_contract",
       "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放；记录中的未返回/未登记及文档清理异常阻止重放，不消耗预算",
       "test_functions": [
+        "test_unclassified_failure_is_not_assumed_safe",
+        "test_unsaved_owned_copy_failure_can_rebuild_from_unchanged_upstream",
         "test_same_run_retains_completed_assets",
         "test_execution_intent_is_on_disk_before_call_and_survives_interruption",
         "test_returned_file_missing_records_registration_failure",
@@ -694,7 +696,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "9c15191c0d29538fbbdc628e0cae932706c84dbca95843b275ef2a120cde6bb5"
+      "source_sha256": "7c23d9d16bf6a25cbb3a806b0ed956612baa0f24252a54cdbd7751225434dd2e"
     },
     {
       "path": "tests/test_steering_solid_domains.py",
@@ -1012,6 +1014,7 @@
       "category": "workflow_contract",
       "scope": "执行端及下层模块的自有临时文档、引用/测量/复制/打开失败清理、主错误保留；COM替身，不代表NewFrom几何一致性实测",
       "test_functions": [
+        "test_stage_scope_rejects_external_inputs_and_existing_outputs_before_cad",
         "test_acquisition_intent_is_persisted_before_host_call_and_unknown_result_blocks_retry",
         "test_document_observer_records_closed_after_normal_and_failed_body",
         "test_failed_acquired_event_still_releases_owned_document",
@@ -1031,7 +1034,7 @@
         "test_execution_branch_preserves_build_error_and_closes_only_matching_copy"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "72993952493c4dc9743beef74eee18bc92f95b88ee4de79e02ecdaaed21af9e7"
+      "source_sha256": "161450a5940cd9da1cb232ebc6fd635562fdb4ed3aa20eaa4f6c7149c176d89f"
     }
   ],
   "pending": [
