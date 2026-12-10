@@ -17,10 +17,17 @@
       "evidence": "migration/v022-delivery.json",
       "user_acceptance": "pending",
       "change": "Section geometry check failures and local recovery"
+    },
+    {
+      "number": 3,
+      "version": "0.2.3",
+      "evidence": "migration/v023-delivery.json",
+      "user_acceptance": "pending",
+      "change": "Shared model/user section diagnosis and real model recovery protocol"
     }
   ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "补全模型可见的截面失败原因与技术规则依据；保持受控信息和恢复边界，不重复打包已交付包",
+  "next_work": "补齐辐板草图求解后轮廓与尺寸测量/检查；当前仅统计约束状态，不能证明轮廓有效；不改业务默认尺寸",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",

@@ -1,0 +1,33 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.3_20261210.zip",
+  "sha256": "eeb90b560bb7b86b817af654f5983c5ef54c98cafe9e9b453de5c5309499fdaf",
+  "source_commit": "a965e8b19062ff131f1eaba61b57df46eb8b1111",
+  "files_verified": 1039,
+  "tests_passed": 312,
+  "build_exit_code": 0,
+  "native_included": true,
+  "frozen_check": {
+    "frozen": true,
+    "execution_signature": "c5fef4f8aafe23d6fdfcecd64336d83d29e958b7d71fbae0a4fd72f13cedc580",
+    "resources_checked": 4,
+    "cad_connected": false
+  },
+  "installed": false,
+  "user_acceptance": "pending",
+  "local_model_config_unchanged": true,
+  "evidence": [
+    {
+      "path": "runs/v023-source-regression.log",
+      "sha256": "96b7f2c7fe90d069edd85356da77cc0f2002d02abe131197c8766fc92190e4b9"
+    },
+    {
+      "path": "runs/v023-build.log",
+      "sha256": "93806bc713b4276da5037ca4eec7e4e7cd5072746f9edf48831266d43124e486"
+    },
+    {
+      "path": "runs/v023-frozen-check.json",
+      "sha256": "ecd0023aa0a26cf6027e0f082e37fc366866069c17462f92b31fd41fc1772ab5"
+    }
+  ],
+  "scope": "Model and user shared section diagnosis; real Qwen synthetic protocol; native invalid-profile recovery not verified"
+}

@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 第3/5包v0.2.3交付完成（2026-12-10）
+
+源码a965e8b一次含CAA构建、冻结HTTP验收及1039个目录/ZIP文件哈希核验通过，312项回归通过，本地.env.local原哈希不变。证据migration/v023-delivery.json。本周期累计3/5，尚未安装、用户验收pending；下节准备状态由本节接替。没有运行中工具或CAD修改。
+
+下一项已读代码确认：reference_baffle_profile在cad_execution只返回unsatisfied_constraints，缺少求解后的闭合轮廓、自交/退化和实际请求尺寸核对。补齐真实辐板轮廓测量及阶段检查，复用现有恢复与诊断，不改固定业务尺寸/范围；使用已保存真实受控输入辐板读回，再必要时创建一次针对性几何验证。不要重跑全链或重复旧包。
+
 ## 模型诊断协议已实测，准备第3包（2026-12-10）
 
 8dac64c上的两次真实Qwen调用通过，发送仅合成状态和Skill：模型准确引用自交原因，在剩余一次尝试时只提出用户指定size=2；预算耗尽时stop。证据migration/model-section-diagnosis-acceptance.json，未发送CAD几何或路径；不能替代真实CAD自交恢复验收。全量回归结果见runs/v023-source-regression.log。
