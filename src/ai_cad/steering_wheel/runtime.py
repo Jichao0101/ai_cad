@@ -177,6 +177,7 @@ def drive(folder,state):
             if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
             if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
             if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
+            if hasattr(error,'cad_native_command'):execution['native_command']=error.cad_native_command
         # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
         state['status']='needs_input';state['failed_step']=current_step
         state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
@@ -191,6 +192,7 @@ def drive(folder,state):
             if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
             if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
             if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
+            if hasattr(error,'cad_native_command'):execution['native_command']=error.cad_native_command
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)
@@ -249,6 +251,8 @@ def load_inputs(folder,state):
 def _reject_recorded_uncertainty(state):
     """拒绝已记录的未返回、未登记产物或未释放文档；不修改尝试历史。"""
     for execution in state.get('executions', []):
+        if execution.get('native_command',{}).get('status')=='unresolved':
+            raise ValueError('CAD effects require reconciliation: native command result is unresolved')
         documents={item['id']:item for item in execution.get('documents',[])}
         if execution.get('document_failure'):
             item=execution['document_failure'];documents[item['id']]=item

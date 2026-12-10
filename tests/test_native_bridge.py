@@ -34,6 +34,10 @@ class NativeBridgeTests(unittest.TestCase):
         self.app = MagicMock()
         self.app.ActiveDocument = self.document
         self.values = ()
+        self.require_addin = native_bridge._require_client_addin
+        addin = patch.object(native_bridge, '_require_client_addin')
+        self.addin_check = addin.start()
+        self.addCleanup(addin.stop)
 
         def configure(code, language, function, values):
             self.values = values
@@ -52,6 +56,31 @@ class NativeBridgeTests(unittest.TestCase):
         rows = [{'record': 'host', 'pid': 123},
                 {'record': 'completion', 'complete': complete, 'offset_count': 0}]
         Path(self.values[1]).write_text('\n'.join(json.dumps(row) for row in rows))
+
+    def test_missing_addin_rejected_before_host_configuration_or_command(self):
+        self.addin_check.side_effect=RuntimeError('AI CAD client add-in is not loaded')
+        with self.assertRaisesRegex(RuntimeError,'not loaded') as caught:
+            native_bridge.read_offsets(self.document,self.root/'request')
+        self.assertFalse(hasattr(caught.exception,'cad_native_command'))
+        self.document.Activate.assert_not_called()
+        self.app.SystemService.Evaluate.assert_not_called()
+        self.app.StartCommand.assert_not_called()
+        self.assertFalse((self.root/'request').exists())
+
+    def test_loaded_module_check_closes_process_handle_on_success_and_failure(self):
+        import win32api,win32process
+        for name in ('D:/Plugin/AiCadClient.dll','D:/catia/kernel.dll'):
+            with self.subTest(name=name), patch.object(win32api,'OpenProcess') as opened, \
+                 patch.object(win32process,'EnumProcessModules',return_value=[12]), \
+                 patch.object(win32process,'GetModuleFileNameEx',return_value=name):
+                if 'AiCadClient' in name:self.require_addin(123)
+                else:
+                    with self.assertRaisesRegex(RuntimeError,'CATEnv'):self.require_addin(123)
+                opened.return_value.Close.assert_called_once()
+        with patch.object(win32api,'OpenProcess') as opened, \
+             patch.object(win32process,'EnumProcessModules',side_effect=OSError('query denied')):
+            with self.assertRaisesRegex(OSError,'query denied'):self.require_addin(123)
+            opened.return_value.Close.assert_called_once()
 
     def test_unicode_parameters_are_arguments_not_script_text(self):
         alias = 'A面" : injected'
@@ -98,8 +127,9 @@ class NativeBridgeTests(unittest.TestCase):
 
     def test_failed_native_result_is_not_replayed(self):
         self.app.StartCommand.side_effect = lambda command: self.report(False)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValueError) as caught:
             native_bridge.read_offsets(self.document, self.root/'request')
+        self.assertEqual(caught.exception.cad_native_command['status'],'unresolved')
         self.app.StartCommand.assert_called_once()
         with self.assertRaises(FileExistsError):
             native_bridge.read_offsets(self.document, self.root/'request')

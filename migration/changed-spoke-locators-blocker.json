@@ -1,0 +1,29 @@
+{
+  "recorded_at": "2026-12-10T10:13:18.137625+08:00",
+  "host_pid": 13592,
+  "host_caption": "CATIA V5 - [ChangedLocators.CATPart]",
+  "executable": "D:\\catia\\win_b64\\code\\bin\\CNEXT.exe",
+  "command_line": "\"D:\\catia\\win_b64\\code\\bin\\CNEXT.exe\"",
+  "ai_cad_modules": [],
+  "ui_observation": {
+    "tool": "mcp__cua_repl.js",
+    "window_id": 198910,
+    "dialog": "超级输入消息",
+    "text": "未知命令： AI CAD position sketch",
+    "screenshot": "Windows lock screen",
+    "click_result": "failed to activate captured window"
+  },
+  "validation_session": 59898,
+  "validation_status": "still_running_waiting_for_modal",
+  "run_directory": "runs/changed-spoke-locators-20261210-092927",
+  "real_geometry_acceptance": false,
+  "source_evidence": [
+    "CUA accessibility observation",
+    "Get-Process.Modules",
+    "win32process.EnumProcessModules",
+    "Win32_Process.CommandLine"
+  ],
+  "diagnosis": "当前标准V5未加载AiCadClient.dll；源码已有定位草图命令登记。关闭提示后观察同一次调用，之后需从已配置独立CATEnv启动标准V5。",
+  "actions_taken": "Read-only module verification and one CUA click attempt; no restart, termination, settings change or repeated CAD execution.",
+  "preflight_verification": "New _require_client_addin rejected PID13592 before any COM command; 13 native bridge unit tests passed."
+}

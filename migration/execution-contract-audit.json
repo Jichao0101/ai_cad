@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3普通失败重试现需isolated_stage_v1范围声明及文档全闭合/未保存，现有上游hash仍在续跑前核对；无范围证据拒绝。STEP ExportData已纳入保存证据。下一步收敛结果核对后的恢复入口与真实CAD验证，59898仍运行不能重复启动，交付3/5。",
+  "next_review": "真实验证已定位阻塞为PID13592未加载AI CAD客户端DLL，提示未知命令AI CAD position sketch；桌面锁屏，CUA无法激活按钮。59898仍运行，等待用户解锁关闭提示；不得重复调用。新增原生命令前DLL预检，下一步继续观察旧调用，并核对配置CATEnv恢复。LC3核对恢复入口仍待完成，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4138,6 +4138,49 @@
         }
       ],
       "remaining": "核对后的恢复入口与标准V5实测仍待完成；技术替身重试不计作真实CAD恢复验收。"
+    },
+    {
+      "batch": "LC1/LC2 real-CAD blocker",
+      "scope": "native_bridge在设置参数/激活文档/创建报告目录/StartCommand之前核对AiCadClient.dll已加载，缺失时报告配置CATEnv启动要求。 已发送的原生命令若无核实结果，则异常附带unresolved标志；runtime持久化并阻止已关闭副本后的盲重放。",
+      "files": [
+        {
+          "path": "src/ai_cad/native_bridge.py",
+          "sha256": "01239a5048f2943a82d4420b0761df0d5384405140ac30198e17bcf9947a21cd"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "f0478378dc641610e44cb977a3d735f300e451e7f0e65c518c29591592e9cbba"
+        },
+        {
+          "path": "tests/test_native_bridge.py",
+          "sha256": "799a624679e2deae683f62661e68c4851739d59ed89f921fecfa839b481b272a"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "dba1cb78aedbe09ddcf9d865265d078d3254a246e47d425cea892db9fd1afffd"
+        },
+        {
+          "path": "migration/changed-spoke-locators-blocker.json",
+          "sha256": "c8a301c14ac56ab8f83f19350e358a8bfb2e8296807ad1db4cf28d906852eb94"
+        }
+      ],
+      "validation": [
+        {
+          "tests": 361,
+          "passed": true,
+          "scope": "插件加载预检全量回归；随后补入未核实原生命令的重放限制",
+          "log": "runs/native-addin-preflight-regression.log",
+          "log_sha256": "1db08832dfb8a876d56eb8ce7698fd39287ef1d9c8776abadf8f96703674750a"
+        },
+        {
+          "tests": 28,
+          "passed": true,
+          "scope": "最终13项native bridge及15项重试测试通过；当前PID13592只读预检已拒绝，未调用COM命令",
+          "log": "runs/native-addin-retry-unit.log",
+          "log_sha256": "11faf18e7ab58f4f4cfa7499fc41ffc98f5d4f234a74eeacdeba9e1e79ab755f"
+        }
+      ],
+      "limits": "DLL加载是命令头登记的必要条件，不证明某版本每个命令可执行；现有几何验证未完成。"
     }
   ]
 }

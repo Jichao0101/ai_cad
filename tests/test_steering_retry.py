@@ -5,6 +5,21 @@ from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_unresolved_native_command_blocks_replay_even_after_owned_copy_closed(self):
+        error=RuntimeError('native result unknown')
+        error.cad_native_command={'command':'fixture command','status':'unresolved'}
+        self.definition['steps'][1].update(operation='edge_fillet',inputs={'source':'basis'},parameters={})
+        app=Mock()
+        app.Documents.Open.side_effect=lambda filename:Mock(FullName=filename)
+        with patch.object(runtime.cad_execution.cad_session,'connect',return_value=app), \
+             patch.object(runtime.cad_execution.edge_fillet,'create',side_effect=error):
+            folder,state=runtime.start(self.definition,{},self.root)
+        record=state['executions'][-1]
+        self.assertEqual(record['documents'][-1]['phase'],'closed')
+        self.assertEqual(record['effect_scope'],'isolated_stage_v1')
+        with self.assertRaisesRegex(ValueError,'native command result'):
+            runtime.retry(folder,state['revision'])
+
     def test_unclassified_failure_is_not_assumed_safe(self):
         with patch.object(runtime.cad_execution,'execute',side_effect=RuntimeError('unknown origin')):
             folder,state=runtime.start(self.definition,{},self.root)

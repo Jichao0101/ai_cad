@@ -276,6 +276,8 @@
       "real_cad_acceptance": false,
       "test_functions": [
         "test_surface_setting_requires_target_readback",
+        "test_missing_addin_rejected_before_host_configuration_or_command",
+        "test_loaded_module_check_closes_process_handle_on_success_and_failure",
         "test_unicode_parameters_are_arguments_not_script_text",
         "test_complete_empty_report_is_not_creation_success",
         "test_wrong_reference_mode_and_units_are_rejected",
@@ -287,7 +289,7 @@
         "test_positioning_rejects_missing_or_wrong_completion_evidence",
         "test_unsupported_plane_never_dispatches"
       ],
-      "source_sha256": "0d49985a8588b1e1ca5507035613b6e9c511fbf9ba0666b753928076410eb022"
+      "source_sha256": "799a624679e2deae683f62661e68c4851739d59ed89f921fecfa839b481b272a"
     },
     {
       "path": "tests/test_native_datum.py",
@@ -680,6 +682,7 @@
       "category": "workflow_contract",
       "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放；记录中的未返回/未登记及文档清理异常阻止重放，不消耗预算",
       "test_functions": [
+        "test_unresolved_native_command_blocks_replay_even_after_owned_copy_closed",
         "test_unclassified_failure_is_not_assumed_safe",
         "test_unsaved_owned_copy_failure_can_rebuild_from_unchanged_upstream",
         "test_same_run_retains_completed_assets",
@@ -696,7 +699,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "7c23d9d16bf6a25cbb3a806b0ed956612baa0f24252a54cdbd7751225434dd2e"
+      "source_sha256": "dba1cb78aedbe09ddcf9d865265d078d3254a246e47d425cea892db9fd1afffd"
     },
     {
       "path": "tests/test_steering_solid_domains.py",

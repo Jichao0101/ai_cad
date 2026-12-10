@@ -131,15 +131,32 @@ def _offset_arguments(sketch, source, axis, offset_mm):
     return (sketch, source, axis, str(float(offset_mm)))
 
 
+def _require_client_addin(pid):
+    """命令头由客户端DLL登记；普通V5窗口缺少它时不触发未知命令弹窗。"""
+    import win32api, win32process
+    handle = win32api.OpenProcess(0x0400 | 0x0010, False, pid)
+    try:
+        modules = win32process.EnumProcessModules(handle)
+        loaded = any(Path(win32process.GetModuleFileNameEx(handle, module)).name.casefold()
+                     == 'aicadclient.dll' for module in modules)
+    finally:
+        handle.Close()
+    if not loaded:
+        raise RuntimeError('AI CAD client add-in is not loaded in this CATIA process; '
+                           'launch standard V5 with the configured AI CAD CATEnv before running native commands')
+
+
 def _invoke(document, run_dir, command, arguments, *, configure=_configure):
     # 与服务单worker一致；拒绝同进程并发覆盖宿主命令参数。
     if not _command_lock.acquire(blocking=False):
         raise RuntimeError("Native CAD command is busy")
+    command_started = False
     try:
         app = cad_session.connect()
         pids = cad_session.application_processes(app.FullName)
         if len(pids) != 1:
             raise ValueError("Native command requires one standard V5 host")
+        _require_client_addin(pids[0])
         path = Path(document.FullName).resolve(strict=True)
         document.Activate()
         if Path(app.ActiveDocument.FullName).resolve() != path:
@@ -153,6 +170,7 @@ def _invoke(document, run_dir, command, arguments, *, configure=_configure):
         # SystemService.Environ可能保留启动值；读取实际写入的Windows进程环境。
         if not isinstance(actual, (tuple, list)) or tuple(actual) != values:
             raise RuntimeError("Native command arguments did not round-trip")
+        command_started = True
         app.StartCommand(command)  # 只调用一次；超时/异常都不能解释为未发生修改。
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
@@ -168,5 +186,9 @@ def _invoke(document, run_dir, command, arguments, *, configure=_configure):
                     return read_report(report, 0, expected_host_pid=pids[0])
             time.sleep(0.1)
         raise TimeoutError(f"Native command result unknown; inspect {report}; do not replay")
+    except BaseException as error:
+        if command_started:
+            error.cad_native_command = {'command':command, 'status':'unresolved'}
+        raise
     finally:
         _command_lock.release()
