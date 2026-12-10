@@ -16,6 +16,7 @@
       "category": "service_contract",
       "scope": "认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身",
       "test_functions": [
+        "test_technical_failure_report_reaches_existing_report_entry_and_stage_index",
         "test_engineering_gaps_reach_client_reports_and_stage_index",
         "test_http_authentication_and_idempotent_real_request",
         "test_selected_output_is_used_for_execution_and_all_readers",
@@ -29,13 +30,14 @@
         "test_confirmation_and_stale_revision",
         "test_restart_never_replays_unknown_operation",
         "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
+        "test_new_design_binds_empty_standard_host_without_document",
         "test_changed_code_requires_service_restart",
         "test_cad_session_context_is_released",
         "test_nonstandard_session_rejected_before_document_or_process_lookup",
         "test_failed_inner_session_restores_outer_task_binding"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "6090de6921894bc40ca37419af70e47f858b7f93675e83109a56542f597bf8a2"
+      "source_sha256": "efdd20489a945b690bfaf32422f319aed49302e838c86382bf11546bea4b3a36"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -517,9 +519,10 @@
       "scope": "阶段索引与失效输出刷新、不复制CATPart；文件夹具",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_engineering_html_refreshes_at_failed_and_waiting_revisions",
         "test_stage_gate_groups_and_invalidated_outputs_refresh_without_copying_parts"
       ],
-      "source_sha256": "8119d6bb773d3db80d39fbc71eba51a33ace3958c5a80dd5d3c456312158136d"
+      "source_sha256": "aa366d0885b10c6a38af396a49c7ca46a5fe8421386e9db6afb6a15e575c64c1"
     },
     {
       "path": "tests/test_steering_bridge.py",
@@ -682,6 +685,8 @@
       "category": "workflow_contract",
       "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放；记录中的未返回/未登记及文档清理异常阻止重放，不消耗预算",
       "test_functions": [
+        "test_recovery_report_observes_candidate_without_adopting_or_reading_external_file",
+        "test_recovery_report_distinguishes_missing_saved_candidate_and_completed_run",
         "test_unresolved_native_command_blocks_replay_even_after_owned_copy_closed",
         "test_unclassified_failure_is_not_assumed_safe",
         "test_unsaved_owned_copy_failure_can_rebuild_from_unchanged_upstream",
@@ -699,7 +704,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "dba1cb78aedbe09ddcf9d865265d078d3254a246e47d425cea892db9fd1afffd"
+      "source_sha256": "8b0882f86cdec1b11f9f44578840dc76e26ac9ca7a05f57735dd7dbcca64cc6d"
     },
     {
       "path": "tests/test_steering_solid_domains.py",

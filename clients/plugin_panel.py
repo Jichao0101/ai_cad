@@ -136,6 +136,8 @@ def report_text(reports):
               'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
     lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
     for report in reports:
+        if report.get('kind') == 'execution_recovery':
+            lines.extend(['执行结果核对', report['scope']])
         if report.get('kind') == 'engineering_checks' or 'ds_status' in report:
             lines.append('工程检查：' + labels.get(report.get('ds_status'), str(report.get('ds_status', '未评价'))))
         if report.get('step'):

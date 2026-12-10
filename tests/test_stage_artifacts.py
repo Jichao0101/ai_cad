@@ -13,7 +13,7 @@ class StageArtifactTests(unittest.TestCase):
             root=Path(temporary)
             report={'run_id':'fixture','revision':2,'ds_status':'not_evaluated','results':[]}
             state={'flow':{'steps':[{'id':'step','operation':'datum','inputs':{},'output':'part','parameters':{}}],'parameters':{}},'run_id':'fixture','revision':2,'status':'check_failed',
-                   'completed':[],'engineering_report':report}
+                   'completed':[],'events':[],'outputs':{},'engineering_report':report}
             write_index(root,state)
             self.assertIn('revision：2',(root/'engineering-checks.html').read_text(encoding='utf-8'))
             state.update(revision=3,status='waiting_confirmation')
@@ -31,7 +31,7 @@ class StageArtifactTests(unittest.TestCase):
             part=root/'generated.CATPart';part.write_bytes(b'fixture not real CAD')
             report=root/'confirmation.json';report.write_text('{}')
             state={'flow':{'steps':steps,'parameters':{},'max_attempts':3},'run_id':'fixture','revision':2,
-                   'status':'waiting_confirmation','completed':['first'],
+                   'status':'waiting_confirmation','completed':['first'],'events':[],
                    'outputs':{'first':{'file':part.name,'sha256':hashlib.sha256(part.read_bytes()).hexdigest()}},
                    'pending_confirmation':{'step':'first','report':report.name,'fingerprint':hashlib.sha256(report.read_bytes()).hexdigest()}}
             original=copy.deepcopy(state)

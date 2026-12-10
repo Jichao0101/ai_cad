@@ -5,6 +5,34 @@ from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_recovery_report_observes_candidate_without_adopting_or_reading_external_file(self):
+        folder,state=self.failed_run()
+        failed=state['executions'][-1]
+        candidate=folder/(failed['output_stem']+'.CATPart');candidate.write_bytes(b'partial CAD')
+        external=self.root/'external.CATPart';external.write_bytes(b'do not inspect')
+        failed['saves']=[{'file':candidate.name,'phase':'verified','sha256':'0'*64},
+                         {'file':'../external.CATPart','phase':'started'}]
+        before=copy.deepcopy(state);persisted=(folder/'state.json').read_bytes()
+        report=runtime.execution_recovery_report(folder,state)
+        records={record['file']:record for record in report['files']}
+        self.assertFalse(records[candidate.name]['registered_output'])
+        self.assertFalse(records[candidate.name]['matches_recorded_hash'])
+        self.assertEqual(records['../external.CATPart']['status'],'outside_run')
+        self.assertNotIn('actual_sha256',records['../external.CATPart'])
+        self.assertTrue(report['reconciliation_required'])
+        self.assertEqual(state,before)
+        self.assertEqual((folder/'state.json').read_bytes(),persisted)
+
+    def test_recovery_report_distinguishes_missing_saved_candidate_and_completed_run(self):
+        folder,state=runtime.start(self.definition,{},self.root)
+        self.assertIsNone(runtime.execution_recovery_report(folder,state))
+        state['status']='execution_error'
+        state['executions'][-1].update(phase='failed',failed_phase='returned',
+                                      saves=[{'file':'missing.CATPart','phase':'returned'}])
+        report=runtime.execution_recovery_report(folder,state)
+        self.assertEqual(next(r for r in report['files'] if r['file']=='missing.CATPart')['status'],'missing')
+        self.assertTrue(report['reconciliation_required'])
+
     def test_unresolved_native_command_blocks_replay_even_after_owned_copy_closed(self):
         error=RuntimeError('native result unknown')
         error.cad_native_command={'command':'fixture command','status':'unresolved'}

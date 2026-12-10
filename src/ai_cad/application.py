@@ -315,6 +315,8 @@ class Application:
             result.append(runtime.read(path))
         if state.get('engineering_report') is not None:
             result.append(state['engineering_report'])
+        recovery=runtime.execution_recovery_report(folder,state)
+        if recovery is not None:result.append(recovery)
         return result
 
     def submit(self, request):

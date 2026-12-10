@@ -5,6 +5,14 @@ from .steering_wheel import flow, runtime
 
 
 def write_index(folder, state):
+    recovery=runtime.execution_recovery_report(folder,state)
+    recovery_record=None
+    if recovery is not None:
+        path=folder/'execution-recovery.json'
+        temporary=folder/'execution-recovery.json.tmp'
+        temporary.write_text(json.dumps(recovery,ensure_ascii=False,indent=2),encoding='utf-8')
+        temporary.replace(path)
+        recovery_record={'file':'../../'+path.name,'sha256':runtime.digest(path)}
     engineering_html = None
     if state.get('engineering_report') is not None:
         report = state['engineering_report']
@@ -50,6 +58,7 @@ def write_index(folder, state):
         if state.get('engineering_report') is not None:
             stage['engineering_report'] = state['engineering_report']
             stage['engineering_html'] = engineering_html
+        if recovery_record is not None:stage['execution_recovery']=recovery_record
         directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
         temporary=directory/'index.tmp'
         temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')

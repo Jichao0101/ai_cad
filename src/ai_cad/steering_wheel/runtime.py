@@ -276,6 +276,61 @@ def _reject_recorded_uncertainty(state):
         raise ValueError('CAD effects require reconciliation: input document acquisition or release is unresolved')
 
 
+def execution_recovery_report(folder,state):
+    """只读核对失败/未返回调用及其磁盘候选；不接纳产物、不解除重试限制。"""
+    try:
+        _reject_recorded_uncertainty(state)
+        reason=None
+    except ValueError as error:
+        reason=str(error)
+    if state['status'] not in {'execution_error','running'} and reason is None:return None
+    folder=Path(folder).resolve()
+    executions=[item for item in state.get('executions',[]) if item['phase']!='output_registered']
+    candidates={record['file']:record.get('sha256') for record in state['outputs'].values()}
+    registered=set(candidates)
+    for execution in executions:
+        if execution.get('file'):candidates.setdefault(execution['file'],None)
+        for record in execution.get('saves',[]):
+            candidates[record['file']]=record.get('sha256',candidates.get(record['file']))
+        stem=execution.get('output_stem')
+        if stem:
+            for suffix in ('.CATPart','.json','.stp'):
+                name=stem+suffix
+                # 未登记文件仅探查该调用的固定候选名，不遍历运行目录。
+                path=(folder/name).resolve()
+                if path.parent==folder and path.exists():candidates.setdefault(name,None)
+    files=[]
+    for name,expected in sorted(candidates.items()):
+        path=(folder/name).resolve()
+        record={'file':name,'registered_output':name in registered,'recorded_sha256':expected}
+        if path.parent!=folder:
+            record['status']='outside_run'
+        else:
+            try:
+                actual=digest(path)
+                record.update(status='present',actual_sha256=actual,
+                              matches_recorded_hash=None if expected is None else actual==expected)
+            except FileNotFoundError:record['status']='missing'
+            except OSError as error:record.update(status='unreadable',error=str(error))
+        files.append(record)
+    results=[{'name':'执行状态核对','status':'pending',
+              'reason':reason or state.get('error') or '调用尚未结束，继续观察同一次执行。',
+              'next_action':'先确认原调用已结束，再核对文档及候选产物；本报告不触发重跑。'}]
+    labels={'present':'文件存在','missing':'文件缺失','unreadable':'文件暂不可读','outside_run':'文件引用越出运行目录，未读取'}
+    for record in files:
+        explanation=labels[record['status']]
+        explanation+='；已登记的上游/阶段资产' if record['registered_output'] else '；未登记候选，不代表构造完成'
+        if record.get('matches_recorded_hash') is False:explanation+='；与记录哈希不一致'
+        results.append({'name':'文件核对：'+record['file'],'status':'pending','reason':explanation})
+    return {'kind':'execution_recovery','run_id':state['run_id'],'revision':state['revision'],
+            'step':state.get('failed_step'),'run_status':state['status'],
+            'reconciliation_required':reason is not None,'results':results,'files':files,
+            'executions':executions,
+            'input_document_events':[event for event in state['events']
+                                     if event.get('event') in {'input_document_effect','input_cleanup_failed'}],
+            'scope':'只读状态与磁盘快照；不查询或修改CATIA，不证明文件可重开或几何通过，不解除重试限制。'}
+
+
 def retry_inputs(folder,expected_revision):
     """补齐固定清单中的缺项后重试；沿用同一运行与尝试预算。"""
     folder=Path(folder).resolve()

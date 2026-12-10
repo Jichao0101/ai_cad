@@ -4181,6 +4181,51 @@
         }
       ],
       "limits": "DLL加载是命令头登记的必要条件，不证明某版本每个命令可执行；现有几何验证未完成。"
+    },
+    {
+      "date": "2026-12-10",
+      "topic": "LC3只读执行结果核对报告",
+      "scope": "现有报告入口和阶段索引展示执行记录、登记资产及未登记候选，核对存在性与哈希；读取不改变运行状态。",
+      "files": [
+        {
+          "path": "clients/plugin_panel.py",
+          "sha256": "a8451d2a68d60657e3558927941331b7bb7d98287d9d9706bda22571de70240d"
+        },
+        {
+          "path": "src/ai_cad/application.py",
+          "sha256": "c5863d2f8d80a1ae61a008c34cd28abffd47f2bc1ea86b4fcbad7369fc34176e"
+        },
+        {
+          "path": "src/ai_cad/stage_artifacts.py",
+          "sha256": "701579094d924b58b0e3b139e8d344543e7522f3597195ae5f8cbe5269fb973e"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "327b72bb823099cd885f5d7d2a8896c28a1db5bb81e41c05e2ca946386dad238"
+        },
+        {
+          "path": "tests/test_application_service.py",
+          "sha256": "efdd20489a945b690bfaf32422f319aed49302e838c86382bf11546bea4b3a36"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "8b0882f86cdec1b11f9f44578840dc76e26ac9ca7a05f57735dd7dbcca64cc6d"
+        },
+        {
+          "path": "tests/test_stage_artifacts.py",
+          "sha256": "aa366d0885b10c6a38af396a49c7ca46a5fe8421386e9db6afb6a15e575c64c1"
+        }
+      ],
+      "validation": [
+        {
+          "tests": 365,
+          "passed": true,
+          "scope": "源码和替身全量回归；包含失败报告传递、越界引用不读取及读取状态不变",
+          "log": "runs/lc3-recovery-report-regression.log",
+          "log_sha256": "48c7753a664b9825d38342791446a605f66becc9668e731fe38bd6e95f32fe2c"
+        }
+      ],
+      "limits": "不查询CATIA、不证明几何可重开、不接纳候选、不解除重试限制；真实CAD及核对后的恢复仍待完成。"
     }
   ]
 }

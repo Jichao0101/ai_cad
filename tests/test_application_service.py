@@ -30,6 +30,27 @@ class ServiceTests(unittest.TestCase):
         return {"request_id": uuid.uuid4().hex, "command": "start",
                 "workflow": "basis", "binding": {}, "parameters": {}}
 
+    def test_technical_failure_report_reaches_existing_report_entry_and_stage_index(self):
+        from clients.plugin_panel import report_text
+        request=self.request()
+        with patch('ai_cad.application.runtime.cad_execution.execute',side_effect=RuntimeError('fixture failure')):
+            self.application.submit(request)
+            self.wait(request['request_id'])
+        snapshot=self.application.inspect(request['request_id']);state=snapshot['state']
+        reports=self.application.reports(request['request_id'])
+        recovery=next(r for r in reports if r.get('kind')=='execution_recovery')
+        self.assertEqual(recovery['revision'],state['revision'])
+        self.assertTrue(recovery['reconciliation_required'])
+        folder=Path(snapshot['runtime_root'])/state['run_id']
+        artifact=json.loads((folder/'execution-recovery.json').read_text(encoding='utf-8'))
+        self.assertEqual(artifact,recovery)
+        stage=json.loads((folder/'stages/stage-01/index.json').read_text(encoding='utf-8'))
+        self.assertEqual(stage['execution_recovery']['sha256'],hashlib.sha256((folder/'execution-recovery.json').read_bytes()).hexdigest())
+        rendered=report_text(reports)
+        self.assertIn('执行结果核对',rendered)
+        self.assertIn('不解除重试限制',rendered)
+        self.assertEqual(self.application.inspect(request['request_id'])['state'],state)
+
     def test_engineering_gaps_reach_client_reports_and_stage_index(self):
         definition=copy.deepcopy(self.definition)
         definition['engineering_checks']=['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']
