@@ -136,6 +136,7 @@ def stage_gate(folder,state,step):
 def drive(folder,state):
     """按依赖推进工序、验证出口并持久化运行状态；不操作COM对象。"""
     current_step=None
+    execution=None
     try:
         for step in flow.ordered_steps(state['flow']):
             current_step=step['id']
@@ -145,9 +146,19 @@ def drive(folder,state):
             parameters=flow.resolve(step['parameters'],state['parameters'])
             inputs={role:state['outputs'][name] for role,name in step['inputs'].items()}
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
+            # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
+            # phase记录调用边界，不推定CAD是否修改或是否已经补偿。
+            execution={'id':path.name,'step':step['id'],'operation':step['operation'],
+                       'attempt':len(state['attempts']),'parameters':parameters,
+                       'inputs':inputs,'output_stem':path.name,'phase':'in_flight'}
+            state.setdefault('executions',[]).append(execution)
+            publish(folder,state)
             path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
+            execution.update(phase='returned',file=path.name)
+            publish(folder,state)
             state['outputs'][step['output']]={'file':path.name,'sha256':digest(path),'measurements':measured}
             state['completed'].append(step['id'])
+            execution.update(phase='output_registered',sha256=state['outputs'][step['output']]['sha256'])
             state['events'].append({'step':step['id'],'attempt':len(state['attempts']),'file':path.name})
             publish(folder,state)
             if not stage_gate(folder,state,step):return state
@@ -155,6 +166,8 @@ def drive(folder,state):
         publish(folder,state)
         return state
     except input_assets.InputSelectionError as error:
+        if execution is not None and execution['phase'] in {'in_flight','returned'}:
+            execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
         # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
         state['status']='needs_input';state['failed_step']=current_step
         state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
@@ -164,6 +177,8 @@ def drive(folder,state):
     except Exception as error:
         # 调用栈留在本机服务日志，运行状态仍使用既有技术错误契约。
         traceback.print_exc()
+        if execution is not None and execution['phase'] in {'in_flight','returned'}:
+            execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)

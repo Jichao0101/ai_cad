@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC1会话59898仍活跃；不重跑。LC2参数及已有引用组预检已接入，正常CAD路径待验。下一步明确LC3执行效果持久化和清理契约再实现，不把等待中的宿主操作自动重试。",
+  "next_review": "LC3已加入执行意图/返回/产物登记记录；下一步接入自有文档清理及效果证据，再实现重试准入和对账。CAD会话59898仍运行，保持同一次调用；全量332项测试通过。LC1/LC2真实验证未关闭，交付仍3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3782,6 +3782,33 @@
       ],
       "validation": "15 generated-armature tests passed；第二组边界失配时零宽度修改/零Body创建且关闭工作副本；成功预检读取两组边界",
       "remaining": "LC2生产相关预检实现已推进，真实标准V5正常路径待验，动态选面/修改后异常仍LC3范围"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C12",
+        "C23"
+      ],
+      "scope": "runtime.drive在CAD调用前持久化执行身份、已解析参数、输入版本及输出stem，记录returned/output_registered/failed及失败边界；重试保留历史执行记录。",
+      "design_decision": "复用state中的字典列表，不新增控制器或包装类型；保持execute返回协议、检查/确认及重试行为不变。调用phase不代表CAD效果或清理成功。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "4d1902e979070c57538164c67d77e336c012f154eda5625ac2e6f7868fc8b1e4"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "9cb339ba604e0343d28b2260de0a098d9f53e0bf199325c8b4e80bc67b235b2b"
+        }
+      ],
+      "validation": {
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "tests": 332,
+        "passed": true,
+        "log": "runs/lc3-journal-regression.log",
+        "log_sha256": "f743d1778d0a7972aff6e52704f9f94c2e4890ef8b81321b4468337096c7a46e"
+      },
+      "remaining": "尚无执行端保存/清理效果回执，技术重试准入未改变；不得据本记录宣布LC3完成或未知调用可安全重放。"
     }
   ]
 }

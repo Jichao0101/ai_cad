@@ -35,6 +35,48 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(len(state['attempts']),2)
         self.assertTrue(any(e.get('event')=='execution_error' for e in state['events']))
         self.assertTrue(any(e.get('event')=='technical_retry' for e in state['events']))
+        self.assertEqual([e['phase'] for e in state['executions']],
+                         ['output_registered','failed','output_registered'])
+        self.assertEqual(state['executions'][1]['failed_phase'],'in_flight')
+        self.assertNotEqual(state['executions'][1]['id'],state['executions'][2]['id'])
+
+    def test_execution_intent_is_on_disk_before_call_and_survives_interruption(self):
+        class Interrupted(BaseException):pass
+        def interrupt(folder,step,parameters,inputs,path):
+            persisted=runtime.read(folder/'state.json')
+            record=persisted['executions'][-1]
+            self.assertEqual(record['phase'],'in_flight')
+            self.assertEqual(record['step'],step['id'])
+            self.assertEqual(record['parameters'],parameters)
+            self.assertEqual(record['inputs'],inputs)
+            self.assertEqual(record['output_stem'],path.name)
+            raise Interrupted()
+        with patch.object(runtime.cad_execution,'execute',side_effect=interrupt):
+            with self.assertRaises(Interrupted):runtime.start(self.definition,{},self.root)
+        state=runtime.read(next(self.root.glob('steering-*/state.json')))
+        self.assertEqual(state['executions'][-1]['phase'],'in_flight')
+        self.assertEqual(state['completed'],[])
+
+    def test_returned_file_missing_records_registration_failure(self):
+        def missing(folder,step,parameters,inputs,path):
+            return path.with_suffix('.CATPart'),{}
+        with patch.object(runtime.cad_execution,'execute',side_effect=missing):
+            folder,state=runtime.start(self.definition,{},self.root)
+        record=runtime.read(folder/'state.json')['executions'][-1]
+        self.assertEqual(record['phase'],'failed')
+        self.assertEqual(record['failed_phase'],'returned')
+        self.assertTrue(record['file'].endswith('.CATPart'))
+        self.assertEqual(state['completed'],[])
+        self.assertEqual(state['outputs'],{})
+
+    def test_registered_output_matches_execution_receipt(self):
+        folder,state=runtime.start(self.definition,{},self.root)
+        for record,step in zip(state['executions'],self.definition['steps']):
+            output=state['outputs'][step['output']]
+            self.assertEqual(record['phase'],'output_registered')
+            self.assertEqual(record['file'],output['file'])
+            self.assertEqual(record['sha256'],output['sha256'])
+        self.assertEqual(state['executions'][1]['inputs']['upstream'],state['outputs']['basis'])
 
     def test_repeated_faults_exhaust_original_budget(self):
         folder,state=self.failed_run()

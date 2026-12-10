@@ -674,9 +674,12 @@
       "path": "tests/test_steering_retry.py",
       "disposition": "retain",
       "category": "workflow_contract",
-      "scope": "技术失败预算、既有资产保留与过期拒绝；操作替身",
+      "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放",
       "test_functions": [
         "test_same_run_retains_completed_assets",
+        "test_execution_intent_is_on_disk_before_call_and_survives_interruption",
+        "test_returned_file_missing_records_registration_failure",
+        "test_registered_output_matches_execution_receipt",
         "test_repeated_faults_exhaust_original_budget",
         "test_stale_revision_code_change_or_modified_asset_rejected",
         "test_completed_run_cannot_use_technical_retry",
@@ -684,7 +687,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "5bc55b77e82d4dc2f830ed3cf602526b3623ba77d32e6809971915d21e5ba8b0"
+      "source_sha256": "9cb339ba604e0343d28b2260de0a098d9f53e0bf199325c8b4e80bc67b235b2b"
     },
     {
       "path": "tests/test_steering_solid_domains.py",
