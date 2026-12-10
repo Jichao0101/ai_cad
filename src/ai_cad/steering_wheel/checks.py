@@ -132,6 +132,17 @@ def rules_for(step):
     return rules
 
 
+def profile_diagnosis(step, measured):
+    """将截面内部已知失败映射为可共享的诊断，不转发任意异常内容。"""
+    if step.get('operation') not in {'section_profile','section_pair_profiles'} or measured.get('profile_geometry_valid') != 0:
+        return {}
+    reasons = {'Self-intersecting section profile': ('self_intersection','截面存在非相邻边交叉'),
+               'Degenerate polygon edge': ('degenerate_edge','截面存在退化边'),
+               'Degenerate polygon area': ('degenerate_area','截面面积退化')}
+    reason = reasons.get(measured.get('profile_geometry_reason'))
+    return ({'code':reason[0], 'reason':reason[1], 'scope':'technical_profile_validity_not_DS'} if reason else {})
+
+
 def evaluate(step,measured):
     """缺项或非有限测量属于技术异常，不可作为设计改参依据。"""
     results=[]
@@ -148,5 +159,8 @@ def evaluate(step,measured):
         if isinstance(actual,bool) or not isinstance(actual,(int,float)) or not math.isfinite(actual):
             raise ValueError('Missing or invalid measurement: '+rule['measurement'])
         passed=('minimum' not in rule or actual>=rule['minimum']) and ('maximum' not in rule or actual<=rule['maximum'])
-        results.append({**rule,'actual':actual,'passed':passed})
+        result = {**rule,'actual':actual,'passed':passed}
+        if not passed and rule['measurement']=='profile_geometry_valid':
+            result.update(profile_diagnosis(step, measured))
+        results.append(result)
     return results

@@ -32,7 +32,14 @@ class SectionProfileTests(unittest.TestCase):
         self.assertIn('Self-intersecting', result['profile_geometry_reason'])
         definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         step = next(step for step in definition['steps'] if step['id']=='section9_profile')
-        self.assertFalse(all(item['passed'] for item in checks.evaluate(step,result)))
+        evaluated=checks.evaluate(step,result)
+        self.assertFalse(all(item['passed'] for item in evaluated))
+        invalid=next(item for item in evaluated if not item['passed'])
+        self.assertEqual(invalid['code'],'self_intersection')
+        from clients.plugin_panel import report_text
+        rendered=report_text([{'step':step['id'],'passed':False,'results':evaluated}])
+        self.assertIn('截面存在非相邻边交叉',rendered)
+        self.assertIn('依据：',rendered)
         document.Part.IsUpToDate.return_value = False
         with patch.object(section_profile,'_coordinates',side_effect=lambda point:point):
             with self.assertRaisesRegex(ValueError,'readback'):

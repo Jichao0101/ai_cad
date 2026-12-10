@@ -148,7 +148,7 @@ def report_text(reports):
             status = item.get('status', 'passed' if item.get('passed') else 'failed')
             lines.append(str(title) + '：' + labels.get(status, status))
             for key, label in [('actual', '实测'), ('value', '要求'), ('minimum', '下限'), ('maximum', '上限'),
-                               ('criterion', '判据'), ('reason', '说明'), ('next_action', '待处理')]:
+                               ('criterion', '判据'), ('source', '依据'), ('reason', '说明'), ('next_action', '待处理')]:
                 if key in item:
                     lines.append('  ' + label + '：' + str(item[key]))
             for rule in item.get('rule_results', []):

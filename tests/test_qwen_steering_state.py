@@ -47,6 +47,37 @@ class ModelStateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Persisted asset'):
                 app.model_context('a' * 32)
 
+    def test_profile_diagnosis_is_scoped_and_does_not_forward_arbitrary_text(self):
+        with tempfile.TemporaryDirectory() as name:
+            app=Application(name,{})
+            self.addCleanup(app.close)
+            task=Path(name)/('c'*32);folder=task/'runtime'/'run';folder.mkdir(parents=True)
+            save(task/'task.json',{'workflow':'sample','runtime_root':str(task/'runtime')})
+            (folder/'part.CATPart').write_bytes(b'protocol fixture')
+            measurement={'profile_geometry_valid':0,'profile_geometry_reason':'Self-intersecting section profile',
+                         'vertices_mm':[[1,2]],'error':'private COM path'}
+            state={'run_id':'run','status':'check_failed','outputs':{'section':{
+                'file':'part.CATPart','sha256':runtime.digest(folder/'part.CATPart'),'measurements':measurement}},
+                'flow':{'steps':[{'id':'profile','operation':'section_profile','output':'section'}]},
+                'check':{'step':'profile','results':[{'id':'profile-valid','measurement':'profile_geometry_valid',
+                    'actual':0,'minimum':1,'passed':False,'source':'Technical profile validity; not DS','file':'private report'}]}}
+            for reason,code in [('Self-intersecting section profile','self_intersection'),
+                                ('Degenerate polygon edge','degenerate_edge'),('Degenerate polygon area','degenerate_area')]:
+                measurement['profile_geometry_reason']=reason;save(folder/'state.json',state)
+                result=app.model_context('c'*32)['state']
+                self.assertEqual(result['check']['diagnosis']['code'],code)
+                self.assertEqual(result['check']['diagnosis']['output'],'section')
+                self.assertEqual(result['check']['results'][0]['source'],'Technical profile validity; not DS')
+                self.assertNotIn('private',str(result));self.assertNotIn('vertices_mm',str(result))
+            for reason,status,operation in [('private arbitrary exception','check_failed','section_profile'),
+                                            ('Self-intersecting section profile','execution_error','section_profile'),
+                                            ('Self-intersecting section profile','check_failed','datum')]:
+                measurement['profile_geometry_reason']=reason;state['status']=status
+                state['flow']['steps'][0]['operation']=operation
+                save(folder/'state.json',state)
+                result=app.model_context('c'*32)['state']
+                self.assertNotIn('diagnosis',result['check']);self.assertNotIn('private',str(result))
+
     def test_recovery_context_filters_parameters_and_preserves_unknown_business_ranges(self):
         with tempfile.TemporaryDirectory() as name:
             app=Application(name,{})

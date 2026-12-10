@@ -7,7 +7,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from . import cad_session
-from .steering_wheel import runtime, flow
+from .steering_wheel import runtime, flow, checks
 
 
 class BusyError(RuntimeError):
@@ -252,10 +252,18 @@ class Application:
                             for item in report['results']]}
         if state.get('check'):
             check = state['check']
-            fields = {'id', 'measurement', 'actual', 'value', 'minimum', 'maximum', 'unit', 'passed', 'version'}
+            fields = {'id', 'measurement', 'actual', 'value', 'minimum', 'maximum', 'unit', 'passed', 'version', 'source'}
             result['check'] = {'step': check['step'], 'results': [
                 {key: value for key, value in item.items() if key in fields}
                 for item in check.get('results', [check])]}
+            if state['status'] == 'check_failed':
+                failed_step = next((step for step in state['flow']['steps'] if step['id']==check['step']), None)
+                if failed_step and failed_step['operation'] in {'section_profile','section_pair_profiles'}:
+                    measured = state['outputs'].get(failed_step['output'], {}).get('measurements', {})
+                    diagnosis = checks.profile_diagnosis(failed_step, measured)
+                    if diagnosis:
+                        result['check']['diagnosis'] = {**diagnosis, 'output':failed_step['output'],
+                            'parameter_direction':'unknown; dependency alone does not establish how to correct geometry'}
         result['measurements'] = {name: {key: value for key, value in record['measurements'].items()
                                        if isinstance(value, (int, float))}
                                   for name, record in state['outputs'].items() if record['measurements']}
