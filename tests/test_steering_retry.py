@@ -5,6 +5,64 @@ from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_reconcile_preserves_failed_candidate_and_retries_with_new_stage(self):
+        self.definition['steps'][1].update(operation='edge_fillet',inputs={'source':'basis'},parameters={})
+        app=Mock()
+        def opened(filename):
+            doc=Mock(FullName=filename)
+            def partial_save():
+                Path(filename).write_bytes(b'partial fixture')
+                raise OSError('save reply failed')
+            doc.Save.side_effect=partial_save
+            return doc
+        app.Documents.Open.side_effect=opened
+        with patch.object(runtime.cad_execution.cad_session,'connect',return_value=app), \
+             patch.object(runtime.cad_execution.edge_fillet,'create',return_value={'volume_mm3':1}):
+            folder,state=runtime.start(self.definition,{},self.root)
+        execution=state['executions'][-1]
+        candidate=folder/(execution['output_stem']+'.CATPart')
+        self.assertEqual(candidate.read_bytes(),b'partial fixture')
+        upstream=copy.deepcopy(state['outputs']);attempts=copy.deepcopy(state['attempts'])
+        with self.assertRaisesRegex(ValueError,'document saving'):runtime.retry(folder,state['revision'])
+        reconciled=runtime.reconcile(folder,state['revision'])
+        self.assertEqual(reconciled['outputs'],upstream)
+        self.assertEqual(reconciled['attempts'],attempts)
+        self.assertEqual(reconciled['executions'][-1]['phase'],'failed')
+        self.assertEqual(reconciled['executions'][-1]['resolution']['files'][0]['actual_sha256'],runtime.digest(candidate))
+        report=runtime.execution_recovery_report(folder,reconciled)
+        self.assertFalse(report['reconciliation_required'])
+        self.assertIn('显式重试',report['results'][0]['next_action'])
+        with self.assertRaisesRegex(ValueError,'Stale'):runtime.reconcile(folder,state['revision'])
+        def good_open(filename):
+            doc=Mock(FullName=filename)
+            doc.Save.side_effect=lambda:Path(filename).write_bytes(b'completed fixture')
+            return doc
+        app.Documents.Open.side_effect=good_open
+        with patch.object(runtime.cad_execution.cad_session,'connect',return_value=app), \
+             patch.object(runtime.cad_execution.edge_fillet,'create',return_value={'volume_mm3':1}):
+            finished=runtime.retry(folder,reconciled['revision'])
+        self.assertEqual(finished['status'],'completed')
+        self.assertEqual(candidate.read_bytes(),b'partial fixture')
+        self.assertNotEqual(finished['executions'][-1]['output_stem'],execution['output_stem'])
+        self.assertEqual(finished['outputs']['basis'],upstream['basis'])
+
+    def test_reconcile_rejects_unknown_effects_and_changed_upstream_without_publishing(self):
+        for mutation in ('native','document','in_flight','scope','external','saved_without_document','upstream'):
+            with self.subTest(mutation=mutation):
+                folder,state=self.failed_run()
+                failed=state['executions'][-1]
+                if mutation=='native':failed['native_command']={'status':'unresolved'}
+                elif mutation=='document':failed['documents']=[{'id':'unclosed','phase':'acquisition_unknown'}]
+                elif mutation=='in_flight':failed['phase']='in_flight'
+                elif mutation=='scope':failed.pop('effect_scope',None)
+                elif mutation=='external':failed['saves']=[{'file':'../outside.CATPart'}]
+                elif mutation=='saved_without_document':failed['saves']=[{'file':failed['output_stem']+'.CATPart'}]
+                else:(folder/state['outputs']['basis']['file']).write_bytes(b'changed upstream')
+                runtime.publish(folder,state)
+                before=(folder/'state.json').read_bytes()
+                with self.assertRaises(ValueError):runtime.reconcile(folder,state['revision'])
+                self.assertEqual((folder/'state.json').read_bytes(),before)
+
     def test_recovery_report_observes_candidate_without_adopting_or_reading_external_file(self):
         folder,state=self.failed_run()
         failed=state['executions'][-1]

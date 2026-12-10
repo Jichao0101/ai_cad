@@ -30,6 +30,37 @@ class ServiceTests(unittest.TestCase):
         return {"request_id": uuid.uuid4().hex, "command": "start",
                 "workflow": "basis", "binding": {}, "parameters": {}}
 
+    def test_reconcile_command_retains_candidate_until_explicit_retry(self):
+        from ai_cad.steering_wheel import runtime
+        original=runtime.cad_execution.execute
+        def fail_after_output(*args):
+            original(*args)
+            raise RuntimeError('fixture response failed')
+        request=self.request()
+        with patch.object(runtime.cad_execution,'execute',side_effect=fail_after_output):
+            self.application.submit(request);self.wait(request['request_id'])
+        snapshot=self.application.inspect(request['request_id']);state=snapshot['state']
+        folder=Path(snapshot['runtime_root'])/state['run_id']
+        candidate=folder/(state['executions'][-1]['output_stem']+'.json')
+        content=candidate.read_bytes()
+        reconciliation={'request_id':uuid.uuid4().hex,'command':'reconcile',
+                        'task_id':request['request_id'],'expected_revision':state['revision']}
+        with patch.object(runtime.cad_execution,'execute') as execute:
+            self.application.submit(reconciliation)
+            receipt=self.wait(reconciliation['request_id'])
+            self.assertEqual(receipt['phase'],'returned')
+            execute.assert_not_called()
+        self.assertEqual(self.application.submit(reconciliation),receipt)
+        state=self.application.inspect(request['request_id'])['state']
+        self.assertEqual(state['status'],'execution_error')
+        self.assertEqual(state['outputs'],{})
+        self.assertEqual(len(state['attempts']),1)
+        retry={'request_id':uuid.uuid4().hex,'command':'retry',
+               'task_id':request['request_id'],'expected_revision':state['revision']}
+        self.application.submit(retry);self.wait(retry['request_id'])
+        self.assertEqual(self.application.inspect(request['request_id'])['state']['status'],'completed')
+        self.assertEqual(candidate.read_bytes(),content)
+
     def test_technical_failure_report_reaches_existing_report_entry_and_stage_index(self):
         from clients.plugin_panel import report_text
         request=self.request()
@@ -269,7 +300,7 @@ class ServiceTests(unittest.TestCase):
                 self.assertEqual(restarted.submit(request), receipt)
                 baseline = {str(p.relative_to(self.temp.name)): p.read_bytes()
                             for p in Path(self.temp.name).rglob('*') if p.is_file()}
-                for command in ('resume', 'confirm', 'retry', 'retry_inputs'):
+                for command in ('resume', 'confirm', 'retry', 'retry_inputs', 'reconcile'):
                     followup = {'request_id': uuid.uuid4().hex, 'command': command,
                                 'task_id': directory.name, 'expected_revision': 0}
                     if command == 'resume':

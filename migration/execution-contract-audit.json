@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "真实验证已定位阻塞为PID13592未加载AI CAD客户端DLL，提示未知命令AI CAD position sketch；桌面锁屏，CUA无法激活按钮。59898仍运行，等待用户解锁关闭提示；不得重复调用。新增原生命令前DLL预检，下一步继续观察旧调用，并核对配置CATEnv恢复。LC3核对恢复入口仍待完成，交付3/5。",
+  "next_review": "先等待同一次59898调用返回，关闭未知命令提示后核对残留及正确CATEnv，按LC1/LC2/LC3代表流程开展真实V5验证；不要重复调用。已结束隔离阶段reconcile服务入口有368项替身回归，真实保存失败恢复和插件交互仍待完成。随后LC4连续新几何与保存读回，交付仍3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4226,6 +4226,44 @@
         }
       ],
       "limits": "不查询CATIA、不证明几何可重开、不接纳候选、不解除重试限制；真实CAD及核对后的恢复仍待完成。"
+    },
+    {
+      "date": "2026-12-10",
+      "batch": "LC3",
+      "topic": "已结束隔离阶段的核对恢复入口",
+      "scope": "reconcile复用服务互斥、宿主绑定与revision；核对代码和上游哈希、已结束失败、自有文档释放及候选路径后，保留并标记失败候选不再使用。随后显式retry以新副本重建，原失败历史不改写。",
+      "files": [
+        {
+          "path": "src/ai_cad/application.py",
+          "sha256": "9e03f1cd8cbc7a338513387382ce2e89a7de2b46d620c269fbab9772864791b2"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "c68a42728fcaceba78fdcb65e7571edc9b03395bc9f1fcf4affe3278d691a3c8"
+        },
+        {
+          "path": "tests/test_application_service.py",
+          "sha256": "6042ffc8307a7117c98069e9881635cd5642632bfa0fff3e9c969824610d9fa4"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "4c8b437d79e59ed44c66dc4d47905cc91613b9826592c926494dfc31244900a2"
+        },
+        {
+          "path": "README.md",
+          "sha256": "5088153928d844b04bab4b7c424b3373459ba67a5fcb35312d470c7ffe8211b2"
+        }
+      ],
+      "validation": [
+        {
+          "tests": 368,
+          "passed": true,
+          "log": "runs/lc3-reconcile-regression.log",
+          "log_sha256": "586b861a053cd38ba49b5cd24c18605c44c38dd5e1ede4afbaa4f1cd83a2da47",
+          "scope": "源码和替身全量回归；部分保存后核对重试保留上游/失败文件，未知命令/文档/中断/越界/上游变化拒绝且不写状态；服务命令幂等，核对本身不建模"
+        }
+      ],
+      "remaining": "尚未在真实V5验证保存失败恢复；不接管服务中断或原生命令结果未知，不提供强制清理。入口为本机服务/调试CLI，插件交互尚未集成；LC3未关闭。"
     }
   ]
 }

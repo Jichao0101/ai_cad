@@ -327,7 +327,7 @@ class Application:
         request_id = request["request_id"]
         directory = self._directory(request_id)
         command = request["command"]
-        if command not in {"start", "resume", "confirm", "retry", "retry_inputs"}:
+        if command not in {"start", "resume", "confirm", "retry", "retry_inputs", "reconcile"}:
             raise ValueError("Unsupported command")
         fields = {"request_id", "command"}
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}

@@ -260,9 +260,10 @@ def _reject_recorded_uncertainty(state):
             raise ValueError('CAD effects require reconciliation: document acquisition or release is unresolved')
         if execution['phase'] in {'in_flight', 'returned'}:
             raise ValueError('CAD effects require reconciliation: execution has no committed output')
-        if execution.get('failed_phase') == 'returned':
+        reconciled=execution.get('resolution',{}).get('disposition')=='isolated_outputs_abandoned'
+        if execution.get('failed_phase') == 'returned' and not reconciled:
             raise ValueError('CAD effects require reconciliation: returned output was not registered')
-        if execution.get('save_failure') or (execution['phase']=='failed' and execution.get('saves')):
+        if not reconciled and (execution.get('save_failure') or (execution['phase']=='failed' and execution.get('saves'))):
             raise ValueError('CAD effects require reconciliation: failed execution reached document saving')
         if any(item['status'] != 'closed' for item in execution.get('cleanup', [])):
             raise ValueError('CAD effects require reconciliation: document ownership or cleanup is unresolved')
@@ -316,6 +317,9 @@ def execution_recovery_report(folder,state):
     results=[{'name':'执行状态核对','status':'pending',
               'reason':reason or state.get('error') or '调用尚未结束，继续观察同一次执行。',
               'next_action':'先确认原调用已结束，再核对文档及候选产物；本报告不触发重跑。'}]
+    if reason is None and any(item.get('resolution') for item in executions):
+        results[0].update(reason='失败阶段候选已保留并标记为不再使用，上游资产保持登记状态。',
+                          next_action='使用当前revision提交显式重试，从新阶段副本重建；仍受版本、资产哈希及尝试预算约束。')
     labels={'present':'文件存在','missing':'文件缺失','unreadable':'文件暂不可读','outside_run':'文件引用越出运行目录，未读取'}
     for record in files:
         explanation=labels[record['status']]
@@ -329,6 +333,49 @@ def execution_recovery_report(folder,state):
             'input_document_events':[event for event in state['events']
                                      if event.get('event') in {'input_document_effect','input_cleanup_failed'}],
             'scope':'只读状态与磁盘快照；不查询或修改CATIA，不证明文件可重开或几何通过，不解除重试限制。'}
+
+
+def reconcile(folder,expected_revision):
+    """隔离已结束的失败阶段产物，保留证据；下一次重试另建副本。"""
+    folder=Path(folder).resolve()
+    with lock(folder):
+        state=read(folder/'state.json')
+        if state['revision']!=expected_revision:raise ValueError('Stale revision')
+        if state['status']!='execution_error':raise ValueError('Reconciliation requires execution_error')
+        verify_versions(state)
+        for record in state['outputs'].values():
+            path=(folder/record['file']).resolve()
+            if not path.is_relative_to(folder) or digest(path)!=record['sha256']:
+                raise ValueError('Stage asset changed outside executor')
+        report=execution_recovery_report(folder,state)
+        candidates={item['file']:item for item in report['files']}
+        resolved=[]
+        for execution in state.get('executions',[]):
+            if execution['phase']!='failed' or execution.get('resolution'):continue
+            # 仅放弃当前阶段独立文件；其他文档、未知调用仍由共用准入检查拒绝。
+            if execution.get('effect_scope')!='isolated_stage_v1':
+                raise ValueError('Reconciliation requires audited isolated stage scope')
+            if execution.get('saves') and not execution.get('documents'):
+                raise ValueError('Saved stage has no document lifecycle evidence')
+            stem=execution['output_stem']
+            allowed={stem+suffix for suffix in ('.CATPart','.json','.stp')}
+            names={item['file'] for item in execution.get('saves',[])}
+            if execution.get('file'):names.add(execution['file'])
+            names.update(name for name in allowed if name in candidates)
+            if names-allowed:raise ValueError('Failed stage references files outside its output scope')
+            records=[candidates[name] for name in sorted(names)]
+            if any(item['registered_output'] or item['status'] not in {'present','missing'} for item in records):
+                raise ValueError('Failed stage artifacts cannot be isolated')
+            execution['resolution']={'disposition':'isolated_outputs_abandoned',
+                                     'at_revision':expected_revision,'files':records}
+            resolved.append(execution['id'])
+        if not resolved:raise ValueError('No ended failed stage requires reconciliation')
+        # 尚未落盘；任一文档或原生命令结果未知时整个核对失败，原状态保持不变。
+        _reject_recorded_uncertainty(state)
+        state['events'].append({'event':'failed_outputs_abandoned','executions':resolved,
+                                'previous_revision':expected_revision})
+        publish(folder,state)
+        return state
 
 
 def retry_inputs(folder,expected_revision):
