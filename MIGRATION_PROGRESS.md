@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 第2/5包v0.2.2交付完成（2026-12-10）
+
+源码476cd2c一次含CAA构建完成，冻结独立启动/HTTP及1039个目录与ZIP文件哈希核验通过，.env.local未变。证据migration/v022-delivery.json，周期累计2/5，尚未安装、用户验收pending；无回复继续开发。已验证范围及真实CAD自交恢复缺口见section-geometry-acceptance.json。下节“准备第2包”已由本节接替，不重复构建。
+
+下一项：模型目前只接收profile_geometry_valid数值，未收到自交/退化原因；技术check来源也未传递。补全受控失败诊断及规则依据，测试错误对象/路径/原始COM内容不泄露，同时保持参数影响范围和尝试预算。完成阶段后再构建第3包，不为凑数打包。
+
 ## 截面检查恢复源码完成，准备第2包（2026-12-10）
 
 9/12/6点共用轮廓检查，完整坐标的自交/退化返回profile_geometry_valid=0，注册工序规则停止下游；缺测、未更新、CAD异常保留技术错误。恢复契约测试验证同任务改参只重建相关分支并保留失败报告。311项回归通过；标准V5 PID13592以NewFrom只读检查三个保存截面，面积与原结果一致，源文件哈希不变。证据migration/section-geometry-acceptance.json。真实CAD自交后恢复未验收，不提升为DS通过。

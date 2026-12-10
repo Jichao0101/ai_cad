@@ -10,10 +10,17 @@
       "evidence": "migration/v021-delivery.json",
       "user_acceptance": "pending",
       "change": "Current-construction tangent supports and relative orientation"
+    },
+    {
+      "number": 2,
+      "version": "0.2.2",
+      "evidence": "migration/v022-delivery.json",
+      "user_acceptance": "pending",
+      "change": "Section geometry check failures and local recovery"
     }
   ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "收敛当前输入坐标/关联支撑中的剩余样件依赖，优先核对截面选择关联；不重复桥接验证",
+  "next_work": "补全模型可见的截面失败原因与技术规则依据；保持受控信息和恢复边界，不重复打包已交付包",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",

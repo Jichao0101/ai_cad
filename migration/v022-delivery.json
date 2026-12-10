@@ -1,0 +1,33 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.2_20261210.zip",
+  "sha256": "6b89513db78abb277bb49b4a5f8a6e64998c2a19d21e9d9750ee135ce7cd05d5",
+  "source_commit": "476cd2c296985634a41416039698bcb7f8ef6358",
+  "files_verified": 1039,
+  "tests_passed": 311,
+  "build_exit_code": 0,
+  "native_included": true,
+  "frozen_check": {
+    "frozen": true,
+    "execution_signature": "2ed40ede6feec7825aae8f8c61836184c02d009ed8a5cabe885b93304b1bb7d1",
+    "resources_checked": 4,
+    "cad_connected": false
+  },
+  "installed": false,
+  "user_acceptance": "pending",
+  "local_model_config_unchanged": true,
+  "evidence": [
+    {
+      "path": "runs/section-geometry-regression.log",
+      "sha256": "c44951be5a0dabc2e042ba1c39981c023c13e32e71e4e2174aee480b6f49141a"
+    },
+    {
+      "path": "runs/v022-build.log",
+      "sha256": "c37bf2160ad525533c19ca5e0e9c543c1e22897b4a95da4b9058dc2caf67ab33"
+    },
+    {
+      "path": "runs/v022-frozen-check.json",
+      "sha256": "df45789509f392a680eb9eec30f44c6b1691e87255c7fc91940a16415415dcec"
+    }
+  ],
+  "scope": "Section validity and mocked local recovery; native readback of valid saved sections; invalid native geometry recovery not verified"
+}
