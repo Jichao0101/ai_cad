@@ -964,7 +964,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -979,7 +979,9 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "reference_rim.create / measure"
+        "reference_rim.create / measure",
+        "reference_spoke_bridges.close_bridge",
+        "combine.create"
       ]
     },
     {
@@ -1064,7 +1066,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1081,7 +1083,8 @@
       "reviewed_entries": [
         "native_symmetry.create",
         "native_datum.create",
-        "sections.rectangle / circle"
+        "sections.rectangle / circle",
+        "mirror.create"
       ]
     },
     {
@@ -1102,7 +1105,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1150,7 +1153,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1166,7 +1169,10 @@
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
         "native_datum.create_reference_distance",
-        "rim_end_sections.create / _end_face"
+        "rim_end_sections.create / _end_face",
+        "reference_spoke_bridges.create_splines",
+        "reference_spoke_bridges.create_fills",
+        "reference_spoke_bridges.close_bridge"
       ]
     },
     {
@@ -1212,7 +1218,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1289,7 +1295,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1306,7 +1312,8 @@
       "reviewed_entries": [
         "native_symmetry.create",
         "native_datum.create",
-        "native_datum.create_reference_distance"
+        "native_datum.create_reference_distance",
+        "reference_spoke_bridges.create_splines"
       ]
     },
     {
@@ -1352,7 +1359,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1371,7 +1378,8 @@
         "native_datum.create_reference_distance",
         "rim_guides.create / _extend",
         "sections.rectangle / circle",
-        "reference_rim_bridges.create / measure"
+        "reference_rim_bridges.create / measure",
+        "reference_spoke_bridges.create_splines"
       ]
     },
     {
@@ -1408,7 +1416,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1461,7 +1469,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1498,7 +1506,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1536,7 +1544,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1616,7 +1624,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1631,7 +1639,8 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "sections.rectangle / circle"
+        "sections.rectangle / circle",
+        "reference_spoke.update_baffle_width"
       ]
     },
     {
@@ -1722,7 +1731,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1766,7 +1775,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1779,7 +1788,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_baffle.create_solid"
+      ]
     },
     {
       "id": "pocket",
@@ -1852,7 +1864,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1865,7 +1877,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_baffle.create_solid",
+        "reference_spoke.update_baffle_width"
+      ]
     },
     {
       "id": "fill",
@@ -1891,7 +1907,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1904,7 +1920,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke_bridges.create_fills"
+      ]
     },
     {
       "id": "surface_join",
@@ -1920,7 +1939,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1933,7 +1952,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke_bridges.close_bridge"
+      ]
     },
     {
       "id": "boundary",
@@ -1961,7 +1983,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1998,7 +2020,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2035,7 +2057,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2083,35 +2105,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
-      "required_contracts": [
-        "C02",
-        "C03",
-        "C04",
-        "C06",
-        "C08",
-        "C09",
-        "C11",
-        "C12",
-        "C19",
-        "C24"
-      ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
-    },
-    {
-      "id": "edge_fillet",
-      "knowledge_tree_ids": [
-        "0119"
-      ],
-      "implementation_refs": [
-        {
-          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
-          "symbol": "create_solid",
-          "role": "implementation_reference"
-        }
-      ],
-      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2126,7 +2120,42 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "edge_fillet.create"
+        "reference_baffle.assemble_and_mirror",
+        "reference_spoke.assemble_spokes",
+        "combine.create"
+      ]
+    },
+    {
+      "id": "edge_fillet",
+      "knowledge_tree_ids": [
+        "0119"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_solid",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "edge_fillet.create",
+        "reference_baffle.create_solid",
+        "reference_spoke.update_baffle_width"
       ]
     },
     {
@@ -2143,35 +2172,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
-      "required_contracts": [
-        "C02",
-        "C03",
-        "C04",
-        "C06",
-        "C08",
-        "C09",
-        "C11",
-        "C12",
-        "C19",
-        "C24"
-      ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
-    },
-    {
-      "id": "mirror",
-      "knowledge_tree_ids": [
-        "0133"
-      ],
-      "implementation_refs": [
-        {
-          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
-          "symbol": "assemble_spokes",
-          "role": "implementation_reference"
-        }
-      ],
-      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "已审部分生产形式；其余入口仍待审",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2186,7 +2187,41 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "rim_finish.create / measure"
+        "reference_spoke_bridges.close_bridge"
+      ]
+    },
+    {
+      "id": "mirror",
+      "knowledge_tree_ids": [
+        "0133"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "rim_finish.create / measure",
+        "reference_baffle.assemble_and_mirror",
+        "reference_spoke.assemble_spokes",
+        "mirror.create"
       ]
     },
     {
@@ -2287,7 +2322,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2300,7 +2335,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke_bridges.create_splines"
+      ]
     },
     {
       "id": "sketch_offset_curve",
@@ -2710,6 +2748,251 @@
         "C19",
         "C24"
       ]
+    },
+    {
+      "entry": "reference_baffle.create_solid",
+      "capabilities": [
+        "pad",
+        "edge_fillet",
+        "draft"
+      ],
+      "consumers": [
+        "baffle_solid"
+      ],
+      "preconditions": "检查厚度与上游参数一致；尚未在创建Body前校验全部圆角、拔模参数及轮廓有效性",
+      "execution_and_postconditions": "双向Pad公式关联半厚；按草图构造边圆角，按底面及半空间生成两侧Draft；执行端读回体积、面积、更新、实际角度及厚度检查",
+      "failure_and_limits": "选边选面失败发生在Pad或圆角之后；直接入口不消费measure_profile有效标志；选择集异常路径未统一清理",
+      "source": "src/ai_cad/steering_wheel/reference_baffle.py",
+      "source_sha256": "1229cad78c67a17bf64bd95fe89e14f389bd08d110727af558bf05941420488c",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_baffle.assemble_and_mirror",
+      "capabilities": [
+        "solid_assemble",
+        "mirror"
+      ],
+      "consumers": [
+        "baffle_assembly"
+      ],
+      "preconditions": "检查binding键、重复骨架及既有轮圈镜像引用",
+      "execution_and_postconditions": "先删除旧镜像，创建骨架Body并设为主Body，Assemble轮圈与辐板，再镜像；测量由执行端完成",
+      "failure_and_limits": "删除后错误可留下未镜像/部分组合及主Body变更；没有局部补偿，不能以再次调用恢复原状态",
+      "source": "src/ai_cad/steering_wheel/reference_baffle.py",
+      "source_sha256": "1229cad78c67a17bf64bd95fe89e14f389bd08d110727af558bf05941420488c",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.update_baffle_width",
+      "capabilities": [
+        "constrained_sketch",
+        "edge_fillet",
+        "draft"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "只在写宽度前检查唯一宽度约束；Body、圆角身份及拔模角度之后才解析",
+      "execution_and_postconditions": "修改宽度、撤回部分圆角边，保存既有双侧角度，停用镜像、删除并重建双侧Draft，成功后激活镜像",
+      "failure_and_limits": "后续引用缺失时宽度可能已改；重建失败可残留停用镜像/删除的Draft；无finally恢复或效果回执，适用工作副本重建而非原地重试",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.assemble_spokes",
+      "capabilities": [
+        "solid_assemble",
+        "mirror"
+      ],
+      "consumers": [
+        "spoke_assembly"
+      ],
+      "preconditions": "读取主Body镜像后立即停用，五个Body逐个读取，未整组预检",
+      "execution_and_postconditions": "依次组合五个定位及桥接Body，再插入主Body辐板组合之后，成功时激活镜像；执行端测量主Body",
+      "failure_and_limits": "中途失败可留下停用镜像、部分Assemble和新辐条Body；无重复执行判定或局部回滚",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke_bridges.create_splines",
+      "capabilities": [
+        "tangent_spline",
+        "extract",
+        "point",
+        "line"
+      ],
+      "consumers": [
+        "spoke_bridges"
+      ],
+      "preconditions": "先读取定位体顶点/边；创建容器后逐端点检查构造唯一匹配、切向sense及非退化性",
+      "execution_and_postconditions": "关联端点、提取切向边、实际切线定向后建样条；执行端读回张力差异，最终实体检查更新及体积面积",
+      "failure_and_limits": "后端点失败留下先前支撑；选择集清理非finally；无全组预检或局部效果记录；构造选择器适用于当前生成拓扑而非任意A面",
+      "source": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+      "source_sha256": "f79c604e9388b77dcdafb9824ba31fc068bb650e5fc04806b7e745b188a7dc00",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke_bridges.create_fills",
+      "capabilities": [
+        "fill",
+        "extract"
+      ],
+      "consumers": [
+        "spoke_bridges"
+      ],
+      "preconditions": "预读当前关联端点及定位体拓扑；闭环边数量与切向支撑唯一性逐Fill检查",
+      "execution_and_postconditions": "按最短原生边链添加边界，切向传播提取支撑，设置连续性/容差后更新Fill",
+      "failure_and_limits": "检查发生在创建Fill与部分提取之后；无独立连续性测量，更新成功不能替代几何连续性验收；重复调用可能重名",
+      "source": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+      "source_sha256": "f79c604e9388b77dcdafb9824ba31fc068bb650e5fc04806b7e745b188a7dc00",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke_bridges.close_bridge",
+      "capabilities": [
+        "extract",
+        "surface_join",
+        "close_surface",
+        "body"
+      ],
+      "consumers": [
+        "spoke_bridges"
+      ],
+      "preconditions": "读取当前端点，逐端面检查唯一性；六张Fill在封口构造后读取",
+      "execution_and_postconditions": "轮圈端两个切向Extract加Join，另一端提取公共面，Join全部面并CloseSurface；执行端测量更新及体积面积",
+      "failure_and_limits": "当前等效提取形式明确；后续面缺失可留下已创建封口；Join参数逐项应用未全组预检，无独立封闭壳检查或局部补偿",
+      "source": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+      "source_sha256": "f79c604e9388b77dcdafb9824ba31fc068bb650e5fc04806b7e745b188a7dc00",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "combine.create",
+      "capabilities": [
+        "solid_assemble",
+        "body"
+      ],
+      "consumers": [],
+      "preconditions": "校验模式/最少输入数及subtract的stock/tool顺序；未预检全部文件、目标为空或打开文档归属",
+      "execution_and_postconditions": "逐源复制原生Body/支撑/参数，检查复制数量后布尔Add或Remove；返回体积面积、参数名及去料量；执行端创建目标并保存",
+      "failure_and_limits": "源文件逐个Open且finally Close，未区分此前已打开的用户文档；复制异常选择集未保证清理；上一个源已组合时后续失败，源Close异常可能遮盖原错误",
+      "source": "src/ai_cad/steering_wheel/combine.py",
+      "source_sha256": "4d716c00beef3aac20ad4d76cf47e24883a451b334b9635345277b3ca61e8b1f",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "mirror.create",
+      "capabilities": [
+        "mirror",
+        "plane"
+      ],
+      "consumers": [],
+      "preconditions": "读取并归一化basis方向；无重复特征及主Body预检",
+      "execution_and_postconditions": "创建显式镜像平面并镜像主Body，返回体积面积；执行端复制输入后保存",
+      "failure_and_limits": "仅有体积面积，无实际镜像面读回、对称性或统一更新检查；不与当前baffle/spoke生产组合入口混算",
+      "source": "src/ai_cad/steering_wheel/mirror.py",
+      "source_sha256": "678d7c7493a3de8021f7b9ade19750b552ab8cf4093a4ba954a5aefd83a51dc7",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
     }
   ],
   "findings": [
@@ -2736,7 +3019,22 @@
       "priority": "P2_input_adaptation",
       "action": "先登记适配范围与消费者；完成共性契约后再处理新拓扑语义，不立即局部探索",
       "status": "open"
+    },
+    {
+      "id": "F03",
+      "contracts": [
+        "C03",
+        "C11",
+        "C12",
+        "C15",
+        "C19"
+      ],
+      "source": "reference_spoke.update_baffle_width; assemble_spokes; reference_baffle.assemble_and_mirror",
+      "issue": "前置解析与修改交错，组合工序会修改宽度、删除Draft/镜像或停用镜像后才核对全部输入；失败结果不仅是新增特征残留，还包括既有特征状态变化",
+      "priority": "P1_effect_and_retry_contract",
+      "action": "先为基础步骤明确工作副本隔离及全组可预检项，记录部分效果/未知结果并约束重试；动态拓扑只能在构造后检查的项目保留后置检查，不承诺全操作原子事务",
+      "status": "open"
     }
   ],
-  "next_review": "审查reference_spoke及reference_spoke_bridges实际组合、solid_assemble/close_surface/draft/pocket等；明确生产/历史/仅目录，不实施F01或F02直到审查收敛"
+  "next_review": "补查定位体blank/cut/draft各形式及截面/测量入口；统一核对实际调用者和测试证据后收敛实现顺序。F01-F03仍未修复，不启动孤立CAD探针或第四包重试。"
 }
