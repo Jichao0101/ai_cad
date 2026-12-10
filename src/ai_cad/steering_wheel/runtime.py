@@ -230,6 +230,19 @@ def load_inputs(folder,state):
     return True
 
 
+def _reject_recorded_uncertainty(state):
+    """拒绝已记录的未返回、未登记产物或未释放文档；不修改尝试历史。"""
+    for execution in state.get('executions', []):
+        if execution['phase'] in {'in_flight', 'returned'}:
+            raise ValueError('CAD effects require reconciliation: execution has no committed output')
+        if execution.get('failed_phase') == 'returned':
+            raise ValueError('CAD effects require reconciliation: returned output was not registered')
+        if any(item['status'] != 'closed' for item in execution.get('cleanup', [])):
+            raise ValueError('CAD effects require reconciliation: document ownership or cleanup is unresolved')
+    if any(event.get('event') == 'input_cleanup_failed' for event in state['events']):
+        raise ValueError('CAD effects require reconciliation: input document cleanup failed')
+
+
 def retry_inputs(folder,expected_revision):
     """补齐固定清单中的缺项后重试；沿用同一运行与尝试预算。"""
     folder=Path(folder).resolve()
@@ -238,6 +251,7 @@ def retry_inputs(folder,expected_revision):
         if state['revision']!=expected_revision:raise ValueError('Stale revision')
         if state['status']!='needs_input' or state['completed']:raise ValueError('Run is not waiting for initial inputs')
         verify_versions(state)
+        _reject_recorded_uncertainty(state)
         if not load_inputs(folder,state):return state
         return drive(folder,state)
 
@@ -250,6 +264,7 @@ def retry(folder,expected_revision):
         if state['revision']!=expected_revision:raise ValueError('Stale revision')
         if state['status']!='execution_error':raise ValueError('Technical retry requires execution_error')
         verify_versions(state)
+        _reject_recorded_uncertainty(state)
         if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')
@@ -272,6 +287,7 @@ def resume(folder,expected_revision,changes):
         if state['revision']!=expected_revision:raise ValueError('Stale revision')
         if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
         verify_versions(state)
+        _reject_recorded_uncertainty(state)
         if len(changes)!=1:raise ValueError('Change one design parameter per call')
         if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
         values=values_for(state['flow']['parameters'],changes,state['parameters'])

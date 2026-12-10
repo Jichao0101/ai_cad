@@ -31,6 +31,12 @@ class InputTests(unittest.TestCase):
             self.assertEqual(event['event'],'input_cleanup_failed')
             self.assertEqual(event['cleanup'][0]['status'],'close_failed')
             self.assertEqual(source.read_bytes(),b'original')
+            before=(run/'state.json').read_bytes()
+            with patch.object(inputs,'load') as load:
+                with self.assertRaisesRegex(ValueError,'reconciliation'):
+                    runtime.retry(run,state['revision'])
+                load.assert_not_called()
+            self.assertEqual((run/'state.json').read_bytes(),before)
 
     def test_same_identity_disk_snapshot_is_read_through_independent_document(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3文档生命周期已迁移至cad_documents.owned_document，测量/组合用NewFrom自有临时输入，输入清理错误记录为技术异常。下一步实现保存效果与重试准入，unknown/close_failed不得盲重放；59898仍待返回，不重复CAD执行。全量347项回归通过，交付3/5。",
+  "next_review": "LC3已阻止记录中in_flight/returned、返回后登记失败及close_failed/ownership_unverified的retry/resume/retry_inputs；拒绝不改状态或预算。下一步补全普通异常的执行效果证据与保存阶段记录，并实现可验证对账；当前不是完整安全重试验收。原CAD会话59898仍运行，全量350项测试通过，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3929,6 +3929,37 @@
         "log_sha256": "892639de5aa907505bbeb8fd56ec62aededde0a5d058a52dc85bccd428592bae"
       },
       "remaining": "NewFrom的对象引用与几何结果一致性需要标准V5验证；保存效果、结果对账及重试准入尚未完成。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C15",
+        "C18"
+      ],
+      "scope": "三个续跑入口共用_reject_recorded_uncertainty：未返回、未登记、关闭失败及归属未核实均拒绝重放；输入清理失败事件同样阻止技术重试。",
+      "design_decision": "采用只读准入检查，复用执行记录与事件，不增加强制重试/清空标记入口；服务现有异常回执返回具体原因。普通异常缺少完整效果回执仍为下一工作项。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "8f33de336d91531a9f15898cc61b19e35dcbc341ccc1d18a54b3f77cd1ecef1e"
+        },
+        {
+          "path": "tests/test_steering_retry.py",
+          "sha256": "9c15191c0d29538fbbdc628e0cae932706c84dbca95843b275ef2a120cde6bb5"
+        },
+        {
+          "path": "tests/test_steering_inputs.py",
+          "sha256": "2c5066695418a9099a093b5237f50a9ff22892f3615c278f9e559d997875913d"
+        }
+      ],
+      "validation": {
+        "tests": 350,
+        "passed": true,
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "log": "runs/lc3-replay-regression.log",
+        "log_sha256": "663a85c9f037cad45983e302d372b92093cb2b144250973d775d595fbc0e8af7"
+      },
+      "remaining": "普通失败是否零修改/已隔离尚无全量执行端证明；已拒绝的记录尚无核对后解除入口；不宣称LC3完成。"
     }
   ]
 }

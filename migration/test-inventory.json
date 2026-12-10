@@ -648,7 +648,7 @@
       "path": "tests/test_steering_inputs.py",
       "disposition": "retain",
       "category": "unit",
-      "scope": "输入清单和对象唯一定位；COM集合替身",
+      "scope": "输入清单和对象唯一定位；COM集合替身；记录中的未返回/未登记及文档清理异常阻止重放，不消耗预算",
       "test_functions": [
         "test_input_close_failure_is_technical_and_recorded_before_construction",
         "test_same_identity_disk_snapshot_is_read_through_independent_document",
@@ -656,7 +656,7 @@
         "test_missing_unit_hash_and_path_report_before_cad"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "4ddb3e4869ad688dd87235a564d02dd56866046fe0e6a0df8799cbc005a34527"
+      "source_sha256": "2c5066695418a9099a093b5237f50a9ff22892f3615c278f9e559d997875913d"
     },
     {
       "path": "tests/test_steering_placement.py",
@@ -675,11 +675,14 @@
       "path": "tests/test_steering_retry.py",
       "disposition": "retain",
       "category": "workflow_contract",
-      "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放",
+      "scope": "技术失败预算、既有资产保留、过期拒绝及执行意图/中断/返回登记；操作替身，不证明CAD清理及安全重放；记录中的未返回/未登记及文档清理异常阻止重放，不消耗预算",
       "test_functions": [
         "test_same_run_retains_completed_assets",
         "test_execution_intent_is_on_disk_before_call_and_survives_interruption",
         "test_returned_file_missing_records_registration_failure",
+        "test_cleanup_failure_and_unverified_ownership_block_retry_and_parameter_resume",
+        "test_interrupted_execution_cannot_be_bypassed_by_parameter_resume",
+        "test_input_selection_retry_cannot_bypass_cleanup_failure",
         "test_registered_output_matches_execution_receipt",
         "test_repeated_faults_exhaust_original_budget",
         "test_stale_revision_code_change_or_modified_asset_rejected",
@@ -688,7 +691,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "9cb339ba604e0343d28b2260de0a098d9f53e0bf199325c8b4e80bc67b235b2b"
+      "source_sha256": "9c15191c0d29538fbbdc628e0cae932706c84dbca95843b275ef2a120cde6bb5"
     },
     {
       "path": "tests/test_steering_solid_domains.py",

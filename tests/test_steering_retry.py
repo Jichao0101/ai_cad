@@ -68,6 +68,50 @@ class RetryTests(unittest.TestCase):
         self.assertTrue(record['file'].endswith('.CATPart'))
         self.assertEqual(state['completed'],[])
         self.assertEqual(state['outputs'],{})
+        before=(folder/'state.json').read_bytes()
+        with self.assertRaisesRegex(ValueError,'reconciliation'):
+            runtime.retry(folder,state['revision'])
+        self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_cleanup_failure_and_unverified_ownership_block_retry_and_parameter_resume(self):
+        for cleanup_status in ('close_failed','ownership_unverified'):
+            with self.subTest(cleanup_status=cleanup_status):
+                error=RuntimeError('construction failed')
+                error.cad_cleanup=[{'document':'test','status':cleanup_status}]
+                with patch.object(runtime.cad_execution,'execute',side_effect=error):
+                    folder,state=runtime.start(self.definition,{},self.root)
+                before=(folder/'state.json').read_bytes()
+                with patch.object(runtime.cad_execution,'execute') as execute:
+                    for continuation in (lambda:runtime.retry(folder,state['revision']),
+                                         lambda:runtime.resume(folder,state['revision'],{'size':1})):
+                        with self.assertRaisesRegex(ValueError,'reconciliation'):
+                            continuation()
+                    execute.assert_not_called()
+                self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_interrupted_execution_cannot_be_bypassed_by_parameter_resume(self):
+        class Interrupted(BaseException):pass
+        with patch.object(runtime.cad_execution,'execute',side_effect=Interrupted()):
+            with self.assertRaises(Interrupted):runtime.start(self.definition,{},self.root)
+        folder=next(self.root.glob('steering-*'));state=runtime.read(folder/'state.json')
+        before=(folder/'state.json').read_bytes()
+        with patch.object(runtime.cad_execution,'execute') as execute:
+            with self.assertRaisesRegex(ValueError,'reconciliation'):
+                runtime.resume(folder,state['revision'],{'size':1})
+            execute.assert_not_called()
+        self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_input_selection_retry_cannot_bypass_cleanup_failure(self):
+        error=runtime.input_assets.InputSelectionError('A','wrong input')
+        error.cad_cleanup=[{'document':'test','status':'close_failed'}]
+        with patch.object(runtime.cad_execution,'execute',side_effect=error):
+            folder,state=runtime.start(self.definition,{},self.root)
+        before=(folder/'state.json').read_bytes()
+        with patch.object(runtime,'load_inputs') as load:
+            with self.assertRaisesRegex(ValueError,'reconciliation'):
+                runtime.retry_inputs(folder,state['revision'])
+            load.assert_not_called()
+        self.assertEqual((folder/'state.json').read_bytes(),before)
 
     def test_registered_output_matches_execution_receipt(self):
         folder,state=runtime.start(self.definition,{},self.root)
