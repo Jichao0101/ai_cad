@@ -5,7 +5,7 @@
 """
 import hashlib, json, math, shutil
 from contextlib import ExitStack
-from .cad_documents import owned_document
+from .cad_documents import owned_document, save_document
 from pathlib import Path
 from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
@@ -94,7 +94,7 @@ def execute(folder, step, parameters, inputs, path):
             owned.enter_context(owned_document(doc))
             measured = design_inputs.create(originals, doc, selected, parameters['expected_families'])
             path = path.with_suffix('.CATPart')
-            doc.SaveAs(str(path.resolve()))
+            save_document(doc, path, save_as=True)
     elif step['operation'] in {'native_symmetry','native_datum','native_reference_distance','rim_guides','section_offset','section_profile','section_sources','section_pair_offsets','section_pair_profiles', *_RIM_OPERATIONS}:
         if app is None:app=cad_session.connect()
         source=inputs['source']
@@ -147,11 +147,7 @@ def execute(folder, step, parameters, inputs, path):
                     measured={'end_count':len(measured),'end_sections':measured}
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
-            doc.Save()
-            # 本分支必定新增特征；Saved=True及Save返回均不能证明磁盘已更新。
-            # 文件变化仅为必要条件，不替代各工序的保存重开几何验收。
-            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
-                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
+            save_document(doc, path, previous_sha256=before_save_sha256)
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']
@@ -204,7 +200,7 @@ def execute(folder, step, parameters, inputs, path):
                 measured=surface_spoke.create_demo(doc,basis,parameters)
             else:
                 measured=spoke.create(doc,basis,parameters)
-            doc.SaveAs(str(path))
+            save_document(doc, path, save_as=True)
     elif step['operation'] in {'reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
@@ -241,9 +237,7 @@ def execute(folder, step, parameters, inputs, path):
                         # 工程测量失败必须可见，但不伪造几何失败或丢弃已构建实体。
                         measured['q06_measurement'] = {'status': 'not_executed',
                             'reason': type(error).__name__+': '+str(error), 'technical_consistency': None}
-            doc.Save()
-            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
-                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
+            save_document(doc, path, previous_sha256=before_save_sha256)
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
         if step['operation']=='reference_spoke_locators':
             reference_spoke.validate_locator_parameters(parameters)
@@ -298,9 +292,7 @@ def execute(folder, step, parameters, inputs, path):
                             if definition['name']=='样条线.1' and index==1:
                                 measured['first_spline_start_tension']=actual
                 measured['tension_parameter_mismatches']=mismatches
-            doc.Save()
-            if hashlib.sha256(path.read_bytes()).digest()==before_save_sha256:
-                raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
+            save_document(doc, path, previous_sha256=before_save_sha256)
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')
@@ -323,14 +315,14 @@ def execute(folder, step, parameters, inputs, path):
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=surface_spoke.create(doc,parameters)
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='edge_fillet':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=edge_fillet.create(doc,parameters)
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='place':
         if app is None:app=cad_session.connect()
         if 'basis' in inputs and 'target_frame' in parameters:raise ValueError('Choose basis or explicit target frame, not both')
@@ -339,7 +331,7 @@ def execute(folder, step, parameters, inputs, path):
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=placement.create(doc,parameters['source_frame'],target,parameters.get('clocking_deg'))
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='publish_references':
         if not isinstance(parameters.get('prepare_display',False),bool):
             raise ValueError('prepare_display must be a boolean')
@@ -350,7 +342,7 @@ def execute(folder, step, parameters, inputs, path):
             measured=publications.create(doc,parameters['publications'])
             if parameters.get('prepare_display',False):
                 measured['display']=publications.prepare_display(doc)
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='surface_guide':
         if app is None:app=cad_session.connect()
         source=inputs['source'];binding=source['input_manifest']['objects'][parameters['surface_binding']]
@@ -358,7 +350,7 @@ def execute(folder, step, parameters, inputs, path):
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=surface_guide.create(doc,binding,read(folder/inputs['basis']['file']),parameters['plane_offset_mm'],parameters.get('start_hint_mm'))
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='native_guide':
         if app is None:app=cad_session.connect()
         if ('guide_binding' in parameters)==('guide_path' in parameters):
@@ -369,7 +361,7 @@ def execute(folder, step, parameters, inputs, path):
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=native_guide.create(doc,binding,parameters.get('section_radius_mm'),parameters.get('start_fraction',0),parameters.get('end_fraction',1),parameters.get('rectangle'))
-            doc.Save()
+            save_document(doc, path)
     elif step['operation']=='mirror':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart')
@@ -377,7 +369,7 @@ def execute(folder, step, parameters, inputs, path):
         doc=app.Documents.Open(str(path))
         with owned_document(doc, path):
             measured=mirror.create(doc,read(folder/inputs['basis']['file']))
-            doc.Save()
+            save_document(doc, path)
     elif step['operation'] in {'combine','subtract'}:
         if app is None:app=cad_session.connect()
         doc=app.Documents.Add('Part')
@@ -391,7 +383,7 @@ def execute(folder, step, parameters, inputs, path):
                 raise ValueError('Subtract requires exactly stock and tool inputs')
             measured=combine.create(app,doc,[(role,folder/inputs[role]['file']) for role in roles],
                                     mode='subtract' if step['operation']=='subtract' else 'union')
-            doc.SaveAs(str(path))
+            save_document(doc, path, save_as=True)
     else:raise ValueError('Operation not implemented: '+step['operation'])
     return path, measured
 

@@ -67,16 +67,19 @@
       "path": "tests/test_cad_persistence.py",
       "disposition": "retain",
       "category": "unit",
-      "scope": "保存无效不得让内存测量成为已完成工序的证据。",
+      "scope": "保存意图落盘、调用返回/非空及哈希证据、部分保存异常和保存后回执失败禁止重放；几何测量替身，不代替重开几何验证",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_save_intent_precedes_host_call_and_disk_receipt_matches_output",
+        "test_partial_save_exception_and_post_save_failure_both_require_reconciliation",
+        "test_save_as_requires_nonempty_file_and_observer_does_not_leak",
         "test_q06_measures_geometry_independently_of_requested_thickness",
         "test_save_returning_without_writing_is_a_technical_error",
         "test_changed_file_allows_existing_result_contract",
         "test_save_exception_is_preserved_without_retry",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "d75286fc85cf0b4e0b578b15c47de960a4ef9adc0a1dc159ab1caa1251210d6d"
+      "source_sha256": "032b1b7b61f298c7bf88b480e1c4f2a95c4a89c4b5fd515e659ac1be67dc0479"
     },
     {
       "path": "tests/test_cad_presentation.py",

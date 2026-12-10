@@ -4,11 +4,75 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ai_cad.steering_wheel import cad_execution
+from ai_cad.steering_wheel import cad_execution, cad_documents, runtime
 from ai_cad.steering_wheel import reference_baffle
 
 
 class CadPersistenceTests(unittest.TestCase):
+    def test_save_intent_precedes_host_call_and_disk_receipt_matches_output(self):
+        definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+        definition['steps']=definition['steps'][:1]
+        with tempfile.TemporaryDirectory() as directory:
+            def execute(folder,step,parameters,inputs,path):
+                path=path.with_suffix('.CATPart');doc=Mock()
+                def save(filename):
+                    saved=runtime.read(folder/'state.json')
+                    self.assertEqual(saved['executions'][-1]['saves'][-1]['phase'],'started')
+                    self.assertEqual(saved['completed'],[])
+                    Path(filename).write_bytes(b'CAD output')
+                doc.SaveAs.side_effect=save
+                cad_documents.save_document(doc,path,save_as=True)
+                return path,{}
+            with patch.object(cad_execution,'execute',side_effect=execute):
+                folder,state=runtime.start(definition,{},directory)
+            record=runtime.read(folder/'state.json')['executions'][-1]
+            self.assertEqual([r['phase'] for r in record['saves']],['started','returned','verified'])
+            self.assertEqual(record['sha256'],record['saves'][-1]['sha256'])
+            self.assertEqual(state['status'],'completed')
+
+    def test_partial_save_exception_and_post_save_failure_both_require_reconciliation(self):
+        definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+        definition['steps']=definition['steps'][:1]
+        for failure in ('during_save','after_save'):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                def execute(folder,step,parameters,inputs,path):
+                    path=path.with_suffix('.CATPart');doc=Mock()
+                    def save(filename):
+                        Path(filename).write_bytes(b'CAD output')
+                        if failure=='during_save':raise OSError('save interrupted')
+                    doc.SaveAs.side_effect=save
+                    with cad_documents.owned_document(doc):
+                        cad_documents.save_document(doc,path,save_as=True)
+                        raise RuntimeError('reply failed after save')
+                with patch.object(cad_execution,'execute',side_effect=execute):
+                    folder,state=runtime.start(definition,{},directory)
+                record=state['executions'][-1]
+                self.assertEqual(record['saves'][-1]['phase'],'started' if failure=='during_save' else 'verified')
+                self.assertEqual(record['cleanup'][0]['status'],'closed')
+                self.assertEqual(state['completed'],[])
+                self.assertEqual(state['outputs'],{})
+                self.assertTrue((folder/record['saves'][-1]['file']).is_file())
+                before=(folder/'state.json').read_bytes()
+                with patch.object(cad_execution,'execute') as again:
+                    with self.assertRaisesRegex(ValueError,'reconciliation'):
+                        runtime.retry(folder,state['revision'])
+                    again.assert_not_called()
+                self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_save_as_requires_nonempty_file_and_observer_does_not_leak(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for empty in (False,True):
+                path=Path(directory)/str(empty);doc=Mock();records=[]
+                if empty:doc.SaveAs.side_effect=lambda filename:Path(filename).write_bytes(b'')
+                with cad_documents.observe_saves(records.append):
+                    with self.assertRaises((OSError,RuntimeError)) as caught:
+                        cad_documents.save_document(doc,path,save_as=True)
+                self.assertEqual(caught.exception.cad_save['phase'],'returned')
+                self.assertEqual([r['phase'] for r in records],['started','returned'])
+                doc.SaveAs.side_effect=lambda filename:Path(filename).write_bytes(b'valid')
+                cad_documents.save_document(doc,path,save_as=True)
+                self.assertEqual(len(records),2)
+
     def test_q06_measures_geometry_independently_of_requested_thickness(self):
         # 轴向沿X，避免实现误把全局Z或请求参数当几何测量。
         def plane(x):

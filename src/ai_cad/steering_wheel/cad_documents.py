@@ -1,6 +1,46 @@
 """CAD自有文档的释放契约；不拥有流程状态或决定重试策略。"""
 from contextlib import contextmanager
+from contextvars import ContextVar
+import hashlib
 from pathlib import Path
+
+_save_observer = ContextVar('cad_save_observer', default=None)
+
+
+@contextmanager
+def observe_saves(observer):
+    """在当前执行上下文上报保存边界；COM对象不进入观察者。"""
+    token = _save_observer.set(observer)
+    try:
+        yield
+    finally:
+        _save_observer.reset(token)
+
+
+def save_document(doc, path, *, save_as=False, previous_sha256=None):
+    """核对磁盘写入并上报证据；哈希变化不替代保存重开的几何验证。"""
+    path = Path(path)
+    record = {'file': path.name, 'phase': 'started', 'method': 'SaveAs' if save_as else 'Save'}
+    if previous_sha256 is not None:
+        record['before_sha256'] = previous_sha256.hex()
+    observer = _save_observer.get()
+    try:
+        if observer is not None: observer(dict(record))
+        if save_as: doc.SaveAs(str(path.resolve()))
+        else: doc.Save()
+        record['phase'] = 'returned'
+        if observer is not None: observer(dict(record))
+        data = path.read_bytes()
+        if not data:
+            raise RuntimeError('CAD save produced an empty output')
+        actual = hashlib.sha256(data).digest()
+        if previous_sha256 is not None and actual == previous_sha256:
+            raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
+        record.update(phase='verified', sha256=actual.hex(), size_bytes=len(data))
+        if observer is not None: observer(dict(record))
+    except BaseException as error:
+        error.cad_save = dict(record)
+        raise
 
 
 @contextmanager

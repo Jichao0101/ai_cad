@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3已阻止记录中in_flight/returned、返回后登记失败及close_failed/ownership_unverified的retry/resume/retry_inputs；拒绝不改状态或预算。下一步补全普通异常的执行效果证据与保存阶段记录，并实现可验证对账；当前不是完整安全重试验收。原CAD会话59898仍运行，全量350项测试通过，交付3/5。",
+  "next_review": "LC3保存已统一started/returned/verified落盘记录，保存中及保存后异常拒绝重放。下一步补齐保存前普通异常的效果证明、文档获取未知边界，以及核对后的恢复入口；不能用已关闭推定回滚成功。CAD59898仍运行，全量353项测试通过，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3960,6 +3960,42 @@
         "log_sha256": "663a85c9f037cad45983e302d372b92093cb2b144250973d775d595fbc0e8af7"
       },
       "remaining": "普通失败是否零修改/已隔离尚无全量执行端证明；已拒绝的记录尚无核对后解除入口；不宣称LC3完成。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C12",
+        "C13",
+        "C15"
+      ],
+      "scope": "cad_documents.save_document统一Save/SaveAs磁盘证据，observe_saves在当前执行上下文向runtime报告不可含COM的记录；保存意图先于调用落盘，调用返回及文件校验分开；原有必须变化的哈希检查保留。",
+      "design_decision": "上下文局部观察者只负责证据传递，由runtime持有并发布运行状态；保持execute的path/measurements接口，异常携带最后保存阶段。观察者退出后复位。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/cad_documents.py",
+          "sha256": "011874440bb6be3ea60cf476ac0e32bae11aba6d1e37e667ec5616b2f63c2d4e"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "84db3329628479f92a2ff49f921d967803183a19c35c76bd1b60d439ecc7ed5e"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "c6410c6c2b8c0584c0bcf87977eafca9b792e6e4825e5f1349777bc1f1f6676f"
+        },
+        {
+          "path": "tests/test_cad_persistence.py",
+          "sha256": "032b1b7b61f298c7bf88b480e1c4f2a95c4a89c4b5fd515e659ac1be67dc0479"
+        }
+      ],
+      "validation": {
+        "tests": 353,
+        "passed": true,
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "log": "runs/lc3-save-regression.log",
+        "log_sha256": "058c6b74ec8ee0f46cbc84c42f55740b2b4e326682f6f6e4254239dd4e6a97b4"
+      },
+      "remaining": "磁盘非空/哈希证据不等于CATPart可重开或工程几何正确；普通异常效果证明及核对恢复仍需继续，未关闭LC3。"
     }
   ]
 }
