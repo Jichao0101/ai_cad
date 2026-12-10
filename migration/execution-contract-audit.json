@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "先等待同一次59898调用返回，关闭未知命令提示后核对残留及正确CATEnv，按LC1/LC2/LC3代表流程开展真实V5验证；不要重复调用。已结束隔离阶段reconcile服务入口有368项替身回归，真实保存失败恢复和插件交互仍待完成。随后LC4连续新几何与保存读回，交付仍3/5。",
+  "next_review": "用户要求本轮完成后停止。59898已退出1，result.json记录middle_blank定位草图原生命令超时，0阶段完成，源文件未变；不再等待旧会话，也不可直接重放。恢复任务后先核对残留及已配置CATEnv，再开展LC1/LC2/LC3真实V5验证。reconcile入口已实现且368项替身回归通过；插件交互仅检查代码、未修改，仍待接入。交付3/5，本轮不打包。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4264,6 +4264,14 @@
         }
       ],
       "remaining": "尚未在真实V5验证保存失败恢复；不接管服务中断或原生命令结果未知，不提供强制清理。入口为本机服务/调试CLI，插件交互尚未集成；LC3未关闭。"
+    },
+    {
+      "date": "2026-12-10",
+      "topic": "用户要求本轮收尾停止",
+      "evidence": "用户要求本轮完成后停止。59898已退出1，result.json记录middle_blank定位草图原生命令超时，0阶段完成，源文件未变；不再等待旧会话，也不可直接重放。恢复任务后先核对残留及已配置CATEnv，再开展LC1/LC2/LC3真实V5验证。reconcile入口已实现且368项替身回归通过；插件交互仅检查代码、未修改，仍待接入。交付3/5，本轮不打包。",
+      "result": "runs/changed-spoke-locators-20261210-092927/result.json",
+      "result_sha256": "9d35352c49bf4a37a153164df5af2f4bfe1a406c6dc99999000e983149541867",
+      "real_cad_acceptance": false
     }
   ]
 }

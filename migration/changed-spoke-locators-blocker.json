@@ -25,5 +25,17 @@
   ],
   "diagnosis": "当前标准V5未加载AiCadClient.dll；源码已有定位草图命令登记。关闭提示后观察同一次调用，之后需从已配置独立CATEnv启动标准V5。",
   "actions_taken": "Read-only module verification and one CUA click attempt; no restart, termination, settings change or repeated CAD execution.",
-  "preflight_verification": "New _require_client_addin rejected PID13592 before any COM command; 13 native bridge unit tests passed."
+  "preflight_verification": "New _require_client_addin rejected PID13592 before any COM command; 13 native bridge unit tests passed.",
+  "terminal_observation": {
+    "session": 59898,
+    "exit_code": 1,
+    "result": "runs/changed-spoke-locators-20261210-092927/result.json",
+    "result_sha256": "9d35352c49bf4a37a153164df5af2f4bfe1a406c6dc99999000e983149541867",
+    "passed": false,
+    "active_stage": "middle_blank",
+    "completed_stages": 0,
+    "source_unchanged": true,
+    "error": "TimeoutError: Native command result unknown; inspect D:\\ai_cad\\runs\\changed-spoke-locators-20261210-092927\\ChangedLocators.position\\中间段草绘图\\offsets.jsonl; do not replay",
+    "disposition": "原调用已结束；未重放。未知原生命令效果尚未核实，等待后续在配置过的标准V5核对。"
+  }
 }
