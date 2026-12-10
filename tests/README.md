@@ -7,6 +7,7 @@
 | [verify_rim_guides_readback.py](cad/verify_rim_guides_readback.py) | real_cad_integration | Read saved final reference_rim_guides output, basis and guide measurements at 5mm and 6mm; no DS |
 | [test_application_service.py](test_application_service.py) | service_contract | 认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身 |
 | [test_armature_chain.py](test_armature_chain.py) | workflow_contract | 同运行辐板供辐条消费、阶段确认和失效范围 |
+| [test_baffle_profile_measurement.py](test_baffle_profile_measurement.py) | cad_contract | 实际辐板六边轮廓、闭合、有符号尺寸和缺测分类；COM替身。 |
 | [test_basis_flow.py](test_basis_flow.py) | workflow_contract | 设计输入隔离、上游种子消费与偏置重跑范围 |
 | [test_cad_persistence.py](test_cad_persistence.py) | unit | 保存无效不得让内存测量成为已完成工序的证据。 |
 | [test_cad_presentation.py](test_cad_presentation.py) | cad_contract | Empty-body presentation and solid measurement error propagation; CAD mocks |

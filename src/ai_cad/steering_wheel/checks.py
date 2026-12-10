@@ -134,7 +134,7 @@ def rules_for(step):
 
 def profile_diagnosis(step, measured):
     """将截面内部已知失败映射为可共享的诊断，不转发任意异常内容。"""
-    if step.get('operation') not in {'section_profile','section_pair_profiles'} or measured.get('profile_geometry_valid') != 0:
+    if step.get('operation') not in {'section_profile','section_pair_profiles','reference_baffle_profile'} or measured.get('profile_geometry_valid') != 0:
         return {}
     reasons = {'Self-intersecting section profile': ('self_intersection','截面存在非相邻边交叉'),
                'Degenerate polygon edge': ('degenerate_edge','截面存在退化边'),

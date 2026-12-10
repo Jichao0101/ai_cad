@@ -1270,6 +1270,42 @@
           "unit": "count",
           "source": "CATIA constraint solution/update status; technical geometry check, not business DS",
           "version": "1"
+        },
+        {
+          "id": "baffle_profile-profile_geometry_valid",
+          "measurement": "profile_geometry_valid",
+          "minimum": 1,
+          "maximum": 1,
+          "unit": "boolean",
+          "source": "Technical solved baffle contour and requested dimensions; numeric tolerance only, not DS",
+          "version": "1"
+        },
+        {
+          "id": "baffle_profile-closed_max_error_mm",
+          "measurement": "closed_max_error_mm",
+          "minimum": 0,
+          "maximum": 1e-07,
+          "unit": "mm",
+          "source": "Technical solved baffle contour and requested dimensions; numeric tolerance only, not DS",
+          "version": "1"
+        },
+        {
+          "id": "baffle_profile-profile_alignment_error_mm",
+          "measurement": "profile_alignment_error_mm",
+          "minimum": 0,
+          "maximum": 1e-06,
+          "unit": "mm",
+          "source": "Technical solved baffle contour and requested dimensions; numeric tolerance only, not DS",
+          "version": "1"
+        },
+        {
+          "id": "baffle_profile-profile_dimension_error_mm",
+          "measurement": "profile_dimension_error_mm",
+          "minimum": 0,
+          "maximum": 1e-06,
+          "unit": "mm",
+          "source": "Technical solved baffle contour and requested dimensions; numeric tolerance only, not DS",
+          "version": "1"
         }
       ]
     },

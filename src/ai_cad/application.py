@@ -258,7 +258,7 @@ class Application:
                 for item in check.get('results', [check])]}
             if state['status'] == 'check_failed':
                 failed_step = next((step for step in state['flow']['steps'] if step['id']==check['step']), None)
-                if failed_step and failed_step['operation'] in {'section_profile','section_pair_profiles'}:
+                if failed_step and failed_step['operation'] in {'section_profile','section_pair_profiles','reference_baffle_profile'}:
                     measured = state['outputs'].get(failed_step['output'], {}).get('measurements', {})
                     diagnosis = checks.profile_diagnosis(failed_step, measured)
                     if diagnosis:

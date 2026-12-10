@@ -966,6 +966,20 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "a460dd149ac5ac51ca4c9ebff0b964b1baa09e7106eaf34cf239afe2fd82083e"
+    },
+    {
+      "path": "tests/test_baffle_profile_measurement.py",
+      "disposition": "retain",
+      "category": "cad_contract",
+      "scope": "实际六边辐板轮廓、签名身份、闭合及有符号尺寸；COM替身，不代替真实CAD验收",
+      "test_functions": [
+        "test_solved_dimensions_and_geometry_are_independently_checked",
+        "test_mirrored_solution_does_not_pass_unsigned_width_check",
+        "test_self_intersection_has_shared_diagnosis_and_open_edges_fail",
+        "test_missing_ambiguous_and_nonfinite_measurements_are_technical_errors"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "c14e8d37ff73a8c28bdd4e962e8a1668f8ab09d58dfaff9fa999ecb1c084d256"
     }
   ],
   "pending": [

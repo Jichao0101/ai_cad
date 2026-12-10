@@ -7,6 +7,7 @@ from . import cad_frame
 from .inputs import resolve_object
 from .native_datum import _values
 from .datum import dot, unit
+from .section_profile import _coordinates, _polygon_measurement
 
 
 def measure_thickness(doc, body, specification):
@@ -171,6 +172,42 @@ def create_profile(doc, specification):
         sketch.CloseEdition()
     part.Update()
     return sketch
+
+
+def measure_profile(doc, sketch, specification):
+    """读取实际六边轮廓；核对请求尺寸与构造有效性，不增加业务放差。"""
+    if not doc.Part.IsUpToDate(sketch):
+        raise ValueError('Baffle profile is not up to date')
+    if sketch.Constraints.Count != 12:
+        raise ValueError('Expected twelve baffle profile constraints')
+    lines = {}
+    for index in range(1, sketch.GeometricElements.Count+1):
+        element = sketch.GeometricElements.Item(index)
+        if element._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] != 'Line2D' or element.Construction:
+            continue
+        identity = element.ReportName
+        if identity in lines or identity not in range(1,7):
+            raise ValueError('Ambiguous baffle profile line identity')
+        lines[identity] = element
+    if set(lines) != set(range(1,7)):
+        raise ValueError('Baffle profile requires six construction-owned edges')
+    vertices = [_coordinates(lines[i].StartPoint) for i in range(1,7)]
+    ends = [_coordinates(lines[i].EndPoint) for i in range(1,7)]
+    expected = [specification[name] for name in ('top_mm','bottom_mm','width_mm')]
+    if not all(math.isfinite(v) for point in vertices+ends for v in point) or not all(math.isfinite(v) for v in expected):
+        raise ValueError('Nonfinite baffle profile measurement')
+    closure = max(math.dist(ends[i],vertices[(i+1)%6]) for i in range(6))
+    top = (vertices[0][1]+vertices[1][1])/2
+    bottom = -(vertices[4][1]+vertices[5][1])/2
+    # 此半侧轮廓位于草图负X侧，保留符号以识别求解器切换到镜像分支。
+    width = vertices[5][0]-vertices[2][0]
+    alignment = max(abs(vertices[0][1]-vertices[1][1]), abs(vertices[4][1]-vertices[5][1]),
+                    abs(vertices[2][0]-vertices[3][0]), abs(vertices[0][0]),abs(vertices[5][0]))
+    return {'unsatisfied_constraints':sum(sketch.Constraints.Item(i).Status!=0 for i in range(1,13)),
+            'up_to_date':1, 'closed_max_error_mm':closure, 'profile_alignment_error_mm':alignment,
+            'top_mm':top, 'bottom_mm':bottom, 'width_mm':width,
+            'profile_dimension_error_mm':max(abs(actual-target) for actual,target in zip((top,bottom,width),expected)),
+            'vertices_mm':vertices, **_polygon_measurement(vertices)}
 
 
 def create_solid(doc, sketch, specification):

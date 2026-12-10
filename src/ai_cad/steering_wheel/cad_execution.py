@@ -219,8 +219,7 @@ def execute(folder, step, parameters, inputs, path):
             part=doc.Part
             if step['operation']=='reference_baffle_profile':
                 sketch=reference_baffle.create_profile(doc,parameters)
-                measured={'unsatisfied_constraints':sum(sketch.Constraints.Item(i).Status!=0
-                          for i in range(1,sketch.Constraints.Count+1))}
+                measured=reference_baffle.measure_profile(doc,sketch,parameters)
             else:
                 if step['operation']=='reference_baffle_solid':
                     sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')

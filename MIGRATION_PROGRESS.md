@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 辐板轮廓检查与原生改参完成，准备第4包（2026-12-10）
+
+reference_baffle.measure_profile读取本工序ReportName 1..6实际边，返回闭合、非自交/退化、轴向对齐和上/下边距及有符号宽度误差；注册流程在实体构造前判定，复用失败诊断和局部重跑。镜像分支不能凭绝对宽度通过，缺测/未更新保持技术错误。新增四项测量契约测试并登记tests/README与test-inventory。
+
+标准V5从受控输入轮圈重新创建辐板草图，宽度65→66 mm，保存重开并最终有符号读回通过；源哈希不变，未重跑上游。证据migration/baffle-profile-geometry-acceptance.json。该测试不增加业务允许范围或DS判据。全量回归最终日志runs/v024-source-regression.log，v0.2.4尚未构建/计数；周期3/5。下一步完成包核验及阶段同步，再继续剩余第五包开发。
+
 ## 第3/5包v0.2.3交付完成（2026-12-10）
 
 源码a965e8b一次含CAA构建、冻结HTTP验收及1039个目录/ZIP文件哈希核验通过，312项回归通过，本地.env.local原哈希不变。证据migration/v023-delivery.json。本周期累计3/5，尚未安装、用户验收pending；下节准备状态由本节接替。没有运行中工具或CAD修改。
