@@ -7,7 +7,7 @@ from pathlib import Path
 
 from ai_cad import cad_session
 from ai_cad.server import _service_instance
-from ai_cad.steering_wheel import flow, reference_spoke
+from ai_cad.steering_wheel import flow, reference_spoke, checks
 from ai_cad.steering_wheel.runtime import digest
 
 
@@ -69,6 +69,11 @@ def main():
                 report['stages'].append({'stage':name,'volume_mm3':volume})
                 (folder/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
                 print(json.dumps(report['stages'][-1]),flush=True)
+            report['draft_readback'] = reference_spoke.measure_locator_drafts(doc, parameters)
+            locator_step = next(s for s in definition['steps'] if s['id']=='spoke_locators')
+            report['checks'] = checks.evaluate(locator_step, {'up_to_date':1, **report['draft_readback']})
+            if not all(item['passed'] for item in report['checks']):
+                raise ValueError('Locator draft readback failed registered checks')
             doc.Close()
             doc = app.Documents.Open(str(target))
             report['reopened'] = {}
@@ -80,6 +85,9 @@ def main():
                     raise ValueError('Saved locator volume changed: '+name)
                 report['reopened'][name] = volume
             report['sha256'] = digest(target)
+            report['reopened_drafts'] = reference_spoke.measure_locator_drafts(doc, parameters)
+            if report['reopened_drafts'] != report['draft_readback']:
+                raise ValueError('Saved locator draft angles changed')
             report['passed'] = True
             doc.Activate();app.ActiveWindow.ActiveViewer.Reframe()
         except Exception as error:

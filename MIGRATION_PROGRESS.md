@@ -1,3 +1,9 @@
+## LC1标准V5验证进行中：保留同一次调用
+
+标准V5 PID13592、CNEXT路径D:/catia/win_b64/code/bin/CNEXT.exe已核对。复用tests/cad/verify_changed_spoke_locators.py及已验证受控1.01缩放输入，脚本新增六角读回/登记检查/保存重开一致性校验。本次运行目录runs/changed-spoke-locators-20261210-092927，执行会话59898。已有ChangedLocators.CATPart及中间段定位草图命令目录；首个构造阶段尚未返回，不能标为通过或失败。
+
+最近轮询确认会话仍运行，CATIA响应存在；统一Computer Use窗口198910读屏为黑屏、AX不可用，无法确认模态提示。已询问用户保持窗口可见并说明提示，不要求重启。后续先轮询同一会话/读取新输出，未确认其终止前不得重跑、关闭宿主或开始另一CAD调用。LC1保留待真实验证，交付3/5不变。
+
 ## LC1第二部分：三段双侧拔模实际角度检查
 
 新增reference_spoke.measure_locator_drafts，读取当前Body六个Draft的实际角度，返回逐特征请求/实际值及差异计数；执行端将结果交给登记流程的固定技术规则。有限但不同的角度进入check_failed，缺失/非有限角度保持技术异常。该函数只读CAD并返回测量，文档与状态仍归执行端；未增加包装类型、未改几何算法和业务阈值。
