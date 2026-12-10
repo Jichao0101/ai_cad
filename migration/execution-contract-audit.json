@@ -3485,7 +3485,9 @@
       "issue": "截面measure从抛异常改为返回profile_geometry_valid后，内部消费者尚未同步；主流程已有gate，但直接原子/基本步骤调用不完整",
       "priority": "P1_interface_contract",
       "action": "在完整入口审查后统一修复所有消费者，并测试失败轮廓在首次实体修改前拒绝",
-      "status": "open"
+      "status": "implemented_unit_verified_pending_CAD",
+      "resolution": "reference_rim和rim_end_sections显式消费profile_geometry_valid；无效或缺失标志时在Body/提取容器创建前拒绝。历史入口审查快照保留为修复依据。",
+      "validation": "tests/test_section_profile.py消费者测试覆盖两个入口×三截面×无效/缺失结论，共12场景；21项section相关测试通过。尚未新增真实CAD验收。"
     },
     {
       "id": "F02",
@@ -3528,7 +3530,7 @@
       "status": "open"
     }
   ],
-  "next_review": "基线已足以确定LC1-LC4修复顺序；新增源码调查仅围绕对应修复批次，先LC1统一输出契约。",
+  "next_review": "LC1 F01消费者修复已通过替身及回归测试；继续F04三段双侧实际拔模角度读回，再统一标准V5代表流程验证。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3629,5 +3631,28 @@
     "scope": "25公共契约、23登记步骤、34能力类逐行分类；36组入口源码与6份关键测试原文审查",
     "limitations": "部分能力包含多种构造形式，本次不宣称全部形式验证；历史/辅助实现不据此升级生产能力；未新增CAD验收",
     "next": "LC1；同期将阶段结论同步知识库，不继续无边界扩大审计"
-  }
+  },
+  "implementation_updates": [
+    {
+      "batch": "LC1",
+      "finding": "F01",
+      "scope": "consumer precondition only; no signature, geometry algorithm, workflow state or threshold changes",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "sha256": "c72f450282a18c6c08a48b827a43bd5c2f68e6b35f82f3e7d46f0f1fc0018db1"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "sha256": "a28662524fb919da02c33613c32c56dea6603ae0a170f9e74d24cfbd241b66c4"
+        },
+        {
+          "path": "tests/test_section_profile.py",
+          "sha256": "67733d89b5d3f15544b1c10aec574cb99ed5885ec96d6e29031cabadd9645fff"
+        }
+      ],
+      "validation": "python -X utf8 -m unittest discover -s tests -p test_section*.py: 21 passed",
+      "remaining": "F04 actual draft angle readback and standard V5 LC1 verification"
+    }
+  ]
 }

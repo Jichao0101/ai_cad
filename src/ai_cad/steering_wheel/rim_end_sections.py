@@ -65,6 +65,9 @@ def create(document):
     references = []
     for clock, role, end in ENDS:
         profile = section_profile.measure(document) if clock == '9' else section_pair_profiles.measure(document, clock)
+        if profile.get('profile_geometry_valid') != 1:
+            raise ValueError('Invalid rim section '+clock+': '+
+                             profile.get('profile_geometry_reason', 'geometry validity not established'))
         ref = _end_face(document, body.Shapes.Item('Rim'+clock), guides.Item(role+'_Trimmed'), profile['area_mm2'], end)
         references.append((clock, end, ref))
     support = part.HybridBodies.Add()

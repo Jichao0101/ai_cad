@@ -11,6 +11,31 @@ from ai_cad.steering_wheel import flow, section_profile, checks, runtime
 
 
 class SectionProfileTests(unittest.TestCase):
+    def test_solid_consumers_reject_invalid_or_unproven_profiles_before_mutation(self):
+        from ai_cad.steering_wheel import reference_rim, rim_end_sections
+        valid = {'profile_geometry_valid': 1, 'area_mm2': 100.0}
+        invalid = {'profile_geometry_valid': 0, 'profile_geometry_reason': 'Self-intersecting section profile'}
+        for module in (reference_rim, rim_end_sections):
+            for clock in ('12', '9', '6'):
+                for failed in (invalid, {}):
+                    with self.subTest(entry=module.__name__, clock=clock, result=failed):
+                        doc = Mock()
+                        doc.Part.Bodies.Count = 0
+                        doc.Part.HybridBodies.Count = 0
+                        doc.Part.IsUpToDate.return_value = True
+                        with patch.object(section_profile, 'measure', return_value=failed if clock=='9' else valid), \
+                             patch.object(reference_rim.section_pair_profiles, 'measure',
+                                          side_effect=lambda document, current: failed if current==clock else valid), \
+                             patch.object(reference_rim, 'measure'), \
+                             patch.object(reference_rim.sections, 'sweep') as sweep, \
+                             patch.object(rim_end_sections, '_end_face'):
+                            with self.assertRaisesRegex(ValueError, 'Invalid rim section '+clock):
+                                module.create(doc)
+                        doc.Part.Bodies.Add.assert_not_called()
+                        doc.Part.HybridBodies.Add.assert_not_called()
+                        doc.Part.HybridShapeFactory.AddNewExtract.assert_not_called()
+                        sweep.assert_not_called()
+
     def test_nine_oclock_measure_reports_closed_self_intersecting_profile(self):
         # 十条边首尾连接、宽度读回相符，仍存在非相邻边交叉且鞋带面积非零。
         vertices = [[0,0],[3,3],[0,3],[2,0],[2,-1],[1,-1],[0,-1],[-1,-1],[-1,0],[-.5,0]]

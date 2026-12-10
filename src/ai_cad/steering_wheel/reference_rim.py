@@ -21,9 +21,12 @@ def create(document):
     guides = part.HybridBodies.Item('B30_RimGuides').HybridShapes
     for clock, role in SEGMENTS:
         if clock == '9':
-            section_profile.measure(document)
+            measured = section_profile.measure(document)
         else:
-            section_pair_profiles.measure(document, clock)
+            measured = section_pair_profiles.measure(document, clock)
+        if measured.get('profile_geometry_valid') != 1:
+            raise ValueError('Invalid rim section '+clock+': '+
+                             measured.get('profile_geometry_reason', 'geometry validity not established'))
         sketch_name = 'Section9Offset' if clock == '9' else 'Section'+clock+'Offsets'
         profile = part.HybridBodies.Item('B30_Section'+clock).HybridSketches.Item(sketch_name)
         guide = guides.Item(role+'_Trimmed')
