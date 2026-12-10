@@ -8,6 +8,47 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_locator_input_preflight_checks_both_boundaries_without_mutation(self):
+        from ai_cad.steering_wheel import reference_spoke
+        doc = Mock()
+        doc.Part.IsUpToDate.return_value = True
+        source = Mock()
+        names = list(self.steps[19]['parameters']['rim']['profile_lines'].values())
+        elements = [Mock(Name=name, Construction=False, ReportName=i) for i,name in enumerate(names,1)]
+        for element in elements:
+            element._oleobj_.GetTypeInfo.return_value.GetDocumentation.return_value = ('Line2D',)
+        source.GeometricElements.Count = len(elements)
+        source.GeometricElements.Item.side_effect = lambda i: elements[i-1]
+        with patch.object(reference_spoke,'resolve_object',return_value=source), \
+             patch.object(reference_spoke,'_bind_surface_edges') as bind:
+            reference_spoke.validate_locator_inputs(doc,self.steps[19]['parameters'])
+            self.assertEqual(bind.call_count,2)
+        doc.Part.Bodies.Add.assert_not_called()
+        doc.Part.Inactivate.assert_not_called()
+
+    def test_locator_late_input_failure_precedes_width_change_and_closes_copy(self):
+        import tempfile
+        from ai_cad.steering_wheel import reference_spoke, cad_execution
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder/'input.CATPart').write_bytes(b'test source')
+            target = folder/'target.CATPart'
+            doc = Mock(FullName=str(target))
+            doc.Part.IsUpToDate.return_value = True
+            app = Mock()
+            app.Documents.Open.return_value = doc
+            with patch.object(cad_execution.cad_session,'connect',return_value=app), \
+                 patch.object(reference_spoke,'resolve_object'), \
+                 patch.object(reference_spoke,'_bind_surface_edges',side_effect=[[],ValueError('second boundary ambiguous')]), \
+                 patch.object(reference_spoke,'update_baffle_width') as change:
+                with self.assertRaisesRegex(ValueError,'second boundary ambiguous'):
+                    cad_execution.execute(folder,self.steps[19],self.steps[19]['parameters'],
+                                          {'source':{'file':'input.CATPart'}},target)
+                change.assert_not_called()
+            doc.Part.Bodies.Add.assert_not_called()
+            doc.Close.assert_called_once()
+            doc.Save.assert_not_called()
+
     def test_locator_group_preflight_rejects_last_operation_config_before_connecting(self):
         import copy
         from ai_cad.steering_wheel import reference_spoke, cad_execution

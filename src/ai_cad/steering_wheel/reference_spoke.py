@@ -150,6 +150,43 @@ def validate_locator_parameters(specification):
         raise ValueError('Incomplete locator construction configuration: '+str(error)) from error
 
 
+def validate_locator_inputs(doc, specification):
+    """预解析三段共同消费的已有几何；不缓存跨建模修改的拓扑引用。"""
+    part = doc.Part
+    paths = []
+    middle, baffle, rim = [specification[key] for key in ('middle','baffle','rim')]
+    for spec, boundary_key in ((middle,'boundary'),(baffle,'boundary_sources'),(rim,'boundary')):
+        paths.extend([spec['support_binding']['axis_path'], spec[boundary_key]['support_binding']['axis_path']])
+    paths.extend([middle['draft']['extrude_direction_path'], baffle['draft']['extrude_direction_path'],
+                  rim['draft']['axis_path'], rim['draft']['guide_path'], rim['guide_path'],
+                  rim['source_profile_path'], baffle['boundary_sources']['source_profile_path'],
+                  middle['boundary']['surface_path'], baffle['boundary_sources']['surface_path']])
+    resolved = {}
+    for path in paths:
+        key = tuple((s['collection'],s['name']) for s in path)
+        if key not in resolved:
+            obj = resolve_object(part,path)
+            if not part.IsUpToDate(obj):
+                raise ValueError('Locator input is not up to date: '+path[-1]['name'])
+            resolved[key] = obj
+    for spec in (middle['boundary'],baffle['boundary_sources']):
+        surface = resolved[tuple((s['collection'],s['name']) for s in spec['surface_path'])]
+        _bind_surface_edges(doc,surface,spec['source_edge_bindings'])
+    for path, names, reports in (
+            (rim['source_profile_path'], list(rim['profile_lines'].values()), []),
+            (baffle['boundary_sources']['source_profile_path'], [], baffle['boundary_sources']['baffle_profile_reports'])):
+        sketch = resolved[tuple((s['collection'],s['name']) for s in path)]
+        elements = [sketch.GeometricElements.Item(i) for i in range(1,sketch.GeometricElements.Count+1)]
+        for name in names:
+            matches = [e for e in elements if e.Name==name]
+            if len(matches)!=1 or matches[0].Construction:
+                raise ValueError('Locator requires one active source profile edge: '+name)
+        lines = [e for e in elements if e._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Line2D']
+        for report in reports:
+            if sum(e.ReportName==report for e in lines)!=1:
+                raise ValueError('Locator source profile report missing or ambiguous: '+str(report))
+
+
 def measure_locator_drafts(doc, specification):
     """读回三段双侧拔模的生效角度；仅检查请求一致性，不测区域拔模裕量。"""
     import math

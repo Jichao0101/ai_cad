@@ -261,6 +261,7 @@ def execute(folder, step, parameters, inputs, path):
         try:
             doc.Activate();part=doc.Part
             if step['operation']=='reference_spoke_locators':
+                reference_spoke.validate_locator_inputs(doc,parameters)
                 reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
                 reference_spoke.create_middle_blank(doc,parameters['middle'])
                 reference_spoke.create_middle_cut(doc,parameters['middle']['boundary'])
