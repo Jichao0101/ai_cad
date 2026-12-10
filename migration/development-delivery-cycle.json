@@ -27,11 +27,18 @@
     }
   ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "补齐辐板草图求解后轮廓与尺寸测量/检查；当前仅统计约束状态，不能证明轮廓有效；不改业务默认尺寸",
+  "next_work": "先按execution-contract-audit.json完成原子能力与基础步骤逐行契约审查，优先部分执行/重试/对账、完整预检和资源清理；停止局部几何扩展",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",
     "standard V5 only",
     "preserve local configs"
-  ]
+  ],
+  "unreleased_build": {
+    "version": "0.2.4",
+    "source_commit": "1189611",
+    "status": "failed_publish_WinError5",
+    "log": "runs/v024-build.log",
+    "counted": false
+  }
 }

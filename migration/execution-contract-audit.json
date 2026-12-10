@@ -1,0 +1,2337 @@
+{
+  "schema_version": 1,
+  "source_commit": "1189611118c3c4cd40256efba73f770fe6616d98",
+  "basis": "User-directed lifecycle audit; 03_Inbox/2026-12-09_AI应用工作流设计_从模型决策到执行检查与恢复 sections1.1-1.5",
+  "scope": "Current registered skeleton workflow plus catalog inventory; common contracts reviewed, atom-specific pending entries remain explicit",
+  "requirements": [
+    {
+      "id": "C01",
+      "topic": "任务语义与输入身份",
+      "owner": "应用服务/输入层",
+      "requirement": "角色、文件版本、对象定位、主输入及输出位置明确",
+      "status": "部分实现",
+      "evidence": "inputs.load; input_bindings.compile_workflow",
+      "gap": "版本/角色已有；任意新几何适配不是身份校验通过的推论",
+      "next_action": "用变更输入与多解选择核对身份及适配边界"
+    },
+    {
+      "id": "C02",
+      "topic": "单位、坐标及派生参数",
+      "owner": "原子操作/基础步骤",
+      "requirement": "显式单位与参考系；派生值随独立参数更新",
+      "status": "部分实现",
+      "evidence": "inputs.load; flow.resolve; reference_baffle.create_profile",
+      "gap": "mm和坐标声明、辐板公式已有；不能推及全部操作的单位/公式",
+      "next_action": "逐能力登记单位、方向和派生公式"
+    },
+    {
+      "id": "C03",
+      "topic": "参数预检",
+      "owner": "原子操作/基础步骤",
+      "requirement": "类型、有限值、结构、范围在首次修改前验证",
+      "status": "部分实现",
+      "evidence": "runtime.values_for; rim_guides.validate; surface_offset.create; multi_extract.create",
+      "gap": "标量及部分validate已有；multi_extract将settings校验交调用方，复合辐条顺序运行未见全组预检",
+      "next_action": "区分调用方保证与原子本地保证，验证末项错误时零修改"
+    },
+    {
+      "id": "C04",
+      "topic": "引用与目标预检",
+      "owner": "原子操作/执行端",
+      "requirement": "引用唯一、类型合适、归属当前文档、目标状态允许",
+      "status": "部分实现",
+      "evidence": "inputs.resolve_object; design_inputs.create; cad_session.bound_connector",
+      "gap": "导入全面检查；其余原子多数接收COM引用，不能由存在引用推定归属正确",
+      "next_action": "逐操作登记引用来源、类型与目标状态检查"
+    },
+    {
+      "id": "C05",
+      "topic": "宿主所有权与并发",
+      "owner": "应用服务/执行端",
+      "requirement": "唯一标准V5宿主，串行执行；其他入口遵守同一资源锁",
+      "status": "已实现（限定入口）",
+      "evidence": "application._execute; cad_session.bound_connector; server._service_instance",
+      "gap": "服务/已迁移脚本有绑定；cad_session.connect仍有无绑定GetActiveObject分支",
+      "next_action": "列出生产及调试入口，未纳入互斥者不能沿用服务验收"
+    },
+    {
+      "id": "C06",
+      "topic": "重复请求与步骤重放",
+      "owner": "应用服务/基础步骤",
+      "requirement": "请求去重；步骤重复执行依据实际效果决定",
+      "status": "部分实现",
+      "evidence": "application.submit; runtime.drive; section_sources.intersect",
+      "gap": "请求ID去重和已完成跳过已有；原子无统一幂等契约",
+      "next_action": "逐操作说明拒绝重放、复用或重建的适用条件"
+    },
+    {
+      "id": "C07",
+      "topic": "执行顺序与依赖",
+      "owner": "基础步骤/运行时",
+      "requirement": "依赖、输出生产者、参数影响范围显式，正常步骤确定性推进",
+      "status": "已实现（登记流程）",
+      "evidence": "flow.ordered_steps; flow.rebuild_plan; runtime.drive",
+      "gap": "23步登记依赖已有，操作内部组合仍在Python中",
+      "next_action": "将内部原子组合关联到基本步骤，不把23步误当23种原子"
+    },
+    {
+      "id": "C08",
+      "topic": "原子结果契约",
+      "owner": "原子操作/执行端",
+      "requirement": "返回实际对象/测量、修改范围、状态与局部效果",
+      "status": "部分实现",
+      "evidence": "cad_execution.execute; surface_offset.create; multi_extract.create",
+      "gap": "上层统一path/measured；底层返回COM/字典混合，无完整局部效果记录",
+      "next_action": "补齐字段语义后选代表步骤实现，不先制造统一包装类"
+    },
+    {
+      "id": "C09",
+      "topic": "几何后置检查",
+      "owner": "原子操作",
+      "requirement": "检查实际更新、数量、引用、形状及参数读回",
+      "status": "部分实现",
+      "evidence": "design_inputs._compare; reference_baffle.measure_profile; section_profile.measure; multi_extract.create",
+      "gap": "已读操作有不同强度；约束数、up_to_date不能代表全几何一致",
+      "next_action": "逐能力列出适用后置条件及故障样例"
+    },
+    {
+      "id": "C10",
+      "topic": "工程规则与缺项",
+      "owner": "基础步骤/检查层",
+      "requirement": "实测、判据、来源、未定义状态分离",
+      "status": "部分实现/业务阻塞",
+      "evidence": "checks.engineering_report; checks.evaluate",
+      "gap": "Q04/Q06子项已有；区域截面、偏心距与区域拔模定义缺失",
+      "next_action": "保留未知，资料明确后再实施；不扩展暂挂环境/发泡/CAE"
+    },
+    {
+      "id": "C11",
+      "topic": "资源清理归属",
+      "owner": "执行端/原子操作",
+      "requirement": "只清理本次持有文档和选择集，失败清理可追溯",
+      "status": "部分实现",
+      "evidence": "cad_execution.execute; design_inputs.create; inputs.load",
+      "gap": "导入ExitStack明确；其他分支try/finally及打开后身份检查位置不一致；Close异常可能覆盖原异常",
+      "next_action": "逐分支核对获得资源后立即登记清理，保留主失败与清理失败"
+    },
+    {
+      "id": "C12",
+      "topic": "部分执行与效果未知",
+      "owner": "执行端/基础步骤",
+      "requirement": "持久记录开始、修改阶段、产物及已生效/未生效/未知",
+      "status": "未完整实现",
+      "evidence": "runtime.drive; application._execute; surface_offset.create",
+      "gap": "调用成功后才登记输出；异常只有error/failed_step，原子已创建内容无统一效果回执",
+      "next_action": "优先设计并验证部分执行回执；保存成功但回执丢失必须可区分"
+    },
+    {
+      "id": "C13",
+      "topic": "保存与读回",
+      "owner": "执行端/基础步骤",
+      "requirement": "保存成败与内存测量分开；按阶段风险安排独立读回",
+      "status": "部分实现",
+      "evidence": "cad_execution.execute; runtime.digest",
+      "gap": "主链多分支有保存前后hash变化；不是全部分支统一重开测量",
+      "next_action": "列出阶段提交条件及读回策略，不要求每个原子保存"
+    },
+    {
+      "id": "C14",
+      "topic": "状态推进语义",
+      "owner": "运行时/应用服务",
+      "requirement": "构造返回、产物持久化、检查通过、用户确认分别表达",
+      "status": "部分实现",
+      "evidence": "runtime.drive; runtime.stage_gate; application._execute",
+      "gap": "completed列表先于检查，含已构造但检查失败步骤；receipt returned不等于任务成功",
+      "next_action": "明确各字段语义并核对UI/模型消费者；补齐未知效果状态"
+    },
+    {
+      "id": "C15",
+      "topic": "技术重试准入",
+      "owner": "运行时/执行端",
+      "requirement": "仅在效果可判断且重放安全时重试，沿用预算",
+      "status": "部分实现（优先）",
+      "evidence": "runtime.retry; tests/test_steering_retry.py",
+      "gap": "execution_error可重跑未完成步骤，缺少效果类别门禁；现有测试模拟求解报错，非真实部分CAD修改",
+      "next_action": "先完成C12，再覆盖保存后异常、Close失败、部分原生调用等准入"
+    },
+    {
+      "id": "C16",
+      "topic": "改参回退",
+      "owner": "运行时/基础步骤",
+      "requirement": "按依赖失效保留无关上游，从阶段产物重建",
+      "status": "已实现（样件范围）",
+      "evidence": "flow.rebuild_plan; runtime.resume; tests/test_steering_confirmation.py",
+      "gap": "逻辑重建不是宿主Undo；真实样件已有前16步保留证据",
+      "next_action": "逐步骤确认全部可变参数都被声明及正确消费"
+    },
+    {
+      "id": "C17",
+      "topic": "检查与确认失效",
+      "owner": "运行时/应用服务",
+      "requirement": "确认绑定输入参数产物报告修订，相关改参后失效",
+      "status": "已实现（登记流程）",
+      "evidence": "runtime.confirmation_report; runtime.confirm; runtime.resume",
+      "gap": "原确认和检查随相关分支失效；真实用户验收不能自动继承新版本",
+      "next_action": "持续保护指纹/修订回归，不重建第二套确认状态"
+    },
+    {
+      "id": "C18",
+      "topic": "中断接管与对账",
+      "owner": "应用服务/执行端",
+      "requirement": "先确认旧执行者停止，查询产物再决定继续",
+      "status": "部分实现",
+      "evidence": "application.__init__; application.submit; server._service_instance",
+      "gap": "重启标记interrupted_unknown并拒续跑；无正式对账闭环",
+      "next_action": "定义查询/核对/确认未生效/人工处理出口，不盲重放"
+    },
+    {
+      "id": "C19",
+      "topic": "局部补偿",
+      "owner": "原子操作/执行端",
+      "requirement": "明确可逆范围；补偿失败保留事实",
+      "status": "未统一实现",
+      "evidence": "surface_offset.create; cad_execution.execute",
+      "gap": "部分操作失败留特征交上层；阶段副本重建降低影响但不等于通用补偿",
+      "next_action": "逐能力登记“不支持/丢弃自有副本/显式补偿”，不强求所有操作可逆"
+    },
+    {
+      "id": "C20",
+      "topic": "取消与迟到结果",
+      "owner": "应用服务/执行端",
+      "requirement": "说明取消能力与生效竞态，迟到结果可追踪",
+      "status": "明确未提供",
+      "evidence": "application.request_shutdown; application.submit",
+      "gap": "忙时拒停止服务，无任务取消命令或宿主强制取消保证",
+      "next_action": "先明确首版不可取消及待处理入口；复杂强取消暂不新增"
+    },
+    {
+      "id": "C21",
+      "topic": "代码/输入/产物版本",
+      "owner": "运行时/执行端",
+      "requirement": "续跑核对代码、规则、输入与已有资产",
+      "status": "已实现（边界有余项）",
+      "evidence": "runtime.verify_versions; runtime.resume; inputs.load",
+      "gap": "签名和产物hash存在；人工并行修改CAD的检查-写入窗口仍需定义",
+      "next_action": "记录独占假设并核对实际写入边界，不声称宿主原子事务"
+    },
+    {
+      "id": "C22",
+      "topic": "模型决策权限",
+      "owner": "模型适配/应用服务",
+      "requirement": "受约束单参建议；禁止改阈值，尝试和范围可见",
+      "status": "已实现（当前协议）",
+      "evidence": "model_adapter.validate_proposal; application.model_context",
+      "gap": "真实Qwen合成协议及样件恢复已有；不能推定模型会自主优化所有设计",
+      "next_action": "模型只在决策点介入，未知业务范围保留"
+    },
+    {
+      "id": "C23",
+      "topic": "报告与审计关联",
+      "owner": "运行时/检查层",
+      "requirement": "报告关联步骤产物/版本，区分测量规则用户结论",
+      "status": "部分实现",
+      "evidence": "runtime.check_step; stage_artifacts.write_index; application.reports",
+      "gap": "步骤报告/hash已有；缺少原子层开始/部分效果/清理报告",
+      "next_action": "和C12共用事实记录，避免另建平行日志真相源"
+    },
+    {
+      "id": "C24",
+      "topic": "验证矩阵",
+      "owner": "测试/验收",
+      "requirement": "正常、无效输入、部分失败、重试、回退、中断场景有范围证据",
+      "status": "部分实现",
+      "evidence": "tests/test_steering_retry.py; tests/test_baffle_profile_measurement.py; migration/test-inventory.json",
+      "gap": "大量默认样件/替身证据；原子故障注入覆盖未逐项建立",
+      "next_action": "每个能力关联适用契约与测试，函数存在不视为验收"
+    },
+    {
+      "id": "C25",
+      "topic": "能力与基础步骤映射",
+      "owner": "能力目录/流程定义",
+      "requirement": "知识树语义能力、实现入口、内部组合与步骤可追溯",
+      "status": "部分实现",
+      "evidence": "capabilities.json; reference_generated_armature_flow.json",
+      "gap": "34目录项含容器/输入/测量，不全是同粒度可调用原子；23步与内部工序未完整映射",
+      "next_action": "逐行补充类型、消费者、契约证据；历史手套箱只作参考"
+    }
+  ],
+  "basic_steps": [
+    {
+      "id": "design_inputs",
+      "operation": "design_inputs",
+      "inputs": {
+        "source": "design_source"
+      },
+      "output": "isolated_inputs",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "symmetry",
+      "operation": "native_symmetry",
+      "inputs": {
+        "source": "isolated_inputs"
+      },
+      "output": "symmetry_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "reference_distance",
+      "operation": "native_reference_distance",
+      "inputs": {
+        "source": "symmetry_part"
+      },
+      "output": "distance_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "origin",
+      "operation": "native_datum",
+      "inputs": {
+        "source": "distance_part"
+      },
+      "output": "basis_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": true,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "rim_guides",
+      "operation": "rim_guides",
+      "inputs": {
+        "source": "basis_part"
+      },
+      "output": "rim_guides_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section9_offset",
+      "operation": "section_offset",
+      "inputs": {
+        "source": "rim_guides_part"
+      },
+      "output": "section9_offset_part",
+      "checks": [
+        "curve_length_mm"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section9_profile",
+      "operation": "section_profile",
+      "inputs": {
+        "source": "section9_offset_part"
+      },
+      "output": "section9_profile_part",
+      "checks": [
+        "up_to_date",
+        "profile_geometry_valid"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section_sources",
+      "operation": "section_sources",
+      "inputs": {
+        "source": "section9_profile_part"
+      },
+      "output": "section_sources_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section12_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section_sources_part"
+      },
+      "output": "section12_offsets_part",
+      "checks": [
+        "offset_count"
+      ],
+      "engineering_rules": [
+        "Q04.signed_offsets"
+      ],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section12_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section12_offsets_part"
+      },
+      "output": "section12_profile_part",
+      "checks": [
+        "up_to_date",
+        "profile_geometry_valid"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section6_offsets",
+      "operation": "section_pair_offsets",
+      "inputs": {
+        "source": "section12_profile_part"
+      },
+      "output": "section6_offsets_part",
+      "checks": [
+        "offset_count"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "section6_profile",
+      "operation": "section_pair_profiles",
+      "inputs": {
+        "source": "section6_offsets_part"
+      },
+      "output": "section6_profile_part",
+      "checks": [
+        "up_to_date",
+        "profile_geometry_valid"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "rim_segments",
+      "operation": "reference_rim",
+      "inputs": {
+        "source": "section6_profile_part"
+      },
+      "output": "rim_segments_part",
+      "checks": [
+        "volume_mm3"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "rim_end_sections",
+      "operation": "rim_end_sections",
+      "inputs": {
+        "source": "rim_segments_part"
+      },
+      "output": "rim_end_sections_part",
+      "checks": [
+        "end_count"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "rim_bridges",
+      "operation": "reference_rim_bridges",
+      "inputs": {
+        "source": "rim_end_sections_part"
+      },
+      "output": "rim_bridges_part",
+      "checks": [
+        "volume_mm3"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "rim_finish",
+      "operation": "rim_finish",
+      "inputs": {
+        "source": "rim_bridges_part"
+      },
+      "output": "rim_finish_part",
+      "checks": [
+        "volume_mm3"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "baffle_profile",
+      "operation": "reference_baffle_profile",
+      "inputs": {
+        "source": "rim_finish_part"
+      },
+      "output": "profile_part",
+      "checks": [
+        "unsatisfied_constraints",
+        "profile_geometry_valid",
+        "closed_max_error_mm",
+        "profile_alignment_error_mm",
+        "profile_dimension_error_mm"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "baffle_solid",
+      "operation": "reference_baffle_solid",
+      "inputs": {
+        "source": "profile_part"
+      },
+      "output": "solid_part",
+      "checks": [
+        "up_to_date",
+        "draft_parameter_mismatches"
+      ],
+      "engineering_rules": [
+        "Q06.baffle_thickness"
+      ],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "baffle_assembly",
+      "operation": "reference_baffle_assembly",
+      "inputs": {
+        "source": "solid_part"
+      },
+      "output": "step3_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": true,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "spoke_locators",
+      "operation": "reference_spoke_locators",
+      "inputs": {
+        "source": "step3_part"
+      },
+      "output": "locator_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "spoke_bridges",
+      "operation": "reference_spoke_bridges",
+      "inputs": {
+        "source": "locator_part"
+      },
+      "output": "bridge_part",
+      "checks": [
+        "up_to_date",
+        "tension_parameter_mismatches"
+      ],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "spoke_assembly",
+      "operation": "reference_spoke_assembly",
+      "inputs": {
+        "source": "bridge_part"
+      },
+      "output": "step4_part",
+      "checks": [
+        "up_to_date"
+      ],
+      "engineering_rules": [],
+      "confirmation": true,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    },
+    {
+      "id": "switch_clearance",
+      "operation": "clearance",
+      "inputs": {
+        "first": "step4_part",
+        "second": "switch_environment"
+      },
+      "output": "switch_clearance_report",
+      "checks": [],
+      "engineering_rules": [],
+      "confirmation": false,
+      "common_contracts": [
+        "C05",
+        "C07",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C21",
+        "C23"
+      ],
+      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
+    }
+  ],
+  "atomic_inventory": [
+    {
+      "id": "organization",
+      "knowledge_tree_ids": [
+        "0004",
+        "0005",
+        "0011",
+        "0013",
+        "0015",
+        "0019",
+        "0020",
+        "0028",
+        "0035",
+        "0051",
+        "0054",
+        "0083",
+        "0091",
+        "0134",
+        "0135",
+        "0136",
+        "0137",
+        "0138",
+        "0139",
+        "0101",
+        "0140",
+        "0141",
+        "0142",
+        "0143",
+        "0144"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "symbol": "resolve_object",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "body",
+      "knowledge_tree_ids": [
+        "0099",
+        "0100",
+        "0117",
+        "0122",
+        "0065",
+        "0070",
+        "0077",
+        "0126",
+        "0129"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "symbol": "resolve_object",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "explicit_input",
+      "knowledge_tree_ids": [
+        "0006",
+        "0014"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "symbol": "load",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/design_inputs.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分已读",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "plane",
+      "knowledge_tree_ids": [
+        "0001",
+        "0002",
+        "0003",
+        "0026",
+        "0031",
+        "0052"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "symbol": "resolve_object",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_plane",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_profile",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "axis_system",
+      "knowledge_tree_ids": [
+        "0034"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "extract",
+      "knowledge_tree_ids": [
+        "0007",
+        "0008",
+        "0009",
+        "0010",
+        "0109",
+        "0111",
+        "0104",
+        "0107"
+      ],
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "multi_extract",
+      "knowledge_tree_ids": [
+        "0036",
+        "0037",
+        "0038",
+        "0069",
+        "0074",
+        "0075",
+        "0076",
+        "0081",
+        "0082",
+        "0145",
+        "0147"
+      ],
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "close_bridge",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "create_splines",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/multi_extract.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分已读",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "line",
+      "knowledge_tree_ids": [
+        "0012",
+        "0021",
+        "0022",
+        "0025",
+        "0029",
+        "0030",
+        "0061"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/column_axis.py",
+          "symbol": "extract",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_line",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/clearance.py",
+          "symbol": "measure",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_neutral",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create_reference_distance",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "point",
+      "knowledge_tree_ids": [
+        "0023",
+        "0024",
+        "0041",
+        "0042",
+        "0043",
+        "0044"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_point",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_symmetry.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "intersection",
+      "knowledge_tree_ids": [
+        "0032",
+        "0033"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_intersection",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/surface_projection.py",
+          "symbol": "project",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "surface_offset",
+      "knowledge_tree_ids": [
+        "0027",
+        "0146",
+        "0148"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/datum.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "symbol": "solve",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_offset",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/native_datum.py",
+          "symbol": "create_reference_distance",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/surface_offset.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分已读",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "extrapolate",
+      "knowledge_tree_ids": [
+        "0039",
+        "0040"
+      ],
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extrapolate",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "curve_split",
+      "knowledge_tree_ids": [
+        "0045",
+        "0046",
+        "0047"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/native_guide.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "constrained_sketch",
+      "knowledge_tree_ids": [
+        "0048",
+        "0049",
+        "0050",
+        "0053",
+        "0055",
+        "0056",
+        "0057",
+        "0058",
+        "0059",
+        "0060"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/sections.py",
+          "symbol": "rectangle",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/sections.py",
+          "symbol": "circle",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_profile",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_blank",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_blank",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_blank",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_cut",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_cut",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_cut",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "部分已读",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "surface_sweep",
+      "knowledge_tree_ids": [
+        "0062"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_neutral",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "surface_extrude",
+      "knowledge_tree_ids": [
+        "0063",
+        "0064"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_draft",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_draft",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "rib",
+      "knowledge_tree_ids": [
+        "0102",
+        "0103",
+        "0106",
+        "0066"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/sections.py",
+          "symbol": "sweep",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_blank",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "pad",
+      "knowledge_tree_ids": [
+        "0118",
+        "0071",
+        "0078"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_solid",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_blank",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_blank",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "pocket",
+      "knowledge_tree_ids": [
+        "0067",
+        "0072",
+        "0079"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_cut",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_cut",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_cut",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "draft",
+      "knowledge_tree_ids": [
+        "0120",
+        "0068",
+        "0073",
+        "0080"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_solid",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_rim_draft",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_middle_draft",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "create_baffle_draft",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "fill",
+      "knowledge_tree_ids": [
+        "0084",
+        "0085",
+        "0086",
+        "0087",
+        "0088",
+        "0089",
+        "0092",
+        "0093",
+        "0094",
+        "0095",
+        "0096",
+        "0097"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "create_fills",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "surface_join",
+      "knowledge_tree_ids": [
+        "0090",
+        "0098"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "close_bridge",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "boundary",
+      "knowledge_tree_ids": [
+        "0110",
+        "0112",
+        "0105",
+        "0108"
+      ],
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_extract",
+          "role": "historical_reference"
+        },
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_boundary",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_end_sections.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "solid_loft",
+      "knowledge_tree_ids": [
+        "0113",
+        "0114"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/sections.py",
+          "symbol": "bridge",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_rim_bridges.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "solid_split",
+      "knowledge_tree_ids": [
+        "0115"
+      ],
+      "implementation_refs": [
+        {
+          "path": "examples/glovebox/handle_base/_handlers.py",
+          "symbol": "create_split",
+          "role": "historical_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_finish.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "solid_assemble",
+      "knowledge_tree_ids": [
+        "0116",
+        "0121",
+        "0132",
+        "0123",
+        "0124",
+        "0125",
+        "0128",
+        "0131"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/combine.py",
+          "symbol": "create",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "assemble_and_mirror",
+          "role": "implementation_reference"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "edge_fillet",
+      "knowledge_tree_ids": [
+        "0119"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_solid",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "close_surface",
+      "knowledge_tree_ids": [
+        "0127",
+        "0130"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "close_bridge",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "mirror",
+      "knowledge_tree_ids": [
+        "0133"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "symbol": "assemble_spokes",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "measure_eccentricity",
+      "knowledge_tree_ids": [
+        "0016"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/checks.py",
+          "symbol": "evaluate",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "measure_min_section",
+      "knowledge_tree_ids": [
+        "0017"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/checks.py",
+          "symbol": "evaluate",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "measure_regional_draft",
+      "knowledge_tree_ids": [
+        "0018"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/checks.py",
+          "symbol": "evaluate",
+          "role": "implementation_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "tangent_spline",
+      "knowledge_tree_ids": [
+        "nested:tangent_spline:63",
+        "nested:tangent_spline:65"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke_bridges.py",
+          "symbol": "create_splines",
+          "role": "partial_composite_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    },
+    {
+      "id": "sketch_offset_curve",
+      "knowledge_tree_ids": [
+        "nested:sketch_offset_curve:42",
+        "nested:sketch_offset_curve:44"
+      ],
+      "implementation_refs": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_baffle.py",
+          "symbol": "create_profile",
+          "role": "partial_composite_reference"
+        }
+      ],
+      "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
+      "contract_review": "待逐入口原文审查",
+      "required_contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C06",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ],
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+    }
+  ],
+  "priorities": [
+    {
+      "order": 1,
+      "action": "完成原子目录逐入口契约审查，补全34项的适用形式和基础步骤消费者；禁止先扩展几何功能"
+    },
+    {
+      "order": 2,
+      "action": "C12/C15/C18：部分执行事实、技术重试门禁、未知结果对账；先选现有输入导入/截面构造代表步骤贯通"
+    },
+    {
+      "order": 3,
+      "action": "C03/C04/C11：复合步骤完整预检和自有资源清理，再按审计矩阵推广"
+    },
+    {
+      "order": 4,
+      "action": "C08/C09/C13/C23：输出/阶段持久化/报告契约；复用现有几何检查"
+    },
+    {
+      "order": 5,
+      "action": "恢复新几何与已明确工程检查开发；业务缺项挂起，阶段稳定后交付"
+    }
+  ],
+  "delivery": {
+    "completed_packages": 3,
+    "fourth_build": "failed_publish_WinError5",
+    "log": "runs/v024-build.log",
+    "retry": "deferred_for_contract_audit",
+    "user_acceptance": "pending"
+  },
+  "evidence_snapshots": [
+    {
+      "path": "src/ai_cad/application.py",
+      "sha256": "14f42b648c5f23df0000ce454b4358a7e72416c1af9d6c031349165edee95eb5"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/runtime.py",
+      "sha256": "401e88f0537b6b89eb45f7f2aff3764d8e7240e352c1e151c381a9fb28bc5d6c"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/flow.py",
+      "sha256": "353e020ad15875008705eba76196f8a939d98ded03bc2b45bc317d91589b099d"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/cad_execution.py",
+      "sha256": "0e5c42631426130bb22662cf24225091eaef6912d99e10167df0dcb80b708e83"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/design_inputs.py",
+      "sha256": "baf703362f45aea56f7a719423537bff241891b42ad508a7ab581472b9bd3a99"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/surface_offset.py",
+      "sha256": "64dcc451149eba93bcf6f6e5513ee98ed5574fce8f61a05ca0fb05c370c5cae4"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/multi_extract.py",
+      "sha256": "90f0500fd1bb4818e62c4c0f3ec7b30b4b5814e1af314c4c530ac687afbb6861"
+    },
+    {
+      "path": "src/ai_cad/capabilities.json",
+      "sha256": "66c945ba9bcfbcb3a373b96c1dff261940aca3cd386d7b4cd8d1510219793145"
+    },
+    {
+      "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
+      "sha256": "fe4060cbe192b9807de3b223b7ea11a14b3437380fd2652844200dd0c0f6c7eb"
+    }
+  ]
+}
