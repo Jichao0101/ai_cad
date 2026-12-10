@@ -1172,7 +1172,8 @@
         "rim_end_sections.create / _end_face",
         "reference_spoke_bridges.create_splines",
         "reference_spoke_bridges.create_fills",
-        "reference_spoke_bridges.close_bridge"
+        "reference_spoke_bridges.close_bridge",
+        "section_sources.create/intersect/measure"
       ]
     },
     {
@@ -1313,7 +1314,8 @@
         "native_symmetry.create",
         "native_datum.create",
         "native_datum.create_reference_distance",
-        "reference_spoke_bridges.create_splines"
+        "reference_spoke_bridges.create_splines",
+        "reference_spoke.create_rim_neutral/create_rim_draft"
       ]
     },
     {
@@ -1431,7 +1433,8 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "native_datum.create"
+        "native_datum.create",
+        "section_sources.create/intersect/measure"
       ]
     },
     {
@@ -1640,7 +1643,14 @@
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
         "sections.rectangle / circle",
-        "reference_spoke.update_baffle_width"
+        "reference_spoke.update_baffle_width",
+        "reference_spoke.create_middle_blank/create_baffle_blank",
+        "reference_spoke.create_rim_blank",
+        "reference_spoke.create_middle_cut/create_baffle_boundary/create_baffle_cut",
+        "reference_spoke.create_rim_cut",
+        "section_offset.create/measure",
+        "section_profile.build/create/measure",
+        "section_pair_profiles.create/measure"
       ]
     },
     {
@@ -1656,7 +1666,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1669,7 +1679,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke.create_rim_neutral/create_rim_draft"
+      ]
     },
     {
       "id": "surface_extrude",
@@ -1690,7 +1703,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1703,7 +1716,10 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke.create_middle_draft/create_baffle_draft"
+      ]
     },
     {
       "id": "rib",
@@ -1747,7 +1763,8 @@
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
         "reference_rim.create / measure",
-        "sections.sweep / bridge"
+        "sections.sweep / bridge",
+        "reference_spoke.create_rim_blank"
       ]
     },
     {
@@ -1790,7 +1807,10 @@
       ],
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
-        "reference_baffle.create_solid"
+        "reference_baffle.create_solid",
+        "reference_spoke.create_middle_blank/create_baffle_blank",
+        "reference_spoke.create_middle_cut/create_baffle_boundary/create_baffle_cut",
+        "reference_spoke.create_rim_cut"
       ]
     },
     {
@@ -1818,7 +1838,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -1831,7 +1851,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "reference_spoke.create_middle_cut/create_baffle_boundary/create_baffle_cut",
+        "reference_spoke.create_rim_cut"
+      ]
     },
     {
       "id": "draft",
@@ -1880,7 +1904,9 @@
       "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
       "reviewed_entries": [
         "reference_baffle.create_solid",
-        "reference_spoke.update_baffle_width"
+        "reference_spoke.update_baffle_width",
+        "reference_spoke.create_rim_neutral/create_rim_draft",
+        "reference_spoke.create_middle_draft/create_baffle_draft"
       ]
     },
     {
@@ -2354,7 +2380,7 @@
         }
       ],
       "entry_mapping": "已读取目录引用；历史参考不等于生产实现",
-      "contract_review": "待逐入口原文审查",
+      "contract_review": "部分形式已逐入口源码审查；未代表该能力全部形式或新CAD验收",
       "required_contracts": [
         "C02",
         "C03",
@@ -2367,7 +2393,11 @@
         "C19",
         "C24"
       ],
-      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过"
+      "gap": "需要逐构造形式补齐本地保证、调用方前提、失败效果与清理边界；不由共享执行器自动判通过",
+      "reviewed_entries": [
+        "section_offset.create/measure",
+        "section_pair_offsets.create/measure_distances"
+      ]
     }
   ],
   "priorities": [
@@ -2993,6 +3023,331 @@
         "C19",
         "C24"
       ]
+    },
+    {
+      "entry": "reference_spoke.create_middle_blank/create_baffle_blank",
+      "capabilities": [
+        "constrained_sketch",
+        "pad"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "依赖定位轴系与配置元素；middle先建容器，定位辅助入口之后检查轴系；未整组校验线圆引用、薄壁厚度与长度",
+      "execution_and_postconditions": "定位草图及约束，薄壁对称Pad，查唯一厚度参数再赋值；CloseEdition finally",
+      "failure_and_limits": "参数查找失败时Pad已创建；无薄壁厚度实际值读回；中间段70%/60%名称对应传入数值，未在此建立上游派生公式",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.create_rim_blank",
+      "capabilities": [
+        "constrained_sketch",
+        "rib"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "先检查五个源轮廓角色唯一非构造几何；guide在草图创建后才解析",
+      "execution_and_postconditions": "投影当前9点轮廓、共享五端点与偏移约束，再创建Rib；CloseEdition finally",
+      "failure_and_limits": "未完整验证五点配置/参考曲线类型及偏移范围；无轮廓有效性和Rib参数独立读回，失败保留部分草图",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.create_middle_cut/create_baffle_boundary/create_baffle_cut",
+      "capabilities": [
+        "constrained_sketch",
+        "pad",
+        "pocket"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "按两边长度与三点签名唯一绑定实际A面边；显式端点选择；部分投影及配置引用构造时才验证",
+      "execution_and_postconditions": "关联投影并约束轮廓，保留域Pad与原Body求交；草图编辑finally关闭",
+      "failure_and_limits": "属于已披露Pocket等效实现；样件签名和部分固定约束仍限制新几何；失败可能保留草图/保留域，不承诺原地重放",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.create_rim_cut",
+      "capabilities": [
+        "constrained_sketch",
+        "pad",
+        "pocket"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "定位支持由共用入口检查；扇环元素/约束在编辑过程中逐项读取",
+      "execution_and_postconditions": "线圆扇环约束、保留域Pad及Intersect，CloseEdition finally",
+      "failure_and_limits": "等效切除；元素配置未全预检，无边界和去料量独立后置检查；不重新展开原生Pocket探索",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.create_rim_neutral/create_rim_draft",
+      "capabilities": [
+        "line",
+        "surface_sweep",
+        "draft"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "唯一当前草图折点后建线；guide/axis后续解析；构造后按草图报告号及半空间检查两面",
+      "execution_and_postconditions": "中性线Sweep，两个标准Draft共享中性及分型支撑；按guide弦拟合选侧方向",
+      "failure_and_limits": "弦与线退化无显式前置判定；第二侧必须在第一侧构造后选择；实际角度未读回，面更新不证明请求角度生效",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "reference_spoke.create_middle_draft/create_baffle_draft",
+      "capabilities": [
+        "surface_extrude",
+        "draft"
+      ],
+      "consumers": [
+        "spoke_locators"
+      ],
+      "preconditions": "读取轴系及中性拉伸支撑；各侧目标面数量在构造时检查",
+      "execution_and_postconditions": "中间段按实际中性平面选侧，辐板侧按配置线圆分段高度选侧，分别两个标准Draft",
+      "failure_and_limits": "辐板侧选侧计算使用配置中性轮廓而非读回曲线；第二侧动态检查合理但仍缺实际角度读回；无局部清理或补偿",
+      "source": "src/ai_cad/steering_wheel/reference_spoke.py",
+      "source_sha256": "e939f0358e0baeda9a3e85644bfdceced1365ddcc5f540f65775d500fb74314b",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "section_offset.create/measure",
+      "capabilities": [
+        "sketch_offset_curve",
+        "constrained_sketch"
+      ],
+      "consumers": [
+        "section9_offset"
+      ],
+      "preconditions": "严格参数键、路径结构及有限非零偏移，解析面轴系，拒绝重复容器",
+      "execution_and_postconditions": "调用宿主桥接建立关联偏置；读回唯一偏移参数、正曲线长度和草图更新及坐标系",
+      "failure_and_limits": "调用前已创建容器和草图；桥接失败后残留及结果不明由执行端处理，当前无局部回执；读回曲线名称依赖中文版",
+      "source": "src/ai_cad/steering_wheel/section_offset.py",
+      "source_sha256": "c4fd29d77c9a1d8c28c66aa74eb160258731de12e3e207c3cb6f4086770bb7d7",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "section_sources.create/intersect/measure",
+      "capabilities": [
+        "intersection",
+        "extract"
+      ],
+      "consumers": [
+        "section_sources"
+      ],
+      "preconditions": "参数角色全量校验与选择器去重、平面可测、重复容器拒绝",
+      "execution_and_postconditions": "先构造实际求交，再唯一匹配十条曲线并关联提取；读回长度、采样、父引用、更新",
+      "failure_and_limits": "求交候选是必要动态后置检查；匹配失败已有求交容器，不能原地直接重放；几何签名仍是指定输入边匹配",
+      "source": "src/ai_cad/steering_wheel/section_sources.py",
+      "source_sha256": "5f195af1d0acbdc5476b6ebfaede345e53161ceac0abd01d75288b088db5809e",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "section_pair_offsets.create/measure_distances",
+      "capabilities": [
+        "sketch_offset_curve"
+      ],
+      "consumers": [
+        "section12_offsets",
+        "section6_offsets"
+      ],
+      "preconditions": "显式clock/axis，12点三层非负厚度及正总和、6点五个非零有符号偏移；预解析五源曲线及容器去重",
+      "execution_and_postconditions": "五次桥接调用，核对偏置数量、关联名、m转mm读回、正长度与更新；12点实测投影到偏置距离",
+      "failure_and_limits": "后次桥接失败保留前次效果；逐项测量错误保留not_executed；距离不等于向内方向或恒距证明，6点符号冲突仍待业务定义",
+      "source": "src/ai_cad/steering_wheel/section_pair_offsets.py",
+      "source_sha256": "8dde4ea3938dd64d36043b82833d0b5b8048e5ef32b479ac9efd2f0fb179a008",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "section_profile.build/create/measure",
+      "capabilities": [
+        "constrained_sketch"
+      ],
+      "consumers": [
+        "section9_profile"
+      ],
+      "preconditions": "build校验宽度并读取受版本控制定义；create拒绝已有约束但不是同等参数校验入口",
+      "execution_and_postconditions": "交线与偏置构造几何、共享端点及约束；实际闭合/宽度/约束/更新测量，几何无效返回标志",
+      "failure_and_limits": "失败可留下交线与部分约束；CloseEdition保证退出编辑不撤销修改；调用者须消费profile_geometry_valid（F01）",
+      "source": "src/ai_cad/steering_wheel/section_profile.py",
+      "source_sha256": "38b09be1e5de2ecfbec72165f8621d752e5ac8024fcf7670c8b11ee1f46bb667",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "section_pair_profiles.create/measure",
+      "capabilities": [
+        "constrained_sketch"
+      ],
+      "consumers": [
+        "section12_profile",
+        "section6_profile"
+      ],
+      "preconditions": "clock及正有限宽度、已有约束拒绝，受版本控制约束定义",
+      "execution_and_postconditions": "端点投影、闭合约束，二次设置求解初值；检查状态/宽度/闭合/只读测量Mode，返回几何有效标志",
+      "failure_and_limits": "两次编辑均finally关闭；初始化固定值为求解分支种子并非证明任意几何适配；无效轮廓由调用者gate拦截",
+      "source": "src/ai_cad/steering_wheel/section_pair_profiles.py",
+      "source_sha256": "dad804298d1b7e5a957b09b3ea157c5827a883e5edc99ffbdc8ea6d363128af6",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
+    },
+    {
+      "entry": "clearance.measure",
+      "capabilities": [
+        "measurement_clearance"
+      ],
+      "consumers": [
+        "switch_clearance"
+      ],
+      "preconditions": "NewFrom两个输入副本；显式对象或非空完整MainBody；有限距离/最近点校验",
+      "execution_and_postconditions": "返回对象身份、最小距离及两最近点，校验点距与最小距离一致；不写原输入",
+      "failure_and_limits": "finally逆序关闭自有副本；第一个Close异常可阻止其余关闭并掩盖主错误；未独立检查对象更新/坐标系一致性；距离零不能直接区分接触与干涉",
+      "source": "src/ai_cad/steering_wheel/clearance.py",
+      "source_sha256": "6dcb5fc9c33400702bf4914c347d35956d69d160a0f866ade61e8ae813e68fbb",
+      "review_status": "source_reviewed_not_new_CAD_acceptance",
+      "contracts": [
+        "C02",
+        "C03",
+        "C04",
+        "C08",
+        "C09",
+        "C11",
+        "C12",
+        "C19",
+        "C24"
+      ]
     }
   ],
   "findings": [
@@ -3034,7 +3389,20 @@
       "priority": "P1_effect_and_retry_contract",
       "action": "先为基础步骤明确工作副本隔离及全组可预检项，记录部分效果/未知结果并约束重试；动态拓扑只能在构造后检查的项目保留后置检查，不承诺全操作原子事务",
       "status": "open"
+    },
+    {
+      "id": "F04",
+      "contracts": [
+        "C08",
+        "C09",
+        "C24"
+      ],
+      "source": "reference_spoke.create_middle_draft/create_baffle_draft/create_rim_draft; cad_execution reference_spoke_locators",
+      "issue": "三段辐条Draft创建后执行端仅测量Body更新及体积面积，未像辐板一样读回两侧实际角度，缺少请求参数与宿主生效结果一致性的验证",
+      "priority": "P1_output_contract",
+      "action": "统一输出检查批次中加入双侧实际角度和请求比较；保持区域拔模工程口径待明确，不将参数一致性当作DS区域拔模验收",
+      "status": "open"
     }
   ],
-  "next_review": "补查定位体blank/cut/draft各形式及截面/测量入口；统一核对实际调用者和测试证据后收敛实现顺序。F01-F03仍未修复，不启动孤立CAD探针或第四包重试。"
+  "next_review": "主要23步入口已覆盖大部分形式；收敛时补核explicit_input/organization、surface_offset/multi_extract、未知工程测量与测试证据，形成按契约归组修复清单。不要将32组入口审查等同34类能力全部验收。"
 }
