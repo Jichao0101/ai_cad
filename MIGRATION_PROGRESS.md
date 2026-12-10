@@ -2,6 +2,12 @@
 
 更新：2026-12-08。整体实施中。此文件只维护当前状态；此前恢复记录保存在archive/migration/PROGRESS-through-armature-chain.md，历史事实和runs证据保留。README长期维护架构和实际入口。
 
+## 第1/5包v0.2.1完成，继续后续开发（2026-12-10）
+
+桥接两组样条、Fill、CloseSurface及骨架组合已在标准V5 PID13592成功，复用已保存定位段而未重跑上游；组合体积与原默认结果在1e-6内一致，保存重开一致，源文件不变。证据migration/bridge-tangent-native-acceptance.json。旋转/平移/反序仅属选择单测，整件姿态适配未验收。
+
+308项回归通过，源码89be3ec一次含CAA构建生成delivery/AI_CAD_v0.2.1_20261210.zip；冻结启动和1039清单文件核验通过，.env.local保持。migration/v021-delivery.json保存证据，development-delivery-cycle.json记第1包且用户验收pending。已向用户询问，无回复继续，不重复构建本包。知识库已同步本阶段与五包策略，历史24条lint错误不扩展清理。当前无运行中调用，组合保持打开；下一项核对新输入截面关联中的剩余样件依赖，先选实际缺口，不重新全量盘点或重开已收口探针。
+
 ## 桥接切向构造绑定源码完成，待CAD验证（2026-12-10）
 
 启动记录中的标准V5（PID13592，Caption=CATIA V5），只读NewFrom已验证定位体，取得29/18/80条边和17/12/50个顶点；关闭临时文档，源哈希不变。24个原切向支撑在当前端点邻接边中均可由Pad槽/Rib截面关系唯一匹配。保留实际读取和旧方向选择对照于runs/bridge-tangent-adaptation；生产流程改用tangent_construction及相对支撑边内部的正反，移除curve_samples_mm、spline_tangent和失效inversion字段，不保留固定世界方向回退。

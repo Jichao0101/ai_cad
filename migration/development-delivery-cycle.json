@@ -3,9 +3,17 @@
   "authorization": "每次交付询问；无回复继续开发；本次恢复后累计五个新增开发包后暂停",
   "baseline_package": "AI_CAD_v0.2.0_20261210.zip",
   "count_limit": 5,
-  "deliveries": [],
+  "deliveries": [
+    {
+      "number": 1,
+      "version": "0.2.1",
+      "evidence": "migration/v021-delivery.json",
+      "user_acceptance": "pending",
+      "change": "Current-construction tangent supports and relative orientation"
+    }
+  ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "移除桥接切向选择和正反依赖原样件全局方向，先核对当前定位体拓扑",
+  "next_work": "收敛当前输入坐标/关联支撑中的剩余样件依赖，优先核对截面选择关联；不重复桥接验证",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",
