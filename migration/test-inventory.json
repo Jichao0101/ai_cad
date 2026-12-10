@@ -250,11 +250,14 @@
       "scope": "显式种子与传播、约束数读回；COM替身",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_seed_is_explicit_constraint_and_propagation_is_not_face_count",
+        "test_empty_selection_does_not_modify_document",
+        "test_guide_preflight_uses_the_same_settings_contract",
+        "test_incomplete_or_invalid_late_setting_never_creates_a_feature",
         "test_missing_constraint_is_failure_even_if_update_returns",
-        "test_empty_selection_does_not_modify_document"
+        "test_missing_last_reference_is_rejected_before_any_creation",
+        "test_seed_is_explicit_constraint_and_propagation_is_not_face_count"
       ],
-      "source_sha256": "7c9c21dec88d7ad2be0a0bd00261e22cce61ea69c5dcf34b4989ca61f21182e2"
+      "source_sha256": "02925b8ebdb92a6b568e9d2f6d37906ee7fb326dbcc5a4c9b8e04b6284f173fe"
     },
     {
       "path": "tests/test_native_bridge.py",

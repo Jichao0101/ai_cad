@@ -39,6 +39,36 @@ class MultiExtractTests(unittest.TestCase):
         self.factory.AddNewExtractMulti.assert_not_called()
         self.support.AppendHybridShape.assert_not_called()
 
+    def test_incomplete_or_invalid_late_setting_never_creates_a_feature(self):
+        missing = dict(self.settings)
+        del missing['curvature_active']
+        for settings in (None, missing, {**self.settings, 'curvature_active': 1},
+                         {**self.settings, 'curvature_threshold': float('nan')},
+                         {**self.settings, 'propagation': True}):
+            with self.subTest(settings=settings), self.assertRaises(ValueError):
+                multi_extract.create(self.doc, self.support, 'Invalid', [object()], settings)
+        self.factory.AddNewExtractMulti.assert_not_called()
+        self.support.AppendHybridShape.assert_not_called()
+
+    def test_missing_last_reference_is_rejected_before_any_creation(self):
+        with self.assertRaisesRegex(ValueError, 'explicit current-document'):
+            multi_extract.create(self.doc, self.support, 'Invalid', [object(), None], self.settings)
+        self.factory.AddNewExtractMulti.assert_not_called()
+
+    def test_guide_preflight_uses_the_same_settings_contract(self):
+        import json
+        from pathlib import Path
+        from ai_cad.steering_wheel import rim_guides, flow
+        definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        step = next(s for s in definition['steps'] if s['operation']=='rim_guides')
+        values = {k:v['default'] for k,v in definition['parameters'].items()}
+        parameters = flow.resolve(step['parameters'], values)
+        rim_guides.validate(parameters)
+        last = list(parameters['guides'].values())[-1]['constraint']
+        last['curvature_threshold'] = -1
+        with self.assertRaisesRegex(ValueError, 'Invalid extraction tolerance'):
+            rim_guides.validate(parameters)
+
 
 if __name__ == '__main__':
     unittest.main()

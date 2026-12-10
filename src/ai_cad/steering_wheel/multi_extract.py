@@ -1,12 +1,35 @@
 """原生多重提取：消费调用方已绑定的当前文档面或边引用。
 
-调用方负责选区语义、引用唯一性与settings校验。本模块不搜索参考件、
+调用方负责选区语义与引用唯一性；参数校验由本模块与基础步骤共用。本模块不搜索参考件、
 不拥有文档生命周期，不决定流程顺序或工程检查是否通过。
 """
 
 
+import math
+
+
+def validate_settings(constraint):
+    """在任何CAD修改前验证完整提取设置，复用当前基础步骤的允许范围。"""
+    if not isinstance(constraint, dict):
+        raise ValueError('Extraction settings must be an explicit mapping')
+    expected = {'propagation', 'complementary', 'federated', 'distance_threshold', 'angular_threshold',
+                'curvature_threshold', 'distance_active', 'angular_active', 'curvature_active'}
+    if set(constraint) != expected:
+        raise ValueError('All extraction constraint settings must be explicit')
+    if type(constraint['propagation']) is not int or constraint['propagation'] not in (1, 2, 3):
+        raise ValueError('Invalid extraction propagation')
+    for key in ['complementary', 'federated', 'distance_active', 'angular_active', 'curvature_active']:
+        if type(constraint[key]) is not bool:
+            raise ValueError('Extraction flags must be explicit booleans')
+    for key in ['distance_threshold', 'angular_threshold', 'curvature_threshold']:
+        value = constraint[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise ValueError('Invalid extraction tolerance')
+
+
 def create(doc, support, name, references, settings):
-    if not references:
+    validate_settings(settings)
+    if not references or any(reference is None for reference in references):
         raise ValueError("Extraction requires explicit current-document references")
     factory = doc.Part.HybridShapeFactory
     feature = factory.AddNewExtractMulti(references[0])

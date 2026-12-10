@@ -49,8 +49,6 @@ def _interval(cuts):
 def validate(parameters):
     if set(parameters) != {'surface_path', 'guides'} or not isinstance(parameters['guides'], dict) or not parameters['guides']:
         raise ValueError('Rim guides require surface_path and named guide definitions')
-    expected = {'propagation', 'complementary', 'federated', 'distance_threshold', 'angular_threshold',
-                'curvature_threshold', 'distance_active', 'angular_active', 'curvature_active'}
     for name, spec in parameters['guides'].items():
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) or set(spec) != {'edges', 'constraint', 'extension', 'cuts'}:
             raise ValueError('Invalid named guide definition')
@@ -62,18 +60,7 @@ def validate(parameters):
             if any(isinstance(v, bool) or not isinstance(v, (float, int)) or not math.isfinite(v)
                    for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0:
                 raise ValueError('Invalid edge selector geometry')
-        constraint = spec['constraint']
-        if set(constraint) != expected:
-            raise ValueError('All extraction constraint settings must be explicit')
-        if type(constraint['propagation']) is not int or constraint['propagation'] not in (1, 2, 3):
-            raise ValueError('Invalid extraction propagation')
-        for key in ['complementary', 'federated', 'distance_active', 'angular_active', 'curvature_active']:
-            if type(constraint[key]) is not bool:
-                raise ValueError('Extraction flags must be explicit booleans')
-        for key in ['distance_threshold', 'angular_threshold', 'curvature_threshold']:
-            value = constraint[key]
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
-                raise ValueError('Invalid extraction tolerance')
+        multi_extract.validate_settings(spec['constraint'])
         extension = spec['extension']
         if extension is not None:
             if set(extension) != {'boundary_end', 'length_mm', 'continuity', 'assemble'}:

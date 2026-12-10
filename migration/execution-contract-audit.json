@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC1 F01/F04实现及单元回归已通过；下一步使用标准V5验证真实代表构造及保存重开读回后关闭LC1，继续LC2。",
+  "next_review": "继续跟踪LC1同一CAD会话59898，等待可见窗口/调用返回；LC2多重提取前检已完成局部实现，可继续不依赖CAD的定位体全组参数预检，暂不重跑或启动第二CAD调用。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3680,6 +3680,27 @@
       ],
       "validation": "python -X utf8 -m unittest discover -s tests: 320 tests, 17.814s, OK",
       "remaining": "标准V5代表构造及保存重开读回，LC1尚未关闭"
+    },
+    {
+      "batch": "LC2",
+      "scope": "共享multi_extract.validate_settings，沿用rim_guides已有允许范围；直接调用在创建特征前校验完整settings及所有引用非空",
+      "reason_for_parallel_progress": "LC1真实CAD会话59898仍运行；本改动不涉及该定位体执行路径，保留验证现场",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/multi_extract.py",
+          "sha256": "8d6c8f5942aeefd39c7ec9c87a305f3f85f27f6711aa08da9f06f69004b1235d"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/rim_guides.py",
+          "sha256": "a3d39a70d48190797d7f8d1dc05dac64659a675fd7a6f09dad27bf6db1b3c6f7"
+        },
+        {
+          "path": "tests/test_multi_extract.py",
+          "sha256": "02925b8ebdb92a6b568e9d2f6d37906ee7fb326dbcc5a4c9b8e04b6284f173fe"
+        }
+      ],
+      "validation": "6 multi_extract + 5 rim tests passed; late-invalid settings and last-null reference produce no CAD creation",
+      "remaining": "LC2完整定位体参数及既有引用预检尚未完成；未知文档结果与清理仍属LC3"
     }
   ]
 }
