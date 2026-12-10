@@ -217,7 +217,10 @@ def load_inputs(folder,state):
     try:
         records,issues=input_assets.load(folder,state['flow'].get('external_objects',{}))
     except Exception as error:
-        state['status']='execution_error';state['error']=str(error);publish(folder,state);return False
+        state['status']='execution_error';state['error']=str(error)
+        if hasattr(error,'cad_cleanup'):
+            state['events'].append({'event':'input_cleanup_failed','cleanup':error.cad_cleanup})
+        publish(folder,state);return False
     if issues:
         state['status']='needs_input';state['input_issues']=issues
         publish(folder,state);return False

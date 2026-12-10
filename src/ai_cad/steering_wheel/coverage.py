@@ -1,17 +1,16 @@
 """在临时零件测量要求实体未被目标实体覆盖的体积，不修改两个源文件。"""
 import math
+from .cad_documents import owned_document
 
 
 def measure(app, target_path, required_path):
     """输入为同一全局坐标系下的实体；返回体积差，不推断表面光顺或制造合格。"""
-    working = app.Documents.Add('Part')
-    try:
+    with owned_document(app.Documents.Add('Part')) as working:
         part = working.Part
         volumes = []
         copied_volumes = []
         for role, path in [('target', target_path), ('required', required_path)]:
-            source = app.Documents.Open(str(path))
-            try:
+            with owned_document(app.Documents.NewFrom(str(path))) as source:
                 source_part = source.Part
                 volume = float(source.GetWorkbench('SPAWorkbench').GetMeasurable(
                     source_part.CreateReferenceFromObject(source_part.MainBody)).Volume) * 1e9
@@ -37,8 +36,6 @@ def measure(app, target_path, required_path):
                 if not math.isfinite(copied) or abs(volume-copied)>max(1e-6, volume*1e-9):
                     raise ValueError('Isolated coverage input volume differs from source')
                 volumes.append(volume); copied_volumes.append(copied)
-            finally:
-                source.Close()
             part.InWorkObject = part.MainBody
             part.ShapeFactory.AddNewAdd(body)
             part.Update()
@@ -59,5 +56,3 @@ def measure(app, target_path, required_path):
                 'numerical_tolerance_mm3': tolerance, 'method': 'isolated_result_union_minus_target',
                 'copied_target_volume_mm3': copied_volumes[0],
                 'copied_required_volume_mm3': copied_volumes[1]}
-    finally:
-        working.Close()

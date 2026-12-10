@@ -5,13 +5,76 @@ from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from ai_cad.steering_wheel import cad_execution, runtime
+from ai_cad.steering_wheel import cad_execution, runtime, cad_documents
+from ai_cad.steering_wheel import clearance, combine, coverage, solid_domains
+from ai_cad.steering_wheel import column_axis, symmetry_points, surface_projection, circular_profile, plane_surface
 
 
 class DocumentCleanupTests(unittest.TestCase):
+    def test_geometry_readers_use_owned_temporary_documents_on_reference_failure(self):
+        cases = [
+            (column_axis, lambda app: column_axis.extract(app,'input.CATPart',[],[0,0,1])),
+            (symmetry_points, lambda app: symmetry_points.extract(app,'input.CATPart',[[[],[]],[[],[]]],[1,0,0])),
+            (surface_projection, lambda app: surface_projection.project(app,'input.CATPart',[],[0,0,0],[0,0,1],10)),
+            (circular_profile, lambda app: circular_profile.extract(app,'input.CATPart',[],{'origin_mm':[0,0,0],'z':[0,0,1]},1)),
+            (plane_surface, lambda app: plane_surface.extract(app,'input.CATPart',[],[0,0,1])),
+            (plane_surface, lambda app: plane_surface.point_distance(app,'input.CATPart',[],[0,0,0])),
+        ]
+        for module, invoke in cases:
+            with self.subTest(module=module.__name__, invoke=invoke):
+                app=Mock(); doc=app.Documents.NewFrom.return_value
+                doc.Close.side_effect=RuntimeError('close failed')
+                with patch.object(module,'resolve_object',side_effect=ValueError('reference failed')):
+                    with self.assertRaisesRegex(ValueError,'reference failed') as caught:
+                        invoke(app)
+                app.Documents.Open.assert_not_called()
+                app.Documents.NewFrom.assert_called_once_with('input.CATPart')
+                doc.Close.assert_called_once()
+                self.assertEqual(caught.exception.cad_cleanup[0]['status'],'close_failed')
+
+    def test_clearance_second_open_failure_releases_first_and_preserves_open_error(self):
+        app=Mock(); first=Mock()
+        first.Close.side_effect=RuntimeError('close failed')
+        app.Documents.NewFrom.side_effect=[first,ValueError('second open failed')]
+        with self.assertRaisesRegex(ValueError,'second open failed') as caught:
+            clearance.measure(app,'first.CATPart','second.CATPart')
+        first.Close.assert_called_once()
+        self.assertEqual(caught.exception.cad_cleanup[0]['status'],'close_failed')
+
+    def test_combination_reads_snapshot_and_preserves_copy_failure(self):
+        app=Mock(); doc=app.Documents.NewFrom.return_value
+        doc.Selection.Clear.side_effect=ValueError('selection failed')
+        doc.Close.side_effect=RuntimeError('close failed')
+        with self.assertRaisesRegex(ValueError,'selection failed'):
+            combine.create(app,Mock(),[('first','first.CATPart'),('second','second.CATPart')])
+        app.Documents.Open.assert_not_called()
+        doc.Close.assert_called_once()
+
+    def test_coverage_releases_source_and_target_after_measurement_failure(self):
+        app=Mock(); working=app.Documents.Add.return_value; source=app.Documents.NewFrom.return_value
+        source.GetWorkbench.side_effect=ValueError('measurement failed')
+        source.Close.side_effect=RuntimeError('source close failed')
+        working.Close.side_effect=RuntimeError('target close failed')
+        with self.assertRaisesRegex(ValueError,'measurement failed') as caught:
+            coverage.measure(app,'first.CATPart','second.CATPart')
+        app.Documents.Open.assert_not_called()
+        source.Close.assert_called_once(); working.Close.assert_called_once()
+        self.assertEqual(len(caught.exception.cad_cleanup),2)
+
+    def test_solid_domains_releases_source_if_target_creation_fails(self):
+        app=Mock(); source=app.Documents.NewFrom.return_value
+        source.GetWorkbench.return_value.GetMeasurable.return_value.Volume=1.0
+        source.Close.side_effect=RuntimeError('close failed')
+        app.Documents.Add.side_effect=ValueError('target creation failed')
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError,'target creation failed'):
+                solid_domains.measure(app,'input.CATPart',Path(directory)/'output.stp')
+        app.Documents.Open.assert_not_called()
+        source.Close.assert_called_once()
+
     def test_owned_document_closes_after_success(self):
         doc = Mock()
-        with cad_execution._owned_document(doc) as owned:
+        with cad_documents.owned_document(doc) as owned:
             self.assertIs(owned, doc)
             doc.Close.assert_not_called()
         doc.Close.assert_called_once()
@@ -21,7 +84,7 @@ class DocumentCleanupTests(unittest.TestCase):
         doc.Close.side_effect = RuntimeError('close unavailable')
         primary = ValueError('invalid geometry')
         with self.assertRaises(ValueError) as caught:
-            with cad_execution._owned_document(doc):
+            with cad_documents.owned_document(doc):
                 raise primary
         self.assertIs(caught.exception, primary)
         self.assertEqual(primary.cad_cleanup[0]['status'], 'close_failed')
@@ -30,7 +93,7 @@ class DocumentCleanupTests(unittest.TestCase):
     def test_cleanup_success_is_attached_to_primary_failure(self):
         doc = Mock()
         with self.assertRaisesRegex(ValueError, 'construction') as caught:
-            with cad_execution._owned_document(doc):
+            with cad_documents.owned_document(doc):
                 raise ValueError('construction')
         self.assertEqual(caught.exception.cad_cleanup[0]['status'], 'closed')
 
@@ -38,14 +101,14 @@ class DocumentCleanupTests(unittest.TestCase):
         doc = Mock()
         doc.Close.side_effect = RuntimeError('close unavailable')
         with self.assertRaisesRegex(RuntimeError, 'close unavailable') as caught:
-            with cad_execution._owned_document(doc):
+            with cad_documents.owned_document(doc):
                 pass
         self.assertEqual(caught.exception.cad_cleanup[0]['status'], 'close_failed')
 
     def test_wrong_document_is_neither_used_nor_closed(self):
         doc = Mock(FullName=str(Path('user.CATPart').resolve()))
         with self.assertRaisesRegex(ValueError, 'different open document') as caught:
-            with cad_execution._owned_document(doc, Path('generated.CATPart')):
+            with cad_documents.owned_document(doc, Path('generated.CATPart')):
                 self.fail('Ownership rejection must precede mutation')
         doc.Close.assert_not_called()
         self.assertEqual(caught.exception.cad_cleanup[0]['status'], 'ownership_unverified')
@@ -54,7 +117,7 @@ class DocumentCleanupTests(unittest.TestCase):
         doc = Mock()
         doc.Close.side_effect = KeyboardInterrupt()
         with self.assertRaises(KeyboardInterrupt) as caught:
-            with cad_execution._owned_document(doc):
+            with cad_documents.owned_document(doc):
                 pass
         self.assertEqual(caught.exception.cad_cleanup[0]['status'], 'close_failed')
 
@@ -66,7 +129,7 @@ class DocumentCleanupTests(unittest.TestCase):
         with self.assertRaises(ValueError) as caught:
             with ExitStack() as stack:
                 for doc in docs:
-                    stack.enter_context(cad_execution._owned_document(doc))
+                    stack.enter_context(cad_documents.owned_document(doc))
                 raise primary
         self.assertIs(caught.exception, primary)
         for doc in docs:
@@ -80,7 +143,7 @@ class DocumentCleanupTests(unittest.TestCase):
         doc = Mock()
         doc.Close.side_effect = RuntimeError('close failed')
         def fail(*args):
-            with cad_execution._owned_document(doc):
+            with cad_documents.owned_document(doc):
                 raise ValueError('construction failed')
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(cad_execution, 'execute', side_effect=fail):

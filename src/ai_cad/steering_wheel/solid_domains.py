@@ -1,6 +1,8 @@
 """隔离主Body并读取STEP中的显式实体数量；不代替原生连续性或DS检查。"""
 import math,re
 from pathlib import Path
+from contextlib import ExitStack
+from .cad_documents import owned_document
 
 
 def read_step(path):
@@ -27,13 +29,13 @@ def measure(app,source,path):
     """在临时Part中仅复制最终主实体，导出留证；不保存或更改输入Part。"""
     path=Path(path)
     if path.exists():raise ValueError('STEP evidence path already exists')
-    source_doc=app.Documents.Open(str(source));target=None
-    try:
+    with ExitStack() as owned:
+        source_doc=owned.enter_context(owned_document(app.Documents.NewFrom(str(source))))
         original=source_doc.GetWorkbench('SPAWorkbench').GetMeasurable(source_doc.Part.CreateReferenceFromObject(source_doc.Part.MainBody)).Volume*1e9
         selection=source_doc.Selection;selection.Clear();selection.Add(source_doc.Part.MainBody)
         try:selection.Copy()
         finally:selection.Clear()
-        target=app.Documents.Add('Part');selection=target.Selection
+        target=owned.enter_context(owned_document(app.Documents.Add('Part')));selection=target.Selection
         selection.Clear();selection.Add(target.Part)
         try:selection.PasteSpecial('CATPrtResultWithOutLink')
         finally:selection.Clear()
@@ -47,6 +49,3 @@ def measure(app,source,path):
         target.ExportData(str(path),'stp')
         return {**read_step(path),'source_volume_mm3':original,'copied_volume_mm3':copied,
                 'measurement_method':'isolated_main_body_step_export'}
-    finally:
-        if target is not None:target.Close()
-        source_doc.Close()

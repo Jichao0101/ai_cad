@@ -2,6 +2,7 @@
 import math
 from .datum import unit,vector,dot
 from .inputs import resolve_object
+from .cad_documents import owned_document
 
 
 def project(app,path,object_path,seed,direction,extent):
@@ -9,8 +10,7 @@ def project(app,path,object_path,seed,direction,extent):
     if isinstance(extent,bool) or not isinstance(extent,(int,float)) or not math.isfinite(extent) or extent<=0:
         raise ValueError('Projection extent must be positive finite millimetres')
     seed=vector(seed);direction=unit(direction)
-    doc=app.Documents.Open(str(path))
-    try:
+    with owned_document(app.Documents.NewFrom(str(path))) as doc:
         part=doc.Part;surface=resolve_object(part,object_path)
         factory=part.HybridShapeFactory
         support=part.HybridBodies.Add();support.Name='B10_ProjectionProbe'
@@ -45,4 +45,3 @@ def project(app,path,object_path,seed,direction,extent):
             if not any(math.dist(candidate,old)<1e-6 for old in candidates):candidates.append(candidate)
         if len(candidates)!=1:raise ValueError('Projection requires one intersection in the declared interval and original surface; found '+str(len(candidates)))
         return {'origin_mm':candidates[0],'extent_mm':extent,'intersection_count':1,'surface_scope':object_path}
-    finally:doc.Close()

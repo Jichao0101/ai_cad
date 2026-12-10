@@ -1,6 +1,8 @@
 """B00外部CATPart输入核对：原件只读，运行使用独立副本。"""
 import hashlib,shutil,uuid
 from pathlib import Path
+from contextlib import ExitStack
+from .cad_documents import owned_document
 from ai_cad import cad_session
 
 
@@ -49,19 +51,17 @@ def load(folder,manifest):
     app=cad_session.connect()
     for logical_id,spec,source in candidates:
         copied=folder/('input-'+uuid.uuid4().hex+'.CATPart')
-        doc=None
-        try:
-            shutil.copyfile(source,copied)
-            if hashlib.sha256(copied.read_bytes()).hexdigest()!=spec['sha256']:raise ValueError('Source changed while copying')
-            # 文件副本保留原SHA256；会话内用NewFrom创建独立身份，避开已打开原件的UUID。
-            doc=app.Documents.NewFrom(str(copied))
-            for name,path in spec['objects'].items():
-                try:resolve_object(doc.Part,path)
-                except Exception as error:
-                    issues.append({'object_id':logical_id,'binding':name,'category':'input_object','message':str(error)})
-            records[logical_id]={'file':copied.name,'sha256':spec['sha256'],'measurements':{},'input_manifest':spec}
-        except Exception as error:
-            issues.append({'object_id':logical_id,'category':'input_open','message':str(error)})
-        finally:
-            if doc is not None:doc.Close()
+        with ExitStack() as owned:
+            try:
+                shutil.copyfile(source,copied)
+                if hashlib.sha256(copied.read_bytes()).hexdigest()!=spec['sha256']:raise ValueError('Source changed while copying')
+                # 文件副本保留原SHA256；会话内用NewFrom创建独立身份，避开已打开原件的UUID。
+                doc=owned.enter_context(owned_document(app.Documents.NewFrom(str(copied))))
+                for name,path in spec['objects'].items():
+                    try:resolve_object(doc.Part,path)
+                    except Exception as error:
+                        issues.append({'object_id':logical_id,'binding':name,'category':'input_object','message':str(error)})
+                records[logical_id]={'file':copied.name,'sha256':spec['sha256'],'measurements':{},'input_manifest':spec}
+            except Exception as error:
+                issues.append({'object_id':logical_id,'category':'input_open','message':str(error)})
     return ({} if issues else records),issues

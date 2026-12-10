@@ -2,7 +2,7 @@ import tempfile,unittest,hashlib
 from unittest.mock import Mock,patch
 from pathlib import Path
 from types import SimpleNamespace
-from ai_cad.steering_wheel import inputs
+from ai_cad.steering_wheel import inputs, runtime
 
 
 class Collection:
@@ -11,6 +11,27 @@ class Collection:
 
 
 class InputTests(unittest.TestCase):
+    def test_input_close_failure_is_technical_and_recorded_before_construction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp);source=folder/'original.CATPart';source.write_bytes(b'original')
+            spec={'path':str(source),'sha256':hashlib.sha256(source.read_bytes()).hexdigest(),
+                  'unit':'mm','coordinate_system':'design_global','objects':{'A':[{'collection':'Bodies','name':'Body'}]}}
+            doc=Mock();doc.Part=SimpleNamespace(Bodies=Collection(['Body']))
+            doc.Close.side_effect=RuntimeError('input close failed')
+            app=Mock();app.Documents.NewFrom.return_value=doc
+            definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+            definition['external_objects']={'input':spec}
+            with patch.object(inputs.cad_session,'connect',return_value=app), \
+                 patch.object(runtime.cad_execution,'execute') as execute:
+                run,state=runtime.start(definition,{},folder)
+            execute.assert_not_called()
+            self.assertEqual(state['status'],'execution_error')
+            self.assertEqual(state['error'],'input close failed')
+            event=runtime.read(run/'state.json')['events'][-1]
+            self.assertEqual(event['event'],'input_cleanup_failed')
+            self.assertEqual(event['cleanup'][0]['status'],'close_failed')
+            self.assertEqual(source.read_bytes(),b'original')
+
     def test_same_identity_disk_snapshot_is_read_through_independent_document(self):
         with tempfile.TemporaryDirectory() as temp:
             folder=Path(temp);source=folder/'original.CATPart';source.write_bytes(b'original identity')

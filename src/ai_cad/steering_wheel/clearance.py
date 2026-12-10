@@ -1,14 +1,17 @@
 """同一设计全局坐标下两个阶段实体的CATIA最小距离测量。"""
 import math
+from contextlib import ExitStack
+from .cad_documents import owned_document
 from .inputs import resolve_object
 
 
 def measure(app,first_path,second_path,object_paths=(None,None)):
     import pythoncom,win32com.client
     documents=[]
-    try:
+    with ExitStack() as owned:
         # 测量不修改产物；独立临时文档避免当前展示件/输入件与磁盘副本的标识冲突。
-        for path in (first_path,second_path):documents.append(app.Documents.NewFrom(str(path)))
+        for path in (first_path,second_path):
+            documents.append(owned.enter_context(owned_document(app.Documents.NewFrom(str(path)))))
         references=[];objects=[]
         for doc,object_path in zip(documents,object_paths):
             if object_path is not None:
@@ -32,5 +35,3 @@ def measure(app,first_path,second_path,object_paths=(None,None)):
         if abs(separation-distance)>1e-5:raise ValueError('Closest points disagree with minimum distance')
         return {'minimum_distance_mm':distance,'first_point_mm':coordinates[:3],'second_point_mm':coordinates[3:],
                 'first_object':objects[0],'second_object':objects[1]}
-    finally:
-        for doc in reversed(documents):doc.Close()

@@ -1,13 +1,13 @@
 """读取具名平面几何；不将非平面底罩拟合为平面。"""
 from .datum import unit,vector,dot
 from .inputs import resolve_object
+from .cad_documents import owned_document
 
 
 def extract(app,path,object_path,positive_normal):
     import pythoncom,win32com.client
     positive=unit(positive_normal)
-    doc=app.Documents.Open(str(path))
-    try:
+    with owned_document(app.Documents.NewFrom(str(path))) as doc:
         surface=resolve_object(doc.Part,object_path)
         measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(doc.Part.CreateReferenceFromObject(surface))
         if measured.GeometryName!=7:raise ValueError('Expected an explicitly bound planar surface; curved projection is not implemented')
@@ -19,17 +19,14 @@ def extract(app,path,object_path,positive_normal):
         if abs(sense)<1e-8:raise ValueError('Positive normal reference is perpendicular to the plane normal')
         if sense<0:normal=[-v for v in normal]
         return {'point_mm':vector(data[:3]),'normal':normal,'scope':object_path}
-    finally:doc.Close()
 
 
 def point_distance(app,path,object_path,coordinates):
     """检查投影是否落在真实面上，避免只验证无限延伸的底层平面。"""
-    doc=app.Documents.Open(str(path))
-    try:
+    with owned_document(app.Documents.NewFrom(str(path))) as doc:
         part=doc.Part;surface=resolve_object(part,object_path)
         support=part.HybridBodies.Add()
         point=part.HybridShapeFactory.AddNewPointCoord(*vector(coordinates))
         support.AppendHybridShape(point);part.Update()
         measured=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(surface))
         return float(measured.GetMinimumDistance(part.CreateReferenceFromObject(point)))
-    finally:doc.Close()

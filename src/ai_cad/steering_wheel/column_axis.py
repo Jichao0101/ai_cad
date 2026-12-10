@@ -1,13 +1,13 @@
 """在明确Body/特征范围内识别唯一圆柱面，读取管柱轴线。"""
 from .datum import unit,dot,vector
 from .inputs import resolve_object
+from .cad_documents import owned_document
 
 
 def extract(app,path,object_path,positive_direction):
     import pythoncom,win32com.client
     positive=unit(positive_direction)
-    doc=app.Documents.Open(str(path))
-    try:
+    with owned_document(app.Documents.NewFrom(str(path))) as doc:
         scope=resolve_object(doc.Part,object_path)
         selection=doc.Selection;selection.Clear();selection.Add(scope)
         try:
@@ -29,4 +29,3 @@ def extract(app,path,object_path,positive_direction):
         if sense<0:direction=[-v for v in direction]
         return {'point_mm':vector(list(points.value)[:3]),'direction':direction,'radius_mm':measured.Radius,
                 'scope':object_path,'face_reference':reference.DisplayName}
-    finally:doc.Close()

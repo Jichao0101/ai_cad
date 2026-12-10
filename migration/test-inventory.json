@@ -650,12 +650,13 @@
       "category": "unit",
       "scope": "输入清单和对象唯一定位；COM集合替身",
       "test_functions": [
+        "test_input_close_failure_is_technical_and_recorded_before_construction",
         "test_same_identity_disk_snapshot_is_read_through_independent_document",
         "test_unique_path_does_not_select_first_duplicate",
         "test_missing_unit_hash_and_path_report_before_cad"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "345077f49808585b437af72d171465a395a26ab698bd8c76afaeccd4846e9432"
+      "source_sha256": "4ddb3e4869ad688dd87235a564d02dd56866046fe0e6a0df8799cbc005a34527"
     },
     {
       "path": "tests/test_steering_placement.py",
@@ -1003,8 +1004,13 @@
       "path": "tests/test_cad_document_cleanup.py",
       "disposition": "retain",
       "category": "workflow_contract",
-      "scope": "文档归属、双重失败主错误保留、多文档清理、关闭中断及失败记录持久化；COM替身",
+      "scope": "执行端及下层模块的自有临时文档、引用/测量/复制/打开失败清理、主错误保留；COM替身，不代表NewFrom几何一致性实测",
       "test_functions": [
+        "test_geometry_readers_use_owned_temporary_documents_on_reference_failure",
+        "test_clearance_second_open_failure_releases_first_and_preserves_open_error",
+        "test_combination_reads_snapshot_and_preserves_copy_failure",
+        "test_coverage_releases_source_and_target_after_measurement_failure",
+        "test_solid_domains_releases_source_if_target_creation_fails",
         "test_owned_document_closes_after_success",
         "test_primary_failure_survives_close_failure",
         "test_cleanup_success_is_attached_to_primary_failure",
@@ -1016,7 +1022,7 @@
         "test_execution_branch_preserves_build_error_and_closes_only_matching_copy"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "e8627e9a5470c5ce2d30c61782d4528aec05749ac31c722663342a881a99fedb"
+      "source_sha256": "3d613f9082f7eb8ebffb107da5042f6abf26fa24f59b82fa012624de2597fa0a"
     }
   ],
   "pending": [

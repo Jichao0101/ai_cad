@@ -2,6 +2,7 @@
 import math
 from .datum import vector,unit,dot
 from .inputs import resolve_object
+from .cad_documents import owned_document
 
 
 def solve(pairs,positive_normal):
@@ -35,8 +36,7 @@ def extract(app,path,object_pairs,positive_normal):
     import pythoncom,win32com.client
     if len(object_pairs)!=2 or any(len(pair)!=2 for pair in object_pairs):
         raise ValueError('Symmetry requires exactly two bound point pairs')
-    doc=app.Documents.Open(str(path))
-    try:
+    with owned_document(app.Documents.NewFrom(str(path))) as doc:
         part=doc.Part;spa=doc.GetWorkbench('SPAWorkbench');pairs=[]
         for object_pair in object_pairs:
             pair=[]
@@ -48,4 +48,3 @@ def extract(app,path,object_pairs,positive_normal):
                 pair.append(vector(list(coordinates.value)))
             pairs.append(pair)
         return {**solve(pairs,positive_normal),'point_scopes':object_pairs}
-    finally:doc.Close()

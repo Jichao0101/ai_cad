@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3执行端直接持有的文档已统一身份检查、关闭及主错误保留，runtime记录失败清理结果。下一步迁移clearance/combine及其他下层自有文档生命周期，再接入保存效果与重试准入；closed只表示Close返回，不表示回滚。59898仍运行，真实CAD待释放后验证；交付3/5。",
+  "next_review": "LC3文档生命周期已迁移至cad_documents.owned_document，测量/组合用NewFrom自有临时输入，输入清理错误记录为技术异常。下一步实现保存效果与重试准入，unknown/close_failed不得盲重放；59898仍待返回，不重复CAD执行。全量347项回归通过，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3850,6 +3850,85 @@
         }
       ],
       "remaining": "下层测量/组合自行开文档的清理、保存效果、结果对账和重试准入仍待实施；没有新增真实CAD通过证据。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C11",
+        "C12"
+      ],
+      "scope": "提取唯一cad_documents.owned_document生命周期；输入、下层测量及组合统一清理，改用NewFrom避免复用用户输入文档；input_cleanup_failed事件保留输入关闭失败。",
+      "design_decision": "已批准清理契约移至独立内聚模块，避免下层反向依赖cad_execution；无旧helper兼容分支，原算法和返回结构保持。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/cad_documents.py",
+          "sha256": "4ea3de992d8c8fd9e851cf0967d29fc6fae4b6a9739efeeb46fe0cfe0d3886c9"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "cc88ce86c80eb310a68ff16d8c62893930f47df4c567bb2928fc83c13981a8e7"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/circular_profile.py",
+          "sha256": "60958d1dd32f4071aaab38aa9c039720d7fc41d75a5d23415a900a4274f217cc"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/clearance.py",
+          "sha256": "c93fc4e85bada156eb939824413b7cc17f774038310dfd0cd59d723a1c733a60"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/column_axis.py",
+          "sha256": "bcf5a16d8342666a5e95c7a5ed32d79eda48c6fa10d5ff1bd936139f728e0f5a"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/combine.py",
+          "sha256": "568c246f8365e3b128c4251570797854d0a0798216a532bdc28ce466790b4b19"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/coverage.py",
+          "sha256": "bccdd0c65daf457d03399603f5a5d39db33c328c1cb52a2b4a78176cc5c4abcb"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "sha256": "9241c13939737e1adc8791a300aacd65aaf003c5819ddf48cd8515772def5e29"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/plane_surface.py",
+          "sha256": "6cc0a9dd8c1bf408c843efa722673047226c46646812be99f6557507211959e8"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "02cbda56e70f9551bd65158cd0d699f5441a8742b821333bf459829ecdbf841e"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/solid_domains.py",
+          "sha256": "37c6652d17ae21a2646962a0701f811c0f21563817894331bb73d47ddcb64cad"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/surface_projection.py",
+          "sha256": "325f2dba7075f20ba9a305593903a2aa0b93bf4c97169749dea791345b9cd385"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "sha256": "b093b73afb28347e9d06f2769793d1874ab6b64cb51ac63a18775663deb0114e"
+        },
+        {
+          "path": "tests/test_cad_document_cleanup.py",
+          "sha256": "3d613f9082f7eb8ebffb107da5042f6abf26fa24f59b82fa012624de2597fa0a"
+        },
+        {
+          "path": "tests/test_steering_inputs.py",
+          "sha256": "4ddb3e4869ad688dd87235a564d02dd56866046fe0e6a0df8799cbc005a34527"
+        }
+      ],
+      "validation": {
+        "tests": 347,
+        "passed": true,
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "log": "runs/lc3-lower-cleanup-final.log",
+        "log_sha256": "892639de5aa907505bbeb8fd56ec62aededde0a5d058a52dc85bccd428592bae"
+      },
+      "remaining": "NewFrom的对象引用与几何结果一致性需要标准V5验证；保存效果、结果对账及重试准入尚未完成。"
     }
   ]
 }
