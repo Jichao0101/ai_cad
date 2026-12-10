@@ -3,7 +3,7 @@ import json
 import math
 from importlib.resources import files
 
-from .section_profile import _coordinates
+from .section_profile import _coordinates, _polygon_area
 
 
 def _specification(clock):
@@ -87,30 +87,6 @@ def validate(parameters):
     if type(value) not in (int,float) or not math.isfinite(value) or value <= 0:
         raise ValueError('Width must be positive finite millimetres')
 
-
-def _polygon_area(vertices):
-    """闭合但自交的环不能作为扫掠截面，鞋带面积非零也不能证明有效。"""
-    if len(vertices) < 3 or not all(math.isfinite(v) for point in vertices for v in point):
-        raise ValueError('Invalid polygon coordinates')
-    edges = list(zip(vertices, vertices[1:]+vertices[:1]))
-    if any(math.dist(a, b) <= 1e-7 for a, b in edges):
-        raise ValueError('Degenerate polygon edge')
-    def side(a, b, c):
-        return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-    def contains(a, b, point):
-        return abs(side(a,b,point)) <= 1e-9 and all(min(a[k],b[k])-1e-7 <= point[k] <= max(a[k],b[k])+1e-7 for k in (0,1))
-    for i, (a,b) in enumerate(edges):
-        for j in range(i+1,len(edges)):
-            if j == i+1 or (i == 0 and j == len(edges)-1):
-                continue
-            c,d = edges[j]
-            if (side(a,b,c)*side(a,b,d) < 0 and side(c,d,a)*side(c,d,b) < 0
-                    or contains(a,b,c) or contains(a,b,d) or contains(c,d,a) or contains(c,d,b)):
-                raise ValueError('Self-intersecting section profile')
-    area = abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in edges))/2
-    if area <= 1e-9:
-        raise ValueError('Degenerate polygon area')
-    return area
 
 
 def measure(document, clock):

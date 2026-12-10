@@ -78,6 +78,31 @@ def _coordinates(point):
     return list(values.value)
 
 
+def _polygon_area(vertices):
+    """闭合但自交的环不能作为扫掠截面，鞋带面积非零也不能证明有效。"""
+    if len(vertices) < 3 or not all(math.isfinite(v) for point in vertices for v in point):
+        raise ValueError('Invalid polygon coordinates')
+    edges = list(zip(vertices, vertices[1:]+vertices[:1]))
+    if any(math.dist(a, b) <= 1e-7 for a, b in edges):
+        raise ValueError('Degenerate polygon edge')
+    def side(a, b, c):
+        return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+    def contains(a, b, point):
+        return abs(side(a,b,point)) <= 1e-9 and all(min(a[k],b[k])-1e-7 <= point[k] <= max(a[k],b[k])+1e-7 for k in (0,1))
+    for i, (a,b) in enumerate(edges):
+        for j in range(i+1,len(edges)):
+            if j == i+1 or (i == 0 and j == len(edges)-1):
+                continue
+            c,d = edges[j]
+            if (side(a,b,c)*side(a,b,d) < 0 and side(c,d,a)*side(c,d,b) < 0
+                    or contains(a,b,c) or contains(a,b,d) or contains(c,d,a) or contains(c,d,b)):
+                raise ValueError('Self-intersecting section profile')
+    area = abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in edges))/2
+    if area <= 1e-9:
+        raise ValueError('Degenerate polygon area')
+    return area
+
+
 def measure(document):
     """核对约束、端点闭合和实际轮廓尺寸；面积为平面多边形面积，不是DS评价。"""
     part = document.Part
@@ -93,7 +118,7 @@ def measure(document):
                   for i, line in enumerate(lines))
     width = math.dist(vertices[0], vertices[3])
     expected = sketch.Constraints.Item('偏移.178').Dimension.Value
-    area = abs(sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(vertices, vertices[1:]+vertices[:1]))) / 2
+    area = _polygon_area(vertices)
     if closure > 1e-7 or abs(width-expected) > 1e-7 or area <= 0 or not part.IsUpToDate(sketch):
         raise ValueError('Invalid closed section geometry or width readback')
     return {'constraint_count': len(statuses), 'closed_max_error_mm': closure,

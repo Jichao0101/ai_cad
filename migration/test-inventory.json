@@ -437,10 +437,11 @@
       "scope": "真实样件配置的驱动/参考语义及局部重跑契约。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_nine_oclock_measure_rejects_closed_self_intersecting_profile",
         "test_width_rerun_keeps_six_upstream_steps",
         "test_source_measured_distance_is_not_driving"
       ],
-      "source_sha256": "f31963e2741990185fee48c2e97ec72a287144cd01753b8dc968ba2c8cfe515c"
+      "source_sha256": "28f2590b75c54d15c02a2eafcad45cb26170261552622022ead5ec85454e8861"
     },
     {
       "path": "tests/test_service_instance.py",
