@@ -209,6 +209,7 @@
         "test_baffle_width_rejects_invalid_values_before_document_access",
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
+        "test_locator_group_preflight_rejects_last_operation_config_before_connecting",
         "test_locator_specs_have_no_legacy_support_fallback",
         "test_missing_or_nonfinite_locator_angle_remains_technical_error",
         "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
@@ -216,7 +217,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "0bbc4ed7e9aaf2b0c412a834ab1a2e4f918ac801d47e5fb45766e821535e6164"
+      "source_sha256": "d1e645921b636db469c66b5daeff5d8a4be21e5098ed42c3155012131f7f27af"
     },
     {
       "path": "tests/test_model_client_paths.py",

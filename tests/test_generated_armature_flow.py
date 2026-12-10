@@ -8,6 +8,33 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_locator_group_preflight_rejects_last_operation_config_before_connecting(self):
+        import copy
+        from ai_cad.steering_wheel import reference_spoke, cad_execution
+        valid = copy.deepcopy(self.steps[19]['parameters'])
+        reference_spoke.validate_locator_parameters(valid)
+        cases = []
+        missing = copy.deepcopy(valid)
+        del missing['rim']['boundary']['depth_mm']
+        cases.append(missing)
+        invalid = copy.deepcopy(valid)
+        invalid['rim']['draft']['angle_deg'] = float('nan')
+        cases.append(invalid)
+        reference = copy.deepcopy(valid)
+        reference['rim']['boundary']['constraints'][-1]['refs'] = ['missing_curve']
+        cases.append(reference)
+        endpoints = copy.deepcopy(valid)
+        endpoints['baffle']['boundary_sources']['anchor_endpoints'][1] = {'edge':2,'endpoint':0}
+        cases.append(endpoints)
+        for parameters in cases:
+            with self.subTest(parameters=parameters['rim']['draft']), \
+                 patch.object(cad_execution.cad_session,'connect') as connect, \
+                 patch.object(cad_execution.shutil,'copyfile') as copyfile:
+                with self.assertRaises(ValueError):
+                    cad_execution.execute(Path.cwd(), self.steps[19], parameters, {}, Path.cwd()/'unused')
+                connect.assert_not_called()
+                copyfile.assert_not_called()
+
     def test_spoke_assembly_preflight_and_preserved_operation_order(self):
         from ai_cad.steering_wheel import reference_spoke
         names = ['辐条轮圈段','辐条中间段','辐条辐板段',

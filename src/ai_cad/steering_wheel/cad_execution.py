@@ -250,6 +250,8 @@ def execute(folder, step, parameters, inputs, path):
                 raise RuntimeError('CAD save did not persist new features: output is unchanged from input')
         finally:doc.Close()
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
+        if step['operation']=='reference_spoke_locators':
+            reference_spoke.validate_locator_parameters(parameters)
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         before_save_sha256=hashlib.sha256(path.read_bytes()).digest()

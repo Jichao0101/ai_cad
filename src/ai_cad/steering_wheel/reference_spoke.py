@@ -5,6 +5,151 @@ from .native_datum import _values
 from .datum import unit
 
 
+def validate_locator_parameters(specification):
+    """一次校验三段定位体的静态构造配置；实际拓扑在对应构造后检查。"""
+    import math
+
+    def number(value, positive=False):
+        if type(value) not in (int, float) or not math.isfinite(value) or (positive and value <= 0):
+            raise ValueError('Locator dimension must be finite'+(' and positive' if positive else ''))
+
+    def coordinates(value, count=2):
+        if not isinstance(value, list) or len(value) != count:
+            raise ValueError('Invalid locator coordinate count')
+        for component in value:
+            number(component)
+
+    def path(value):
+        if not isinstance(value, list) or not value:
+            raise ValueError('Explicit locator object path required')
+        for segment in value:
+            if (not isinstance(segment, dict) or set(segment) != {'collection','name'}
+                    or segment['collection'] not in {'HybridBodies','HybridShapes','HybridSketches','AxisSystems'}
+                    or not isinstance(segment['name'], str) or not segment['name']):
+                raise ValueError('Invalid locator object path')
+
+    def support(value):
+        if set(value) != {'axis_path','frame_axes'} or value['frame_axes'] not in [['y','z'],['y','-x']]:
+            raise ValueError('Invalid locator sketch support')
+        path(value['axis_path'])
+
+    def curves(records):
+        if not isinstance(records, list) or not records:
+            raise ValueError('Locator sketch elements required')
+        names = set()
+        for record in records:
+            name = record['name']
+            if not isinstance(name, str) or not name or name in names:
+                raise ValueError('Locator sketch element names must be unique')
+            names.add(name)
+            kind = record['type']
+            if kind == 'Point2D':
+                coordinates(record['coordinates'])
+            elif kind in ('Line2D','Circle2D'):
+                coordinates(record['start']);coordinates(record['end'])
+                if record['start'] == record['end']:
+                    raise ValueError('Degenerate locator sketch edge')
+                if type(record['ReportName']) is not int:
+                    raise ValueError('Locator curve requires integer ReportName')
+                if kind == 'Circle2D':
+                    coordinates(record['center']);number(record['radius'], True)
+            elif kind != 'Axis2D':
+                raise ValueError('Unsupported locator sketch element')
+        return names
+
+    def sketch(definition, rim=False):
+        records = definition['elements']
+        names = curves(records)
+        points = {r['name'] for r in records if r['type']=='Point2D'}
+        for record in records:
+            if record['type'] in ('Line2D','Circle2D'):
+                if record['start_name'] not in points or record['end_name'] not in points:
+                    raise ValueError('Locator curve references missing sketch point')
+                if rim and record['type']=='Circle2D':
+                    coordinates(record['extents'])
+        available = names | ({'横向','原点'} if rim else {'横向','纵向'})
+        if rim and '点.1' not in points:
+            raise ValueError('Rim boundary requires its center point')
+        for record in definition['constraints']:
+            if (not isinstance(record['name'],str) or type(record['type']) is not int
+                    or record['mode'] not in (0,1) or not isinstance(record['refs'],list)
+                    or not 1 <= len(record['refs']) <= 2 or set(record['refs'])-available):
+                raise ValueError('Invalid locator sketch constraint or reference')
+            if 'Dimension' in record:
+                number(record['Dimension'])
+            for key in ('AngleSector','Orientation','Side'):
+                if key in record and type(record[key]) is not int:
+                    raise ValueError('Invalid locator constraint setting')
+
+    try:
+        number(specification['baffle_width_mm'], True)
+        middle, baffle, rim = [specification[key] for key in ('middle','baffle','rim')]
+        for spec in (middle,baffle,rim):
+            support(spec['support_binding'])
+            number(spec['draft']['angle_deg'])
+        for spec in (middle,baffle):
+            for key in ('pad_half_length_mm','wall_1_mm','wall_2_mm'):
+                number(spec[key], True)
+            path(spec['draft']['extrude_direction_path'])
+        coordinates(middle['start_mm']);coordinates(middle['end_mm'])
+        for key in ('position_u_mm','position_v_mm','angle_deg'):
+            number(middle[key])
+        number(middle['length_mm'], True)
+        number(middle['draft']['extrude_begin_mm']);number(middle['draft']['extrude_end_mm'])
+        sketch(baffle)
+        if not {'直线.1','直线.2','圆.1'}.issubset(r['name'] for r in baffle['elements']):
+            raise ValueError('Baffle neutral profile construction curves missing')
+        number(baffle['draft']['begin_mm']);number(baffle['draft']['end_mm'])
+        for boundary in (middle['boundary'],baffle['boundary_sources']):
+            support(boundary['support_binding']);path(boundary['surface_path'])
+            number(boundary['edge_clearance_mm']);number(boundary['pocket_depth_mm'], True)
+            bindings = boundary['source_edge_bindings']
+            if not isinstance(bindings,list) or len(bindings)!=2:
+                raise ValueError('Exactly two locator source edges required')
+            for edge in bindings:
+                coordinates(edge['samples_mm'],9);number(edge['length_mm'],True)
+            selectors = boundary['anchor_endpoints']
+            if (not isinstance(selectors,list) or len(selectors)!=2 or selectors[0]==selectors[1]
+                    or any(set(s)!={'edge','endpoint'} or any(type(s[k]) is not int or s[k] not in (0,1)
+                           for k in ('edge','endpoint')) for s in selectors)):
+                raise ValueError('Invalid locator endpoint selectors')
+        boundary = middle['boundary']
+        number(boundary['inner_u_mm']);number(boundary['outer_u_mm'])
+        if len(boundary['lines'])!=4:
+            raise ValueError('Middle boundary requires four lines')
+        for line in boundary['lines']:
+            coordinates(line['start']);coordinates(line['end'])
+            if type(line['report']) is not int:
+                raise ValueError('Middle boundary line requires integer report')
+        boundary = baffle['boundary_sources']
+        path(boundary['source_profile_path'])
+        if not {2,3,4}.issubset(boundary['baffle_profile_reports']):
+            raise ValueError('Baffle boundary requires source profile reports 2, 3 and 4')
+        names = curves(boundary['curves'])
+        if not {'直线.1','直线.2','直线.3','直线.4','圆.2','圆.3'}.issubset(names):
+            raise ValueError('Baffle boundary construction curves missing')
+        if len(rim['vertices_mm'])!=5:
+            raise ValueError('Rim locator requires five vertices')
+        for vertex in rim['vertices_mm']:
+            coordinates(vertex)
+        for key in ('top_offset_mm','bottom_offset_mm'):
+            number(rim[key])
+        if set(rim['profile_lines'])!={'upper_outer','lower_outer','inner','top','bottom'}:
+            raise ValueError('Rim locator profile roles missing')
+        for name in rim['profile_lines'].values():
+            if not isinstance(name,str) or not name:
+                raise ValueError('Rim profile role must name an edge')
+        for key in ('source_profile_path','guide_path'):
+            path(rim[key])
+        for key in ('axis_path','guide_path'):
+            path(rim['draft'][key])
+        number(rim['draft']['begin_mm']);number(rim['draft']['end_mm'])
+        support(rim['boundary']['support_binding']);number(rim['boundary']['depth_mm'],True)
+        sketch(rim['boundary'],rim=True)
+    except (KeyError,TypeError,AttributeError) as error:
+        raise ValueError('Incomplete locator construction configuration: '+str(error)) from error
+
+
 def measure_locator_drafts(doc, specification):
     """读回三段双侧拔模的生效角度；仅检查请求一致性，不测区域拔模裕量。"""
     import math

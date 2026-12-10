@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "继续跟踪LC1同一CAD会话59898，等待可见窗口/调用返回；LC2多重提取前检已完成局部实现，可继续不依赖CAD的定位体全组参数预检，暂不重跑或启动第二CAD调用。",
+  "next_review": "LC2整组参数静态预检已接入；继续既有引用组预解析及LC3效果契约。LC1真实调用59898仍活跃，先轮询同一handle，禁止重复CAD任务。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3735,6 +3735,32 @@
       ],
       "validation": "12 generated-armature tests passed，新增缺末Body/插入特征/未更新/重放零修改及成功六次Assemble顺序断言",
       "remaining": "实际组合中途失败效果处理仍为LC3，真实正常路径待标准V5调用释放后验证"
+    },
+    {
+      "batch": "LC2",
+      "scope": "reference_spoke.validate_locator_parameters静态整组预检接入执行端，先于CAD连接和文件复制；涵盖尺寸/坐标/角色路径/线圆端点/约束引用/边选择及后段配置",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "sha256": "26473e80d888a473f1017e6f611d1d0e6831fe5f1c3b75a37d7356fe0d90b9a8"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "f36f00df91e497e41bb61574e67184a80d218f1ea14830e26eb3da8bd6f111fd"
+        },
+        {
+          "path": "tests/test_generated_armature_flow.py",
+          "sha256": "d1e645921b636db469c66b5daeff5d8a4be21e5098ed42c3155012131f7f27af"
+        }
+      ],
+      "validation": {
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "tests": 327,
+        "passed": true,
+        "log": "runs/lc2-regression.log",
+        "log_sha256": "bf55ecc34fbdf85c06d35786a338d1b42907c8928249780de9f8da06316b6f02"
+      },
+      "limits": "静态结构预检不能证明求解可行或动态拓扑匹配；既有CAD引用完整组预解析和真实正常路径仍需继续核对。等待59898释放，不新增CAD执行。"
     }
   ]
 }
