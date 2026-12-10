@@ -8,6 +8,46 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_spoke_assembly_preflight_and_preserved_operation_order(self):
+        from ai_cad.steering_wheel import reference_spoke
+        names = ['辐条轮圈段','辐条中间段','辐条辐板段',
+                 '辐条轮圈段与中间段之间的桥接封闭段','辐条辐板段与中间段之间的桥接封闭段']
+        for failure in (None, 'last_body', 'insertion', 'outdated', 'replay'):
+            with self.subTest(failure=failure):
+                doc = Mock()
+                part = doc.Part
+                bodies = {name:Mock(Name=name) for name in names}
+                part.Bodies.Count = 1 if failure=='replay' else 0
+                def body_at(key):
+                    if isinstance(key,int):
+                        return SimpleNamespace(Name='辐条')
+                    if failure=='last_body' and key==names[-1]:
+                        raise RuntimeError('missing last body')
+                    return bodies[key]
+                part.Bodies.Item.side_effect = body_at
+                mirror, insertion = Mock(), Mock()
+                def shape_at(key):
+                    if key=='Assemble.辐板':
+                        if failure=='insertion':
+                            raise RuntimeError('missing insertion')
+                        return insertion
+                    return mirror
+                part.MainBody.Shapes.Item.side_effect = shape_at
+                part.IsUpToDate.return_value = failure!='outdated'
+                if failure is not None:
+                    with self.assertRaises((ValueError,RuntimeError)):
+                        reference_spoke.assemble_spokes(doc)
+                    part.Inactivate.assert_not_called()
+                    part.Bodies.Add.assert_not_called()
+                    part.ShapeFactory.AddNewAssemble.assert_not_called()
+                else:
+                    result = reference_spoke.assemble_spokes(doc)
+                    self.assertEqual([c.args[0] for c in part.ShapeFactory.AddNewAssemble.call_args_list],
+                                     [*bodies.values(),result])
+                    part.Inactivate.assert_called_once_with(mirror)
+                    part.Activate.assert_called_once_with(mirror)
+                    self.assertIs(part.InWorkObject,mirror)
+
     def test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing(self):
         from ai_cad.steering_wheel import reference_spoke
         for failure in ('mirror', 'neutral_measurement'):

@@ -3718,6 +3718,23 @@
         }
       ],
       "remaining": "不代表复合定位体全组预检完成；修改后的动态选面失败仍需LC3效果/恢复处理"
+    },
+    {
+      "batch": "LC2",
+      "finding": "F03",
+      "scope": "assemble_spokes在停用镜像前读取五Body和插入特征、检查输入更新，拒绝已有辐条组合重放；保留原组合顺序",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "sha256": "a399e8ab23ce9906b6914b068a7734ec5d3a19a0a55cc3cc7db8f2e0c7f99b09"
+        },
+        {
+          "path": "tests/test_generated_armature_flow.py",
+          "sha256": "0bbc4ed7e9aaf2b0c412a834ab1a2e4f918ac801d47e5fb45766e821535e6164"
+        }
+      ],
+      "validation": "12 generated-armature tests passed，新增缺末Body/插入特征/未更新/重放零修改及成功六次Assemble顺序断言",
+      "remaining": "实际组合中途失败效果处理仍为LC3，真实正常路径待标准V5调用释放后验证"
     }
   ]
 }

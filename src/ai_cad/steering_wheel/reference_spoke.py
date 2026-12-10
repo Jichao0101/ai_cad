@@ -54,17 +54,25 @@ def assemble_spokes(doc):
     """按step4五个Assemble的顺序组合辐条，并插入主Body既有镜像之前。"""
     part = doc.Part
     main = part.MainBody
+    if any(part.Bodies.Item(i).Name == '辐条' for i in range(1, part.Bodies.Count+1)):
+        raise ValueError('Spoke assembly already exists; inspect prior result before replay')
     mirror = main.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    insertion = main.Shapes.Item('Assemble.辐板')
+    names = ['辐条轮圈段', '辐条中间段', '辐条辐板段',
+             '辐条轮圈段与中间段之间的桥接封闭段', '辐条辐板段与中间段之间的桥接封闭段']
+    bodies = [part.Bodies.Item(name) for name in names]
+    if any(not part.IsUpToDate(body) for body in bodies):
+        raise ValueError('Spoke assembly requires updated locator and bridge bodies')
+    # 全部已有输入可用后再停用镜像；动态组合失败仍由工作副本恢复处理。
     part.Inactivate(mirror)
     spoke = part.Bodies.Add()
     spoke.Name = '辐条'
-    for name in ['辐条轮圈段', '辐条中间段', '辐条辐板段',
-                 '辐条轮圈段与中间段之间的桥接封闭段', '辐条辐板段与中间段之间的桥接封闭段']:
+    for name, body in zip(names, bodies):
         part.InWorkObject = spoke
-        operation = part.ShapeFactory.AddNewAssemble(part.Bodies.Item(name))
+        operation = part.ShapeFactory.AddNewAssemble(body)
         operation.Name = 'Assemble.' + name
         part.UpdateObject(operation)
-    part.InWorkObject = main.Shapes.Item('Assemble.辐板')
+    part.InWorkObject = insertion
     assembly = part.ShapeFactory.AddNewAssemble(spoke)
     assembly.Name = 'Assemble.辐条'
     part.UpdateObject(assembly)
