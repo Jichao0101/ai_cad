@@ -2,14 +2,16 @@
 import json
 import unittest
 import math
+import copy
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from ai_cad.steering_wheel import flow, section_profile
+from ai_cad.steering_wheel import flow, section_profile, checks, runtime
 
 
 class SectionProfileTests(unittest.TestCase):
-    def test_nine_oclock_measure_rejects_closed_self_intersecting_profile(self):
+    def test_nine_oclock_measure_reports_closed_self_intersecting_profile(self):
         # 十条边首尾连接、宽度读回相符，仍存在非相邻边交叉且鞋带面积非零。
         vertices = [[0,0],[3,3],[0,3],[2,0],[2,-1],[1,-1],[0,-1],[-1,-1],[-1,0],[-.5,0]]
         shoelace = abs(sum(a[0]*b[1]-b[0]*a[1] for a,b in zip(vertices,vertices[1:]+vertices[:1])))/2
@@ -24,8 +26,49 @@ class SectionProfileTests(unittest.TestCase):
         document.Part.HybridBodies.Item.return_value.HybridSketches.Item.return_value = sketch
         document.Part.IsUpToDate.return_value = True
         with patch.object(section_profile,'_coordinates',side_effect=lambda point:point):
-            with self.assertRaisesRegex(ValueError,'Self-intersecting'):
+            result = section_profile.measure(document)
+        self.assertEqual(result['profile_geometry_valid'], 0)
+        self.assertNotIn('area_mm2', result)
+        self.assertIn('Self-intersecting', result['profile_geometry_reason'])
+        definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        step = next(step for step in definition['steps'] if step['id']=='section9_profile')
+        self.assertFalse(all(item['passed'] for item in checks.evaluate(step,result)))
+        document.Part.IsUpToDate.return_value = False
+        with patch.object(section_profile,'_coordinates',side_effect=lambda point:point):
+            with self.assertRaisesRegex(ValueError,'readback'):
                 section_profile.measure(document)
+
+    def test_missing_or_nonfinite_coordinates_remain_technical_errors(self):
+        for vertices in ([], [[0,0],[1,0],[float('nan'),1]], [[0,0],[1,0],[0]]):
+            with self.subTest(vertices=vertices), self.assertRaises(ValueError):
+                section_profile._polygon_measurement(vertices)
+
+    def test_geometry_failure_retains_upstream_and_resumes_same_run(self):
+        definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        profile = copy.deepcopy(next(s for s in definition['steps'] if s['id']=='section9_profile'))
+        profile.update(inputs={'source':'basis'}, parameters={'width_mm':{'parameter':'width'}})
+        profile.pop('requires_confirmation',None)
+        definition = {'max_attempts':3, 'parameters':{'width':{'default':1,'minimum':0.1,'maximum':3}}, 'steps':[
+            {'id':'upstream','operation':'datum','inputs':{},'parameters':{},'output':'basis'}, profile,
+            {'id':'downstream','operation':'datum','inputs':{'source':profile['output']},'parameters':{},'output':'final'}]}
+        calls=[]
+        def execute(folder,step,parameters,inputs,path):
+            calls.append(step['id']);path=path.with_suffix('.json');path.write_text('{}')
+            measured={}
+            if step['id']==profile['id']:
+                vertices = [[0,0],[3,3],[0,3],[2,0]] if parameters['width_mm']==1 else [[0,0],[2,0],[2,2],[0,2]]
+                measured={'up_to_date':1, **section_profile._polygon_measurement(vertices)}
+            return path,measured
+        with tempfile.TemporaryDirectory() as root, patch.object(runtime.cad_execution,'execute',side_effect=execute):
+            folder,state=runtime.start(definition,{},root)
+            self.assertEqual(state['status'],'check_failed')
+            basis=copy.deepcopy(state['outputs']['basis'])
+            failed_report=state['check_reports'][profile['id']]['file']
+            state=runtime.resume(folder,state['revision'],{'width':2})
+            self.assertEqual(state['status'],'completed')
+            self.assertEqual(calls,['upstream',profile['id'],profile['id'],'downstream'])
+            self.assertEqual(state['outputs']['basis'],basis)
+            self.assertTrue((folder/failed_report).exists())
 
     def test_width_rerun_keeps_six_upstream_steps(self):
         path = Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json'

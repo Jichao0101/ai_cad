@@ -1,0 +1,17 @@
+{
+  "scope": "Three section technical geometry validity and check-failed recovery",
+  "unit_tests_passed": 311,
+  "native_readback_sections": 3,
+  "native_invalid_profile_recovery": "not_verified",
+  "ds_acceptance": false,
+  "evidence": [
+    {
+      "path": "runs/section-geometry-native-readback.json",
+      "sha256": "681ee8f376a52d298956111a0251a74a48c619a0e7b451efbce0adb4e61cd24a"
+    },
+    {
+      "path": "runs/section-geometry-regression.log",
+      "sha256": "c44951be5a0dabc2e042ba1c39981c023c13e32e71e4e2174aee480b6f49141a"
+    }
+  ]
+}

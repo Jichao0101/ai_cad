@@ -3,7 +3,7 @@ import json
 import math
 from importlib.resources import files
 
-from .section_profile import _coordinates, _polygon_area
+from .section_profile import _coordinates, _polygon_measurement
 
 
 def _specification(clock):
@@ -106,22 +106,25 @@ def measure(document, clock):
         if definition['construction']:
             continue
         line = sketch.GeometricElements.Item(prefix+definition['name'])
-        residual = max(residual, math.dist(_coordinates(line.StartPoint), points[definition['start']]),
-                       math.dist(_coordinates(line.EndPoint), points[definition['end']]))
+        start, end = _coordinates(line.StartPoint), _coordinates(line.EndPoint)
+        if not all(math.isfinite(value) for point in (start, end) for value in point):
+            raise ValueError('Nonfinite section endpoints')
+        residual = max(residual, math.dist(start, points[definition['start']]),
+                       math.dist(end, points[definition['end']]))
     width = math.dist(*(points[name] for name in spec['width_points']))
     expected = sketch.Constraints.Item(spec['width_constraint']).Dimension.Value
-    area = _polygon_area(vertices)
     if (not all(math.isfinite(v) for p in vertices for v in p) or residual > 1e-7
-            or abs(width-expected)>1e-7 or area<=0 or not part.IsUpToDate(sketch)):
+            or not all(math.isfinite(v) for v in (residual, width, expected))
+            or abs(width-expected)>1e-7 or not part.IsUpToDate(sketch)):
         raise ValueError('Invalid closed profile or width')
-    result = {'constraint_count': count, 'width_mm': width, 'area_mm2': area,
+    result = {'constraint_count': count, 'width_mm': width, **_polygon_measurement(vertices),
               'closed_max_error_mm': residual, 'vertices_mm': vertices, 'up_to_date': 1}
     if 'reference_measurement' in spec:
         constraint = sketch.Constraints.Item(spec['reference_measurement']['name'])
         if constraint.Mode != 1:
             raise ValueError('Reference distance must remain measured, not driving')
         result['reference_distance_mm'] = constraint.Dimension.Value
-    if clock == '12':
+    if clock == '12' and result['profile_geometry_valid']:
         result['q04_profile_measurement'] = measure_wrap_clearance(document, sketch, spec)
     return result
 

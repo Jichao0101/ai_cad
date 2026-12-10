@@ -103,6 +103,18 @@ def _polygon_area(vertices):
     return area
 
 
+def _polygon_measurement(vertices):
+    """完整坐标的几何失败进入检查链；缺测仍由调用方按技术异常处理。"""
+    if len(vertices) < 3 or any(len(point) != 2 for point in vertices) or not all(
+            math.isfinite(value) for point in vertices for value in point):
+        raise ValueError('Invalid polygon coordinates')
+    try:
+        area = _polygon_area(vertices)
+    except ValueError as error:
+        return {'profile_geometry_valid': 0, 'profile_geometry_reason': str(error)}
+    return {'profile_geometry_valid': 1, 'area_mm2': area}
+
+
 def measure(document):
     """核对约束、端点闭合和实际轮廓尺寸；面积为平面多边形面积，不是DS评价。"""
     part = document.Part
@@ -112,14 +124,17 @@ def measure(document):
         raise ValueError('Section constraints not satisfied: ' + str(statuses))
     lines = [sketch.GeometricElements.Item('Section9_直线.' + str(i)) for i in range(4, 14)]
     vertices = [_coordinates(line.StartPoint) for line in lines]
-    if not all(math.isfinite(v) for point in vertices for v in point):
+    endpoints = [_coordinates(line.EndPoint) for line in lines]
+    if not all(math.isfinite(v) for point in vertices+endpoints for v in point):
         raise ValueError('Nonfinite section coordinates')
-    closure = max(math.dist(_coordinates(line.EndPoint), vertices[(i+1)%len(lines)])
-                  for i, line in enumerate(lines))
+    closure = max(math.dist(point, vertices[(i+1)%len(lines)])
+                  for i, point in enumerate(endpoints))
     width = math.dist(vertices[0], vertices[3])
     expected = sketch.Constraints.Item('偏移.178').Dimension.Value
-    area = _polygon_area(vertices)
-    if closure > 1e-7 or abs(width-expected) > 1e-7 or area <= 0 or not part.IsUpToDate(sketch):
+    if not all(math.isfinite(value) for value in (closure, width, expected)):
+        raise ValueError('Nonfinite section measurement')
+    if closure > 1e-7 or abs(width-expected) > 1e-7 or not part.IsUpToDate(sketch):
         raise ValueError('Invalid closed section geometry or width readback')
     return {'constraint_count': len(statuses), 'closed_max_error_mm': closure,
-            'width_mm': width, 'area_mm2': area, 'vertices_mm': vertices, 'up_to_date': 1}
+            'width_mm': width, 'vertices_mm': vertices, 'up_to_date': 1,
+            **_polygon_measurement(vertices)}

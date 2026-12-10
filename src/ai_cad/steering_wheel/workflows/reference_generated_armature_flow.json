@@ -781,6 +781,15 @@
           "source": "Technical 25 constraints, closed endpoints and actual width; not DS",
           "version": "1",
           "unit": "boolean"
+        },
+        {
+          "id": "section9_profile-geometry_valid",
+          "measurement": "profile_geometry_valid",
+          "minimum": 1,
+          "maximum": 1,
+          "source": "Technical closed profile: non-degenerate and non-self-intersecting; not DS",
+          "version": "1",
+          "unit": "boolean"
         }
       ]
     },
@@ -1029,6 +1038,15 @@
           "source": "Technical solved closed non-self-intersecting profile only; not DS",
           "version": "1",
           "unit": "boolean"
+        },
+        {
+          "id": "section12_profile-geometry_valid",
+          "measurement": "profile_geometry_valid",
+          "minimum": 1,
+          "maximum": 1,
+          "source": "Technical closed profile: non-degenerate and non-self-intersecting; not DS",
+          "version": "1",
+          "unit": "boolean"
         }
       ]
     },
@@ -1086,6 +1104,15 @@
           "measurement": "up_to_date",
           "minimum": 1,
           "source": "Technical solved closed non-self-intersecting profile only; not DS",
+          "version": "1",
+          "unit": "boolean"
+        },
+        {
+          "id": "section6_profile-geometry_valid",
+          "measurement": "profile_geometry_valid",
+          "minimum": 1,
+          "maximum": 1,
+          "source": "Technical closed profile: non-degenerate and non-self-intersecting; not DS",
           "version": "1",
           "unit": "boolean"
         }
