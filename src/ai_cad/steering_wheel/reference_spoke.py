@@ -5,6 +5,24 @@ from .native_datum import _values
 from .datum import unit
 
 
+def measure_locator_drafts(doc, specification):
+    """读回三段双侧拔模的生效角度；仅检查请求一致性，不测区域拔模裕量。"""
+    import math
+    records = []
+    for role, label in [('middle', '中间'), ('baffle', '辐板'), ('rim', '轮圈')]:
+        body = doc.Part.Bodies.Item('辐条'+label+'段')
+        expected = specification[role]['draft']['angle_deg']
+        for suffix in ('', '第二侧'):
+            name = '辐条'+label+'段拔模'+suffix
+            actual = float(body.Shapes.Item(name).DraftDomains.Item(1).DraftAngle.Value)
+            if not math.isfinite(actual) or not math.isfinite(expected):
+                raise ValueError('Nonfinite locator draft angle: '+name)
+            records.append({'feature': name, 'requested_deg': expected, 'actual_deg': actual,
+                            'matches': math.isclose(actual, expected, rel_tol=0, abs_tol=1e-9)})
+    return {'draft_parameter_mismatches': sum(not row['matches'] for row in records),
+            'draft_angles': records}
+
+
 def _create_positioned_sketch(doc, support, name, specification):
     """以宿主原生定位属性绑定轴系平面/原点/方向，再核对实际草图帧。"""
     from pathlib import Path

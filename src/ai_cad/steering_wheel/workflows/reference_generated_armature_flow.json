@@ -2391,6 +2391,15 @@
           "unit": "boolean-as-integer",
           "source": "CATIA native update state; execution consistency, not business DS",
           "version": "1"
+        },
+        {
+          "id": "spoke-locator-draft-readback",
+          "measurement": "draft_parameter_mismatches",
+          "minimum": 0,
+          "maximum": 0,
+          "unit": "count",
+          "source": "Technical requested versus actual six Draft angles; 1e-9 degree readback tolerance, not regional DS draft inspection",
+          "version": "1"
         }
       ]
     },

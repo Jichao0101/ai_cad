@@ -203,14 +203,17 @@
       "scope": "新骨架流程的输入闭环和局部失效契约；不以此代替CAD验收。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_all_spoke_steps_consume_generated_predecessors",
-        "test_tension_change_retains_twenty_upstream_steps",
+        "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers",
+        "test_each_locator_draft_angle_is_read_and_checked",
+        "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_specs_have_no_legacy_support_fallback",
+        "test_missing_or_nonfinite_locator_angle_remains_technical_error",
+        "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
-        "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers"
+        "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "2b66f899d126de8c71f9735e214328bc9498d534c1e45763a32f247d4ca405ce"
+      "source_sha256": "11252f124c9261c9e0699ccb8bdea3719b130a1338273afdd90a788881e499f4"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -437,11 +440,14 @@
       "scope": "真实样件配置的驱动/参考语义及局部重跑契约。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_nine_oclock_measure_rejects_closed_self_intersecting_profile",
-        "test_width_rerun_keeps_six_upstream_steps",
-        "test_source_measured_distance_is_not_driving"
+        "test_geometry_failure_retains_upstream_and_resumes_same_run",
+        "test_missing_or_nonfinite_coordinates_remain_technical_errors",
+        "test_nine_oclock_measure_reports_closed_self_intersecting_profile",
+        "test_solid_consumers_reject_invalid_or_unproven_profiles_before_mutation",
+        "test_source_measured_distance_is_not_driving",
+        "test_width_rerun_keeps_six_upstream_steps"
       ],
-      "source_sha256": "28f2590b75c54d15c02a2eafcad45cb26170261552622022ead5ec85454e8861"
+      "source_sha256": "67733d89b5d3f15544b1c10aec574cb99ed5885ec96d6e29031cabadd9645fff"
     },
     {
       "path": "tests/test_service_instance.py",

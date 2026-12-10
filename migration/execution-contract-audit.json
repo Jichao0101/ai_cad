@@ -3527,10 +3527,12 @@
       "issue": "三段辐条Draft创建后执行端仅测量Body更新及体积面积，未像辐板一样读回两侧实际角度，缺少请求参数与宿主生效结果一致性的验证",
       "priority": "P1_output_contract",
       "action": "统一输出检查批次中加入双侧实际角度和请求比较；保持区域拔模工程口径待明确，不将参数一致性当作DS区域拔模验收",
-      "status": "open"
+      "status": "implemented_unit_verified_pending_CAD",
+      "resolution": "生产执行端调用measure_locator_drafts读回三Body六个Draft实际角度；阶段固定规则要求差异数为0，缺失/非有限值保持技术异常。历史入口快照作为修复依据保留。",
+      "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC1 F01消费者修复已通过替身及回归测试；继续F04三段双侧实际拔模角度读回，再统一标准V5代表流程验证。",
+  "next_review": "LC1 F01/F04实现及单元回归已通过；下一步使用标准V5验证真实代表构造及保存重开读回后关闭LC1，继续LC2。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3653,6 +3655,31 @@
       ],
       "validation": "python -X utf8 -m unittest discover -s tests -p test_section*.py: 21 passed",
       "remaining": "F04 actual draft angle readback and standard V5 LC1 verification"
+    },
+    {
+      "batch": "LC1",
+      "finding": "F04",
+      "scope": "新增局部只读测量函数、执行端调用及固定技术检查；不改几何构造或工程阈值",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "sha256": "9266a41ba907aa6f3a5e7f6b2334741becc515a3afbd459d47ad0ff495923dbf"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "868665b4e77e3ae2c7d1529b855414990a949eef7ec1f99a643c0b75d24189f5"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
+          "sha256": "6a3667a9b82db6da30b1a7357cc8321dbcd95e7cca1848f0500007803802f8ce"
+        },
+        {
+          "path": "tests/test_generated_armature_flow.py",
+          "sha256": "11252f124c9261c9e0699ccb8bdea3719b130a1338273afdd90a788881e499f4"
+        }
+      ],
+      "validation": "python -X utf8 -m unittest discover -s tests: 320 tests, 17.814s, OK",
+      "remaining": "标准V5代表构造及保存重开读回，LC1尚未关闭"
     }
   ]
 }

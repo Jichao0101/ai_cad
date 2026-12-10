@@ -283,6 +283,8 @@ def execute(folder, step, parameters, inputs, path):
             part.Update()
             spa=doc.GetWorkbench('SPAWorkbench')
             measured={'up_to_date':int(all(part.IsUpToDate(body) for body in bodies))}
+            if step['operation']=='reference_spoke_locators':
+                measured.update(reference_spoke.measure_locator_drafts(doc, parameters))
             for i,body in enumerate(bodies,1):
                 measurable=spa.GetMeasurable(part.CreateReferenceFromObject(body))
                 measured['volume_'+str(i)+'_mm3']=measurable.Volume*1e9

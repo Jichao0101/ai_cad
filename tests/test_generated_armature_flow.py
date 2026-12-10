@@ -2,10 +2,62 @@
 import json
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_each_locator_draft_angle_is_read_and_checked(self):
+        from ai_cad.steering_wheel import reference_spoke, checks
+        step = self.steps[19]
+        requested = [step['parameters'][role]['draft']['angle_deg']
+                     for role in ('middle', 'baffle', 'rim') for _ in range(2)]
+        for changed in (None, *range(6)):
+            with self.subTest(changed=changed):
+                actual = list(requested)
+                if changed is not None:
+                    actual[changed] += 1.0
+                doc = Mock()
+                shape = doc.Part.Bodies.Item.return_value.Shapes.Item.return_value
+                shape.DraftDomains.Item.side_effect = [
+                    SimpleNamespace(DraftAngle=SimpleNamespace(Value=value)) for value in actual]
+                measured = reference_spoke.measure_locator_drafts(doc, step['parameters'])
+                self.assertEqual([r['actual_deg'] for r in measured['draft_angles']], actual)
+                self.assertEqual(len({r['feature'] for r in measured['draft_angles']}), 6)
+                results = checks.evaluate(step, {'up_to_date': 1, **measured})
+                self.assertEqual(all(r['passed'] for r in results), changed is None)
+
+    def test_missing_or_nonfinite_locator_angle_remains_technical_error(self):
+        from ai_cad.steering_wheel import reference_spoke
+        doc = Mock()
+        domain = doc.Part.Bodies.Item.return_value.Shapes.Item.return_value.DraftDomains.Item
+        domain.return_value = SimpleNamespace(DraftAngle=SimpleNamespace(Value=float('nan')))
+        with self.assertRaisesRegex(ValueError, 'Nonfinite'):
+            reference_spoke.measure_locator_drafts(doc, self.steps[19]['parameters'])
+        domain.side_effect = RuntimeError('missing second draft')
+        with self.assertRaisesRegex(RuntimeError, 'missing second draft'):
+            reference_spoke.measure_locator_drafts(doc, self.steps[19]['parameters'])
+
+    def test_locator_angle_mismatch_stops_flow_before_downstream(self):
+        import copy
+        import tempfile
+        from ai_cad.steering_wheel import runtime
+        step = copy.deepcopy(self.steps[19])
+        step.update(inputs={}, parameters={})
+        tail = {'id':'tail', 'operation':'datum', 'inputs':{'source':step['output']},
+                'parameters':{}, 'output':'tail_output'}
+        called = []
+        def execute(folder, current, parameters, inputs, path):
+            called.append(current['id'])
+            path = path.with_suffix('.json')
+            path.write_text('{}')
+            return path, {'up_to_date':1, 'draft_parameter_mismatches':1}
+        with tempfile.TemporaryDirectory() as root, patch.object(runtime.cad_execution, 'execute', side_effect=execute):
+            _, state = runtime.start({'steps':[step,tail], 'parameters':{}, 'max_attempts':3}, {}, root)
+        self.assertEqual(state['status'], 'check_failed')
+        self.assertEqual(called, [step['id']])
+
     def test_sor_environment_gaps_are_reported_separately_from_tree_checks(self):
         from ai_cad.steering_wheel import checks
         report=checks.engineering_report({'flow':self.definition,'run_id':'fixture','revision':1})
