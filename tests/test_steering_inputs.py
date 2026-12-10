@@ -27,7 +27,8 @@ class InputTests(unittest.TestCase):
             execute.assert_not_called()
             self.assertEqual(state['status'],'execution_error')
             self.assertEqual(state['error'],'input close failed')
-            event=runtime.read(run/'state.json')['events'][-1]
+            event=next(event for event in runtime.read(run/'state.json')['events']
+                       if event.get('event')=='input_cleanup_failed')
             self.assertEqual(event['event'],'input_cleanup_failed')
             self.assertEqual(event['cleanup'][0]['status'],'close_failed')
             self.assertEqual(source.read_bytes(),b'original')

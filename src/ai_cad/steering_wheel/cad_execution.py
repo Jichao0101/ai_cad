@@ -5,7 +5,7 @@
 """
 import hashlib, json, math, shutil
 from contextlib import ExitStack
-from .cad_documents import owned_document, save_document
+from .cad_documents import acquire_document, save_document
 from pathlib import Path
 from ai_cad import cad_session
 from . import datum,baffle,flow,rim_segment,rim_bridge,spline_segment,combine,spoke,mirror,clearance,column_axis,plane_surface,surface_projection,circular_profile,symmetry_points,native_guide,publications,placement,checks,inputs as input_assets
@@ -86,12 +86,10 @@ def execute(folder, step, parameters, inputs, path):
                 filename = str((folder/inputs[role]['file']).resolve())
                 if filename not in opened:
                     # 仅从已固定输入读取几何，临时文档不保存，用户原件可保持打开。
-                    original = app.Documents.NewFrom(filename)
-                    owned.enter_context(owned_document(original))
+                    original = owned.enter_context(acquire_document(app, 'NewFrom', filename))
                     opened[filename] = original
                 originals[role] = opened[filename]
-            doc = app.Documents.Add('Part')
-            owned.enter_context(owned_document(doc))
+            doc = owned.enter_context(acquire_document(app, 'Add'))
             measured = design_inputs.create(originals, doc, selected, parameters['expected_families'])
             path = path.with_suffix('.CATPart')
             save_document(doc, path, save_as=True)
@@ -123,8 +121,7 @@ def execute(folder, step, parameters, inputs, path):
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
         before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             if step['operation']=='native_symmetry':
                 measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
             elif step['operation']=='native_datum':
@@ -179,9 +176,8 @@ def execute(folder, step, parameters, inputs, path):
                 raise ValueError('Choose upstream endpoint bindings or explicit bridge sections, not both')
             parameters={**rim_bridge.from_endpoints(basis,{key:value for key,value in inputs.items() if key!='basis'},parameters['endpoints']),
                         'tangent_ends':parameters.get('tangent_ends',False)}
-        doc=app.Documents.Add('Part')
         path=path.with_suffix('.CATPart')
-        with owned_document(doc):
+        with acquire_document(app, 'Add') as doc:
             datum.create(doc,basis)
             if step['operation']=='baffle':
                 if 'profile' in inputs:
@@ -205,8 +201,7 @@ def execute(folder, step, parameters, inputs, path):
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             doc.Activate()
             part=doc.Part
             if step['operation']=='reference_baffle_profile':
@@ -244,8 +239,7 @@ def execute(folder, step, parameters, inputs, path):
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
         before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             doc.Activate();part=doc.Part
             if step['operation']=='reference_spoke_locators':
                 reference_spoke.validate_locator_inputs(doc,parameters)
@@ -312,15 +306,13 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation']=='surface_spoke':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=surface_spoke.create(doc,parameters)
             save_document(doc, path)
     elif step['operation']=='edge_fillet':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=edge_fillet.create(doc,parameters)
             save_document(doc, path)
     elif step['operation']=='place':
@@ -328,8 +320,7 @@ def execute(folder, step, parameters, inputs, path):
         if 'basis' in inputs and 'target_frame' in parameters:raise ValueError('Choose basis or explicit target frame, not both')
         target=read(folder/inputs['basis']['file']) if 'basis' in inputs else parameters['target_frame']
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=placement.create(doc,parameters['source_frame'],target,parameters.get('clocking_deg'))
             save_document(doc, path)
     elif step['operation']=='publish_references':
@@ -337,8 +328,7 @@ def execute(folder, step, parameters, inputs, path):
             raise ValueError('prepare_display must be a boolean')
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=publications.create(doc,parameters['publications'])
             if parameters.get('prepare_display',False):
                 measured['display']=publications.prepare_display(doc)
@@ -347,8 +337,7 @@ def execute(folder, step, parameters, inputs, path):
         if app is None:app=cad_session.connect()
         source=inputs['source'];binding=source['input_manifest']['objects'][parameters['surface_binding']]
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=surface_guide.create(doc,binding,read(folder/inputs['basis']['file']),parameters['plane_offset_mm'],parameters.get('start_hint_mm'))
             save_document(doc, path)
     elif step['operation']=='native_guide':
@@ -358,23 +347,20 @@ def execute(folder, step, parameters, inputs, path):
         source=inputs['source']
         binding=parameters['guide_path'] if 'guide_path' in parameters else source['input_manifest']['objects'][parameters['guide_binding']]
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=native_guide.create(doc,binding,parameters.get('section_radius_mm'),parameters.get('start_fraction',0),parameters.get('end_fraction',1),parameters.get('rectangle'))
             save_document(doc, path)
     elif step['operation']=='mirror':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart')
         shutil.copyfile(folder/inputs['source']['file'],path)
-        doc=app.Documents.Open(str(path))
-        with owned_document(doc, path):
+        with acquire_document(app, 'Open', path) as doc:
             measured=mirror.create(doc,read(folder/inputs['basis']['file']))
             save_document(doc, path)
     elif step['operation'] in {'combine','subtract'}:
         if app is None:app=cad_session.connect()
-        doc=app.Documents.Add('Part')
         path=path.with_suffix('.CATPart')
-        with owned_document(doc):
+        with acquire_document(app, 'Add') as doc:
             roles=['stock','tool'] if step['operation']=='subtract' else list(inputs)
             if step['operation']=='combine' and 'basis' in inputs:
                 datum.create(doc,read(folder/inputs['basis']['file']))

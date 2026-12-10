@@ -64,7 +64,7 @@ class CadPersistenceTests(unittest.TestCase):
             for empty in (False,True):
                 path=Path(directory)/str(empty);doc=Mock();records=[]
                 if empty:doc.SaveAs.side_effect=lambda filename:Path(filename).write_bytes(b'')
-                with cad_documents.observe_saves(records.append):
+                with cad_documents.observe_effects(records.append):
                     with self.assertRaises((OSError,RuntimeError)) as caught:
                         cad_documents.save_document(doc,path,save_as=True)
                 self.assertEqual(caught.exception.cad_save['phase'],'returned')

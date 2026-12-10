@@ -11,6 +11,53 @@ from ai_cad.steering_wheel import column_axis, symmetry_points, surface_projecti
 
 
 class DocumentCleanupTests(unittest.TestCase):
+    def test_acquisition_intent_is_persisted_before_host_call_and_unknown_result_blocks_retry(self):
+        definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+        definition['steps']=definition['steps'][:1]
+        with tempfile.TemporaryDirectory() as directory:
+            app=Mock()
+            def execute(folder,step,parameters,inputs,path):
+                def acquire(_):
+                    record=runtime.read(folder/'state.json')['executions'][-1]['documents'][-1]
+                    self.assertEqual(record['phase'],'acquiring')
+                    raise RuntimeError('host reply lost')
+                app.Documents.NewFrom.side_effect=acquire
+                with cad_documents.acquire_document(app,'NewFrom','input.CATPart'):
+                    self.fail('No document was returned')
+            with patch.object(cad_execution,'execute',side_effect=execute):
+                folder,state=runtime.start(definition,{},directory)
+            self.assertEqual(state['executions'][-1]['document_failure']['phase'],'acquisition_unknown')
+            before=(folder/'state.json').read_bytes()
+            with self.assertRaisesRegex(ValueError,'reconciliation'):
+                runtime.retry(folder,state['revision'])
+            self.assertEqual((folder/'state.json').read_bytes(),before)
+
+    def test_document_observer_records_closed_after_normal_and_failed_body(self):
+        for fail in (False,True):
+            with self.subTest(fail=fail):
+                records=[];app=Mock()
+                with cad_documents.observe_effects(records.append):
+                    try:
+                        with cad_documents.acquire_document(app,'Add'):
+                            if fail:raise ValueError('body failed')
+                    except ValueError:
+                        self.assertTrue(fail)
+                self.assertEqual([r['phase'] for r in records],['acquiring','acquired','closed'])
+                self.assertEqual(len({r['id'] for r in records}),1)
+                app.Documents.Add.return_value.Close.assert_called_once()
+
+    def test_failed_acquired_event_still_releases_owned_document(self):
+        app=Mock();records=[]
+        def observe(record):
+            records.append(record)
+            if record['phase']=='acquired':raise OSError('evidence unavailable')
+        with cad_documents.observe_effects(observe):
+            with self.assertRaisesRegex(OSError,'evidence unavailable'):
+                with cad_documents.acquire_document(app,'Add'):
+                    self.fail('Failed evidence must stop before modifications')
+        app.Documents.Add.return_value.Close.assert_called_once()
+        self.assertEqual(records[-1]['phase'],'closed')
+
     def test_geometry_readers_use_owned_temporary_documents_on_reference_failure(self):
         cases = [
             (column_axis, lambda app: column_axis.extract(app,'input.CATPart',[],[0,0,1])),

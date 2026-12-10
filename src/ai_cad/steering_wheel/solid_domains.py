@@ -2,7 +2,7 @@
 import math,re
 from pathlib import Path
 from contextlib import ExitStack
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 
 
 def read_step(path):
@@ -30,12 +30,12 @@ def measure(app,source,path):
     path=Path(path)
     if path.exists():raise ValueError('STEP evidence path already exists')
     with ExitStack() as owned:
-        source_doc=owned.enter_context(owned_document(app.Documents.NewFrom(str(source))))
+        source_doc=owned.enter_context(acquire_document(app, 'NewFrom', source))
         original=source_doc.GetWorkbench('SPAWorkbench').GetMeasurable(source_doc.Part.CreateReferenceFromObject(source_doc.Part.MainBody)).Volume*1e9
         selection=source_doc.Selection;selection.Clear();selection.Add(source_doc.Part.MainBody)
         try:selection.Copy()
         finally:selection.Clear()
-        target=owned.enter_context(owned_document(app.Documents.Add('Part')));selection=target.Selection
+        target=owned.enter_context(acquire_document(app, 'Add'));selection=target.Selection
         selection.Clear();selection.Add(target.Part)
         try:selection.PasteSpecial('CATPrtResultWithOutLink')
         finally:selection.Clear()

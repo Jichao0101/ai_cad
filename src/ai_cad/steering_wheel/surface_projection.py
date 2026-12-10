@@ -2,7 +2,7 @@
 import math
 from .datum import unit,vector,dot
 from .inputs import resolve_object
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 
 
 def project(app,path,object_path,seed,direction,extent):
@@ -10,7 +10,7 @@ def project(app,path,object_path,seed,direction,extent):
     if isinstance(extent,bool) or not isinstance(extent,(int,float)) or not math.isfinite(extent) or extent<=0:
         raise ValueError('Projection extent must be positive finite millimetres')
     seed=vector(seed);direction=unit(direction)
-    with owned_document(app.Documents.NewFrom(str(path))) as doc:
+    with acquire_document(app, 'NewFrom', path) as doc:
         part=doc.Part;surface=resolve_object(part,object_path)
         factory=part.HybridShapeFactory
         support=part.HybridBodies.Add();support.Name='B10_ProjectionProbe'

@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "LC3保存已统一started/returned/verified落盘记录，保存中及保存后异常拒绝重放。下一步补齐保存前普通异常的效果证明、文档获取未知边界，以及核对后的恢复入口；不能用已关闭推定回滚成功。CAD59898仍运行，全量353项测试通过，交付3/5。",
+  "next_review": "LC3文档获取/释放意图与结果已进入运行记录和输入事件；获取异常及未闭合文档拒绝重放。下一步整理普通失败的可重试证明，并实现结果核对恢复；present保持用户展示不自动关闭。59898仍运行，全量356项测试通过，交付3/5。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -3996,6 +3996,91 @@
         "log_sha256": "058c6b74ec8ee0f46cbc84c42f55740b2b4e326682f6f6e4254239dd4e6a97b4"
       },
       "remaining": "磁盘非空/哈希证据不等于CATPart可重开或工程几何正确；普通异常效果证明及核对恢复仍需继续，未关闭LC3。"
+    },
+    {
+      "batch": "LC3",
+      "contracts": [
+        "C11",
+        "C12",
+        "C15",
+        "C18"
+      ],
+      "scope": "acquire_document统一生产获取/释放边界，observe_effects统一文档及保存观察；CAD调用前获取意图落盘，取得文档及关闭结果按获取ID关联。输入获取未知进入技术异常，三个续跑入口核对未闭合文档。",
+      "design_decision": "资源获取与释放作为同一上下文管理；执行接口不变，事件仅含标量。原observe_saves开发接口直接迁移，无兼容分支。用户展示present不属于工序自有临时文档。",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/cad_documents.py",
+          "sha256": "cb208d33cd57e958773c63f68a8ad8d226cda4bedfbf9800b25a76d28746022f"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/cad_execution.py",
+          "sha256": "25988d92d19f7e9890e24639e43835664d9d88c42a0097b593cfb43d88d9313b"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/circular_profile.py",
+          "sha256": "c8c60cfff493afefae3807374693062e434df815a3b453ee6fe754108a58806a"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/clearance.py",
+          "sha256": "947a71b0a65205e8658580b55bddae1364456ed801ea61f5cc833ef1b70468d8"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/column_axis.py",
+          "sha256": "f2942ac2c35283f3fb00717450b21b94cc4eef1e3afb2639c66bba964146e17f"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/combine.py",
+          "sha256": "badc440a7d9ff2347f6ce6642f0c88263577891248a54f65c0de7cecc789c658"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/coverage.py",
+          "sha256": "a0ffb64d6d96e9583d7737d42e224dd734a75b98ea0b7e9877bfca3dbd17f755"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/inputs.py",
+          "sha256": "67947b64d3d1faba2cfc2e9757b462243fd2589675a732c37b9e1dfb9fa334a6"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/plane_surface.py",
+          "sha256": "18514619cbbc4e39edae9021da20be0250083ba3004abbeea57a002726aa7de6"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/runtime.py",
+          "sha256": "8b7744a613fa27171a3a172930d252ce72087e91bc902dc6ae7138ea1399ec69"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/solid_domains.py",
+          "sha256": "6b1ee9fe24a4f3bf5e329750f94eb23e6da87d4aa015242235785b6ec1ee6d05"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/surface_projection.py",
+          "sha256": "65ceb5603e2aad6c71bf92aed7fd8220b7e252e5b13121496eee561c1f92cb8b"
+        },
+        {
+          "path": "src/ai_cad/steering_wheel/symmetry_points.py",
+          "sha256": "37f526d6a95ab677e0a3eca9cb86579929450cb35895f75df62c381db0cbbcf9"
+        },
+        {
+          "path": "tests/test_cad_document_cleanup.py",
+          "sha256": "72993952493c4dc9743beef74eee18bc92f95b88ee4de79e02ecdaaed21af9e7"
+        },
+        {
+          "path": "tests/test_cad_persistence.py",
+          "sha256": "6fc1a6dbf864935a2c1843a2a0a47fe0f1751c6c8a06ab3f2c750565428e8279"
+        },
+        {
+          "path": "tests/test_steering_inputs.py",
+          "sha256": "3ce078cb5199ee0c8b49fcc7f33d886cf34417342837f89c2c71814d0c6137e3"
+        }
+      ],
+      "validation": {
+        "tests": 356,
+        "passed": true,
+        "command": "python -X utf8 -m unittest discover -s tests",
+        "log": "runs/lc3-acquisition-regression.log",
+        "log_sha256": "a3d25256317dea291b2b00612348c516021c672caf10ff5d39416e4f6cdf82bb"
+      },
+      "remaining": "真实标准V5验证仍待原调用结束；结果核对恢复、普通失败可重试证明仍需推进，未关闭LC3。"
     }
   ]
 }

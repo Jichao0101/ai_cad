@@ -2,7 +2,7 @@
 import hashlib,shutil,uuid
 from pathlib import Path
 from contextlib import ExitStack
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 from ai_cad import cad_session
 
 
@@ -56,12 +56,13 @@ def load(folder,manifest):
                 shutil.copyfile(source,copied)
                 if hashlib.sha256(copied.read_bytes()).hexdigest()!=spec['sha256']:raise ValueError('Source changed while copying')
                 # 文件副本保留原SHA256；会话内用NewFrom创建独立身份，避开已打开原件的UUID。
-                doc=owned.enter_context(owned_document(app.Documents.NewFrom(str(copied))))
+                doc=owned.enter_context(acquire_document(app, 'NewFrom', copied))
                 for name,path in spec['objects'].items():
                     try:resolve_object(doc.Part,path)
                     except Exception as error:
                         issues.append({'object_id':logical_id,'binding':name,'category':'input_object','message':str(error)})
                 records[logical_id]={'file':copied.name,'sha256':spec['sha256'],'measurements':{},'input_manifest':spec}
             except Exception as error:
+                if hasattr(error,'cad_document'):raise
                 issues.append({'object_id':logical_id,'category':'input_open','message':str(error)})
     return ({} if issues else records),issues

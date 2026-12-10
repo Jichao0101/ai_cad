@@ -1,16 +1,16 @@
 """在临时零件测量要求实体未被目标实体覆盖的体积，不修改两个源文件。"""
 import math
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 
 
 def measure(app, target_path, required_path):
     """输入为同一全局坐标系下的实体；返回体积差，不推断表面光顺或制造合格。"""
-    with owned_document(app.Documents.Add('Part')) as working:
+    with acquire_document(app, 'Add') as working:
         part = working.Part
         volumes = []
         copied_volumes = []
         for role, path in [('target', target_path), ('required', required_path)]:
-            with owned_document(app.Documents.NewFrom(str(path))) as source:
+            with acquire_document(app, 'NewFrom', path) as source:
                 source_part = source.Part
                 volume = float(source.GetWorkbench('SPAWorkbench').GetMeasurable(
                     source_part.CreateReferenceFromObject(source_part.MainBody)).Volume) * 1e9

@@ -1,5 +1,5 @@
 """复制阶段原生Body及支撑，执行布尔添加或按stock/tool顺序减料。"""
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 
 
 def create(app, target, assets, mode='union'):
@@ -14,7 +14,7 @@ def create(app, target, assets, mode='union'):
     part.MainBody.Name='B90_Skeleton'
     parameter_names={}
     for role,path in assets:
-        with owned_document(app.Documents.NewFrom(str(path))) as source:
+        with acquire_document(app, 'NewFrom', path) as source:
             selection=source.Selection
             selection.Clear()
             source_parameters=source.Part.Parameters.RootParameterSet.DirectParameters

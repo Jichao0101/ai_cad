@@ -4,7 +4,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from . import flow, checks, inputs as input_assets, cad_execution
-from .cad_documents import observe_saves
+from .cad_documents import observe_effects
 
 
 def read(path):
@@ -138,8 +138,8 @@ def drive(folder,state):
     """按依赖推进工序、验证出口并持久化运行状态；不操作COM对象。"""
     current_step=None
     execution=None
-    def record_save(record):
-        execution.setdefault('saves',[]).append(record)
+    def record_effect(record):
+        execution.setdefault('saves' if record['kind']=='save' else 'documents',[]).append(record)
         publish(folder,state)
     try:
         for step in flow.ordered_steps(state['flow']):
@@ -157,7 +157,7 @@ def drive(folder,state):
                        'inputs':inputs,'output_stem':path.name,'phase':'in_flight'}
             state.setdefault('executions',[]).append(execution)
             publish(folder,state)
-            with observe_saves(record_save):
+            with observe_effects(record_effect):
                 path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
             execution.update(phase='returned',file=path.name)
             publish(folder,state)
@@ -175,6 +175,7 @@ def drive(folder,state):
             execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
             if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
             if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
+            if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
         # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
         state['status']='needs_input';state['failed_step']=current_step
         state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
@@ -188,6 +189,7 @@ def drive(folder,state):
             execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
             if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
             if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
+            if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)
@@ -221,12 +223,18 @@ def start(definition,parameters,root):
 
 
 def load_inputs(folder,state):
+    def record_input_document(record):
+        state['events'].append({'event':'input_document_effect','effect':record})
+        publish(folder,state)
     try:
-        records,issues=input_assets.load(folder,state['flow'].get('external_objects',{}))
+        with observe_effects(record_input_document):
+            records,issues=input_assets.load(folder,state['flow'].get('external_objects',{}))
     except Exception as error:
         state['status']='execution_error';state['error']=str(error)
         if hasattr(error,'cad_cleanup'):
             state['events'].append({'event':'input_cleanup_failed','cleanup':error.cad_cleanup})
+        if hasattr(error,'cad_document'):
+            state['events'].append({'event':'input_document_effect','effect':error.cad_document})
         publish(folder,state);return False
     if issues:
         state['status']='needs_input';state['input_issues']=issues
@@ -240,6 +248,11 @@ def load_inputs(folder,state):
 def _reject_recorded_uncertainty(state):
     """拒绝已记录的未返回、未登记产物或未释放文档；不修改尝试历史。"""
     for execution in state.get('executions', []):
+        documents={item['id']:item for item in execution.get('documents',[])}
+        if execution.get('document_failure'):
+            item=execution['document_failure'];documents[item['id']]=item
+        if any(item['phase']!='closed' for item in documents.values()):
+            raise ValueError('CAD effects require reconciliation: document acquisition or release is unresolved')
         if execution['phase'] in {'in_flight', 'returned'}:
             raise ValueError('CAD effects require reconciliation: execution has no committed output')
         if execution.get('failed_phase') == 'returned':
@@ -250,6 +263,10 @@ def _reject_recorded_uncertainty(state):
             raise ValueError('CAD effects require reconciliation: document ownership or cleanup is unresolved')
     if any(event.get('event') == 'input_cleanup_failed' for event in state['events']):
         raise ValueError('CAD effects require reconciliation: input document cleanup failed')
+    documents={event['effect']['id']:event['effect'] for event in state['events']
+               if event.get('event')=='input_document_effect'}
+    if any(item['phase']!='closed' for item in documents.values()):
+        raise ValueError('CAD effects require reconciliation: input document acquisition or release is unresolved')
 
 
 def retry_inputs(folder,expected_revision):

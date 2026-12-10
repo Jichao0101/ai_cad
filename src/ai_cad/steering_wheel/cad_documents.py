@@ -1,29 +1,29 @@
 """CAD自有文档的释放契约；不拥有流程状态或决定重试策略。"""
 from contextlib import contextmanager
 from contextvars import ContextVar
-import hashlib
+import hashlib, uuid
 from pathlib import Path
 
-_save_observer = ContextVar('cad_save_observer', default=None)
+_effect_observer = ContextVar('cad_effect_observer', default=None)
 
 
 @contextmanager
-def observe_saves(observer):
-    """在当前执行上下文上报保存边界；COM对象不进入观察者。"""
-    token = _save_observer.set(observer)
+def observe_effects(observer):
+    """在当前执行上下文上报文档及保存边界；COM对象不进入观察者。"""
+    token = _effect_observer.set(observer)
     try:
         yield
     finally:
-        _save_observer.reset(token)
+        _effect_observer.reset(token)
 
 
 def save_document(doc, path, *, save_as=False, previous_sha256=None):
     """核对磁盘写入并上报证据；哈希变化不替代保存重开的几何验证。"""
     path = Path(path)
-    record = {'file': path.name, 'phase': 'started', 'method': 'SaveAs' if save_as else 'Save'}
+    record = {'kind': 'save', 'file': path.name, 'phase': 'started', 'method': 'SaveAs' if save_as else 'Save'}
     if previous_sha256 is not None:
         record['before_sha256'] = previous_sha256.hex()
-    observer = _save_observer.get()
+    observer = _effect_observer.get()
     try:
         if observer is not None: observer(dict(record))
         if save_as: doc.SaveAs(str(path.resolve()))
@@ -41,6 +41,41 @@ def save_document(doc, path, *, save_as=False, previous_sha256=None):
     except BaseException as error:
         error.cad_save = dict(record)
         raise
+
+
+@contextmanager
+def acquire_document(app, method, source='Part'):
+    """获取并释放本次文档，记录获取异常时结果未知的边界。"""
+    if method not in {'Add', 'NewFrom', 'Open'}:
+        raise ValueError('Unsupported document acquisition')
+    record = {'kind':'document', 'id':uuid.uuid4().hex, 'method':method,
+              'source':str(source), 'phase':'acquiring'}
+    observer = _effect_observer.get()
+    if observer is not None: observer(dict(record))
+    try:
+        doc = getattr(app.Documents, method)(str(source))
+    except BaseException as error:
+        record['phase'] = 'acquisition_unknown'
+        error.cad_document = dict(record)
+        raise
+    try:
+        with owned_document(doc, source if method=='Open' else None):
+            record['phase'] = 'acquired'
+            if observer is not None: observer(dict(record))
+            yield doc
+    except BaseException as error:
+        cleanup = getattr(error, 'cad_cleanup', [])
+        record['phase'] = cleanup[-1]['status'] if cleanup else 'release_unknown'
+        error.cad_document = dict(record)
+        # 保留主异常；记录失败时，先前acquired证据仍要求后续核对。
+        if observer is not None:
+            try: observer(dict(record))
+            except BaseException as reporting_error:
+                error.add_note('Document evidence write failed: '+str(reporting_error))
+        raise
+    else:
+        record['phase'] = 'closed'
+        if observer is not None: observer(dict(record))
 
 
 @contextmanager

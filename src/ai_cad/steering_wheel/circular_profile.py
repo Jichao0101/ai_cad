@@ -2,7 +2,7 @@
 import math
 from .datum import dot,vector
 from .inputs import resolve_object
-from .cad_documents import owned_document
+from .cad_documents import acquire_document
 
 
 def extract(app,path,object_path,basis,inset,plane_offset=0):
@@ -12,7 +12,7 @@ def extract(app,path,object_path,basis,inset,plane_offset=0):
     if isinstance(plane_offset,bool) or not isinstance(plane_offset,(int,float)) or not math.isfinite(plane_offset):
         raise ValueError('Section plane offset must be finite millimetres')
     plane_origin=[a+plane_offset*b for a,b in zip(basis['origin_mm'],basis['z'])]
-    with owned_document(app.Documents.NewFrom(str(path))) as doc:
+    with acquire_document(app, 'NewFrom', path) as doc:
         part=doc.Part;surface=resolve_object(part,object_path)
         factory=part.HybridShapeFactory
         support=part.HybridBodies.Add();support.Name='B20_SectionProbe'

@@ -79,7 +79,7 @@
         "test_save_exception_is_preserved_without_retry",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "032b1b7b61f298c7bf88b480e1c4f2a95c4a89c4b5fd515e659ac1be67dc0479"
+      "source_sha256": "6fc1a6dbf864935a2c1843a2a0a47fe0f1751c6c8a06ab3f2c750565428e8279"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -659,7 +659,7 @@
         "test_missing_unit_hash_and_path_report_before_cad"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "2c5066695418a9099a093b5237f50a9ff22892f3615c278f9e559d997875913d"
+      "source_sha256": "3ce078cb5199ee0c8b49fcc7f33d886cf34417342837f89c2c71814d0c6137e3"
     },
     {
       "path": "tests/test_steering_placement.py",
@@ -1012,6 +1012,9 @@
       "category": "workflow_contract",
       "scope": "执行端及下层模块的自有临时文档、引用/测量/复制/打开失败清理、主错误保留；COM替身，不代表NewFrom几何一致性实测",
       "test_functions": [
+        "test_acquisition_intent_is_persisted_before_host_call_and_unknown_result_blocks_retry",
+        "test_document_observer_records_closed_after_normal_and_failed_body",
+        "test_failed_acquired_event_still_releases_owned_document",
         "test_geometry_readers_use_owned_temporary_documents_on_reference_failure",
         "test_clearance_second_open_failure_releases_first_and_preserves_open_error",
         "test_combination_reads_snapshot_and_preserves_copy_failure",
@@ -1028,7 +1031,7 @@
         "test_execution_branch_preserves_build_error_and_closes_only_matching_copy"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "3d613f9082f7eb8ebffb107da5042f6abf26fa24f59b82fa012624de2597fa0a"
+      "source_sha256": "72993952493c4dc9743beef74eee18bc92f95b88ee4de79e02ecdaaed21af9e7"
     }
   ],
   "pending": [
