@@ -953,6 +953,18 @@
       "real_cad_acceptance": true,
       "evidence": "migration/model-changed-input-acceptance.json",
       "source_sha256": "b5b694a1b36ab06450348aa1f4a8342f53c7b30dcfaec0c30d3b2e002abd571a"
+    },
+    {
+      "path": "tests/test_bridge_tangent_construction.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "24 real locator support identities under rigid transform, renumbering and reverse sampling; not CAD construction acceptance",
+      "test_functions": [
+        "test_twenty_four_supports_survive_rotation_translation_and_reversed_sampling",
+        "test_missing_ambiguous_closed_and_degenerate_supports_are_rejected"
+      ],
+      "real_cad_acceptance": false,
+      "source_sha256": "a460dd149ac5ac51ca4c9ebff0b964b1baa09e7106eaf34cf239afe2fd82083e"
     }
   ],
   "pending": [

@@ -241,6 +241,25 @@ def _select_vertex(vertices, construction):
     return matches[0]
 
 
+def _select_tangent(edges, position, construction, sense):
+    """在当前端点邻接边中唯一匹配构造关系，方向相对于支撑边内部而非世界坐标。"""
+    if sense not in (-1, 1) or isinstance(sense, bool):
+        raise ValueError('Bridge tangent sense must be -1 or 1')
+    matches = []
+    for reference, samples in edges:
+        endpoints = [math.dist(position, samples[:3]) < 1e-6,
+                     math.dist(position, samples[6:]) < 1e-6]
+        if sum(endpoints) != 1 or _vertex_construction(reference.DisplayName) != construction:
+            continue
+        interior = [sense * (samples[i+3] - position[i]) for i in range(3)]
+        if not all(math.isfinite(v) for v in interior) or math.sqrt(sum(v*v for v in interior)) < 1e-9:
+            raise ValueError('Degenerate bridge tangent support')
+        matches.append((reference, interior))
+    if len(matches) != 1:
+        raise ValueError('Bridge construction tangent missing or ambiguous: '+str(len(matches)))
+    return matches[0]
+
+
 def create_splines(doc, specification):
     """按当前定位体构造关系选择顶点，样条关联实际顶点和切向支撑边。"""
     import pythoncom
@@ -278,22 +297,8 @@ def create_splines(doc, specification):
         for endpoint_index, point in enumerate(definition['points'], 1):
             records = topology[point['body']]
             vertex, position = _select_vertex(records['CGMVertex'], point['vertex_construction'])
-            source_samples = point['curve_samples_mm']
-            source_direction = [source_samples[i+6]-source_samples[i] for i in range(3)]
-            candidates = []
-            for reference, samples in records['CGMEdge']:
-                if min(math.dist(position, samples[:3]), math.dist(position, samples[6:])) > 1e-6:
-                    continue
-                direction = [samples[i+6]-samples[i] for i in range(3)]
-                cosine = sum(direction[i]*source_direction[i] for i in range(3)) / (
-                    math.sqrt(sum(value*value for value in direction)) *
-                    math.sqrt(sum(value*value for value in source_direction)))
-                candidates.append((abs(cosine), cosine, reference))
-            candidates.sort(key=lambda item: item[0], reverse=True)
-            if not candidates or candidates[0][0] < 0.8 or (
-                    len(candidates) > 1 and candidates[0][0]-candidates[1][0] < 0.1):
-                raise ValueError(f"Ambiguous bridge tangent edge: {definition['name']}")
-            edge = candidates[0][2]
+            edge, expected_direction = _select_tangent(records['CGMEdge'], position,
+                point['tangent_construction'], point['tangent_interior_sense'])
             extracted = part.HybridShapeFactory.AddNewExtract(edge)
             extracted.PropagationType = 1
             extracted.Name = definition['name'] + '切向支撑'
@@ -312,7 +317,10 @@ def create_splines(doc, specification):
             values = win32com.client.VARIANT(
                 pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.] * 3)
             tangent._oleobj_.Invoke(tangent._oleobj_.GetIDsOfNames('GetDirection'), 0, 1, 0, values)
-            inversion = 1 if sum(values.value[i]*point['spline_tangent'][i] for i in range(3)) > 0 else -1
+            alignment = sum(values.value[i]*expected_direction[i] for i in range(3))
+            if not math.isfinite(alignment) or abs(alignment) < 1e-9:
+                raise ValueError('Bridge tangent orientation is indeterminate')
+            inversion = 1 if alignment > 0 else -1
             spline.AddPointWithConstraintFromCurve(
                 part.CreateReferenceFromObject(anchored), part.CreateReferenceFromObject(extracted),
                 point['tension'], inversion, point['continuity'])
