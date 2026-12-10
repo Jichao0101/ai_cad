@@ -205,6 +205,8 @@
       "test_functions": [
         "test_all_spoke_steps_consume_generated_predecessors",
         "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers",
+        "test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing",
+        "test_baffle_width_rejects_invalid_values_before_document_access",
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_specs_have_no_legacy_support_fallback",
@@ -213,7 +215,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "11252f124c9261c9e0699ccb8bdea3719b130a1338273afdd90a788881e499f4"
+      "source_sha256": "bdcca90bed084b2f52b6747a265ecd1edc577d15eee06efee1b1b6eebdcdbe5d"
     },
     {
       "path": "tests/test_model_client_paths.py",

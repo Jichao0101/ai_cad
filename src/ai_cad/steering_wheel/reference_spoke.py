@@ -462,8 +462,11 @@ def create_baffle_cut(doc, specification):
 def update_baffle_width(doc, width_mm=60.0):
     """落实源step4辐板宽度、圆角选边及拔模选面变更。"""
     import re
+    import math
     import pythoncom
     import win32com.client
+    if type(width_mm) not in (int, float) or not math.isfinite(width_mm) or width_mm <= 0:
+        raise ValueError('Baffle width must be positive finite millimetres')
     part = doc.Part
     sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
         '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
@@ -472,12 +475,14 @@ def update_baffle_width(doc, width_mm=60.0):
                          if sketch.Constraints.Item(i).Name == '辐板宽度']
     if len(width_constraints) != 1:
         raise ValueError('Expected one bound baffle width constraint')
-    width_constraints[0].Dimension.Value = width_mm
     selection = doc.Selection
-    selection.Clear();selection.Search('Name=辐板,all')
-    matches = [selection.Item2(i).Value for i in range(1,selection.Count2+1)
-               if selection.Item2(i).Value._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Body']
     selection.Clear()
+    try:
+        selection.Search('Name=辐板,all')
+        matches = [selection.Item2(i).Value for i in range(1,selection.Count2+1)
+                   if selection.Item2(i).Value._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Body']
+    finally:
+        selection.Clear()
     if len(matches)!=1:raise ValueError('Expected one generated baffle Body')
     body = matches[0]
     fillet = body.Shapes.Item('辐板边缘倒圆角')
@@ -490,10 +495,6 @@ def update_baffle_width(doc, width_mm=60.0):
     if len(native_ids) != 1:
         raise ValueError('Expected one native baffle Pad/Sketch identity')
     pad_id, sketch_id = native_ids.pop()
-    # step4取消竖边两端的圆角，保留上横边/下横边与斜边交接的圆角。
-    for edge in edges:
-        if f'{sketch_id};3)' in edge.DisplayName:
-            fillet.WithdrawObjectToFillet(edge)
     # 扩大拔模面域时沿用本轮两侧角度，不能静默覆盖上游已批准参数。
     draft_angles = {body.Shapes.Item(i).Name: body.Shapes.Item(i).DraftDomains.Item(1).DraftAngle.Value
                     for i in range(1, body.Shapes.Count + 1)
@@ -502,6 +503,23 @@ def update_baffle_width(doc, width_mm=60.0):
     second_angle = draft_angles['辐板拔模第二侧']
     # 在既有双侧Draft上追加面不会可靠地更新第二侧，重建为两个标准Draft。
     mirror = part.MainBody.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    neutral = part.CreateReferenceFromObject(part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridShapes.Item('辐板中性面'))
+    plane_data = win32com.client.VARIANT(
+        pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 9)
+    spa = doc.GetWorkbench('SPAWorkbench')
+    measured_plane = spa.GetMeasurable(neutral)
+    measured_plane._oleobj_.Invoke(measured_plane._oleobj_.GetIDsOfNames('GetPlane'), 0, 1, 0, plane_data)
+    origin, u, v = plane_data.value[:3], plane_data.value[3:6], plane_data.value[6:9]
+    pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]), -(u[0]*v[1]-u[1]*v[0])]
+    # 既有引用和中性面测量全部可用后，才开始修改工作副本。
+    if not all(math.isfinite(v) for v in [first_angle, second_angle, *plane_data.value]):
+        raise ValueError('Nonfinite baffle draft support or angle')
+    width_constraints[0].Dimension.Value = width_mm
+    # step4取消竖边两端的圆角，保留上横边/下横边与斜边交接的圆角。
+    for edge in edges:
+        if f'{sketch_id};3)' in edge.DisplayName:
+            fillet.WithdrawObjectToFillet(edge)
     part.Inactivate(mirror)
     selection = doc.Selection
     for i in range(body.Shapes.Count, 0, -1):
@@ -512,15 +530,6 @@ def update_baffle_width(doc, width_mm=60.0):
             selection.Delete()
     selection.Clear()
     part.Update()
-    neutral = part.CreateReferenceFromObject(part.HybridBodies.Item('工作界面').HybridBodies.Item(
-        '2.辐板结构创建').HybridShapes.Item('辐板中性面'))
-    plane_data = win32com.client.VARIANT(
-        pythoncom.VT_BYREF | pythoncom.VT_ARRAY | pythoncom.VT_VARIANT, [0.0] * 9)
-    spa = doc.GetWorkbench('SPAWorkbench')
-    measured_plane = spa.GetMeasurable(neutral)
-    measured_plane._oleobj_.Invoke(measured_plane._oleobj_.GetIDsOfNames('GetPlane'), 0, 1, 0, plane_data)
-    origin, u, v = plane_data.value[:3], plane_data.value[3:6], plane_data.value[6:9]
-    pulling = [-(u[1]*v[2]-u[2]*v[1]), -(u[2]*v[0]-u[0]*v[2]), -(u[0]*v[1]-u[1]*v[0])]
     empty = part.CreateReferenceFromName('')
     suffix = ';WithTemporaryBody;WithoutBuildError;WithSelectingFeatureSupport;MFBRepVersion_CXR15)'
     for side in range(2):

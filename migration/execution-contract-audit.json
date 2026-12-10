@@ -3701,6 +3701,23 @@
       ],
       "validation": "6 multi_extract + 5 rim tests passed; late-invalid settings and last-null reference produce no CAD creation",
       "remaining": "LC2完整定位体参数及既有引用预检尚未完成；未知文档结果与清理仍属LC3"
+    },
+    {
+      "batch": "LC2",
+      "finding": "F03",
+      "scope": "update_baffle_width有限正宽度、唯一Body/圆角拓扑/既有双侧角度/镜像/中性面测量前移到首次几何修改之前；选择读取finally清理",
+      "validation": "11 generated-armature tests passed，含缺少镜像及中性面测量失败时宽度和特征零修改；合法几何需后续V5验证",
+      "files": [
+        {
+          "path": "src/ai_cad/steering_wheel/reference_spoke.py",
+          "sha256": "081dc431d51d9c61faa4cf6cdbc6c98ae3339b512c1484556073e1300741e08f"
+        },
+        {
+          "path": "tests/test_generated_armature_flow.py",
+          "sha256": "bdcca90bed084b2f52b6747a265ecd1edc577d15eee06efee1b1b6eebdcdbe5d"
+        }
+      ],
+      "remaining": "不代表复合定位体全组预检完成；修改后的动态选面失败仍需LC3效果/恢复处理"
     }
   ]
 }

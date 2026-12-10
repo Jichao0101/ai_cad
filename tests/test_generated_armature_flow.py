@@ -8,6 +8,45 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing(self):
+        from ai_cad.steering_wheel import reference_spoke
+        for failure in ('mirror', 'neutral_measurement'):
+            with self.subTest(failure=failure):
+                doc = Mock()
+                width = SimpleNamespace(Name='辐板宽度', Dimension=SimpleNamespace(Value=65.0))
+                sketch = doc.Part.HybridBodies.Item.return_value.HybridBodies.Item.return_value.HybridSketches.Item.return_value
+                sketch.Constraints.Count = 1
+                sketch.Constraints.Item.return_value = width
+                body = Mock()
+                body._oleobj_.GetTypeInfo.return_value.GetDocumentation.return_value = ('Body',)
+                doc.Selection.Count2 = 1
+                doc.Selection.Item2.return_value.Value = body
+                fillet = Mock()
+                fillet.ObjectsToFillet.Count = 1
+                fillet.ObjectsToFillet.Item.return_value.DisplayName = 'Brp:(Pad.1;0:(Brp:(Sketch.1;3)'
+                drafts = [Mock(Name=name) for name in ('辐板拔模','辐板拔模第二侧')]
+                for draft in drafts:
+                    draft.DraftDomains.Item.return_value.DraftAngle.Value = 10.0
+                body.Shapes.Count = 2
+                body.Shapes.Item.side_effect = lambda key: drafts[key-1] if isinstance(key,int) else fillet
+                if failure == 'mirror':
+                    doc.Part.MainBody.Shapes.Item.side_effect = RuntimeError('missing mirror')
+                else:
+                    doc.GetWorkbench.return_value.GetMeasurable.return_value._oleobj_.Invoke.side_effect = RuntimeError('missing neutral measurement')
+                with self.assertRaisesRegex(RuntimeError, 'missing'):
+                    reference_spoke.update_baffle_width(doc, 60.0)
+                self.assertEqual(width.Dimension.Value, 65.0)
+                fillet.WithdrawObjectToFillet.assert_not_called()
+                doc.Part.Inactivate.assert_not_called()
+                doc.Selection.Delete.assert_not_called()
+                doc.Part.Update.assert_not_called()
+
+    def test_baffle_width_rejects_invalid_values_before_document_access(self):
+        from ai_cad.steering_wheel import reference_spoke
+        for value in (0, -1, True, float('nan'), float('inf')):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'positive finite'):
+                reference_spoke.update_baffle_width(None, value)
+
     def test_each_locator_draft_angle_is_read_and_checked(self):
         from ai_cad.steering_wheel import reference_spoke, checks
         step = self.steps[19]
