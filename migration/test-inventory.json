@@ -427,13 +427,17 @@
       "test_functions": [
         "test_edge_match_rejects_ambiguity_and_untrimmed_extension",
         "test_editable_reference_keeps_limits_and_excludes_search_suffix",
+        "test_equal_length_wrong_trim_end_fails_readback",
         "test_extension_rebuild_keeps_this_run_basis",
         "test_intervals_preserve_middle_and_reverse_end",
         "test_outside_tolerance_competitor_and_nonfinite_measurement",
+        "test_reverse_native_extract_requires_verified_inverse",
+        "test_saved_guides_are_closed_and_reopened_before_publication",
+        "test_split_chain_orientation_uses_free_ends_not_edge_enumeration",
         "test_undeclared_or_invalid_geometry_policy_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "3d00ff62ecdf6cff216c2d614f4a6a271282f3f3da477deeb755f33e66e7874a"
+      "source_sha256": "67abf50bb7d1dc07f431b29b7d1f336722d70804ab171d9662fdcca1e8c8f29e"
     },
     {
       "path": "tests/test_section_offset.py",
@@ -1123,7 +1127,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "242cfb07ac5bb6b1b68a0800d2fed9c3d81c3939d2465ed602f6826f389a01db"
+      "source_sha256": "34bffb06218591874b2b6c24dcaae4889828f42b183c4d48fae51d6b91c7678a"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

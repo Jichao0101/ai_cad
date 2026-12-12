@@ -148,6 +148,11 @@ def execute(folder, step, parameters, inputs, path):
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             save_document(doc, path, previous_sha256=before_save_sha256)
+        if step['operation']=='rim_guides':
+            with acquire_document(app, 'Open', path) as reopened:
+                readback = rim_guides.measure(reopened, parameters)
+                rim_guides.verify_reopened(measured, readback)
+                measured = {**readback, 'reopened_verified': True}
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']

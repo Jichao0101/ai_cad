@@ -1,6 +1,8 @@
 import copy
 import json
 import unittest
+import tempfile
+from unittest.mock import Mock, patch
 from pathlib import Path
 from ai_cad.guide_chain import match_edge
 from ai_cad.steering_wheel import rim_guides,flow
@@ -11,6 +13,102 @@ class RimGuideTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         self.definition=json.loads((root/'src/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json').read_text(encoding='utf-8'))
         self.parameters=flow.resolve(next(s for s in self.definition['steps'] if s['id']=='rim_guides')['parameters'],{'guide_extension_mm':5})
+
+    def test_split_chain_orientation_uses_free_ends_not_edge_enumeration(self):
+        from ai_cad.guide_chain import chain_geometry
+        def segment(a, b):
+            return {'samples_mm':[0,0,a,0,0,(a+b)/2,0,0,b], 'length_mm':abs(b-a)}
+        bottom, top = segment(0,4), segment(10,4)
+        ordered,tips=chain_geometry([bottom,top])
+        self.assertEqual(ordered,[top,bottom])
+        self.assertEqual(tips,chain_geometry([segment(0,10)])[1])
+        self.assertEqual(rim_guides._orientation(segment(10,0)['samples_mm'],tips),1)
+        with self.assertRaisesRegex(ValueError,'端点'):
+            rim_guides._orientation(segment(9,-1)['samples_mm'],tips)
+        with self.assertRaisesRegex(ValueError,'等高'):
+            chain_geometry([{'samples_mm':[0,0,0,0,1,0,0,2,0]}])
+
+    def test_reverse_native_extract_requires_verified_inverse(self):
+        doc,support,raw=Mock(),Mock(),Mock()
+        factory=doc.Part.HybridShapeFactory
+        inverse=factory.AddNewInverse.return_value
+        forward=[0,0,10,0,0,5,0,0,0]
+        backward=[0,0,0,0,0,5,0,0,10]
+        tips=[forward[:3],forward[6:]]
+        with patch.object(rim_guides,'_values',side_effect=[backward,forward]):
+            self.assertEqual(rim_guides._oriented(doc,support,'nine',raw,tips,True),(inverse,True))
+        factory.AddNewInverse.assert_called_once_with(doc.Part.CreateReferenceFromObject.return_value,-1)
+        support.AppendHybridShape.assert_called_once_with(inverse)
+        with patch.object(rim_guides,'_values',side_effect=[backward,backward]):
+            with self.assertRaisesRegex(ValueError,'反向后'):
+                rim_guides._oriented(doc,support,'nine',raw,tips)
+        factory.AddNewInverse.assert_called_once()
+
+    def test_equal_length_wrong_trim_end_fails_readback(self):
+        doc=Mock()
+        spec=copy.deepcopy(self.parameters['guides']['nine'])
+        spec['edges']=[{'length_mm':10,'samples_mm':[0,0,10,0,0,5,0,0,0]}]
+        specs={'surface_path':self.parameters['surface_path'],'guides':{'nine':spec}}
+        shapes={name:Mock() for name in ('nine_Extract','nine_Trimmed','nine_Cut1','nine_Cut2')}
+        doc.Part.HybridBodies.Item.return_value.HybridShapes.Item.side_effect=shapes.__getitem__
+        doc.Part.CreateReferenceFromObject.side_effect=lambda x:x
+        doc.GetWorkbench.return_value.GetMeasurable.side_effect=lambda x:x
+        doc.Part.IsUpToDate.return_value=True
+        raw,trim=shapes['nine_Extract'],shapes['nine_Trimmed']
+        raw.Length=10
+        raw.GetNbConstraints.return_value=1
+        raw.samples=spec['edges'][0]['samples_mm']
+        trim.Length=6
+        trim.GetNbCuttingElem.return_value=2
+        trim.samples=[0,0,8,0,0,5,0,0,2]
+        for i,z in enumerate([8,2],1):
+            point=shapes['nine_Cut'+str(i)]
+            point.samples=[0,0,z]
+            point.Orientation=1
+            point.Ratio.Value=spec['cuts'][i-1]['ratio']
+        with patch.object(rim_guides,'_values',side_effect=lambda obj,*_:obj.samples):
+            measured=rim_guides.measure(doc,specs)
+            self.assertFalse(measured['guides']['nine']['inverted'])
+            trim.samples=[0,0,9,0,0,6,0,0,3]
+            with self.assertRaisesRegex(ValueError,'端点'):
+                rim_guides.measure(doc,specs)
+            raw.GetNbConstraints.return_value=2
+            with self.assertRaisesRegex(ValueError,'约束数'):
+                rim_guides.measure(doc,specs)
+
+    def test_saved_guides_are_closed_and_reopened_before_publication(self):
+        from ai_cad.steering_wheel import cad_execution
+        initial={'guides':{'nine':{'inverted':False,'raw_length_mm':10.,'extended_length_mm':10.,
+                 'trimmed_length_mm':6.,'samples_mm':[0,0,8,0,0,5,0,0,2]}},'up_to_date':1}
+        for wrong in (False,True):
+            with self.subTest(wrong=wrong),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory)
+                path=root/'out.CATPart'
+                (root/'basis.CATPart').write_bytes(b'basis')
+                app=Mock()
+                first,second=Mock(FullName=str(path)),Mock(FullName=str(path))
+                first.Save.side_effect=lambda:path.write_bytes(b'updated')
+                def opened(_):
+                    if first.Close.called:
+                        return second
+                    return first
+                app.Documents.Open.side_effect=opened
+                after=copy.deepcopy(initial)
+                if wrong:after['guides']['nine']['samples_mm']=[0,0,2,0,0,5,0,0,8]
+                args=(root,{'operation':'rim_guides'},self.parameters,{'source':{'file':'basis.CATPart'}},path)
+                with patch.object(cad_execution.cad_session,'connect',return_value=app), \
+                     patch.object(rim_guides,'create',return_value=initial), \
+                     patch.object(rim_guides,'measure',return_value=after) as read:
+                    if wrong:
+                        with self.assertRaisesRegex(ValueError,'方向改变'):
+                            cad_execution.execute(*args)
+                    else:
+                        _,out=cad_execution.execute(*args)
+                        self.assertTrue(out['reopened_verified'])
+                    read.assert_called_once_with(second,self.parameters)
+                first.Close.assert_called_once()
+                second.Close.assert_called_once()
+                second.Save.assert_not_called()
 
     def test_intervals_preserve_middle_and_reverse_end(self):
         rim_guides.validate(self.parameters)

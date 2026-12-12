@@ -105,10 +105,20 @@ def run(args):
                     if step['id'] in retained:
                         key = step['output']
                         assert state['outputs'][key] == failed['outputs'][key]
+                guide_step=next(step for step in state['flow']['steps'] if step['operation']=='rim_guides')
+                readback=state['outputs'][guide_step['output']]['measurements']
+                assert readback['reopened_verified'] and readback['up_to_date']
+                assert readback['guides'].keys()==current['guide_selections'].keys()
+                for role, selection in current['guide_selections'].items():
+                    guide=readback['guides'][role]
+                    assert guide['constraint_count']==len(selection)
+                    for i, tip in zip((0,6),guide['trim_endpoints_mm'],strict=True):
+                        assert math.dist(guide['samples_mm'][i:i+3],tip)<=.001
                 assert snapshot['receipt']['presentation']['up_to_date']
                 input_bindings.verify(state['flow']['input_snapshot'])
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
-                                             'retained':retained,'revision':state['revision']})
+                                             'retained':retained,'revision':state['revision'],
+                                             'rim_guide_readback':readback})
                 return
             else:
                 raise RuntimeError('Inspect first failure in result.json')

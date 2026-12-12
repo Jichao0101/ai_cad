@@ -36,6 +36,13 @@ def ordered_chain(edges):
     """登记的左半轮圈由上至下。仅接受开放、无分支的单链。"""
     if len(edges) <= 1:
         return list(edges)
+    return chain_geometry(edges)[0]
+
+
+def chain_geometry(edges):
+    """返回从高到低排列的源边及两个自由端，源边自身可以反向。"""
+    if not edges:
+        raise ValueError('引导边不能为空')
     links = {}
     points = [point for edge in edges for point in ends(edge)]
     for i, point in enumerate(points):
@@ -51,13 +58,14 @@ def ordered_chain(edges):
     if abs(points[free[0]][2] - points[free[1]][2]) <= TOLERANCE:
         raise ValueError('引导链两端等高，无法确认上下方向')
     current = max(free, key=lambda i: points[i][2])
+    tips = sorted((points[i] for i in free), key=lambda p: -p[2])
     result = []
     while current is not None:
         result.append(edges[current // 2])
         current = links.get(current ^ 1)
     if len(result) != len(edges):
         raise ValueError('引导选区包含独立闭环，请重新选择')
-    return result
+    return result, tips
 
 
 def adjacent_indices(candidates, selected):

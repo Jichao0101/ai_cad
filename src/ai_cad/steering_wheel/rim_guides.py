@@ -6,7 +6,7 @@
 import math
 import re
 
-from ai_cad.guide_chain import match_edge
+from ai_cad.guide_chain import chain_geometry, match_edge
 from .inputs import resolve_object
 from . import multi_extract
 
@@ -61,6 +61,7 @@ def validate(parameters):
             if any(isinstance(v, bool) or not isinstance(v, (float, int)) or not math.isfinite(v)
                    for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0:
                 raise ValueError('Invalid edge selector geometry')
+        chain_geometry(spec['edges'])
         multi_extract.validate_settings(spec['constraint'])
         extension = spec['extension']
         if extension is not None:
@@ -108,6 +109,37 @@ def _editable_edge_name(name):
     raise ValueError('Unsupported selected edge reference')
 
 
+def _orientation(samples, tips):
+    """方向决定外推端和保留段。只有两端均吻合才允许使用或反向。"""
+    actual = (samples[:3], samples[6:9])
+    def matches(pair):
+        return all(math.dist(a, b) <= .001 for a, b in zip(actual, pair))
+    forward, backward = matches(tips), matches(tips[::-1])
+    if forward == backward:
+        raise ValueError('引导线端点与所选边链不一致或方向不唯一')
+    return -1 if backward else 1
+
+
+def _oriented(doc, support, name, raw, tips, create=False):
+    part = doc.Part
+    spa = doc.GetWorkbench('SPAWorkbench')
+    def direction(curve):
+        measurement = spa.GetMeasurable(part.CreateReferenceFromObject(curve))
+        return _orientation(_values(measurement, 'GetPointsOnCurve', 9), tips)
+    if direction(raw) == 1:
+        return raw, False
+    if create:
+        curve = part.HybridShapeFactory.AddNewInverse(part.CreateReferenceFromObject(raw), -1)
+        curve.Name = name+'_Oriented'
+        support.AppendHybridShape(curve)
+        part.UpdateObject(curve)
+    else:
+        curve = support.HybridShapes.Item(name+'_Oriented')
+    if direction(curve) != 1:
+        raise ValueError(name+' 引导线反向后端点仍不一致')
+    return curve, True
+
+
 def _extend(doc, support, name, curve, settings):
     part = doc.Part
     spa = doc.GetWorkbench('SPAWorkbench')
@@ -152,7 +184,9 @@ def create(doc, parameters):
         # 借鉴历史案例的句柄转换，但绑定当前A面的拓扑与上下文，不导入案例代码或旧BRep编号。
         references = [part.CreateReferenceFromBRepName(_editable_edge_name(candidates[i]['reference'].DisplayName), surface)
                       for i in bindings[name]]
-        curve = multi_extract.create(doc, support, name, references, spec['constraint'])
+        raw = multi_extract.create(doc, support, name, references, spec['constraint'])
+        _, tips = chain_geometry(spec['edges'])
+        curve, _ = _oriented(doc, support, name, raw, tips, create=True)
         if spec['extension'] is not None:
             curve = _extend(doc, support, name, curve, spec['extension'])
         points = []
@@ -172,20 +206,48 @@ def create(doc, parameters):
     return measure(doc, parameters)
 
 
+def verify_reopened(before, after):
+    """重开后重新测量约束和两端，内部采样参数化允许变化。"""
+    if not after['up_to_date'] or before['guides'].keys() != after['guides'].keys():
+        raise ValueError('重开后引导线缺失或未更新')
+    for name, initial in before['guides'].items():
+        current = after['guides'][name]
+        for key in ('raw_length_mm', 'extended_length_mm', 'trimmed_length_mm'):
+            if not math.isclose(initial[key], current[key], rel_tol=0, abs_tol=.001):
+                raise ValueError(name+' 重开后引导线长度改变')
+        if current['inverted'] != initial['inverted'] or _orientation(
+                current['samples_mm'], [initial['samples_mm'][:3], initial['samples_mm'][6:]]) != 1:
+            raise ValueError(name+' 重开后引导线方向改变')
+
+
 def measure(doc, parameters):
     """读回实际长度、端点及比例；技术容差0.001mm不代表工程/DS许可范围。"""
     validate(parameters)
     part = doc.Part
-    shapes = part.HybridBodies.Item(CONTAINER).HybridShapes
+    support = part.HybridBodies.Item(CONTAINER)
+    shapes = support.HybridShapes
     spa = doc.GetWorkbench('SPAWorkbench')
     result = {'guides': {}, 'up_to_date': 1}
     for name, spec in parameters['guides'].items():
-        curve = shapes.Item(name+'_Extended' if spec['extension'] else name+'_Extract')
         raw = shapes.Item(name+'_Extract')
+        _, tips = chain_geometry(spec['edges'])
+        base, inverted = _oriented(doc, support, name, raw, tips)
+        curve = shapes.Item(name+'_Extended') if spec['extension'] else base
         final = shapes.Item(name+'_Trimmed')
         measured = spa.GetMeasurable(part.CreateReferenceFromObject(final))
-        length = float(spa.GetMeasurable(part.CreateReferenceFromObject(curve)).Length)
+        untrimmed = spa.GetMeasurable(part.CreateReferenceFromObject(curve))
+        length = float(untrimmed.Length)
+        samples = _values(untrimmed, 'GetPointsOnCurve', 9)
+        points = {0.: samples[:3], 1.: samples[6:]}
+        if spec['extension']:
+            fixed = 1 - spec['extension']['boundary_end']
+            if math.dist(points[fixed], tips[fixed]) > .001:
+                raise ValueError(name+' 外推改变了应保留的另一端')
+        if raw.GetNbConstraints() != len(spec['edges']) or final.GetNbCuttingElem() != len(spec['cuts']):
+            raise ValueError(name+' 源边约束数或裁剪点数与请求不符')
         raw_length = float(spa.GetMeasurable(part.CreateReferenceFromObject(raw)).Length)
+        if not all(math.isfinite(v) and v > 0 for v in (raw_length, length, measured.Length)):
+            raise ValueError(name+' 引导线长度无效')
         if abs(raw_length-sum(edge['length_mm'] for edge in spec['edges'])) > .001:
             raise ValueError('Extracted curve length differs from the actual bounded input edges')
         cuts = []
@@ -193,21 +255,27 @@ def measure(doc, parameters):
             point = shapes.Item(name+'_Cut'+str(index))
             if point.Orientation != (-1 if cut['reverse'] else 1):
                 raise ValueError('Native guide point direction differs from its declaration')
-            if abs(point.Ratio.Value-cut['ratio']) > 1e-9:
+            if not math.isfinite(point.Ratio.Value) or abs(point.Ratio.Value-cut['ratio']) > 1e-9:
                 raise ValueError('Native guide point ratio differs from requested parameter')
             cuts.append({**cut, 'ratio': point.Ratio.Value})
+            position = 1-point.Ratio.Value if cut['reverse'] else point.Ratio.Value
+            points[position] = _values(spa.GetMeasurable(part.CreateReferenceFromObject(point)), 'GetPoint', 3)
         low, high = _interval(cuts)
+        final_samples = _values(measured, 'GetPointsOnCurve', 9)
+        if _orientation(final_samples, [points[low], points[high]]) != 1:
+            raise ValueError(name+' 裁剪段方向与保留区间不一致')
         trimmed = float(measured.Length)
         if abs(trimmed-length*(high-low)) > .001:
             raise ValueError('Trimmed length differs from declared retained interval')
         if spec['extension'] is not None:
             extension = float(curve.GetLength(1).Value)
-            if abs(extension-spec['extension']['length_mm']) > 1e-6:
+            if not math.isfinite(extension) or abs(extension-spec['extension']['length_mm']) > 1e-6:
                 raise ValueError('Native curve extension differs from requested parameter')
             if abs(length-raw_length-extension) > .001:
                 raise ValueError('Assembled curve extension has inconsistent length')
         result['guides'][name] = {'raw_length_mm': raw_length, 'extended_length_mm': length,
-            'trimmed_length_mm': trimmed, 'samples_mm': _values(measured, 'GetPointsOnCurve', 9),
+            'trimmed_length_mm': trimmed, 'samples_mm': final_samples,
+            'inverted': inverted, 'source_endpoints_mm': tips, 'trim_endpoints_mm': [points[low], points[high]],
             'cut_ratios': [c['ratio'] for c in cuts], 'retained_interval': [low, high],
             'constraint_count': raw.GetNbConstraints(), 'cutting_elements': final.GetNbCuttingElem()}
         result['up_to_date'] &= int(part.IsUpToDate(final))
