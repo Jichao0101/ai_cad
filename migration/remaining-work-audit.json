@@ -68,11 +68,11 @@
         "batch": "2–4",
         "requirements": "R08、R11–R12",
         "subject": "参数与设计知识",
-        "status": "参数映射已区分技术范围、批准范围与冻结依据。登记默认值或任务初值可锁定，直接命令、模型提案、执行器均校验。",
+        "status": "参数映射已区分技术范围、批准范围与冻结依据。登记默认值或任务初值可锁定，直接命令、模型提案、执行器均校验。 四条登记流程共用试验参数名称，参数映射已同步。",
         "gap": "12 项样件参数均缺少业务批准范围及冻结依据，几何对象冻结及验收粒度待定义。",
         "action": "取得业务定义后按来源、单位和适用版本登记，复核真实冻结对象及受影响工序；保留自主调参限制。",
         "exit": "每个参数都能追到消费者与检查或注明缺口。冻结、越界和无依据的自主修改被拒绝。",
-        "latest_evidence": "migration/v0224-delivery.json",
+        "latest_evidence": "migration/v0229-delivery.json",
         "mapping": "migration/armature-parameter-effects.json"
       },
       {
@@ -102,11 +102,11 @@
         "batch": "4",
         "requirements": "R09–R12",
         "subject": "AI 参数决策",
-        "status": "Q06 唯一固定目标可按报告恢复，过期提案回读最新任务，不重放。",
+        "status": "Q06 唯一固定目标可按报告恢复，过期提案回读最新任务，不重放。 对未批准范围的 12 项参数核对用户给出的绝对试验目标，提案服务与开发模型 CLI 共用检查。",
         "gap": "仅覆盖唯一固定目标；业务范围、多解调整与目标优化待明确。",
         "action": "新场景需批准可调范围、冻结条件与调整依据。",
         "exit": "有依据时合法改参并复测，范围未知或候选耗尽时停止求助。模型不能改规则或代签。",
-        "latest_evidence": "migration/v0225-delivery.json"
+        "latest_evidence": "migration/v0229-delivery.json"
       },
       {
         "id": "B09",
@@ -233,7 +233,8 @@
       "migration/v0226-delivery.json",
       "migration/v0227-delivery.json",
       "migration/v0228-delivery.json",
-      "migration/g4-final-topology.json"
+      "migration/g4-final-topology.json",
+      "migration/v0229-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

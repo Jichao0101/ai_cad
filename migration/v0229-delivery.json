@@ -1,0 +1,84 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.29_20261212.zip",
+  "sha256": "733633fff390722c1613228f341d42f67ebf6ecfb93986b2cf2ef442d0191083",
+  "source_commit": "e397c9a",
+  "files_verified": 1039,
+  "tests_passed": 421,
+  "build_exit_code": 0,
+  "build_log": "runs/v0229-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "服务和开发模型客户端复核用户的明确试验目标，固定判据单独验证",
+  "historical_proposals": [
+    {
+      "id": "d3fddf2078a243e489198faf7a59e86e",
+      "purpose": "initial_design",
+      "proposal_sha256": "da75cbb6c88930f7534580fc77d737dca8bd1f1e543ba4b9f61c9bf79f4e5a16",
+      "basis": {
+        "baffle_thickness_mm": {
+          "basis": "explicit_trial",
+          "value": 9.0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "id": "d4057c4b77124894ad475fbb71fad080",
+      "purpose": "check_recovery",
+      "proposal_sha256": "20b56274deb4ceea5ffec9a7ade20b94e07df89f2090b1ecb70a017b94b0243f",
+      "basis": {
+        "baffle_thickness_mm": {
+          "basis": "explicit_trial",
+          "value": 8.4,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "id": "3e60e0f9f7f840ee9b1437f061c71dac",
+      "purpose": "check_recovery",
+      "proposal_sha256": "7a459f41129f20c13031548bba280a0e46328250000cc019e23489e2faeeaf03",
+      "basis": {
+        "baffle_thickness_mm": {
+          "basis": "explicit_trial",
+          "value": 8.4,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "id": "7914a101c9574cccbc6a85bfa40244e3",
+      "purpose": "initial_design",
+      "proposal_sha256": "0abb3138d6ea9d1922bfc0060092d0a5459c43ad0dd782f57b74d1c0668dd54d",
+      "basis": {
+        "baffle_thickness_mm": {
+          "basis": "explicit_trial",
+          "value": 9.0,
+          "unit": "mm"
+        }
+      }
+    },
+    {
+      "id": "941528b5cdf74357b13e30d364bbd2e6",
+      "purpose": "rule_recovery",
+      "proposal_sha256": "cd597d0b3aa639d84c6a87e3a97e2699c22a9ca4d9b8cdaed9520b18180f9275",
+      "basis": "Q06 unique fixed target"
+    },
+    {
+      "id": "e2202f7e1fad4a7fb309632c3db35ebe",
+      "purpose": "initial_design",
+      "proposal_sha256": "7b622f14b0bfc5a76b6a2b5b9ef1797a07219785e69a6d18bd279031430eef6b",
+      "basis": {
+        "baffle_thickness_mm": {
+          "basis": "explicit_trial",
+          "value": 9.0,
+          "unit": "mm"
+        }
+      }
+    }
+  ],
+  "ambiguous_substitutions_rejected": 5,
+  "live_cad": false,
+  "live_model": false
+}
