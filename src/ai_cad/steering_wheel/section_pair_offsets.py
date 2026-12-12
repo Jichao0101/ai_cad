@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ai_cad import native_bridge
 from .inputs import resolve_object
-from . import cad_frame
+from . import cad_frame, section_sources
 
 
 def validate(parameters):
@@ -31,13 +31,17 @@ def validate(parameters):
     return values
 
 
-def create(document, parameters, report_dir):
+def create(document, parameters, report_dir, expected_curves):
     signed_offsets = validate(parameters)
     part = document.Part
     clock = parameters['clock']
     axis = resolve_object(part, parameters['axis_path'])
     sources = [resolve_object(part, [{'collection':'HybridBodies','name':'B30_SectionSources'},
                                     {'collection':'HybridShapes','name':f'Section{clock}Source{i}'}]) for i in range(1,6)]
+    # 同名对象在另存并经过上游工序后仍可能反向。必须在首次创建草图之前核对。
+    expected = {f'Section{clock}Source{i}':expected_curves[f'Section{clock}Source{i}'] for i in range(1,6)}
+    actual = section_sources.measure_curves(document, dict(zip(expected, sources, strict=True)))
+    section_sources.verify_directed_curves(expected, actual)
     name = 'B30_Section'+clock
     if any(part.HybridBodies.Item(i).Name == name for i in range(1,part.HybridBodies.Count+1)):
         raise ValueError('Section container already exists; do not replay')
@@ -67,7 +71,7 @@ def create(document, parameters, report_dir):
                        'readback_offset_mm':matching[0]['internal_value']*1000,'length_mm':length})
     if not part.IsUpToDate(sketch):
         raise ValueError('Internal section is not up to date')
-    result = {'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
+    result = {'source_readback':actual, 'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
     if clock == '12':
         result['q04_measurement'] = measure_distances(document, sketch, offsets)
         result['q04_measurement']['signed_offsets_mm'] = [row['readback_offset_mm'] for row in curves]

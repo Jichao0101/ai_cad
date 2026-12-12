@@ -18,6 +18,72 @@ class SectionSourcesTests(unittest.TestCase):
             parameters = next(s['parameters'] for s in flow['steps'] if s['operation']=='section_sources')
             section_sources.validate(parameters)
             self.assertEqual(parameters['curves'], oracle)
+            steps = {s['id']:s for s in flow['steps']}
+            self.assertEqual(steps['section12_offsets']['inputs']['source'],steps['section_sources']['output'])
+            self.assertEqual(steps['section6_offsets']['inputs']['section_sources'],steps['section_sources']['output'])
+
+    def test_reopened_curve_direction_checked_before_offset_sketch_or_native_command(self):
+        from ai_cad.steering_wheel import section_pair_offsets as offsets
+        from unittest.mock import Mock, patch
+        for clock in ('12', '6'):
+            parameters = dict(clock=clock,axis_path=[{}])
+            if clock=='12':
+                parameters['wrap_layers_mm'] = dict(leather=1,mat=2,foam=3)
+            else:
+                parameters['offsets_mm'] = [1]*5
+            expected = self.parameters['curves']
+            document = Mock()
+            document.Part.CreateReferenceFromObject.side_effect = lambda curve: curve
+            document.GetWorkbench.return_value.GetMeasurable.side_effect = lambda ref:ref
+            objects = [Mock()]
+            for i in range(1,6):
+                spec = expected[f'Section{clock}Source{i}']
+                obj = Mock(Length=spec['length_mm'],points=spec['samples_mm'])
+                objects.append(obj)
+            points = objects[3].points
+            objects[3].points = points[6:]+points[3:6]+points[:3]
+            with self.subTest(clock=clock), patch.object(offsets,'resolve_object',side_effect=objects), patch.object(
+                    section_sources,'_values',side_effect=lambda ref,*args:ref.points), patch.object(
+                    offsets.native_bridge,'create_internal_section_offset') as native:
+                with self.assertRaisesRegex(ValueError,f'Section{clock}Source3'):
+                    offsets.create(document,parameters,Path('unused'),expected)
+                native.assert_not_called()
+                document.Part.HybridBodies.Add.assert_not_called()
+
+    def test_offsets_consume_same_run_intersection_record_and_reject_changed_input(self):
+        import tempfile
+        from contextlib import nullcontext
+        from unittest.mock import Mock, patch
+        from ai_cad.steering_wheel import cad_execution as cad, flow, runtime
+        definition = runtime.read(self.root/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        defaults = {k:v['default'] for k,v in definition['parameters'].items()}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(cad.cad_session,'connect'), patch.object(
+                cad,'acquire_document',return_value=nullcontext(Mock())) as opened, patch.object(
+                cad,'save_document'), patch.object(cad.section_pair_offsets,'create',side_effect=lambda *a:{}) as create:
+            folder = Path(tmp)
+            def record(name, measurements):
+                (folder/name).write_bytes(name.encode())
+                return dict(file=name,sha256=runtime.digest(folder/name),measurements=measurements)
+            curves = copy.deepcopy(self.parameters['curves'])
+            curves['Section6Source4']['length_mm'] += .05
+            reference = record('sections.CATPart',dict(up_to_date=1,curves=curves))
+            profile = record('profile.CATPart',dict(curves=[]))
+            outputs = {'section_sources_part':reference,'section12_profile_part':profile}
+            for step in flow.ordered_steps(definition):
+                if step['operation']!='section_pair_offsets':
+                    continue
+                inputs = {key:outputs[value] for key,value in step['inputs'].items()}
+                parameters = flow.resolve(step['parameters'],defaults)
+                _,result = cad.execute(folder,step,parameters,inputs,folder/step['id'])
+                self.assertEqual(result['section_sources_sha256'],reference['sha256'])
+                self.assertEqual(create.call_args.args[-1],curves)
+                for key,item in inputs.items():
+                    with self.subTest(clock=parameters['clock'],key=key):
+                        changed = {**inputs,key:dict(item,sha256='wrong')}
+                        with self.assertRaisesRegex(ValueError,'运行记录不符'):
+                            cad.execute(folder,step,parameters,changed,folder/(step['id']+key))
+            self.assertEqual(opened.call_count,2)
+            self.assertEqual(create.call_count,2)
 
     def test_missing_explicit_selection_rejected_before_document_access(self):
         parameters = copy.deepcopy(self.parameters); del parameters['curves']

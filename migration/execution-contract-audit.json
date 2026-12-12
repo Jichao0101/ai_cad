@@ -534,7 +534,8 @@
       "id": "section6_offsets",
       "operation": "section_pair_offsets",
       "inputs": {
-        "source": "section12_profile_part"
+        "source": "section12_profile_part",
+        "section_sources": "section_sources_part"
       },
       "output": "section6_offsets_part",
       "checks": [
@@ -677,7 +678,7 @@
         "volume_mm3"
       ],
       "engineering_rules": [],
-      "confirmation": false,
+      "confirmation": true,
       "common_contracts": [
         "C05",
         "C07",
@@ -789,7 +790,8 @@
       },
       "output": "locator_part",
       "checks": [
-        "up_to_date"
+        "up_to_date",
+        "draft_parameter_mismatches"
       ],
       "engineering_rules": [],
       "confirmation": false,
@@ -847,7 +849,7 @@
         "up_to_date"
       ],
       "engineering_rules": [],
-      "confirmation": true,
+      "confirmation": false,
       "common_contracts": [
         "C05",
         "C07",
@@ -873,7 +875,7 @@
       "output": "switch_clearance_report",
       "checks": [],
       "engineering_rules": [],
-      "confirmation": false,
+      "confirmation": true,
       "common_contracts": [
         "C05",
         "C07",
@@ -3269,11 +3271,11 @@
         "section12_offsets",
         "section6_offsets"
       ],
-      "preconditions": "显式clock/axis，12点三层非负厚度及正总和、6点五个非零有符号偏移；预解析五源曲线及容器去重",
-      "execution_and_postconditions": "五次桥接调用，核对偏置数量、关联名、m转mm读回、正长度与更新；12点实测投影到偏置距离",
+      "preconditions": "显式clock/axis，12点三层非负厚度及正总和、6点五个非零有符号偏移；预解析五源曲线及容器去重。12 点使用前一步截线记录，6 点同时消费 12 点轮廓和本次截线记录；创建草图前核对五条曲线的更新状态、长度和有向三点。",
+      "execution_and_postconditions": "五次桥接调用，核对偏置数量、关联名、m转mm读回、正长度与更新；12点实测投影到偏置距离。保留源截线文件哈希与偏置前的实际曲线读数。",
       "failure_and_limits": "后次桥接失败保留前次效果；逐项测量错误保留not_executed；距离不等于向内方向或恒距证明，6点符号冲突仍待业务定义",
       "source": "src/ai_cad/steering_wheel/section_pair_offsets.py",
-      "source_sha256": "8dde4ea3938dd64d36043b82833d0b5b8048e5ef32b479ac9efd2f0fb179a008",
+      "source_sha256": "4b38e9aaf13c1f4d810137a8cdea375045e3507644f7a1e88054ab091eaa85ce",
       "review_status": "source_reviewed_not_new_CAD_acceptance",
       "contracts": [
         "C02",
@@ -4370,6 +4372,39 @@
       ],
       "tests_passed": 371,
       "limits": "模拟保存后故障，未制造磁盘故障。真实宿主与Tk点击分开验证。"
+    },
+    {
+      "date": "2026-12-12",
+      "batch": "B02",
+      "scope": "补齐偏置前有向读回。按主流程校正截线依赖、拔模读回和确认位置。",
+      "previous_fields": {
+        "section6_offsets": {
+          "inputs": {
+            "source": "section12_profile_part"
+          }
+        },
+        "rim_finish": {
+          "confirmation": false
+        },
+        "spoke_locators": {
+          "checks": [
+            "up_to_date"
+          ]
+        },
+        "spoke_assembly": {
+          "confirmation": true
+        },
+        "switch_clearance": {
+          "confirmation": false
+        }
+      },
+      "previous_offset_source_sha256": "8dde4ea3938dd64d36043b82833d0b5b8048e5ef32b479ac9efd2f0fb179a008",
+      "limits": "工序登记与代码一致性，实际换拓扑和重开仍待标准 V5 验证。"
     }
-  ]
+  ],
+  "basic_steps_source": {
+    "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
+    "sha256": "69433dc374f4774f52c843462f98ae8bf6900ff839cd980f84cf1e8dfa5bad65",
+    "scope": "按现行流程校对工序输入、输出、检查、规则与确认。原审查提交保留为历史基线。"
+  }
 }

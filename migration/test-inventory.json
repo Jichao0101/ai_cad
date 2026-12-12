@@ -222,6 +222,7 @@
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_g4_control_distinguishes_final_split_and_rejoined_surface",
         "test_g4_control_rejects_catalogue_change_before_cad",
+        "test_lifecycle_inventory_tracks_all_registered_steps_and_gates",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_group_preflight_rejects_last_operation_config_before_connecting",
         "test_locator_input_preflight_checks_both_boundaries_without_mutation",
@@ -235,7 +236,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "18ceccf61f862ac3a777a6f66bbfb4dac6630bf02827b39dbb278a4c4fc3b82a"
+      "source_sha256": "6bdaf9d2c87da1b66ba15356143842326e532bbcfc480b4ae21eef5491494d45"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -476,7 +477,7 @@
         "test_source_contours_and_reference_dimension",
         "test_wrap_layer_change_derives_offsets_and_invalidates_consumers"
       ],
-      "source_sha256": "a1ed58271cf9cf105b5580ac1ea7c9d9b422d9ad5ef93d8f45e0c7b79c12c0cf"
+      "source_sha256": "a07e8ae4b812f7566fd4e8dcdb63baa351c17d2ee0dddd75faa2339e5130b3cd"
     },
     {
       "path": "tests/test_section_profile.py",
@@ -996,12 +997,14 @@
       "category": "unit",
       "scope": "Explicit section curve contract and preserved registered sample selectors; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "6e11f10685dd72568c23289de32a4707fe9eecf0829ee579be0b92cab5c677b9",
+      "source_sha256": "0e5af13af23ba8876bf25f02303e41b511598f3e13206427d4df68f0fde11770",
       "test_functions": [
         "test_changed_geometry_is_allowed_but_roles_and_finite_values_required",
         "test_directed_readback_rejects_reverse_shift_and_nonfinite_measurements",
         "test_missing_explicit_selection_rejected_before_document_access",
+        "test_offsets_consume_same_run_intersection_record_and_reject_changed_input",
         "test_registered_flows_preserve_sample_selectors_explicitly",
+        "test_reopened_curve_direction_checked_before_offset_sketch_or_native_command",
         "test_same_curve_cannot_fill_two_roles_even_with_reversed_samples"
       ]
     },

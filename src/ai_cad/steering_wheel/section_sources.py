@@ -104,23 +104,40 @@ def create(document, parameters):
     return result
 
 
-def measure(document):
-    """读取真实提取曲线及父引用；不把长度正值当作工程验收。"""
+def measure_curves(document, curves):
     part = document.Part
-    shapes = part.HybridBodies.Item(CONTAINER).HybridShapes
     spa = document.GetWorkbench('SPAWorkbench')
-    crossing = shapes.Item('ASurfaceSymmetryIntersection')
-    result = {'curves': {}, 'up_to_date': int(part.IsUpToDate(crossing)),
-              'intersection_parents': [crossing.Element1.DisplayName, crossing.Element2.DisplayName]}
-    for name in CURVE_NAMES:
-        curve = shapes.Item(name)
+    result = {}
+    for name, curve in curves.items():
+        if not part.IsUpToDate(curve):
+            raise ValueError('Section source is not up to date: '+name)
         measured = spa.GetMeasurable(part.CreateReferenceFromObject(curve))
         length = float(measured.Length)
         if not math.isfinite(length) or length <= 0:
             raise ValueError('Invalid section source length: '+name)
-        result['curves'][name] = {'length_mm': length, 'samples_mm': _values(measured, 'GetPointsOnCurve', 9),
-                                  'parent': curve.Elem.DisplayName}
-        result['up_to_date'] &= int(part.IsUpToDate(curve))
-    if not result['up_to_date']:
-        raise ValueError('Section sources are not up to date')
+        result[name] = {'length_mm': length, 'samples_mm': _values(measured, 'GetPointsOnCurve', 9),
+                        'parent': curve.Elem.DisplayName}
     return result
+
+
+def measure(document):
+    """读取真实提取曲线及父引用；不把长度正值当作工程验收。"""
+    part = document.Part
+    shapes = part.HybridBodies.Item(CONTAINER).HybridShapes
+    crossing = shapes.Item('ASurfaceSymmetryIntersection')
+    if not part.IsUpToDate(crossing):
+        raise ValueError('Section intersection is not up to date')
+    return {'curves': measure_curves(document, {name:shapes.Item(name) for name in CURVE_NAMES}),
+            'up_to_date': 1,
+            'intersection_parents': [crossing.Element1.DisplayName, crossing.Element2.DisplayName]}
+
+
+def source_snapshot(record):
+    """偏置只消费本次截线工序登记的几何，父引用名称由各文档独立记录。"""
+    data = record['measurements']
+    if data.get('up_to_date') != 1:
+        raise ValueError('本次截交曲线尚未更新')
+    curves = {name:{k:edge[k] for k in ('length_mm','samples_mm')}
+              for name,edge in data['curves'].items()}
+    validate_curves(curves)
+    return curves

@@ -122,6 +122,11 @@ def execute(folder, step, parameters, inputs, path):
             section_sources.validate(parameters)
         elif step['operation']=='section_pair_offsets':
             section_pair_offsets.validate(parameters)
+            section_record = source if parameters['clock']=='12' else inputs['section_sources']
+            expected_curves = section_sources.source_snapshot(section_record)
+            if section_record is not source and hashlib.sha256(
+                    (folder/section_record['file']).read_bytes()).hexdigest() != section_record['sha256']:
+                raise ValueError('截交曲线来源文件与本次运行记录不符')
         elif step['operation']=='section_pair_profiles':
             section_pair_profiles.validate(parameters)
         elif step['operation'] in _RIM_OPERATIONS:
@@ -131,6 +136,8 @@ def execute(folder, step, parameters, inputs, path):
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
         before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
+        if step['operation']=='section_pair_offsets' and before_save_sha256.hex()!=source['sha256']:
+            raise ValueError('偏置输入副本与本次运行记录不符')
         with acquire_document(app, 'Open', path) as doc:
             if step['operation']=='native_symmetry':
                 measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
@@ -145,7 +152,8 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='section_sources':
                 measured=section_sources.create(doc,parameters)
             elif step['operation']=='section_pair_offsets':
-                measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'))
+                measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves)
+                measured['section_sources_sha256'] = section_record['sha256']
             elif step['operation']=='section_pair_profiles':
                 measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
             elif step['operation'] in _RIM_OPERATIONS:

@@ -8,6 +8,21 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_lifecycle_inventory_tracks_all_registered_steps_and_gates(self):
+        root = Path(__file__).resolve().parents[1]
+        audit = json.loads((root/'migration/execution-contract-audit.json').read_text(encoding='utf8'))
+        import hashlib
+        source = audit['basic_steps_source']
+        self.assertEqual(hashlib.sha256((root/source['path']).read_bytes()).hexdigest(),source['sha256'])
+        self.assertEqual([s['id'] for s in self.steps], [r['id'] for r in audit['basic_steps']])
+        for step, record in zip(self.steps, audit['basic_steps'], strict=True):
+            with self.subTest(step=step['id']):
+                for key in ('operation','inputs','output'):
+                    self.assertEqual(step[key],record[key])
+                self.assertEqual([c['measurement'] for c in step.get('checks',[])],record['checks'])
+                self.assertEqual(step.get('engineering_rules',[]),record['engineering_rules'])
+                self.assertEqual(step.get('requires_confirmation',False),record['confirmation'])
+
     def test_locator_input_preflight_checks_both_boundaries_without_mutation(self):
         from ai_cad.steering_wheel import reference_spoke
         doc = Mock()

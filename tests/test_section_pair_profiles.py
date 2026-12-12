@@ -18,12 +18,13 @@ class SectionPairProfileTests(unittest.TestCase):
                'geometry':{'alias':f'Offset{i}'},'internal_value':sign*6.7/1000}
               for i,sign in enumerate([-1,-1,-1,-1,1],1)]
         document.GetWorkbench.return_value.GetMeasurable.return_value.Length=10.
-        with patch.object(section_pair_offsets,'resolve_object',side_effect=[Mock(),*source]), patch.object(
+        curves = json.loads((Path(__file__).parent/'fixtures/section_sources_sample.json').read_text(encoding='utf8'))['curves']
+        with patch.object(section_pair_offsets.section_sources,'measure_curves',return_value=curves), patch.object(section_pair_offsets,'resolve_object',side_effect=[Mock(),*source]), patch.object(
                 section_pair_offsets.native_bridge,'create_internal_section_offset',return_value=rows) as native, patch.object(
                 section_pair_offsets.cad_frame,'read',return_value=[]), patch.object(
                 section_pair_offsets,'measure_distances',return_value={'status':'measured'}) as measure:
             result=section_pair_offsets.create(document,{'clock':'12','axis_path':[{}],
-                'wrap_layers_mm':{'leather':1.2,'mat':2.,'foam':3.5}},Path('fixture'))
+                'wrap_layers_mm':{'leather':1.2,'mat':2.,'foam':3.5}},Path('fixture'),curves)
         self.assertEqual([call.kwargs['offset_mm'] for call in native.call_args_list],[-6.7]*4+[6.7])
         measure.assert_called_once_with(document,sketch,rows)
         self.assertEqual(result['q04_measurement']['configuration']['total_mm'],6.7)
