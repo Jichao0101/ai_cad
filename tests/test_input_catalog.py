@@ -95,6 +95,15 @@ class CatalogTests(unittest.TestCase):
                 input_catalog.inspect(SimpleNamespace(Documents=collection(user)), [str(path)])
             user.Close.assert_not_called()
 
+    def test_preview_reuses_registered_orientation_on_translated_points(self):
+        spec = dict(point_pairs=[['a','b'],['c','d']], column_binding='axis',positive_normal=[0,1,0])
+        points = dict(a=[10,30,60],b=[10,50,60],c=[10,30,20],d=[10,50,20],
+                      axis=[0,40,40, 10,40,40, 20,40,40])
+        input_catalog.check_symmetry_preview(spec, points, [-1,0,0])
+        rotated = {k:[v[0],-v[2],v[1]] for k,v in points.items()}
+        with self.assertRaisesRegex(ValueError,'设计坐标方向'):
+            input_catalog.check_symmetry_preview(spec, rotated, [1,0,0])
+
     def test_full_preview_checks_seven_selected_objects_before_showing_edges(self):
         from clients.plugin_panel import role_choices
         from ai_cad.steering_wheel import design_inputs
@@ -112,7 +121,7 @@ class CatalogTests(unittest.TestCase):
                                 'unit': 'mm', 'coordinate_system': 'design_global'}
                 features = []
                 for role, spec in roles.items():
-                    if (role == '开关包络') != bool(i):
+                    if (role in ('开关包络','左侧特征点4','管柱轴线')) != bool(i):
                         continue
                     name = '客户管柱' if role == '管柱轴线' else role
                     features.append(SimpleNamespace(Name=name, family=spec['family']))
@@ -134,11 +143,28 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(len(role_choices(catalog['objects'], '管柱轴线')), 7)
             req.update(surface={**bindings['A面'], 'sha256': sources['source_0']['sha256']},
                        design_inputs={'sources': sources, 'bindings': bindings})
-            with patch.object(design_inputs, '_measure', side_effect=lambda doc, obj: {'family': obj.family}) as measure, \
+            coords = {'左侧特征点1':[0,-5,10], '左侧特征点3':[0,5,10],
+                      '左侧特征点2':[0,-6,-10], '左侧特征点4':[0,6,-10],
+                      '客户管柱':[-10,0,0, 0,0,0, 10,0,0]}
+            def read_geometry(doc, obj):
+                return {'family':obj.family, 'positions_mm':coords.get(obj.Name)}
+            with patch.object(input_catalog,'_column_direction',return_value=[1,0,0]) as axis, \
+                 patch.object(design_inputs, '_measure', side_effect=read_geometry) as measure, \
                  patch.object(input_catalog, 'surface_edges', return_value=[{'candidate_id': '1'}]) as edges:
                 self.assertEqual(app.input_catalog(req)['surface_edges']['candidates'][0]['candidate_id'], '1')
                 self.assertEqual(measure.call_count, 7)
-                envelope = docs[1].Part.HybridBodies.Item(1).HybridShapes.Item(1)
+                axis.return_value = [0,1,0]
+                with self.assertRaisesRegex(ValueError,'管柱轴线与对称基准'):
+                    app.input_catalog(req)
+                axis.return_value = [1,0,0]
+                coords['左侧特征点4'][1] += 1
+                with self.assertRaisesRegex(ValueError,'特征点的配对'):
+                    app.input_catalog(req)
+                coords['左侧特征点4'][1] -= 1
+                edges.assert_called_once()
+                features = docs[1].Part.HybridBodies.Item(1).HybridShapes
+                envelope = next(features.Item(i) for i in range(1,features.Count+1)
+                                if features.Item(i).Name=='开关包络')
                 envelope.family = 'point'
                 with self.assertRaisesRegex(ValueError, '开关包络.*曲面.*点'):
                     app.input_catalog(req)

@@ -26,9 +26,18 @@ def _array(measurable, method, count):
     return result
 
 
+def column_direction(measurable):
+    return _array(measurable, 'GetDirection', 3)
+
+
 def _check_column(measurable, geometry):
     samples = _array(measurable, 'GetPointsOnCurve', 9)
-    direction = unit(_array(measurable, 'GetDirection', 3))
+    check_column_geometry(samples, column_direction(measurable), geometry)
+
+
+def check_column_geometry(samples, direction, geometry):
+    """选边预览和正式构造共用管柱与对称面的位置、方向及退化判据。"""
+    direction = unit(direction)
     distance = abs(dot([a-b for a, b in zip(samples[:3], geometry['point_mm'])], geometry['normal']))
     if distance > 1e-6 or abs(dot(direction, geometry['normal'])) > 1e-8:
         raise ValueError('Column axis must lie in the symmetry plane')
