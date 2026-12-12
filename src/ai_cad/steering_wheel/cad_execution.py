@@ -307,7 +307,11 @@ def execute(folder, step, parameters, inputs, path):
             doc.Activate();part=doc.Part
             if step['operation']=='reference_spoke_locators':
                 reference_spoke.validate_locator_inputs(doc,parameters)
-                reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
+                change=inputs['source'].get('design_decision',{}).get('width_change')
+                if change:
+                    reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'],approved=change)
+                else:
+                    reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
                 reference_spoke.create_middle_blank(doc,parameters['middle'])
                 reference_spoke.create_middle_cut(doc,parameters['middle']['boundary'])
                 reference_spoke.create_middle_draft(doc,parameters['middle'])
@@ -351,6 +355,14 @@ def execute(folder, step, parameters, inputs, path):
                                 measured['first_spline_start_tension']=actual
                 measured['tension_parameter_mismatches']=mismatches
             save_document(doc, path, previous_sha256=before_save_sha256)
+        if step['operation']=='reference_spoke_locators' and change:
+            with acquire_document(app,'Open',path) as reopened:
+                sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
+                    '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+                width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
+                if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
+                    raise ValueError('辐板宽度重开读回与本次确认不一致')
+                measured['reopened_baffle_width_mm']=width
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')

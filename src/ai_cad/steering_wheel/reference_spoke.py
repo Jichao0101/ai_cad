@@ -646,7 +646,7 @@ def create_baffle_cut(doc, specification):
     return body
 
 
-def update_baffle_width(doc, width_mm=60.0):
+def update_baffle_width(doc, width_mm=60.0, *, approved=None):
     """落实源step4辐板宽度、圆角选边及拔模选面变更。"""
     import re
     import math
@@ -662,6 +662,10 @@ def update_baffle_width(doc, width_mm=60.0):
                          if sketch.Constraints.Item(i).Name == '辐板宽度']
     if len(width_constraints) != 1:
         raise ValueError('Expected one bound baffle width constraint')
+    if approved is not None:
+        if (not math.isclose(width_constraints[0].Dimension.Value,approved['before_mm'],abs_tol=1e-6,rel_tol=0)
+                or width_mm != approved['after_mm']):
+            raise ValueError('当前辐板宽度或目标值与确认报告不符')
     selection = doc.Selection
     selection.Clear()
     try:

@@ -407,6 +407,34 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate()
 
+    def test_baffle_width_change_requires_separate_matching_approval(self):
+        from ai_cad.steering_wheel import runtime
+        import tempfile
+        steps=[]
+        for i in (16,18,19):
+            item=dict(self.steps[i],inputs={},engineering_rules=[])
+            item.pop('checks')
+            steps.append(item)
+        definition=dict(self.definition,steps=steps,external_objects={},input_roles={},engineering_checks=['Q02'])
+        def simulate(folder,step,parameters,inputs,path):
+            path.write_text(step['id'])
+            return path,{'width_mm':65.0}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runtime.cad_execution,'execute',side_effect=simulate) as cad:
+            folder,state=runtime.start(definition,{},tmp)
+            self.assertEqual(state['status'],'waiting_confirmation',state.get('error'))
+            pending=state['pending_confirmation']
+            args=folder,state['revision'],pending['fingerprint'],'reviewer'
+            change=pending['width_change']
+            self.assertEqual((change['before_mm'],change['after_mm']),(65,60))
+            for wrong in (None,dict(change,after_mm=61),dict(change,profile_sha256='stale')):
+                with self.assertRaisesRegex(ValueError,'宽度'):
+                    runtime.confirm(*args,width_change=wrong)
+                self.assertEqual(cad.call_count,2)
+            final=runtime.confirm(*args,width_change=change)
+            self.assertEqual(final['status'],'completed',final.get('error'))
+            self.assertEqual(final['confirmations']['baffle_assembly']['width_change'],change)
+            self.assertEqual(cad.call_count,3)
+
     def test_design_index_covers_source_rows_details_and_live_workflow(self):
         root=Path(__file__).resolve().parents[1]
         index=json.loads((root/'migration/design-derivation-index.json').read_text(encoding='utf8'))

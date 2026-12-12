@@ -164,12 +164,13 @@ class TaskClient:
         self.record, self.snapshot = finished, review
         return {'receipt': receipt, **(review or {'state': None})}
 
-    def confirm(self, confirmed_by):
+    def confirm(self, confirmed_by, *, width_change=None):
         if not self.snapshot or not self.snapshot["state"].get("pending_confirmation"):
             raise ValueError("No current confirmation report")
         state = self.snapshot["state"]
         return self.submit("confirm", expected_revision=state["revision"],
-                           fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by)
+                           fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by,
+                           **({'width_change':width_change} if width_change else {}))
 
 
 def role_choices(candidates, role):
@@ -656,7 +657,18 @@ def main():
                 launch(lambda: client.submit('resume', expected_revision=state['revision'],
                                              parameter_changes={pending['parameter']:value}))
         elif state['status'] == 'waiting_confirmation':
-            launch(lambda: client.confirm('plugin-user-stage-confirmation'))
+            transition = state['pending_confirmation'].get('width_change')
+            if transition:
+                from tkinter import messagebox
+                if not messagebox.askyesno('确认辐板宽度变化',
+                        f"下一步将在副本中把辐板宽度从 {transition['before_mm']:g} mm 改为 "
+                        f"{transition['after_mm']:g} mm，并调整圆角和拔模。\n"
+                        "该值来自样件，仅用于本次试验。是否确认当前阶段并允许这项修改？",
+                        default='no',parent=window):
+                    status.set('已保留当前阶段，未授权修改辐板。')
+                    return
+            launch(lambda: client.confirm('plugin-user-stage-confirmation',
+                                          **({'width_change':transition} if transition else {})))
 
     task_buttons = {}
     for name, title, action in [('start', '开始任务', start),

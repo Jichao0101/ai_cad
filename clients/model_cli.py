@@ -74,6 +74,8 @@ def run_session(connection, workflow_name, binding, requirement, skill, session_
             snapshot = call(connection, 'GET', '/tasks/' + task_id)['state']
             if snapshot['revision'] != state['revision'] or snapshot['status'] != 'waiting_confirmation':
                 raise ValueError('Task changed before technical confirmation')
+            if snapshot['pending_confirmation'].get('width_change'):
+                return {'task_id':task_id,'status':'waiting_confirmation','reason':'辐板改宽需要单独确认'}
             request = {'request_id': uuid.uuid4().hex, 'command': 'confirm', 'task_id': task_id,
                        'expected_revision': state['revision'],
                        'fingerprint': snapshot['pending_confirmation']['fingerprint'],

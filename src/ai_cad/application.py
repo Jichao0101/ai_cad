@@ -461,6 +461,7 @@ class Application:
         fields |= {"parameter_changes"} if command == "resume" else set()
         fields |= {"fingerprint", "confirmed_by"} if command == "confirm" else set()
         optional = {'input_paths', 'output_directory', 'primary_input', 'design_inputs'} if command == 'start' else set()
+        if command=='confirm':optional.add('width_change')
         if set(request) - fields - optional or fields - set(request):
             raise ValueError("Command fields do not match contract")
         if command == "start":
@@ -611,7 +612,8 @@ class Application:
                     if command == "resume":
                         runtime.resume(folder, revision, request["parameter_changes"])
                     elif command == "confirm":
-                        runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"])
+                        runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"],
+                                        width_change=request.get('width_change'))
                     else:
                         getattr(runtime, command)(folder, revision)
                 state = self.inspect(task_id)["state"]

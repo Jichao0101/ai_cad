@@ -159,6 +159,8 @@ def stage_gate(folder,state,step):
     name='confirmation-'+step['id']+'-'+fingerprint+'.json'
     (folder/name).write_bytes(report)
     state['pending_confirmation']={'step':step['id'],'fingerprint':fingerprint,'report':name}
+    transition=state['outputs'][step['output']].get('design_decision',{}).get('width_change')
+    if transition:state['pending_confirmation']['width_change']=transition
     state['status']='waiting_confirmation'
     publish(folder,state)
     return False
@@ -565,7 +567,7 @@ def resume(folder,expected_revision,changes):
         return drive(folder,state)
 
 
-def confirm(folder,expected_revision,fingerprint,confirmed_by):
+def confirm(folder,expected_revision,fingerprint,confirmed_by,*,width_change=None):
     """宿主提交人工确认；确认人身份认证由宿主承担，不由字符串提供。"""
     folder=Path(folder).resolve()
     with lock(folder):
@@ -581,7 +583,11 @@ def confirm(folder,expected_revision,fingerprint,confirmed_by):
         step=next(s for s in state['flow']['steps'] if s['id']==pending['step'])
         if hashlib.sha256(confirmation_report(state,step)).hexdigest()!=fingerprint or digest(folder/pending['report'])!=fingerprint:
             raise ValueError('Confirmation report or inputs changed')
+        expected=state['outputs'][step['output']].get('design_decision',{}).get('width_change')
+        if width_change != expected:
+            raise ValueError('辐条定位前必须明确同意本次辐板宽度变化')
         approval={'fingerprint':fingerprint,'confirmed_by':confirmed_by.strip(),'report':pending['report']}
+        if expected:approval['width_change']=expected
         state.setdefault('confirmations',{})[step['id']]=approval
         state['events'].append({'event':'confirmed','step':step['id'],**approval})
         state.pop('pending_confirmation');state['status']='running'

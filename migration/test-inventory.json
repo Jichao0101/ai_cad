@@ -225,6 +225,7 @@
       "test_functions": [
         "test_all_spoke_steps_consume_generated_predecessors",
         "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers",
+        "test_baffle_width_change_requires_separate_matching_approval",
         "test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing",
         "test_baffle_width_rejects_invalid_values_before_document_access",
         "test_design_decisions_are_bound_to_current_outputs_after_resume",
@@ -258,7 +259,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "f610e0c114ef6d556de8cf37731f34f2e8882f1cbe8c4b2e93aa829ce073328b"
+      "source_sha256": "ad304151e0e439c38b8d3613756fd9149615514dfe4a31d613929a666c0807ed"
     },
     {
       "path": "tests/test_model_client_paths.py",
