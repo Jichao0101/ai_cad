@@ -3,6 +3,27 @@ from ai_cad.steering_wheel import rim_bridge
 
 
 class BridgeInputTests(unittest.TestCase):
+    def test_rim_bridge_uses_current_profile_and_local_axes(self):
+        from ai_cad.steering_wheel.reference_rim_bridges import corner_index, _specification
+        frame = [30,70,5, 0,0,-1, 1,0,0]
+        for width in (13,14):
+            profile = [(-4,11),(4,11),(width/2,4),(6,0),(3,0),(2,8),
+                       (-2,8),(-3,0),(-6,0),(-width/2,4)]
+            # Rotate the cap around the vertical sketch axis, then move it and reverse enumeration.
+            points = [[300+v, 650+.6*u, 90-.8*u] for u,v in reversed(profile)]
+            for bridge in _specification():
+                for end in bridge['ends']:
+                    self.assertNotIn('corner_hint_mm', end)
+                    index = corner_index(profile, frame, points, end['closing_side'])
+                    self.assertEqual(index, 9 if end['name']=='Rim9_end' else 8)
+            for invalid in (points[1:], points[:-1]+points[:1], points[:4]+[[300,650,90]]+points[5:]):
+                with self.assertRaises(ValueError):
+                    corner_index(profile, frame, invalid, 'high_u')
+            with self.assertRaises(ValueError):
+                corner_index(profile, [0]*9, points, 'high_u')
+            with self.assertRaises(ValueError):
+                corner_index(profile, frame, points, 'unspecified')
+
     def setUp(self):
         self.parameters={'section_kind':'rectangle','sections':[
             {'center_mm':[0,0,z],'x':[1,0,0],'y':[0,1,0],'width_mm':20,'thickness_mm':5} for z in [0,40]]}

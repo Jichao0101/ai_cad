@@ -89,7 +89,7 @@ def validate(parameters):
 
 
 
-def measure(document, clock):
+def measure(document, clock, *, include_clearance=True):
     """读回闭合环、实际宽度和约束；面积不是包覆间隙或DS通过判据。"""
     spec = _specification(clock)
     part = document.Part
@@ -124,7 +124,7 @@ def measure(document, clock):
         if constraint.Mode != 1:
             raise ValueError('Reference distance must remain measured, not driving')
         result['reference_distance_mm'] = constraint.Dimension.Value
-    if result['profile_geometry_valid']:
+    if include_clearance and result['profile_geometry_valid']:
         key = {'12': 'q04_profile_measurement', '6': 'q05_profile_measurement'}[clock]
         result[key] = measure_wrap_clearance(document, sketch, spec, clock)
     return result

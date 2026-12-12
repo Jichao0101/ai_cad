@@ -587,15 +587,16 @@
       "scope": "桥接端点及截面方向、退化和输入校验",
       "test_functions": [
         "test_ambiguous_orientation_rejected_before_cad",
-        "test_tangent_option_rejects_unimplemented_section_and_non_boolean",
-        "test_degenerate_pair_rejected_before_cad",
-        "test_invalid_dimension_rejected_before_cad",
         "test_circular_closing_points_ignore_equivalent_plane_axis_flips",
+        "test_degenerate_pair_rejected_before_cad",
+        "test_endpoint_coordinates_use_basis_and_reject_missing_evidence",
+        "test_invalid_dimension_rejected_before_cad",
         "test_rectangle_endpoint_orientation_is_preserved_and_mixed_kinds_rejected",
-        "test_endpoint_coordinates_use_basis_and_reject_missing_evidence"
+        "test_rim_bridge_uses_current_profile_and_local_axes",
+        "test_tangent_option_rejects_unimplemented_section_and_non_boolean"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "dc43d2537cc9cfb4d39b247d720cc1a7fbb6de8d9aa8bcecc16e67e088b768ab"
+      "source_sha256": "ec4c74316ff103f7f6b0a6f49f28848c931dffbd1242d9cc98afcaecd9d854ba"
     },
     {
       "path": "tests/test_steering_checks.py",

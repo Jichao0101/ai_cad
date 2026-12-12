@@ -1,6 +1,6 @@
 {
   "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
-  "scope": "Sample corner identity hints only; not construction coordinates or business limits",
+  "scope": "Closing side of the maximum-V edge in the current sketch frame, verified against all ten boundary vertices",
   "bridges": [
     {
       "name": "Bridge12To9",
@@ -8,20 +8,12 @@
         {
           "name": "Rim12_end",
           "orientation": 1,
-          "corner_hint_mm": [
-            114.7287255898433,
-            -94.28116417699778,
-            152.36676470928379
-          ]
+          "closing_side": "high_u"
         },
         {
           "name": "Rim9_start",
           "orientation": -1,
-          "corner_hint_mm": [
-            114.72956138478197,
-            -159.17146270264857,
-            64.69724621314299
-          ]
+          "closing_side": "high_u"
         }
       ]
     },
@@ -31,20 +23,12 @@
         {
           "name": "Rim9_end",
           "orientation": -1,
-          "corner_hint_mm": [
-            114.72771342519076,
-            -164.82768222760131,
-            -63.005521405355616
-          ]
+          "closing_side": "low_u"
         },
         {
           "name": "Rim6_start",
           "orientation": 1,
-          "corner_hint_mm": [
-            114.72865875561943,
-            -96.03179335309486,
-            -148.23733175796747
-          ]
+          "closing_side": "high_u"
         }
       ]
     }
