@@ -245,9 +245,10 @@
         "test_spoke_assembly_preflight_and_preserved_operation_order",
         "test_spoke_control_preserves_physical_endpoints_when_catalogue_reverses",
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
-        "test_tension_change_retains_twenty_upstream_steps"
+        "test_tension_change_retains_twenty_upstream_steps",
+        "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "da75a2f24410e7d1e27084662e6eec1562a4a1777075c456ae493fbb4e94846e"
+      "source_sha256": "360c052a3844ba3d181bdcf1a44e124d319ae1488569e4b2aa1594e92b6a2b03"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -981,7 +982,7 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "07d8959dea95f04d8dab44326fc0448048952d46b541723d0f4e5351902666fa",
+      "source_sha256": "a6db7d5721c10d4c76a7d7d5fd6cea8d45e5eab936f39d2d39d520317d6c1895",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",
@@ -1170,7 +1171,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "6beb0ef4054471d87636cb69d80b42e7092f24a2f2576d8a84fbe1249c776d0c"
+      "source_sha256": "99287a36bd1273e576b44a3f6267a03bf676424c0b073e082867dee12b21f4b8"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

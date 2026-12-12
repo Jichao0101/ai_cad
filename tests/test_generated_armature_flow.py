@@ -374,6 +374,31 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'disagree'):
             guide_control(changed,oracle,[first,second,bottom])
 
+    def test_variant_preview_keeps_whole_catalogue_for_its_own_input(self):
+        from tests.cad import verify_variant_flow as variant
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            source = {'sha256':'variant'}
+            fixture = dict(phase='catalogue_complete',negative_y_ratio=1,source=source,original_sha256='base')
+            empty = dict(sources={'a':source},bindings={'A面':{'source':'a'}})
+            oracle = dict(sources={'a':{'sha256':'base'}},bindings=empty['bindings'],
+                          spoke_selections={},section_selections={})
+            for name,row in [('result',fixture),('empty',empty),('edges',[])]:
+                variant.save(folder/(name+'.json'),row)
+            preview = {'input_snapshot':empty,'candidates':[{'candidate_id':'unused'}]}
+            with patch.object(variant,'guide_control',return_value=({},dict(twelve_first='rejoined'))), patch.object(
+                    variant.input_bindings,'compile_workflow',return_value=({'input_snapshot':empty},None)), patch.object(
+                    variant.input_catalog,'section_curves',return_value=preview):
+                _,result = variant.select(folder,oracle,self.definition,Mock(),output=folder)
+                saved = folder/'section-catalog.json'
+                self.assertEqual(variant.runtime.read(saved),preview)
+                self.assertEqual(result['section_catalog_sha256'],variant.runtime.digest(saved))
+                preview['input_snapshot'] = {}
+                with self.assertRaisesRegex(ValueError, 'another input'):
+                    variant.select(folder,oracle,self.definition,Mock(),output=folder)
+                self.assertEqual(result['section_catalog_sha256'],variant.runtime.digest(saved))
+
     def test_g4_control_rejects_catalogue_change_before_cad(self):
         from tests.cad.verify_variant_flow import select
         import tempfile

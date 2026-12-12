@@ -297,6 +297,14 @@ class GuideSelectionTests(unittest.TestCase):
         expected = [3,0,5,4,2,6,12,11,10,8]
         self.assertEqual(list(section_roles(curves,guides).values()),expected)
         self.assertEqual(list(section_roles(curves[::-1],guides).values()),[12-i for i in expected])
+        shifted = dict(guides, six=[edge((0,-1,-10),(0,-.000036,-10))])
+        self.assertEqual(list(section_roles(curves,shifted).values()),expected)
+        for wrong in ((.000036,0,-10), (0,.002,-10), (0,0,-10.000036)):
+            self.assertFalse(section_roles(curves,dict(guides,six=[edge((0,-1,-10),wrong)])))
+        # Nearby competing vertices and a gap within the section loop remain invalid.
+        self.assertFalse(section_roles(curves+[edge((0,.0002,-10),(3,0,-9))],shifted))
+        broken = [edge((0,.000036,10),(2,0,10))]+curves[1:]
+        self.assertFalse(section_roles(broken, shifted))
         reverse = edge((2,0,10),(0,0,10))
         for bad in [curves[1:], [reverse]+curves[1:], curves+[top[0]], curves+[edge((0,0,-10),(3,0,9))]]:
             self.assertEqual(section_roles(bad,guides),{})
@@ -326,22 +334,25 @@ class GuideSelectionTests(unittest.TestCase):
                   'six':[edge(-5,0,-4)]}
         def button(win, label):
             return next(w for w in win.winfo_children() if w.winfo_class()=='TButton' and w.cget('text')==label)
-        empty = []
-        def fill(dialog):
+        empty, previews = [], []
+        def fill(dialog, cancel=False):
             popup = next(w for w in dialog.winfo_children() if isinstance(w,tk.Toplevel))
             try:
                 menus = [w for w in popup.winfo_children() if w.winfo_class()=='TCombobox']
                 empty.append([m.current() for m in menus])
+                canvas = next(w for w in popup.winfo_children() if isinstance(w,tk.Canvas))
                 for menu in menus:
-                    menu.current(0)
-                button(popup, '填入预览').invoke()
+                    menu.current(1 if cancel else 0)
+                    menu.event_generate('<<ComboboxSelected>>')
+                previews.append((len(canvas.find_withtag('preview-edge')), len(canvas.find_withtag('preview-tip'))))
+                button(popup, '取消' if cancel else '填入预览').invoke()
             finally:
                 if popup.winfo_exists(): popup.destroy()
         def apply():
             dialog = next(w for w in self.widgets() if isinstance(w,tk.Toplevel))
             try:
-                for name in ('中间段','辐板段'):
-                    self.root.after(30, fill, dialog)
+                for name,cancel in (('中间段',False),('中间段',True),('辐板段',False)):
+                    self.root.after(30, fill, dialog, cancel)
                     button(dialog,'查看'+name+'候选').invoke()
                 button(dialog,'确认选区').invoke()
             finally:
@@ -349,7 +360,8 @@ class GuideSelectionTests(unittest.TestCase):
         review = {}
         self.root.after(50, apply)
         result = choose(self.root, edges, spoke_boundaries=True, guides=guides, review=review)
-        self.assertEqual(empty,[[-1,-1],[-1,-1]])
+        self.assertEqual(empty,[[-1,-1],[0,0],[-1,-1]])
+        self.assertEqual(previews,[(4,4)]*3)
         self.assertEqual(result['middle']['edges'],[edges[0],edges[3]])
         self.assertEqual(result['middle']['anchor_endpoints'],[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}])
         self.assertEqual(result['baffle']['edges'],[edges[2],edges[5]])

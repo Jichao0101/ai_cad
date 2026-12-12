@@ -71,7 +71,7 @@ def spoke_control(group, catalog, ratio):
     return choice
 
 
-def select(folder, oracle, definition, connect, require_retained_split=False):
+def select(folder, oracle, definition, connect, require_retained_split=False, *, output=None):
     fixture = runtime.read(folder/'result.json')
     if fixture['phase'] != 'catalogue_complete':
         raise ValueError('Incomplete fixture catalogue')
@@ -97,7 +97,15 @@ def select(folder, oracle, definition, connect, require_retained_split=False):
                     separate_datums=fixture.get('separate_datums', False))
     prepared, _ = input_bindings.compile_workflow(definition, **current)
     preview = input_catalog.section_curves(connect(), prepared)
+    if preview['input_snapshot'] != prepared['input_snapshot']:
+        raise ValueError('Section catalogue belongs to another input')
     curves = preview['candidates']
+    if output is not None:
+        # 保留完整求交候选，后续面板回放不借用另一件的闭环。
+        path = output/'section-catalog.json'
+        save(path, preview)
+        evidence['section_catalog_sha256'] = runtime.digest(path)
+        evidence['section_candidate_count'] = len(curves)
 
     def edge(item):
         return {k: item[k] for k in ('samples_mm','length_mm')}
@@ -130,7 +138,8 @@ def run(args):
     pythoncom.CoInitialize()
     try:
         current, evidence = select(folder.parent, runtime.read(args.oracle)['design_inputs'], definition,
-                         lambda: cad_session.bound_connector({'pid':args.pid})(), args.require_retained_split)
+                         lambda: cad_session.bound_connector({'pid':args.pid})(), args.require_retained_split,
+                         output=folder)
     except Exception as error:
         save(folder/'selection-failure.json',{'technical_only':True,'error':str(error),
                                               'require_retained_split':args.require_retained_split})

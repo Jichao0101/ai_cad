@@ -127,12 +127,23 @@ def section_roles(candidates, guides):
         ('6', 'six', 7, 1, (0, 6, 5, 4, 2)),
     ):
         tips = [tip for edge in guides.get(key, []) for tip in ends(edge)]
-        anchors = [tip for tip in tips if incident(tip)]
-        if len(anchors) != 1:
+        # 引导端点与求交顶点来自不同构造。仅候选定位沿用引导端读回的
+        # 0.001 mm 技术精度，XZ 投影、截线接合与有向曲线身份仍按原精度。
+        nearby = [(n, index, end) for n,tip in enumerate(tips)
+                  for index, curve in enumerate(candidates) for end, vertex in enumerate(ends(curve))
+                  if math.dist(tip, vertex) <= .001]
+        if len(nearby) != 2:
             return {}
-        anchor = anchors[0]
+        (n, i, a), (other, j, b) = nearby
+        anchor = tips[n]
+        vertex = ends(candidates[i])[a]
+        if (n != other or i == j
+                or any(math.hypot(anchor[0]-p[0], anchor[2]-p[2]) > TOLERANCE
+                       for p in (vertex, ends(candidates[j])[b]))):
+            return {}
+        anchor = vertex
         at_anchor = incident(anchor)
-        if len(at_anchor) != 2:
+        if set(at_anchor) != {(i,a), (j,b)}:
             return {}
         # 两侧必须夹住引导端点，避免由枚举顺序决定绕行方向。
         deltas = [ends(candidates[i])[1-end][0]-anchor[0] for i, end in at_anchor]
@@ -227,6 +238,34 @@ def baffle_options(candidates, middle, anchor):
             key = (index, endpoint)
             options[key] = max(options.get(key, -1), score)
     return sorted(options, key=options.get, reverse=True)
+
+
+def _spoke_comparison(canvas, candidates, options, selected, colors):
+    """两个视图共享 Y 轴方向。缩放依据整个候选集，切换选择时保持位置。"""
+    width, height = 318, 168
+    canvas.delete('all')
+    pool = sorted({index for group in options for index, _ in group})
+    for column, (name, vertical) in enumerate((('YZ', 2), ('YX', 0))):
+        origin = column * width
+        canvas.create_text(origin+10, 12, anchor='w', text=name, fill='#475569')
+        points = {i: [(candidates[i]['samples_mm'][j+1], candidates[i]['samples_mm'][j+vertical])
+                      for j in (0,3,6)] for i in pool}
+        xs, ys = zip(*(point for line in points.values() for point in line))
+        mid_x, mid_y = (min(xs)+max(xs))/2, (min(ys)+max(ys))/2
+        scale = min((width-36)/max(max(xs)-min(xs), 1e-6),
+                    (height-40)/max(max(ys)-min(ys), 1e-6))
+        coords = {i: [(origin+width/2+(x-mid_x)*scale, height/2+8-(y-mid_y)*scale)
+                      for x,y in line] for i,line in points.items()}
+        for line in coords.values():
+            canvas.create_line(*line, fill='#d4dae2')
+        for slot, pair in enumerate(selected):
+            if pair is None:
+                continue
+            index, endpoint = pair
+            line = coords[index]
+            canvas.create_line(*line, width=3, fill=colors[slot], tags='preview-edge')
+            x, y = line[endpoint*2]
+            canvas.create_oval(x-4,y-4,x+4,y+4,fill=colors[slot],outline='white', tags='preview-tip')
 
 
 def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides=None, review=None):
@@ -489,9 +528,6 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
     def suggest_spoke(group):
         is_middle = group == 'middle'
         label = '中间段' if is_middle else '辐板段'
-        if any(selectors[f'{group}_{i}'].curselection() or endpoints[f'{group}_{i}'].current() >= 0 for i in range(2)):
-            note.set(f'已保留现有{label}选择，请直接在对应栏调整。')
-            return
         if is_middle:
             options = middle_options(candidates, guides)
             description = '9 点引导线范围内按 Y 跨度降序排列。第一栏在上，第二栏在下，约束端取靠左侧轮圈的一端。'
@@ -519,7 +555,16 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
         prompt.grab_set()
         info = tk.StringVar(value=description)
         ttk.Label(prompt, textvariable=info, padding=12).pack()
+        palette = colors[:2] if is_middle else colors[2:4]
+        preview_canvas = tk.Canvas(prompt, width=636, height=168, background='white', highlightthickness=0)
+        preview_canvas.pack(padx=12)
+        ttk.Label(prompt, text='灰线为两栏候选的三点投影，圆点为约束端。填入预览后替换该组，取消保留原选择。').pack()
         menus = []
+        def compare(event=None):
+            selected = [choices[m.current()] if m.current() >= 0 else None
+                        for m,choices in zip(menus, options)]
+            _spoke_comparison(preview_canvas, candidates, options, selected, palette)
+
         for i, alternatives in enumerate(options):
             values = []
             for index, endpoint in alternatives:
@@ -527,10 +572,18 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 xyz = ', '.join(f'{v:.4f}' for v in ends(edge)[endpoint])
                 side = '首端' if endpoint == 0 else '末端'
                 values.append(f"边 {index+1}    {side} XYZ ({xyz})    长度 {edge['length_mm']:.4f} mm")
-            ttk.Label(prompt, text=labels[i if is_middle else i+2]).pack(anchor='w', padx=12)
+            ttk.Label(prompt, text=labels[i if is_middle else i+2], foreground=palette[i]).pack(anchor='w', padx=12)
             menu = ttk.Combobox(prompt, values=values, state='readonly', width=76)
             menu.pack(padx=12, pady=6)
+            key = f'{group}_{i}'
+            current = selectors[key].curselection()
+            if current:
+                pair = (current[0], endpoints[key].current())
+                if pair in alternatives:
+                    menu.current(alternatives.index(pair))
+            menu.bind('<<ComboboxSelected>>', compare)
             menus.append(menu)
+        compare()
 
         def preview():
             nonlocal suggested_middle
@@ -543,6 +596,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 return
             for i, (index, endpoint) in enumerate(chosen):
                 key = f'{group}_{i}'
+                selectors[key].selection_clear(0, 'end')
                 selectors[key].selection_set(index)
                 selectors[key].see(index)
                 endpoints[key].current(endpoint)
