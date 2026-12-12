@@ -8,6 +8,26 @@ from unittest.mock import patch, Mock
 from clients import installation as product
 
 
+class MaintenanceTests(unittest.TestCase):
+    def test_open_launcher_blocks_before_removing_any_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)/'data'
+            root = Path(tmp)/'product'
+            root.mkdir()
+            data.mkdir()
+            exe = root/'ai-cad.exe'
+            exe.write_bytes(b'locked')
+            product.write(data/'installation.json', {'root': str(root)})
+            with patch('win32com.client.GetObject') as wmi:
+                query = wmi.return_value.ExecQuery
+                query.side_effect = [[], [Mock(ExecutablePath=str(exe))],
+                                     [], [Mock(ExecutablePath=str(data/exe.name))]]
+                with self.assertRaisesRegex(ValueError, '启动提示'):
+                    product.uninstall(data)
+                self.assertEqual(exe.read_bytes(), b'locked')
+                product._require_idle(data)
+
+
 class InstallationTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix='AI CAD 安装 ')

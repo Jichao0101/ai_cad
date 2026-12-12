@@ -78,6 +78,12 @@ def _require_idle(data):
         service = win32com.client.GetObject('winmgmts:')
         if list(service.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE Name='CNEXT.exe'")):
             raise ValueError('请先关闭CATIA，再安装或卸载插件')
+        registration = data/'installation.json'
+        if registration.is_file():
+            executable = Path(read(registration)['root']).resolve()/'ai-cad.exe'
+            for process in service.ExecQuery("SELECT ExecutablePath FROM Win32_Process WHERE Name='ai-cad.exe'"):
+                if process.ExecutablePath and Path(process.ExecutablePath).resolve() == executable:
+                    raise ValueError('本安装的程序仍在运行，请关闭设计面板和启动提示后重试')
     finally:
         service = None
         pythoncom.CoUninitialize()

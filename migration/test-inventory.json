@@ -558,6 +558,7 @@
         "test_invalid_measurements_are_technical_errors",
         "test_invalid_rules_rejected",
         "test_legacy_rule_is_rejected",
+        "test_q02_sections_are_evidence_only_and_follow_current_outputs",
         "test_q04_distances_keep_failures_and_do_not_accept_ds",
         "test_q04_gate_uses_actual_signed_offsets_not_configuration",
         "test_q06_gate_stops_downstream_and_resumes_only_affected_branch",
@@ -568,7 +569,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "c63534b084a32fc9679295e031a66c564f39b23b4af6f5ccc97ad5682ceb8bed"
+      "source_sha256": "92c33cc88accd13b3332e6eba874924b3c92182cb04502fc3192dc46ae14b2d5"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -807,7 +808,7 @@
       "category": "deployment_contract",
       "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
       "real_cad_acceptance": false,
-      "source_sha256": "ec38b9527e235a5b4a674cfe42519d343bf1fd8f8b7cc8da0dcfc10edc31a15c",
+      "source_sha256": "73ce83134da482f4caa09c967a408db4cd18bc72ecbb6f89e3efccb1aba6c647",
       "test_functions": [
         "test_busy_maintenance_does_not_delete_files",
         "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
@@ -817,6 +818,7 @@
         "test_model_configuration_before_install_has_actionable_error",
         "test_model_configuration_preserves_key_and_refuses_host_change",
         "test_native_install_uses_persistent_registration_without_starting_service",
+        "test_open_launcher_blocks_before_removing_any_files",
         "test_plugin_launch_without_open_document_starts_panel",
         "test_restart_keeps_task_root_and_rotates_connection",
         "test_reuses_authenticated_live_service_and_refuses_uncertain_result",

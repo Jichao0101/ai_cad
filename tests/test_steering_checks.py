@@ -107,6 +107,36 @@ class CheckTests(unittest.TestCase):
         measured['technical_consistency']=True
         self.assertTrue(checks.evaluate(step,{'q06_measurement':measured})[0]['passed'])
 
+    def test_q02_sections_are_evidence_only_and_follow_current_outputs(self):
+        from ai_cad.engineering_report import render_html
+        from clients.plugin_panel import report_text
+        profile = {'area_mm2': 87.48, 'profile_geometry_valid': 1, 'up_to_date': 1}
+        ends = {'Rim9_start': {'area_mm2': 87.47, 'up_to_date': True},
+                'Rim9_end': {'area_mm2': 87.49, 'up_to_date': True},
+                'Rim6_start': {'area_mm2': 151, 'up_to_date': True}}
+        state = {'flow': {'engineering_checks': ['Q02'], 'steps': [
+            {'id': 'section9_profile', 'operation': 'section_profile', 'output': 'p'},
+            {'id': 'ends', 'operation': 'rim_end_sections', 'output': 'e'}]},
+            'run_id': 'fixture', 'revision': 8, 'outputs': {
+                'p': {'file': 'p.CATPart', 'sha256': 'profile', 'measurements': profile},
+                'e': {'file': 'e.CATPart', 'sha256': 'ends', 'measurements': {'end_sections': ends}}}}
+        report = checks.engineering_report(state)
+        self.assertEqual([o['sha256'] for o in report['observations']], ['profile', 'ends', 'ends'])
+        self.assertEqual(report['results'][0]['status'], 'not_implemented')
+        self.assertIsNone(report['results'][0]['actual'])
+        self.assertEqual(report['failed'], 0)
+        self.assertEqual(report['passed'], 0)
+        for text in (render_html(report, 'state.json'), report_text([report])):
+            self.assertIn('87.48 mm²', text)
+            self.assertIn('87.49 mm²', text)
+            self.assertIn('区域最小值尚未测定', text)
+        del state['outputs']['e']
+        for invalid in (None, False, -1, 0, float('nan'), float('inf')):
+            profile['area_mm2'] = invalid
+            self.assertEqual(checks.engineering_report(state)['observations'], [])
+        profile.update(area_mm2=145, profile_geometry_valid=0)
+        self.assertEqual(checks.engineering_report(state)['observations'], [])
+
     def test_report_separates_group_rule_and_unjudged_distance(self):
         from ai_cad.engineering_report import render_html, summary_lines
         from clients.plugin_panel import report_text

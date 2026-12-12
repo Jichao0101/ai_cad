@@ -166,7 +166,7 @@ def report_text(reports):
             step = report['step']
             lines.append('工序：' + str(step.get('id', '') if isinstance(step, dict) else step))
             if (isinstance(step, dict) and step.get('id') == 'switch_clearance'
-                    and not any(r.get('observations') for r in reports)):
+                    and not any(o.get('step') == 'switch_clearance' for r in reports for o in r.get('observations', []))):
                 measured = report['output']['measurements']
                 lines.append('辐条组合与开关包络审阅')
                 lines.append('骨架到开关包络的最小距离：' + str(measured['minimum_distance_mm']) + ' mm')

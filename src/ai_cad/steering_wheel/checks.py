@@ -19,6 +19,30 @@ _Q04_RULES = [{'id': f'Q04.offset_{i+1}', 'measurement': f'q04_offset_{i+1}_mm',
                'version': 'knowledge-tree-1124-W42'} for i,value in enumerate(_Q04_TARGETS_MM)]
 
 
+def _section_observations(step, record):
+    """Q02 仅展示已生成截面，保留草图与实体端面的测量来源。"""
+    measured = record.get('measurements', {})
+    if not record.get('sha256') or not record.get('file'):
+        return
+    if step.get('operation') == 'section_profile' and step['id'] == 'section9_profile':
+        if type(measured.get('profile_geometry_valid')) is not int or measured['profile_geometry_valid'] != 1:
+            return
+        sections = [('9 点草图闭合轮廓', measured)]
+    elif step.get('operation') == 'rim_end_sections':
+        ends = measured.get('end_sections', {})
+        sections = [('9 点轮圈起始端面', ends.get('Rim9_start', {})),
+                    ('9 点轮圈终止端面', ends.get('Rim9_end', {}))]
+    else:
+        return
+    for name, section in sections:
+        area = section.get('area_mm2')
+        if (type(area) in (int, float) and math.isfinite(area) and area > 0
+                and section.get('up_to_date') in (1, True)):
+            yield {'step': step['id'], 'group': 'Q02', 'name': name + '面积',
+                   'actual_mm2': area, 'file': record['file'], 'sha256': record['sha256'],
+                   'status': 'pending', 'reason': '指定截面仅供核对，3/9 点区域最小值尚未测定。'}
+
+
 def engineering_report(state):
     """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
     identities = state.get('flow', {}).get('engineering_checks', [])
@@ -106,6 +130,9 @@ def engineering_report(state):
                     for status in ('passed','failed','partial','not_executed','not_implemented')}
     observations = []
     for step in state['flow'].get('steps', []):
+        if 'Q02' in identities:
+            record = state.get('outputs', {}).get(step['output'], {})
+            observations.extend(_section_observations(step, record))
         if step.get('id') != 'switch_clearance':
             continue
         record = state.get('outputs',{}).get(step['output'],{})

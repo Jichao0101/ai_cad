@@ -19,7 +19,8 @@ def summary_lines(report):
             lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
                          f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
     for item in report.get('observations', []):
-        lines.append(f"{item['name']} {item['actual_mm']} mm，待判定。{item['reason']}")
+        value = f"{item['actual_mm2']:.9g} mm²" if 'actual_mm2' in item else f"{item['actual_mm']} mm"
+        lines.append(f"{item['name']} {value}，待判定。{item['reason']}")
     return lines
 
 
