@@ -53,7 +53,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
     if sections:
         instruction = '请选择12点、6点截面各五条源曲线，编号对应登记截面构造的曲线顺序。每栏选一条，十条曲线不能重复。'
         explanation = '候选来自当前A面与本次关联对称面的实际求交。'
-    ttk.Label(dialog, text=instruction+explanation+'预览为三点采样折线，非精确CAD曲线。',
+    ttk.Label(dialog, text=instruction+explanation+'预览为三点采样折线。点击图中线段定位列表，重复点击切换重叠候选，再在对应栏选择。',
               wraplength=820, padding=10).pack(fill='x')
     projection = tk.StringVar(value='YZ')
     views = ttk.Combobox(dialog, textvariable=projection, values=['YZ', 'XZ', 'XY'], state='readonly', width=8)
@@ -86,7 +86,38 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
         for i, edge in enumerate(candidates): box.insert('end', f'边 {i+1}，长度 {edge["length_mm"]:.3f} mm')
         selectors[key] = box
 
+    # 屏幕定位仅控制滚动和提示，不改变角色、已选边或端点。
+    line_indices = {}
+    hits = ()
+    position = 0
+
+    def locate(event):
+        nonlocal hits, position
+        x, y = event.x, event.y
+        items = canvas.find_overlapping(x-4, y-4, x+4, y+4)
+        nearby = tuple(item for item in items if item in line_indices)
+        canvas.delete('locator')
+        if not nearby:
+            hits = ()
+            note.set('当前位置没有候选线段。')
+            return
+        position = (position+1) % len(nearby) if nearby == hits else 0
+        hits = nearby
+        item = hits[position]
+        index = line_indices[item]
+        for box in selectors.values():
+            box.yview(index)
+        canvas.create_line(*canvas.coords(item), fill='#763a9c', width=3, dash=(4, 3), tags='locator')
+        note.set(f'定位边 {index+1}（附近候选 {position+1}/{len(hits)}），请在对应栏选择。')
+
+    canvas.bind('<Button-1>', locate)
+
     def redraw(event=None):
+        nonlocal hits
+        if hits:
+            note.set('')
+        hits = ()
+        line_indices.clear()
         canvas.delete('all')
         axes = {'YZ': (1, 2), 'XZ': (0, 2), 'XY': (0, 1)}[projection.get()]
         points = [[(edge['samples_mm'][i+axes[0]], edge['samples_mm'][i+axes[1]]) for i in (0, 3, 6)] for edge in candidates]
@@ -98,7 +129,9 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
         for i, line in enumerate(points):
             color = next((colors[j] for j, values in enumerate(selected) if i in values), '#b8b8b8')
             coords = [(20+(x-low_x)*scale, canvas.winfo_height()-20-(y-low_y)*scale) for x,y in line]
-            canvas.create_line(*[v for point in coords for v in point], fill=color, width=3 if color != '#b8b8b8' else 1)
+            item = canvas.create_line(*[v for point in coords for v in point], fill=color,
+                                      width=3 if color != '#b8b8b8' else 1, tags='candidate')
+            line_indices[item] = i
             if color != '#b8b8b8': canvas.create_text(*coords[1], text=str(i+1), fill=color, anchor='sw')
             for j, key in enumerate(keys):
                 if spoke_boundaries and i in selected[j] and endpoints[key].current() >= 0:
@@ -107,13 +140,13 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
                     canvas.create_text(x,y,text=labels[j],anchor='nw',fill=colors[j])
 
     def selection_changed(event):
+        redraw()
         if not sections and not spoke_boundaries:
             indices = event.widget.curselection()
             nearby = adjacent_indices(candidates, indices) if indices else []
             numbers = '、'.join(str(i+1) for i in nearby[:12])
             note.set('相邻候选边号（按 Ctrl 多选）：' + numbers + ('…' if len(nearby)>12 else '')
                      if nearby else '请选择空间相连的边。')
-        redraw()
 
     for box in selectors.values(): box.bind('<<ListboxSelect>>', selection_changed)
     for combo in endpoints.values(): combo.bind('<<ComboboxSelected>>', redraw)

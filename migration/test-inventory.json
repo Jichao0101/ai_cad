@@ -916,16 +916,17 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "6051ecabadc5b2b27accfb8dd9899ef8faed909efdb30b7e410ab14dd59d8f9a",
+      "source_sha256": "3c8aa141ce13ee1925b4551cf2336d2ab96951c76f180b38e8d0a5f4d6a34516",
       "test_functions": [
         "test_chain_is_spatial_not_display_order",
-        "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
-        "test_real_tk_confirm_returns_geometry_not_display_ids",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
-        "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
-        "test_spoke_confirmation_requires_endpoint_and_distinct_edges",
+        "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
+        "test_projection_cycles_overlaps_without_changing_roles",
+        "test_real_tk_confirm_returns_geometry_not_display_ids",
+        "test_section_cancel_does_not_return_default_roles",
         "test_section_roles_are_distinct_and_return_single_curve_geometry",
-        "test_section_cancel_does_not_return_default_roles"
+        "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
+        "test_spoke_confirmation_requires_endpoint_and_distinct_edges"
       ]
     },
     {

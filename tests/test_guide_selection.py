@@ -47,6 +47,32 @@ class GuideSelectionTests(unittest.TestCase):
         visit(self.root)
         return found
 
+    def test_projection_cycles_overlaps_without_changing_roles(self):
+        self.root.attributes('-alpha', 0)
+        self.root.deiconify()
+        self.root.update()
+        observed = []
+        def locate():
+            widgets = self.widgets()
+            canvas = next(w for w in widgets if isinstance(w, tk.Canvas))
+            boxes = [w for w in widgets if isinstance(w, tk.Listbox)]
+            boxes[0].selection_set(2)
+            try:
+                line = canvas.find_withtag('candidate')[0]
+                x, y = canvas.coords(line)[2:4]
+                for _ in range(4):
+                    canvas.event_generate('<Button-1>', x=int(x), y=int(y))
+                    text = next(w.cget('text') for w in widgets
+                                if w.winfo_class() == 'TLabel' and '定位边' in w.cget('text'))
+                    observed.append((text.split('（')[0], [b.curselection() for b in boxes]))
+                canvas.event_generate('<Button-1>', x=1, y=1)
+                observed.append(canvas.find_withtag('locator'))
+            finally:
+                next(w for w in widgets if w.winfo_class() == 'TButton' and w.cget('text') == '取消').invoke()
+        self.root.after(80, locate)
+        self.assertIsNone(choose(self.root, self.edges))
+        self.assertEqual(observed, [(f'定位边 {n}', [(2,), (), ()]) for n in (1,2,3,1)] + [()])
+
     def test_real_tk_confirm_returns_geometry_not_display_ids(self):
         def accept():
             boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
