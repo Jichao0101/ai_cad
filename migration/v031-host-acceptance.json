@@ -1,0 +1,207 @@
+{
+  "package_sha256": "2f39c3594d9fc3a3ec63d4c682adbe688a3fb74364edeb0f652cf46f23058e0f",
+  "installation": "AI-CAD-Acceptance-031-1212 (isolated)",
+  "host": "Standard CATIA V5",
+  "pid": 34244,
+  "service_pid": 16352,
+  "plugin": "AiCadClient.dll loaded; CreateCommands, CreateToolbars, visible button, callback and panel_started",
+  "scope": "G3 controlled input variant; recorded selections, loopback model stub and real installed service. Automated technical checks only. No customer input generalization, live LLM, manual or DS acceptance.",
+  "task": "b02c88be42764030b953e8d139876100",
+  "run": "steering-c87fd4569fe74788a9d131da9c6aa72e",
+  "status": "completed",
+  "revision": 347,
+  "steps": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish",
+    "baffle_profile",
+    "baffle_solid",
+    "baffle_assembly",
+    "spoke_locators",
+    "spoke_bridges",
+    "spoke_assembly",
+    "switch_clearance"
+  ],
+  "executions": 25,
+  "trial_events": 24,
+  "ui": "First missing value supplied through panel (300 mm). origin and baffle_assembly confirmed via UI automation. Declining width change held revision 292. Other gates and additional trial values via TaskClient.",
+  "confirmations": {
+    "origin": {
+      "fingerprint": "cc9456fe903319ee35ed895b0110de6c2d3498d05ec34d64866370a0b41bcb3b",
+      "confirmed_by": "plugin-user-stage-confirmation",
+      "report": "confirmation-origin-cc9456fe903319ee35ed895b0110de6c2d3498d05ec34d64866370a0b41bcb3b.json"
+    },
+    "rim_finish": {
+      "fingerprint": "f0763f27f1785e9626567e4cf97efae5828a513f3d98631e034cc4045de5bd5e",
+      "confirmed_by": "automatic-technical-acceptance-G3",
+      "report": "confirmation-rim_finish-f0763f27f1785e9626567e4cf97efae5828a513f3d98631e034cc4045de5bd5e.json"
+    },
+    "baffle_assembly": {
+      "fingerprint": "6431bc70d68b2ba51131a693ce9252beb912d323c249afc3b872142e1e1eb1c7",
+      "confirmed_by": "plugin-user-stage-confirmation",
+      "report": "confirmation-baffle_assembly-6431bc70d68b2ba51131a693ce9252beb912d323c249afc3b872142e1e1eb1c7.json",
+      "width_change": {
+        "before_mm": 64.99999999999996,
+        "after_mm": 60.0,
+        "source": "0053 / 样件辐条定位工序",
+        "profile_sha256": "85cb2ffb02351d225ac3cd2b657fa91c2a883cf684bdcd84f8b56817c24999d5"
+      }
+    },
+    "switch_clearance": {
+      "fingerprint": "14114888b76ce85fe1a9d7f4e1e4bb8bef0299829717754d1c16178229c853bb",
+      "confirmed_by": "automatic-technical-acceptance-G3",
+      "report": "confirmation-switch_clearance-14114888b76ce85fe1a9d7f4e1e4bb8bef0299829717754d1c16178229c853bb.json"
+    }
+  },
+  "recovery": {
+    "snapshot": [
+      {
+        "path": "runs/v031-real-G3/before-thickness.json",
+        "sha256": "bdba242ad080d77f42e0749c0198c9aa0a2774c74d810b44a50b19b397d70b43"
+      },
+      {
+        "path": "runs/v031-real-G3/before-recovery.json",
+        "sha256": "59064931cd82f88d02f8aa432d45f698d5ba90bf899e0c7c079c59e78e9566d0"
+      }
+    ],
+    "failure": "Q06.baffle_thickness",
+    "failed_mm": 8.999999999999996,
+    "retained_steps": 16,
+    "retained_hashes": 18,
+    "retained_confirmations": [
+      "origin",
+      "rim_finish"
+    ],
+    "budget": {
+      "retry_limit": 3,
+      "technical_retries": 0,
+      "parameter_retries": 1,
+      "remaining": 2
+    }
+  },
+  "output_sha256": {
+    "customer_input_0": "24ad1502bb77662bb21e8c04fa4eddc5586dda1dee3a9de092c5a2d902a2c59c",
+    "customer_input_1": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+    "isolated_inputs": "9e133dc3ef5e2b30811dd6722209e93611962165b438071ec29250e97d129383",
+    "symmetry_part": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76",
+    "distance_part": "6db3395ddacd2c710ee22f6ab1cb5d505b3ac7d023b692a1538fd2b089a04600",
+    "basis_part": "4cbe47eb4cdf61a28f0251c22142751d192ea8642e8c3f931514d93b62c3a3d9",
+    "rim_guides_part": "80033682c779b5fef0d1ca2eefdad75192d6b696cdb0c41b7651988b9c5dcd91",
+    "section9_offset_part": "4792256a878c78dc447657f53402230744b1ddbb81f85948275acabb0a1df8a6",
+    "section9_profile_part": "96a346ed4819dde49b369e3e73e08b326b7edaf993fc1c222fbbdfe723c6c960",
+    "section_sources_part": "47b89df75faa7aee565e66f41d3b4cfaad45c2e28d0198dc1e216a6c52624d0b",
+    "section12_offsets_part": "39d55a8ddfc165d9460893488a00a977b5ad104e6f3ebb40c459daee32cd67a0",
+    "section12_profile_part": "48cd59457bf4e564ec4eb9a376235637f6405efd9484986f982cefe069a04b68",
+    "section6_offsets_part": "94b3e157725add2b0a8e03e9bb562ff8ca8690b4d1202c11c08719a205251547",
+    "section6_profile_part": "c1bd8c4b9648509717160dc5ab5b38ce96b635e6bc97719b13b4120a8a7d5b15",
+    "rim_segments_part": "08ef9a9888f3a7c14c02f9ff14a402a5f3e208949e3c84ae455c0cc11c806b6e",
+    "rim_end_sections_part": "c8154afe45df062dbe6d5a51a70db57a229d782bed042664eb812d52143a2d26",
+    "rim_bridges_part": "b7b3d8761d3ee56d78cbcf0aefdff9d683bdfd5243dbbf4b4a112765926870ed",
+    "rim_finish_part": "d30a3d0d04cddd31b60b2c4514ca1870ce5ac4c2678cb806fdf8298f72d1adb3",
+    "profile_part": "85cb2ffb02351d225ac3cd2b657fa91c2a883cf684bdcd84f8b56817c24999d5",
+    "solid_part": "61312d6f77a7a5a32ef653190f1b16289bef7075c7fb75874628a394e2f976d4",
+    "step3_part": "464cf022293d413b9a1f0a21e099216e9337c213682ea7a9af6e5264a57b96e0",
+    "locator_part": "429035a49f77de274f0573973c5ed538eec8ae37ad295058feaeb317a10b16f7",
+    "bridge_part": "1fb9d01cf8431e1fa9a4e896a1a72454ea2610df3bea2b08387c06b0886ed2e7",
+    "step4_part": "6462f610859220a5c1fe28e60228c26b3b2004dce8bdb8cad54e3955d0fb2c03",
+    "switch_clearance_report": "118dd0d9dd6a27501fa8bb79b111e216c989f056d1ef60a70ebad18276926347"
+  },
+  "technical_check_reports": 22,
+  "measurements": {
+    "distance_part": {
+      "minimum_distance_mm": 109.51687656247157,
+      "offset_mm": 300.0,
+      "reopened_verified": true
+    },
+    "basis_part": {
+      "line_limits_mm": [
+        -190.48312343752843,
+        190.48312343752843
+      ],
+      "reopened_verified": true
+    },
+    "rim_guides_part": {
+      "twelve_crossing_mm": 5.000000857895954,
+      "six_crossing_mm": 5.000000009274155
+    },
+    "locator_part": {
+      "reopened_baffle_width_mm": 60.0
+    }
+  },
+  "post_width_q06": [
+    {
+      "id": "Q06.baffle_thickness",
+      "name": "改宽后辐板端面厚度",
+      "source_cells": "V45",
+      "target_mm": 8.4,
+      "actual_mm": 8.400000000000002,
+      "deviation_mm": 1.7763568394002505e-15,
+      "numerical_tolerance_mm": 1e-06,
+      "status": "passed",
+      "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+    }
+  ],
+  "construction": {
+    "neutral_to_base_mm": 7.200000000000002,
+    "expected_neutral_offset_mm": 7.2,
+    "cap_offsets_from_neutral_mm": [
+      -4.199999999999999,
+      4.200000000000004
+    ],
+    "source": "reopened_catpart",
+    "reference_direction": "upstream_axis_positive_z",
+    "base_axis_offset_mm": -2.9643902143099423e-23,
+    "bottom_reserve_mm": 3.0000000000000027,
+    "expected_bottom_reserve_mm": 3.0,
+    "technical_consistency": true
+  },
+  "assembly": {
+    "up_to_date": 1,
+    "volume_1_mm3": 281477.91607763426,
+    "area_1_mm2": 112947.13911609023
+  },
+  "clearance": 0.0,
+  "clearance_unit": "mm; zero cannot distinguish contact from interference",
+  "ds_status": "not_evaluated",
+  "groups": {
+    "Q01": "not_implemented",
+    "Q02": "not_implemented",
+    "Q03": "not_implemented",
+    "Q04": "partial",
+    "Q05": "not_implemented",
+    "Q06": "partial",
+    "Q07": "not_implemented",
+    "Q08": "not_implemented"
+  },
+  "model": {
+    "path": "runs/v031-real-G3/ai-cad-b02c88be42764030b953e8d139876100/steering-c87fd4569fe74788a9d131da9c6aa72e/spoke_assembly-4d7863d4f52e47659ecaf2b22a281319.CATPart",
+    "sha256": "6462f610859220a5c1fe28e60228c26b3b2004dce8bdb8cad54e3955d0fb2c03"
+  },
+  "reports": [
+    {
+      "path": "runs/v031-real-G3/ai-cad-b02c88be42764030b953e8d139876100/steering-c87fd4569fe74788a9d131da9c6aa72e/engineering-checks-r347.json",
+      "sha256": "46b672cd5efc8eb09fef071341329ee873d4b1cdffa08563a65251f631715b79"
+    },
+    {
+      "path": "runs/v031-real-G3/ai-cad-b02c88be42764030b953e8d139876100/steering-c87fd4569fe74788a9d131da9c6aa72e/engineering-checks-r347.xlsx",
+      "sha256": "4678da319ac8843d5e313798c803c36531e6081de70ab72b2f7dd548c818792e"
+    },
+    {
+      "path": "runs/v031-real-G3/ai-cad-b02c88be42764030b953e8d139876100/steering-c87fd4569fe74788a9d131da9c6aa72e/engineering-checks-r347.pdf",
+      "sha256": "a14cbd24f2e726023943f92a0171071249ff42337f3e1f7aca815c74c1c295cd"
+    }
+  ]
+}

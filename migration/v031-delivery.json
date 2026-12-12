@@ -7,7 +7,7 @@
   "build_exit_code": 0,
   "build_log": "runs/v031-build.log",
   "native_included": true,
-  "installed": false,
+  "installed": true,
   "user_acceptance": "pending",
   "scope": "Q02 辐条与轮圈观察分离，改宽后在定位体副本重测 Q03/Q06，试验补值保留原始候选。",
   "review": "runs\\review-20261212-204811-488171",
@@ -24,7 +24,7 @@
       "tests.log": "ae7803ac0643f56ae18deb5a2020a8faf8793948f6504d024aad4fe02421f936"
     }
   },
-  "real_cad": false,
+  "real_cad": true,
   "offline_replay": {
     "method": "按当前流程重新编译三份历史选区和输入摘要。在临时目录模拟输入和CAD执行，用旧测量回放工序和确认，9.0失败读数单独合成。历史状态未续跑。不是新建零件、实测或人工确认。",
     "default_trials": [
@@ -284,5 +284,7 @@
       }
     ],
     "assertions": "三次恢复均保持前16个步骤的产物记录及已确认指纹，中性面推导7.5到7.2。旧记录缺改宽后实测，Q06显示未执行。"
-  }
+  },
+  "host_evidence": "migration/v031-host-acceptance.json",
+  "technical_validation": "isolated standard V5 G3, 23 steps completed, DS not evaluated"
 }
