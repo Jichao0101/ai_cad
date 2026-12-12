@@ -139,13 +139,14 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
     """界面动作由服务状态派生；不持有另一套建模状态。"""
     state = (snapshot or {}).get('state') or {}
     status = state.get('status')
+    exhausted = (state.get('attempt_budget') or {}).get('remaining') == 0
     proposal_status = (proposal or {}).get('status')
     blocked = busy or pending or proposal_status in {'generating', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}
     return {
         'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
         'continue': not blocked and ((status == 'waiting_confirmation' and bool(state.get('pending_confirmation')))
                                      or bool(recovery_action(state, reports))),
-        'change': not blocked and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
+        'change': not blocked and not exhausted and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
     }
 
 
@@ -497,6 +498,12 @@ def main():
             text = {'reconcile':'构建已停止。请阅读报告。核对后将保留失败文件，等待你另行选择重试。',
                     'retry':'请先排除技术故障，再按原参数重试。执行器将保留已完成的上游阶段。'
                     }.get(recovery_action(state, reports), '构建已停止，当前无法重试。请阅读报告核对原因。')
+        budget = state.get('attempt_budget')
+        if budget and not budget['remaining']:
+            text = {'check_failed':'检查未通过，重试次数已用完。请查阅报告核对失败原因。',
+                    'execution_error':'技术故障导致构建停止，重试次数已用完。请核对执行记录和候选文件。',
+                    'waiting_confirmation':'重试次数已用完。请阅读报告，确认当前结果后仍可继续下一步。'
+                    }.get(state['status'], text)
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
         ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
         ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)

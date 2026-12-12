@@ -53,6 +53,7 @@ def verify_versions(state):
 
 def publish(folder,state):
     state['revision']+=1
+    state['attempt_budget'] = flow.attempt_budget(state)
     engineering = checks.engineering_report(state)
     if engineering is not None:
         state['engineering_report'] = engineering
@@ -235,7 +236,7 @@ def start(definition,parameters,root):
         if step['operation']=='surface_spoke_demo' and definition.get('fixture_only') is not True:
             raise ValueError('Surface spoke demo is restricted to fixture_only workflows')
         checks.rules_for(step)
-    if type(definition['max_attempts']) is not int or definition['max_attempts']<1:raise ValueError('Invalid attempt budget')
+    if type(definition['max_attempts']) is not int or not 1 <= definition['max_attempts'] <= 4:raise ValueError('Invalid attempt budget')
     if not isinstance(definition.get('external_objects',{}),dict):raise ValueError('External objects must map logical IDs to manifests')
     values=validated_values(definition,parameters)
     folder=Path(root).resolve()/('steering-'+uuid.uuid4().hex)
@@ -472,6 +473,8 @@ def resume(folder,expected_revision,changes):
         if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
         verify_versions(state)
         _reject_recorded_uncertainty(state)
+        if state['status'] not in {'completed','waiting_confirmation','check_failed'}:
+            raise ValueError('Parameter change requires completed, waiting_confirmation or check_failed')
         if len(changes)!=1:raise ValueError('Change one design parameter per call')
         if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
         values=validated_values(state['flow'],changes,state['parameters'])
@@ -489,6 +492,8 @@ def resume(folder,expected_revision,changes):
         state.update(parameters=values,status='running',recovery=plan)
         state.pop('check',None);state.pop('error',None)
         state.pop('failed_step',None)
+        state['events'].append({'event':'parameter_retry','parameter':next(iter(changes)),
+                                'attempt':len(state['attempts'])+1,'invalidated':list(plan['invalidated'])})
         state['attempts'].append(values.copy())
         publish(folder,state)
         return drive(folder,state)

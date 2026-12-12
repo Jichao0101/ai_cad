@@ -175,7 +175,7 @@ def engineering_report(state):
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
             'total': len(results), **group_counts, 'pass_rate': None,
-            'rule_counts': rule_counts, 'observations': observations}
+            'rule_counts': rule_counts, 'observations': observations, 'attempt_budget': state.get('attempt_budget')}
 
 
 def rules_for(step):

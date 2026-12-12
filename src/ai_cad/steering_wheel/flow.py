@@ -2,6 +2,19 @@
 from copy import deepcopy
 
 
+def attempt_budget(state):
+    """同参重试和改参重跑共用运行上限。首次提交、补输入和确认均不扣重试次数。"""
+    attempts = state.get('attempts')
+    maximum = state.get('flow', {}).get('max_attempts')
+    if not attempts or type(maximum) is not int or not 1 <= maximum <= 4:
+        return None
+    limit = maximum - 1
+    retries = len(attempts) - 1
+    technical = sum(before == after for before, after in zip(attempts, attempts[1:]))
+    return {'retry_limit': limit, 'technical_retries': technical,
+            'parameter_retries': retries - technical, 'remaining': max(0, limit - retries)}
+
+
 def expand_spoke_layouts(definition):
     """将明确配置的辐条布局展开为既有工序；不生成位置、尺寸或业务选型规则。"""
     result=deepcopy(definition)

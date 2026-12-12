@@ -271,7 +271,8 @@ class Application:
         produced = {step['output'] for step in state['flow']['steps']}
         result['saved_cad_outputs'] = [name for name, record in state['outputs'].items()
                                       if name in produced and record['file'].lower().endswith('.catpart')]
-        remaining = max(0,state['flow'].get('max_attempts',0)-len(state.get('attempts',[])))
+        budget = flow.attempt_budget(state)
+        remaining = budget['remaining'] if budget else 0
         eligible = state['status'] in {'check_failed','waiting_confirmation','completed'} and remaining>0
         failed = state.get('check',{}).get('step') if state['status']=='check_failed' else None
         adjustable = {}
@@ -287,7 +288,7 @@ class Application:
         actions = ['read_report','stop']
         if state['status']=='waiting_confirmation': actions.append('confirm_stage')
         if adjustable: actions.append('propose_single_parameter_change')
-        result['decision_context'] = {'allowed_actions':actions,'remaining_attempts':remaining,
+        result['decision_context'] = {'allowed_actions':actions,'remaining_attempts':remaining,'attempt_budget':budget,
                                       'failed_step':failed or state.get('failed_step'),
                                       'adjustable_parameters':adjustable,
                                       'check_rules_mutable':False,

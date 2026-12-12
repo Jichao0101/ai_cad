@@ -24,6 +24,59 @@ class RetryTests(unittest.TestCase):
                 publication.replace_metadata('state.tmp','state.json')
             self.assertEqual(replace.call_count, 1)
 
+    def test_windows_write_denial_requires_reconciliation_before_fresh_copy(self):
+        import win32file
+        self.definition['steps'][1].update(operation='edge_fillet', inputs={'source': 'basis'}, parameters={})
+        app = Mock()
+        documents, failures = [], []
+
+        def opened(filename):
+            path = Path(filename)
+            doc = Mock(FullName=filename)
+            documents.append(doc)
+            if len(documents) == 1:
+                def denied_save():
+                    handle = win32file.CreateFile(filename, win32file.GENERIC_READ, win32file.FILE_SHARE_READ,
+                                                  None, win32file.OPEN_EXISTING, 0, None)
+                    try:
+                        writer = win32file.CreateFile(filename, win32file.GENERIC_WRITE, win32file.FILE_SHARE_READ,
+                                                      None, win32file.OPEN_EXISTING, 0, None)
+                        writer.Close()
+                    except win32file.error as error:
+                        failures.append(error.winerror)
+                        raise
+                    finally:
+                        handle.Close()
+                doc.Save.side_effect = denied_save
+            else:
+                doc.Save.side_effect = lambda: path.write_bytes(b'retried copy')
+            return doc
+
+        app.Documents.Open.side_effect = opened
+        with patch.object(runtime.cad_execution.cad_session, 'connect', return_value=app), patch.object(
+                runtime.cad_execution.edge_fillet, 'create', return_value={'volume_mm3': 1}) as create:
+            folder, failed = runtime.start(self.definition, {}, self.root)
+            self.assertEqual(failures, [32])  # ERROR_SHARING_VIOLATION
+            self.assertEqual(failed['status'], 'execution_error')
+            original = failed['outputs']['basis']
+            candidate = Path(documents[0].FullName)
+            self.assertEqual(runtime.digest(candidate), original['sha256'])
+            with self.assertRaisesRegex(ValueError, 'reconciliation'):
+                runtime.retry(folder, failed['revision'])
+            checked = runtime.reconcile(folder, failed['revision'])
+            self.assertEqual(checked['attempt_budget'], failed['attempt_budget'])
+            self.assertEqual(create.call_count, 1)
+            result = runtime.retry(folder, checked['revision'])
+            self.assertEqual(create.call_count, 2)
+        self.assertEqual(result['status'], 'completed')
+        self.assertEqual(result['attempt_budget']['technical_retries'], 1)
+        self.assertEqual(runtime.digest(candidate), original['sha256'])
+        self.assertEqual(runtime.digest(folder/original['file']), original['sha256'])
+        self.assertNotEqual(documents[1].FullName, documents[0].FullName)
+        for doc in documents:
+            doc.Save.assert_called_once()
+            doc.Close.assert_called_once()
+
     def test_reconcile_preserves_failed_candidate_and_retries_with_new_stage(self):
         self.definition['steps'][1].update(operation='edge_fillet',inputs={'source':'basis'},parameters={})
         app=Mock()
@@ -280,6 +333,49 @@ class RetryTests(unittest.TestCase):
             self.assertEqual(record['file'],output['file'])
             self.assertEqual(record['sha256'],output['sha256'])
         self.assertEqual(state['executions'][1]['inputs']['upstream'],state['outputs']['basis'])
+
+    def test_technical_failure_cannot_be_bypassed_by_changing_design(self):
+        self.definition['parameters'] = {'height': {'default': 0, 'min': 0, 'max': 10}}
+        self.definition['steps'][1]['parameters']['bottom_point'][2] = {'parameter': 'height'}
+        folder, state = self.failed_run()
+        before = (folder/'state.json').read_bytes()
+        with self.assertRaisesRegex(ValueError, 'Parameter change requires'):
+            runtime.resume(folder, state['revision'], {'height': 1})
+        self.assertEqual((folder/'state.json').read_bytes(), before)
+
+    def test_three_shared_retries_preserve_upstream_and_stop_at_limit(self):
+        from clients.plugin_panel import action_states
+        from ai_cad.engineering_report import summary_lines
+        self.definition.update(max_attempts=4, engineering_checks=['Q05'],
+                               parameters={'height': {'default': 0, 'min': 0, 'max': 10}})
+        self.definition['steps'][1]['parameters']['bottom_point'][2] = {'parameter': 'height'}
+        folder, state = self.failed_run()
+        basis = state['outputs']['basis']
+        self.assertEqual(state['attempt_budget']['remaining'], 3)
+        state = runtime.retry(folder, state['revision'])
+        for height in (1, 2):
+            state = runtime.resume(folder, state['revision'], {'height': height})
+            self.assertEqual(state['status'], 'completed')
+            self.assertEqual(state['outputs']['basis'], basis)
+        self.assertEqual(state['attempt_budget'], {'retry_limit': 3, 'technical_retries': 1,
+                                                   'parameter_retries': 2, 'remaining': 0})
+        self.assertIn('改参重跑 2 次，剩余 0 次', ' '.join(summary_lines(state['engineering_report'])))
+        self.assertFalse(action_states('ai', {'state': state})['change'])
+        waiting = dict(state, status='waiting_confirmation', pending_confirmation={'step': 'second'})
+        self.assertTrue(action_states('ai', {'state': waiting})['continue'])
+        before = (folder/'state.json').read_bytes()
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            runtime.resume(folder, state['revision'], {'height': 3})
+        self.assertEqual((folder/'state.json').read_bytes(), before)
+        self.assertEqual(runtime.digest(folder/basis['file']), basis['sha256'])
+
+    def test_registered_flows_limit_retries_to_three_after_initial_attempt(self):
+        definitions = list(Path(runtime.__file__).with_name('workflows').glob('reference_*_flow.json'))
+        self.assertTrue(definitions)
+        for path in definitions:
+            self.assertEqual(runtime.read(path)['max_attempts'], 4, path)
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            runtime.start(dict(self.definition, max_attempts=5), {}, self.root)
 
     def test_repeated_faults_exhaust_original_budget(self):
         folder,state=self.failed_run()

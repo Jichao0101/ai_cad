@@ -11,6 +11,11 @@ def summary_lines(report):
         f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
         f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
         "子规则通过仅表示对应测量满足已登记判据。"]
+    budget = report.get('attempt_budget')
+    if budget:
+        lines.append(f"首次执行后最多重试 {budget['retry_limit']} 次。"
+                     f"已按原参数重试 {budget['technical_retries']} 次，改参重跑 {budget['parameter_retries']} 次，"
+                     f"剩余 {budget['remaining']} 次。")
     if report.get('selection_review'):
         labels = {'twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
                   'middle':'辐条中间段', 'baffle':'辐板段', 'sections':'截交曲线'}
