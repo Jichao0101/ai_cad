@@ -31,10 +31,17 @@
       "evidence": "migration/v024-delivery.json",
       "user_acceptance": "pending",
       "change": "阶段预检、拔模读回、失败文件核对及显式重试"
+    },
+    {
+      "number": 5,
+      "version": "0.2.5",
+      "evidence": "migration/v025-delivery.json",
+      "user_acceptance": "pending",
+      "change": "面板重开查询最新回执及独立核对重试交互"
     }
   ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "第4包待用户验收。下一步验证技术失败后的核对恢复，累计第5包后暂停。",
+  "next_work": "已达5/5，按用户要求暂停，等待用户验收。",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",
