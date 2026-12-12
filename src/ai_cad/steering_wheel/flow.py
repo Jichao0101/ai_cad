@@ -86,9 +86,19 @@ def parameter_context(spec):
     return result
 
 
+def effective_attempts(state):
+    """以前一轮尚无消费者的空位作补值比较，保留各次实际提交快照。"""
+    rows=[dict(item) for item in state.get('attempts',[])]
+    for event in state.get('events',[]):
+        if event.get('event')=='explicit_trial' and not event.get('embedded'):
+            for row in rows[:event['attempt']]:
+                row[event['parameter']]=event['value']
+    return rows
+
+
 def attempt_budget(state):
     """同参重试和改参重跑共用运行上限。首次提交、补输入和确认均不扣重试次数。"""
-    attempts = state.get('attempts')
+    attempts = effective_attempts(state)
     maximum = state.get('flow', {}).get('max_attempts')
     if not attempts or type(maximum) is not int or not 1 <= maximum <= 4:
         return None

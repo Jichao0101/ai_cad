@@ -189,6 +189,11 @@ class ProposalTests(unittest.TestCase):
             self.assertEqual(cad.call_count,3)
             self.assertEqual(cad.call_args.args[2]['offset_mm'],310)
             self.assertEqual(final['parameter_sources']['reference_offset_mm'],'explicit_trial')
+            self.assertEqual(final['attempts'][0]['reference_offset_mm'],300)
+            from ai_cad.steering_wheel import flow
+            self.assertEqual(flow.effective_attempts(final)[0]['reference_offset_mm'],310)
+            with self.assertRaisesRegex(ValueError,'already attempted'):
+                runtime.plan_resume(final,{'reference_offset_mm':310})
 
     def test_confirmed_guide_selection_survives_model_proposal_and_acceptance(self):
         request, asset = self.customer_request()

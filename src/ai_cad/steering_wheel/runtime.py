@@ -524,7 +524,7 @@ def plan_resume(state, changes):
     if len(changes)!=1:raise ValueError('Change one design parameter per call')
     if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
     values=validated_values(state['flow'],changes,state['parameters'])
-    if values in state['attempts']:raise ValueError('Parameter candidate already attempted')
+    if values in flow.effective_attempts(state):raise ValueError('Parameter candidate already attempted')
     plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
     if state['status']=='check_failed' and state.get('check',{}).get('step') not in plan['invalidated']:
         raise ValueError('改参必须影响当前检查失败的步骤，请查看阶段报告后重新选择参数。')
@@ -547,10 +547,8 @@ def resume(folder,expected_revision,changes):
                 state.setdefault('embedded_trials',{})[key]=changes[key]
             else:
                 state['parameter_sources'][key]='explicit_trial'
-                # 本参数此前没有消费者。补齐候选向量，保留历史执行的实际入参和重试分类。
-                for candidate in state['attempts']:
-                    candidate[key]=values[key]
             state['events'].append({'event':'explicit_trial',**pending,'value':changes[key],
+                                    'attempt':len(state['attempts']),
                                     'revision':expected_revision})
             state.update(parameters=values,status='running')
             publish(folder,state)

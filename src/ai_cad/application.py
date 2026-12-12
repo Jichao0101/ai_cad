@@ -331,6 +331,8 @@ class Application:
                 raise ValueError('Persisted asset differs from executor state')
         result = {key: state[key] for key in ['run_id', 'revision', 'status', 'parameters', 'attempts',
                     'completed', 'recovery', 'ds_status'] if key in state}
+        if 'attempts' in result:
+            result['attempts']=flow.effective_attempts(state)
         if state.get('engineering_report') is not None:
             report = state['engineering_report']
             # 模型获得逐项缺口，不发送测量证据中的本机路径、原始COM异常或CAD内容。
