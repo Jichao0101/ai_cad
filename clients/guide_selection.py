@@ -2,6 +2,8 @@
 import copy
 import math
 
+from ai_cad.guide_chain import adjacent_indices, ordered_chain
+
 
 def outline_order(candidates, axes=(1, 2)):
     """按采样点到投影凸包的距离排序，保留全部边供确认；不判定真实轮廓。"""
@@ -104,7 +106,16 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
                     canvas.create_oval(x-4,y-4,x+4,y+4,fill=colors[j],outline=colors[j])
                     canvas.create_text(x,y,text=labels[j],anchor='nw',fill=colors[j])
 
-    for box in selectors.values(): box.bind('<<ListboxSelect>>', redraw)
+    def selection_changed(event):
+        if not sections and not spoke_boundaries:
+            indices = event.widget.curselection()
+            nearby = adjacent_indices(candidates, indices) if indices else []
+            numbers = '、'.join(str(i+1) for i in nearby[:12])
+            note.set('相邻候选边号（按 Ctrl 多选）：' + numbers + ('…' if len(nearby)>12 else '')
+                     if nearby else '请选择空间相连的边。')
+        redraw()
+
+    for box in selectors.values(): box.bind('<<ListboxSelect>>', selection_changed)
     for combo in endpoints.values(): combo.bind('<<ComboboxSelected>>', redraw)
     views.bind('<<ComboboxSelected>>', redraw); canvas.bind('<Configure>', redraw)
     note = tk.StringVar()
@@ -134,8 +145,16 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
                      for field in ('length_mm','samples_mm')} for i in range(2)],
                     'anchor_endpoints':[{'edge':i,'endpoint':endpoints[group+'_'+str(i)].current()} for i in range(2)]}
             dialog.destroy(); return
-        result = {key: [{field: copy.deepcopy(candidates[i][field]) for field in ('length_mm', 'samples_mm')}
-                        for i in box.curselection()] for key, box in selectors.items()}
+        chosen = {}
+        for key, label in zip(keys, labels):
+            try:
+                chain = ordered_chain([candidates[i] for i in selectors[key].curselection()])
+            except ValueError as error:
+                note.set(label + '：' + str(error))
+                return
+            chosen[key] = [{field: copy.deepcopy(edge[field]) for field in ('length_mm','samples_mm')}
+                           for edge in chain]
+        result = chosen
         dialog.destroy()
 
     ttk.Button(dialog, text='确认选区', command=accept).pack(side='right', padx=10, pady=10)

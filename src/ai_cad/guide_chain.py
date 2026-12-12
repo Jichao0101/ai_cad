@@ -1,0 +1,46 @@
+"""轮圈引导选边的空间连续性。只排列显式选择的边，保留原始采样及方向。"""
+import math
+
+# 与 rim_guides._match_edge 的位置精度一致，单位 mm。
+TOLERANCE = 1e-5
+
+
+def ends(edge):
+    points = edge['samples_mm']
+    return points[:3], points[6:]
+
+
+def ordered_chain(edges):
+    """登记的左半轮圈由上至下。仅接受开放、无分支的单链。"""
+    if len(edges) <= 1:
+        return list(edges)
+    links = {}
+    points = [point for edge in edges for point in ends(edge)]
+    for i, point in enumerate(points):
+        for j in range(i):
+            if math.dist(point, points[j]) > TOLERANCE:
+                continue
+            if i in links or j in links or i // 2 == j // 2:
+                raise ValueError('引导边存在分叉或重合端点，请核对选区')
+            links[i], links[j] = j, i
+    free = [i for i in range(len(points)) if i not in links]
+    if len(free) != 2:
+        raise ValueError('引导边需要首尾相接，请检查断开或闭合的边')
+    if abs(points[free[0]][2] - points[free[1]][2]) <= TOLERANCE:
+        raise ValueError('引导链两端等高，无法确认上下方向')
+    current = max(free, key=lambda i: points[i][2])
+    result = []
+    while current is not None:
+        result.append(edges[current // 2])
+        current = links.get(current ^ 1)
+    if len(result) != len(edges):
+        raise ValueError('引导选区包含独立闭环，请重新选择')
+    return result
+
+
+def adjacent_indices(candidates, selected):
+    """仅提示接在当前选区自由端的候选，不替用户处理多解。"""
+    tips = [p for i in selected for p in ends(candidates[i])]
+    free = [p for p in tips if sum(math.dist(p, q) <= TOLERANCE for q in tips) == 1]
+    return [i for i, edge in enumerate(candidates) if i not in selected and
+            any(math.dist(p, q) <= TOLERANCE for p in ends(edge) for q in free)]

@@ -3,6 +3,22 @@ import unittest
 from clients.guide_selection import choose, outline_order
 
 
+class ChainTests(unittest.TestCase):
+    def test_chain_is_spatial_not_display_order(self):
+        from ai_cad.guide_chain import adjacent_indices, ordered_chain
+
+        def edge(a, b, x=0):
+            return {'length_mm':abs(b-a), 'samples_mm':[x,0,a,x,0,(a+b)/2,x,0,b]}
+        top, mid, low = edge(4,3), edge(1,3), edge(1,0)
+        options = [low, top, mid, edge(3,2,1), edge(3,5)]
+        self.assertEqual(adjacent_indices(options, [1]), [2,4])
+        self.assertEqual(ordered_chain(options[:3]), [top,mid,low])
+        self.assertEqual(mid['samples_mm'][2],1)
+        for invalid in ([low,top], [top,mid,options[-1]], [low,edge(0,1)], [top,options[3]]):
+            with self.assertRaises(ValueError):
+                ordered_chain(invalid)
+
+
 class GuideSelectionTests(unittest.TestCase):
     def test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input(self):
         def edge(name, points):

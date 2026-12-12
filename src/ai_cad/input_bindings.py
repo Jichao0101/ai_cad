@@ -3,6 +3,8 @@ import copy
 import hashlib
 import math
 import re
+
+from .guide_chain import ordered_chain
 from pathlib import Path
 
 
@@ -73,7 +75,7 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
             if not isinstance(edges, list) or not edges:
                 raise ValueError('Each guide requires selected current-input edges')
             _validate_edges(edges)
-        result['guide_selections'] = copy.deepcopy(guide_selections)
+        result['guide_selections'] = {k: copy.deepcopy(ordered_chain(v)) for k, v in guide_selections.items()}
     if section_selections is not None:
         from .steering_wheel.section_sources import validate_curves
         if required_roles.get('A面') != 'surface':

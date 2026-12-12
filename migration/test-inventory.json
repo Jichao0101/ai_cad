@@ -901,8 +901,9 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "987d7a9620e27d98409de87b5125fdeabbf943d75855e491086d74dbde779f6e",
+      "source_sha256": "6051ecabadc5b2b27accfb8dd9899ef8faed909efdb30b7e410ab14dd59d8f9a",
       "test_functions": [
+        "test_chain_is_spatial_not_display_order",
         "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
         "test_real_tk_confirm_returns_geometry_not_display_ids",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
@@ -1069,6 +1070,16 @@
       "real_cad_acceptance": false,
       "evidence": "migration/v026-delivery.json",
       "source_sha256": "2554d4275e5f432f6bd1db10c32396219be53d4cbbc382005af7b612c2c78ebb"
+    },
+    {
+      "path": "tests/cad/verify_variant_flow.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Controlled endpoints and section oracle, production HTTP and four technical gates, no autonomous role inference or DS.",
+      "real_cad_acceptance": false,
+      "evidence": null,
+      "test_functions": [],
+      "source_sha256": "242cfb07ac5bb6b1b68a0800d2fed9c3d81c3939d2465ed602f6826f389a01db"
     }
   ],
   "pending": [
