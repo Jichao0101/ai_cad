@@ -339,6 +339,13 @@
       "evidence": "migration/v0252-delivery.json",
       "user_acceptance": "pending",
       "change": "B02 实体创建前核对本次辐板草图六个顶点与求解状态，圆角拒绝重复或跨草图候选"
+    },
+    {
+      "number": 48,
+      "version": "0.3.0",
+      "evidence": "migration/v030-delivery.json",
+      "user_acceptance": "pending",
+      "change": "从样件复现到设计推导首批。试验值暂停续跑、法线投影、跨面检查和改宽明确确认。"
     }
   ],
   "previous_cycles": [
