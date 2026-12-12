@@ -11,6 +11,39 @@ from .application import StaleRevision
 from .steering_wheel import runtime, flow
 
 
+# 对显式结构要求做本地拦截。其他措辞由 Skill 结合流程范围判读。
+_STRUCTURE_TERMS = {
+    'alternative_layout': r'(?:单|三|四|多|1|3|4)辐(?:条|式|方向盘)|(?:三|四|3|4)(?:条|根)辐条',
+    'six_oclock_spoke': r'(?:6|六)点(?:钟)?(?:位置|处|方向|的|下方|钟方向|新增|增加|添加|加入|一根|一条)*辐条|下辐条',
+    'independent_sides': r'(?:非对称|不对称)(?:式|的)?(?:骨架|平台|方向盘|辐条|辐板)|左右(?:两侧)?(?:辐条|辐板|骨架)(?:独立|非对称|不对称|不同)',
+    'hub_interface': r'(?<![a-z])hub(?![a-z])|轮毂安装接口',
+    'clock_spring_mount': r'时钟弹簧(?:的)?(?:安装|固定|定位)?孔',
+    'cover_mount': r'底罩(?:的)?(?:安装|固定)(?:柱|孔|结构|点)',
+}
+
+
+def structure_conflicts(definition, requirement, reviews):
+    """保留未解决的结构要求，普通改参意见不能隐式撤销之前的要求。"""
+    from unicodedata import normalize
+    gaps = {gap['feature']: gap for gap in definition.get('scope_gaps', [])
+            if gap.get('feature') in _STRUCTURE_TERMS and gap['status']=='not_implemented'}
+    unresolved = {}
+    for text in [requirement, *(item['feedback'] for item in reviews)]:
+        text = re.sub(r'\s+', '', normalize('NFKC', text).lower())
+        for clause in re.split('[，,。；;！!？?]', text):
+            if clause in {'改用样件结构', '沿用样件结构'}:
+                unresolved.clear()
+                continue
+            for key, gap in gaps.items():
+                for match in re.finditer(_STRUCTURE_TERMS[key], clause):
+                    prefix = clause[:match.start()]
+                    if not re.search(r'(?:不要|不能|不再|不)(?:取消|撤销|移除|去掉)$', prefix) and re.search(r'(?:取消|撤销|移除|去掉|无需|不需要|不要求|不再|不要|不)(?:生成|创建|增加|添加|安装|构建|采用|使用|设计|做|含|保留)?$', prefix):
+                        unresolved.pop(key, None)
+                    else:
+                        unresolved[key] = gap
+    return list(unresolved.values())
+
+
 def recovery_target(definition, state):
     """仅支持样件 V45 固定值复位。未知范围、其他失败或预算耗尽均停下。"""
     from .steering_wheel import checks
@@ -142,6 +175,15 @@ class ProposalService:
                 record['input_snapshot'] = input_snapshot
             if previous:
                 record['review_history'].append({'proposal': previous['proposal'], 'feedback': previous['feedback']})
+            conflicts = structure_conflicts(definition, request['requirement'], record['review_history'])
+            if conflicts:
+                reason = '当前流程缺少以下结构。' + '。'.join(
+                    gap['subject'] + '，' + gap['next_action'] for gap in conflicts)
+                record.update(status='ready', unsupported_features=[gap['feature'] for gap in conflicts],
+                              proposal={'decision':'stop', 'parameters':{},
+                                        'reason':reason+'。如同意放弃这些结构要求，请回复“改用样件结构”。'})
+                self._save(record)
+                return record
             self._save(record)
             self.active = record['id']
             self.pool.submit(self._generate, record, workflow, state)

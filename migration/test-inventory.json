@@ -229,7 +229,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "5f473afd0f3288438435290d4a96be19270489051ab437bc3d38f4c30f82373b"
+      "source_sha256": "eb591d95107a4fbe2e5af15d5028a55c5f81d1274a0a1cca3e0f0b27c5d3c401"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -387,10 +387,12 @@
         "test_proposal_stops_on_frozen_default_or_unapproved_value",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_reproposal_cannot_silently_change_input_context",
+        "test_rim_section_is_not_a_lower_spoke_and_scope_has_no_paths",
         "test_rule_recovery_requires_unique_target_and_current_revision",
+        "test_structure_request_cannot_be_silently_converted_to_dimensions",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "7ca179a5866ef49aa5068aac7bf11710ea877da76b4f517106e808acf97c63ba"
+      "source_sha256": "ed83d68f8d5ca6f128c19083282bb9d14141045735704f0170827d09b5597948"
     },
     {
       "path": "tests/test_qwen_steering_state.py",

@@ -13,6 +13,8 @@ state为空时，将用户要求映射到workflow.parameters。保留用户明�
 
 先查看 freeze_at。default 表示锁定登记默认值，start 表示首次执行确定后保持初值。后续调整仅从 decision_context.adjustable_parameters 选取。business_range_status 为 approved 时，取 business_range 与技术范围的交集，遵守参数单位。范围只约束候选值，调整仍需用户要求或固定规则依据。冻结或越界时返回 stop 并说明冲突。
 
+先核对 workflow.scope_gaps 和 steps。缺项涉及本次请求的必要构造时，返回 stop，说明需要补齐的结构和输入。样件的 reference_spoke_assembly 将侧辐条组合插入镜像之前，不能单独调整左右结构。6 点轮圈截面宽度只控制轮圈，不能生成 6 点辐条。开关包络距离可测量，接触与穿透判定仍缺依据。用户明确撤销某项要求后，以最新意见为准，保留其他要求。
+
 要求涉及未开放的布局、几何类型、输入或业务规则时，返回stop并说明缺项。不能把“改为双辐条”解释为增大宽度，不能把新的设计要求变成改检查限值，也不能自行切换到更容易通过的演示流程。fixture_only=true时，结果仅为机制夹具；真实曲面辐条流程可由reference_spoke_locators、reference_spoke_bridges、reference_spoke_assembly等组合表示，不要求宿主使用某个固定操作名称。
 
 ## 检查失败后的恢复

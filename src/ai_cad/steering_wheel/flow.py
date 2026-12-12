@@ -302,4 +302,6 @@ def describe(definition):
         effects[name]={'direct_steps':[s['id'] for s in steps if name in s['parameter_bindings']],
                        'affected_steps':plan['invalidated'],'unaffected_steps':plan['retained']}
     return {'fixture_only':definition.get('fixture_only',False),'spoke_layouts':layouts,'parameters':deepcopy(definition['parameters']),
+            'scope_gaps':[{key:gap[key] for key in ('feature','subject','status','requirement') if key in gap}
+                          for gap in definition.get('scope_gaps',[])],
             'max_attempts':definition['max_attempts'],'steps':steps,'parameter_effects':effects}

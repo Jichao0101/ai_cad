@@ -265,6 +265,50 @@ class ProposalTests(unittest.TestCase):
         self.app.submit.assert_not_called()
         self.assertEqual(self.app.proposals.inspect(approved['id'])['status'],'stale_revision')
 
+    def test_structure_request_cannot_be_silently_converted_to_dimensions(self):
+        from ai_cad.steering_wheel import runtime
+        definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.app.workflows['sample']=definition
+        self.model.return_value={'decision':'propose','parameters':{},'reason':'default'}
+        self.app.submit=Mock()
+        for text,key in [('在６点钟方向增加一根辐条','six_oclock_spoke'),('改成三辐式','alternative_layout'),
+                         ('不要取消下辐条','six_oclock_spoke'),
+                         ('左右辐条独立设计','independent_sides'),('需要非对称骨架','independent_sides'),
+                         ('生成时钟弹簧安装孔','clock_spring_mount'),('补底罩固定柱','cover_mount'),
+                         ('按平台选择 Hub','hub_interface')]:
+            with self.subTest(text=text):
+                request={**self.request(),'requirement':text}
+                record=self.ready(request)
+                self.assertEqual(record['proposal']['decision'],'stop')
+                self.assertEqual(record['unsupported_features'],[key])
+                with self.assertRaisesRegex(ValueError,'Stop proposal'):
+                    self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+        self.app.submit.assert_not_called()
+        self.model.assert_not_called()
+        for feedback,decision in [('厚度按默认值','stop'),('改用样件结构','propose')]:
+            self.app.proposals.review({'proposal_id':record['id'],'decision':'reject','feedback':feedback})
+            request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':record['id']}
+            record=self.ready(request)
+            self.assertEqual(record['proposal']['decision'],decision)
+        self.model.assert_called_once()
+        self.app.submit.assert_not_called()
+
+    def test_rim_section_is_not_a_lower_spoke_and_scope_has_no_paths(self):
+        from ai_cad.model_adapter import workflow_context
+        from ai_cad.steering_wheel import runtime
+        from ai_cad.proposal_service import structure_conflicts
+        definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        definition['scope_gaps'][0]['next_action']='private local path'
+        self.app.workflows['sample']=definition
+        context=workflow_context(self.app.capabilities()['sample'])
+        self.assertIn('six_oclock_spoke',[gap.get('feature') for gap in context['scope_gaps']])
+        self.assertNotIn('private local path',str(context))
+        self.assertNotIn('external_objects',str(context))
+        for text in ['只调整6点轮圈截面宽度','使用3/9点双辐条，不增加六点辐条','测量开关包络间距']:
+            self.assertEqual(structure_conflicts(definition,text,[]),[])
+        pending=structure_conflicts(definition,'生成HUB和6点辐条',[{'feedback':'取消HUB'}])
+        self.assertEqual([gap['feature'] for gap in pending],['six_oclock_spoke'])
+
     def test_invalid_width_stops_before_execution_submission(self):
         from ai_cad.steering_wheel import runtime
         self.app.workflows['sample']=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')

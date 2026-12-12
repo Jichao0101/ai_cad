@@ -208,7 +208,9 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
     def test_sor_environment_gaps_are_reported_separately_from_tree_checks(self):
         from ai_cad.steering_wheel import checks
         report=checks.engineering_report({'flow':self.definition,'run_id':'fixture','revision':1})
-        self.assertEqual(len(report['scope_gaps']),4)
+        self.assertEqual({gap['subject'] for gap in report['scope_gaps']},
+                         {'管柱实体环境','时钟弹簧及孔位','底罩及固定结构','开关包络约束',
+                          '6 点辐条','非对称骨架','HUB 与平台安装接口','变更辐条数量或布局'})
         self.assertEqual(report['total'],8)
         self.assertEqual(report['passed'],0)
         for gap in report['scope_gaps']:

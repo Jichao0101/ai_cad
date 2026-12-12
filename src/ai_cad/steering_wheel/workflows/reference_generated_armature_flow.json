@@ -3768,6 +3768,38 @@
   ],
   "scope_gaps": [
     {
+      "feature": "alternative_layout",
+      "requirement": "R01/R05",
+      "subject": "变更辐条数量或布局",
+      "status": "not_implemented",
+      "reason": "当前主链采用固定侧辐条组合，不能按数量自动推断其他辐条的位置",
+      "next_action": "提供平台布局、各辐条位置与连接关系"
+    },
+    {
+      "feature": "six_oclock_spoke",
+      "requirement": "R05",
+      "subject": "6 点辐条",
+      "status": "not_implemented",
+      "reason": "6 点截面用于轮圈，现有定位段与桥接只构造侧辐条",
+      "next_action": "提供下辐条选型、轮圈与辐板连接边界及定位截面"
+    },
+    {
+      "feature": "independent_sides",
+      "requirement": "R03/R04/R05",
+      "subject": "非对称骨架",
+      "status": "not_implemented",
+      "reason": "样件在 XOZ 镜像之前插入辐条组合，左右结构无法独立调整",
+      "next_action": "提供分侧输入基准、连接边界和允许镜像的结构范围"
+    },
+    {
+      "feature": "hub_interface",
+      "requirement": "R04",
+      "subject": "HUB 与平台安装接口",
+      "status": "not_implemented",
+      "reason": "已有辐板与管柱轴线基准，尚未生成平台 HUB 及其配合结构",
+      "next_action": "提供平台库件、管柱配合与对时定位规则"
+    },
+    {
       "requirement": "R02/R04",
       "subject": "管柱实体环境",
       "status": "not_implemented",
@@ -3776,6 +3808,7 @@
     },
     {
       "requirement": "R02/R04",
+      "feature": "clock_spring_mount",
       "subject": "时钟弹簧及孔位",
       "status": "not_implemented",
       "reason": "当前流程未绑定时钟弹簧输入，也未根据其接口生成或检查孔位",
@@ -3783,6 +3816,7 @@
     },
     {
       "requirement": "R02/R05",
+      "feature": "cover_mount",
       "subject": "底罩及固定结构",
       "status": "not_implemented",
       "reason": "当前流程未绑定实际底罩实体或生成对应固定结构；Q07辅助偏置不代替底罩适配",

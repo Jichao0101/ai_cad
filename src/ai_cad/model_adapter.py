@@ -15,6 +15,7 @@ def workflow_context(workflow):
     """只发送参数合同和依赖；外部文件、绑定、凭据和完整几何不进入模型请求。"""
     return {
         'fixture_only': workflow['fixture_only'],
+        'scope_gaps': workflow.get('scope_gaps', []),
         'parameters': {name: {**flow.parameter_context(spec), **({'default':spec['default']} if 'default' in spec else {})}
                        for name, spec in workflow['parameters'].items()},
         'parameter_effects': workflow['parameter_effects'],
