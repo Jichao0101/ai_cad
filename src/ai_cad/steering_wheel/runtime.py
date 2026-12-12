@@ -87,6 +87,30 @@ def values_for(specs,changes,previous=None):
     return result
 
 
+def validated_values(definition, changes, previous=None):
+    """在建任务或失效已有产物前，复用当前工序的纯参数校验。"""
+    from . import (native_datum, reference_baffle, rim_guides, section_offset,
+                   section_pair_offsets, section_pair_profiles, section_profile)
+    values = values_for(definition['parameters'], changes, previous)
+    validators = {
+        'native_reference_distance': native_datum.validate_reference_distance,
+        'rim_guides': rim_guides.validate,
+        'section_offset': section_offset.validate,
+        'section_profile': section_profile.validate,
+        'section_pair_offsets': section_pair_offsets.validate,
+        'section_pair_profiles': section_pair_profiles.validate,
+        'reference_baffle_profile': reference_baffle.validate_thickness,
+    }
+    for step in definition['steps']:
+        validate = validators.get(step['operation'])
+        if validate and flow.parameter_names(step['parameters']):
+            try:
+                validate(flow.resolve(step['parameters'], values))
+            except ValueError as error:
+                raise ValueError(step['id'] + ': ' + str(error)) from error
+    return values
+
+
 def check_step(folder,state,step,measured):
     results=checks.evaluate(step,measured)
     if not results:return True
@@ -212,7 +236,7 @@ def start(definition,parameters,root):
         checks.rules_for(step)
     if type(definition['max_attempts']) is not int or definition['max_attempts']<1:raise ValueError('Invalid attempt budget')
     if not isinstance(definition.get('external_objects',{}),dict):raise ValueError('External objects must map logical IDs to manifests')
-    values=values_for(definition['parameters'],parameters)
+    values=validated_values(definition,parameters)
     folder=Path(root).resolve()/('steering-'+uuid.uuid4().hex)
     folder.mkdir(parents=True)
     state={'run_id':folder.name,'revision':0,'status':'running','flow':definition,
@@ -449,7 +473,7 @@ def resume(folder,expected_revision,changes):
         _reject_recorded_uncertainty(state)
         if len(changes)!=1:raise ValueError('Change one design parameter per call')
         if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
-        values=values_for(state['flow']['parameters'],changes,state['parameters'])
+        values=validated_values(state['flow'],changes,state['parameters'])
         if values in state['attempts']:raise ValueError('Parameter candidate already attempted')
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')

@@ -343,7 +343,7 @@ class Application:
         if command == "start":
             if request["workflow"] not in self.workflows:
                 raise ValueError("Workflow is not registered")
-            runtime.values_for(self.workflows[request["workflow"]]["parameters"], request["parameters"])
+            runtime.validated_values(self.workflows[request["workflow"]], request["parameters"])
             primary = request.get('primary_input')
             if 'design_inputs' in request:
                 from .input_bindings import compile_design_request
@@ -403,6 +403,8 @@ class Application:
                 state = self.inspect(task_id)["state"]
                 if not state or state["revision"] != request["expected_revision"]:
                     raise ValueError("Stale revision or missing runtime")
+                if command == "resume":
+                    runtime.validated_values(state["flow"], request["parameter_changes"], state["parameters"])
             directory.mkdir(exist_ok=False)
             if command == "start":
                 # 每个任务独立新建产物根，禁止覆盖用户已有目录。

@@ -215,6 +215,17 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(gap['status'],'not_implemented')
             self.assertTrue(gap['requirement']);self.assertTrue(gap['next_action'])
 
+    def test_parameter_preflight_before_cad_and_invalidation(self):
+        from ai_cad.steering_wheel import runtime
+        defaults = runtime.validated_values(self.definition, {})
+        for name, value in [('section12_leather_mm', -1), ('section9_width_mm', 0),
+                            ('section12_width_mm', 0), ('section6_width_mm', -1),
+                            ('baffle_thickness_mm', 0), ('guide_extension_mm', 0)]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                runtime.validated_values(self.definition, {name:value}, defaults)
+        self.assertEqual(runtime.validated_values(self.definition, {'baffle_thickness_mm':9.0}, defaults)['baffle_thickness_mm'], 9.0)
+        self.assertEqual(defaults['baffle_thickness_mm'], 8.4)
+
     def setUp(self):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)

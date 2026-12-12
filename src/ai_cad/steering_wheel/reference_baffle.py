@@ -64,9 +64,7 @@ def measure_thickness(doc, body, specification):
             'technical_consistency': all(abs(value) <= 1e-6 for value in errors.values())}
 
 
-def create_profile(doc, specification):
-    """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
-    part = doc.Part
+def validate_thickness(specification):
     if 'plane_offset_mm' in specification:
         raise ValueError('Neutral offset is derived; plane_offset_mm is unsupported')
     thickness = specification['thickness_mm']
@@ -74,6 +72,13 @@ def create_profile(doc, specification):
     if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
            for v in (thickness, reserve)) or thickness <= 0 or reserve < 0:
         raise ValueError('Baffle thickness must be positive and bottom reserve nonnegative finite mm')
+    return thickness, reserve
+
+
+def create_profile(doc, specification):
+    """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
+    thickness, reserve = validate_thickness(specification)
+    part = doc.Part
     neutral_offset = reserve + thickness / 2
     bindings = specification['upstream_bindings']
     factory = part.HybridShapeFactory

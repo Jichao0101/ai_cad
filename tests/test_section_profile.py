@@ -78,7 +78,8 @@ class SectionProfileTests(unittest.TestCase):
     def test_geometry_failure_retains_upstream_and_resumes_same_run(self):
         definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         profile = copy.deepcopy(next(s for s in definition['steps'] if s['id']=='section9_profile'))
-        profile.update(inputs={'source':'basis'}, parameters={'width_mm':{'parameter':'width'}})
+        profile['inputs']={'source':'basis'}
+        profile['parameters']['width_mm']={'parameter':'width'}
         profile.pop('requires_confirmation',None)
         definition = {'max_attempts':3, 'parameters':{'width':{'default':1,'minimum':0.1,'maximum':3}}, 'steps':[
             {'id':'upstream','operation':'datum','inputs':{},'parameters':{},'output':'basis'}, profile,
