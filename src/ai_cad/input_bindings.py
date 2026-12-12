@@ -31,9 +31,8 @@ def _validate_review(review, snapshot):
                 or type(row['pool']) is not int or row['pool'] < counts[group]
                 or not isinstance(row['choices'], list)
                 or (row['method'] == 'manual' and row['choices'])
-                or (group == 'middle' and row['method'] != 'manual')
                 or (group == 'sections' and row['choices'])
-                or (group == 'baffle' and row['method'] != 'manual' and len(row['choices']) != 2)):
+                or (group in ('middle','baffle') and row['method'] != 'manual' and len(row['choices']) != 2)):
             raise ValueError('无效选区来源记录')
         for choice in row['choices']:
             if (not isinstance(choice, list) or len(choice) != 2

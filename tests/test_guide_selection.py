@@ -4,6 +4,19 @@ from clients.guide_selection import choose, outline_order
 
 
 class ChainTests(unittest.TestCase):
+    def test_middle_options_use_current_guides_and_preserve_reversed_competitors(self):
+        from clients.guide_selection import middle_options
+        def edge(y1,z1,y2,z2):
+            return {'samples_mm':[1,y1,z1,1,(y1+y2)/2,(z1+z2)/2,1,y2,z2]}
+        guides = {'twelve':[edge(30,14,40,16)], 'nine':[edge(25,14,25,4)], 'six':[edge(30,4,40,2)]}
+        edges = [edge(28,11,34,11), edge(36,12,27,12), edge(27,12,36,12),
+                 edge(36,8,29,8), edge(28,9,34,12), edge(27,15,31,15), edge(28,5,29,8)]
+        self.assertEqual(middle_options(edges, guides), [[(1,1),(2,0),(0,0)],[(3,1)]])
+        self.assertEqual(middle_options(edges, {}), [[],[]])
+        self.assertEqual(middle_options(edges, dict(guides,nine=[edge(25,9,25,9)])), [[],[]])
+        edges[0]['samples_mm'][5] = 7
+        self.assertNotIn((0,0), middle_options(edges, guides)[0])
+
     def test_chain_is_spatial_not_display_order(self):
         from ai_cad.guide_chain import adjacent_indices, ordered_chain
 
@@ -236,6 +249,45 @@ class GuideSelectionTests(unittest.TestCase):
         chosen = choose(self.root, curves, sections=True, guides=guides, review=review)
         self.assertEqual(review,{'sections':{'method':'accepted','pool':13,'choices':[]}})
         self.assertEqual(list(chosen.values()),[curves[i] for i in expected])
+
+    def test_spoke_suggestions_start_empty_and_confirm_both_roles(self):
+        def edge(a,b,z):
+            return {'samples_mm':[0,a,z,0,(a+b)/2,z,0,b,z], 'length_mm':abs(b-a)}
+        edges = [edge(-9,-5,1),edge(-5,-4,1),edge(-4,-3,1),
+                 edge(-5,-9,-1),edge(-4,-5,-1),edge(-3,-4,-1)]
+        guides = {'twelve':[edge(-5,0,4)], 'nine':[{'samples_mm':[0,-10,3,0,-11,0,0,-10,-3]}],
+                  'six':[edge(-5,0,-4)]}
+        def button(win, label):
+            return next(w for w in win.winfo_children() if w.winfo_class()=='TButton' and w.cget('text')==label)
+        empty = []
+        def fill(dialog):
+            popup = next(w for w in dialog.winfo_children() if isinstance(w,tk.Toplevel))
+            try:
+                menus = [w for w in popup.winfo_children() if w.winfo_class()=='TCombobox']
+                empty.append([m.current() for m in menus])
+                for menu in menus:
+                    menu.current(0)
+                button(popup, '填入预览').invoke()
+            finally:
+                if popup.winfo_exists(): popup.destroy()
+        def apply():
+            dialog = next(w for w in self.widgets() if isinstance(w,tk.Toplevel))
+            try:
+                for name in ('中间段','辐板段'):
+                    self.root.after(30, fill, dialog)
+                    button(dialog,'查看'+name+'候选').invoke()
+                button(dialog,'确认选区').invoke()
+            finally:
+                if dialog.winfo_exists(): dialog.destroy()
+        review = {}
+        self.root.after(50, apply)
+        result = choose(self.root, edges, spoke_boundaries=True, guides=guides, review=review)
+        self.assertEqual(empty,[[-1,-1],[-1,-1]])
+        self.assertEqual(result['middle']['edges'],[edges[0],edges[3]])
+        self.assertEqual(result['middle']['anchor_endpoints'],[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}])
+        self.assertEqual(result['baffle']['edges'],[edges[2],edges[5]])
+        self.assertEqual(review['middle'],{'method':'accepted','pool':6,'choices':[[1,3],[1,3]]})
+        self.assertEqual(review['baffle']['method'],'accepted')
 
     def test_baffle_options_preserve_competing_paths_and_require_two_choices(self):
         from clients.guide_selection import baffle_options

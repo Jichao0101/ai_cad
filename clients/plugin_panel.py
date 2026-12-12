@@ -561,7 +561,7 @@ def main():
             chosen = choose_guides(window, edges['candidates'], review=review)
             if chosen is not None:
                 inputs['guide_selections'] = chosen
-                boundaries = (choose_guides(window, edges['candidates'], spoke_boundaries=True, review=review)
+                boundaries = (choose_guides(window, edges['candidates'], spoke_boundaries=True, guides=chosen, review=review)
                               if value['guide_catalog'].get('spoke_boundaries') else {})
                 if boundaries is None:
                     selection['ready'] = False

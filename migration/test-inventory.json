@@ -893,7 +893,7 @@
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "9e64ac5186f32223839500e69da3e2c6ff78caf3b7962ed526689d9788883375"
+      "source_sha256": "d32666710aeb2d5e0094e0ffe7298895ce96a79c344f15be7acb932a6753d2fe"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -925,11 +925,12 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "35d51d246271529757f823461594ece00994445b1cf06812d0f871e89b0ae353",
+      "source_sha256": "cda7a9743c2957a0a71fb31b8d5c5b9ae4ece8e21386af924c902bcb4fa92b66",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
+        "test_middle_options_use_current_guides_and_preserve_reversed_competitors",
         "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
         "test_projection_cycles_overlaps_without_changing_roles",
         "test_real_tk_confirm_returns_geometry_not_display_ids",
@@ -938,6 +939,7 @@
         "test_section_suggestions_follow_anchors_and_reject_topology_changes",
         "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
         "test_spoke_confirmation_requires_endpoint_and_distinct_edges",
+        "test_spoke_suggestions_start_empty_and_confirm_both_roles",
         "test_suggest_from_empty_preserves_ambiguity_until_explicit_choice"
       ]
     },

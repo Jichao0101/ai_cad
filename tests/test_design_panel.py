@@ -159,7 +159,7 @@ class PanelInteractionTests(unittest.TestCase):
                 entered[key].set()
                 if not released[key].wait(5): raise RuntimeError('UI did not release '+key)
             def choose(parent, curves, **options):
-                if options.get('sections'):
+                if options.get('sections') or options.get('spoke_boundaries'):
                     self.assertEqual(options['guides'], guides)
                 key = 'sections' if options.get('sections') else 'spokes' if options.get('spoke_boundaries') else 'guides'
                 if outcome != 'cancel_'+key:
