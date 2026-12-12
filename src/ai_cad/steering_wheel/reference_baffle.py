@@ -4,6 +4,7 @@ import math
 import re
 
 from . import cad_frame
+from .design_parameters import baffle_dimensions
 from .inputs import resolve_object
 from .native_datum import _values
 from .datum import dot, unit
@@ -114,21 +115,15 @@ def measure_planes(doc, body, specification):
 
 
 def validate_thickness(specification):
-    if 'plane_offset_mm' in specification:
-        raise ValueError('Neutral offset is derived; plane_offset_mm is unsupported')
-    thickness = specification['thickness_mm']
-    reserve = specification['bottom_reserved_thickness_mm']
-    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
-           for v in (thickness, reserve)) or thickness <= 0 or reserve < 0:
-        raise ValueError('Baffle thickness must be positive and bottom reserve nonnegative finite mm')
-    return thickness, reserve
+    baffle_dimensions(specification)
+    return specification['thickness_mm'], specification['bottom_reserved_thickness_mm']
 
 
 def create_profile(doc, specification):
     """保留基准轴系和A面依赖，建立中性面、偏置交线及约束轮廓。"""
     thickness, reserve = validate_thickness(specification)
     part = doc.Part
-    neutral_offset = reserve + thickness / 2
+    neutral_offset = baffle_dimensions(specification)['neutral_offset_mm']
     bindings = specification['upstream_bindings']
     factory = part.HybridShapeFactory
     if set(bindings) != {'axis_path', 'surface_path'}:
@@ -305,7 +300,7 @@ def create_solid(doc, sketch, specification):
     body = part.Bodies.Add()
     body.Name = '辐板'
     part.InWorkObject = body
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['thickness_mm'] / 2)
+    pad = part.ShapeFactory.AddNewPad(sketch, baffle_dimensions(specification)['half_thickness_mm'])
     pad.IsSymmetric = True
     pad.Name = '凸台.1'
     part.Relations.CreateFormula('AiCad_BaffleHalfThickness', '', pad.FirstLimit.Dimension,

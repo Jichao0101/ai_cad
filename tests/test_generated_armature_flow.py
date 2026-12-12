@@ -337,6 +337,66 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)
 
+    def test_design_decisions_are_bound_to_current_outputs_after_resume(self):
+        import io
+        import tempfile
+        from openpyxl import load_workbook
+        from pypdf import PdfReader
+        from ai_cad.steering_wheel import runtime
+        from ai_cad import engineering_report, report_files
+        from clients.plugin_panel import report_text
+
+        subset=[]
+        for step in (self.steps[8],self.steps[16],self.steps[17]):
+            subset.append(dict(step, inputs={}, engineering_rules=[]))
+            subset[-1].pop('checks')
+        definition = dict(self.definition, steps=subset, input_roles={}, external_objects={}, engineering_checks=['Q02'])
+        def simulate(folder, step, parameters, inputs, path):
+            checkpoint=runtime.read(folder/'state.json')
+            self.assertEqual(checkpoint['executions'][-1]['phase'],'in_flight')
+            self.assertIn('derived',checkpoint['executions'][-1]['design_decision'])
+            path.write_text(json.dumps(parameters),encoding='utf8')
+            return path,{}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runtime.cad_execution,'execute',simulate):
+            folder,start=runtime.start(definition,{'section12_mat_mm':2.0,'baffle_thickness_mm':9.0},tmp)
+            self.assertEqual(start['status'],'completed', start.get('error'))
+            evidence=start['engineering_report']['design_decisions']
+            self.assertEqual(evidence[0]['bindings']['section12_mat_mm']['origin'],'submitted')
+            self.assertEqual(evidence[0]['bindings']['section12_foam_mm']['origin'],'default')
+            self.assertEqual(evidence[0]['derived']['value_mm'],[-6.2]*4+[6.2])
+            self.assertEqual(evidence[1]['derived']['value_mm'],7.5)
+            final=runtime.resume(folder,start['revision'],{'baffle_thickness_mm':8.4})
+            self.assertEqual(final['status'],'completed')
+            report=final['engineering_report']
+            records=report['design_decisions']
+            self.assertEqual(len(records),3)
+            self.assertEqual(records[0],evidence[0])
+            self.assertEqual(records[1]['bindings']['baffle_thickness_mm']['origin'],'revision')
+            self.assertEqual([item['derived']['value_mm'] for item in records[1:]],[7.2,4.2])
+            self.assertEqual(final['executions'][1]['design_decision']['derived']['value_mm'],7.5)
+            self.assertIsNone(report['pass_rate'])
+            book=load_workbook(io.BytesIO(report_files.workbook(report,'evidence')),read_only=True)
+            excel=' '.join(str(v) for tab in book for row in tab.values for v in row)
+            book.close()
+            pdf=PdfReader(io.BytesIO(report_files.pdf(report,'evidence')))
+            for view in (engineering_report.render_html(report,'state.json'),report_text([report]),
+                         excel,''.join(p.extract_text() for p in pdf.pages)):
+                self.assertIn('辐板中性面设计偏置',view)
+                self.assertIn('改参提交',view)
+                self.assertIn('7.2',view)
+                self.assertNotIn('7.5 mm',view)
+
+    def test_every_public_binding_is_traced_and_unresolved_signs_are_not_derived(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        values={key:item['default'] for key,item in self.definition['parameters'].items()}
+        state=dict(flow=self.definition,parameters=values,parameter_sources=dict.fromkeys(values,'default'))
+        decisions=[dp.trace(s,flow.resolve(s['parameters'],values),state) for s in self.steps]
+        self.assertEqual({n for d in decisions for n in d.get('bindings',{})},set(values))
+        self.assertNotIn('derived',decisions[10])
+        self.assertEqual(dp.wrap_offsets(dict(leather=1,mat=2,foam=4)),[-7]*4+[7])
+        with self.assertRaises(ValueError):
+            dp.baffle_dimensions(dict(thickness_mm=9,bottom_reserved_thickness_mm=3,plane_offset_mm=7.2))
+
     def test_spoke_control_preserves_physical_endpoints_when_catalogue_reverses(self):
         from tests.cad.verify_variant_flow import spoke_control
         from ai_cad.guide_chain import spoke_anchor_points

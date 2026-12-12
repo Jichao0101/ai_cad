@@ -227,9 +227,11 @@
         "test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers",
         "test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing",
         "test_baffle_width_rejects_invalid_values_before_document_access",
+        "test_design_decisions_are_bound_to_current_outputs_after_resume",
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_empty_panel_rejects_prefilled_geometry_before_connect",
         "test_empty_panel_stops_at_cancel_and_records_only_confirmed_groups",
+        "test_every_public_binding_is_traced_and_unresolved_signs_are_not_derived",
         "test_g4_control_distinguishes_final_split_and_rejoined_surface",
         "test_g4_control_rejects_catalogue_change_before_cad",
         "test_g4_independent_halves_are_copied_in_the_active_body_before_join",
@@ -253,7 +255,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "0423419f22346fe0a436170809d9e1777342cc4a16ca026a37d0287a6c635116"
+      "source_sha256": "de888d95d038fe73e5d089724acf0dee19bc73d5c95f224fb994332896694b9a"
     },
     {
       "path": "tests/test_model_client_paths.py",

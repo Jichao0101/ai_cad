@@ -4,7 +4,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from ai_cad.publication import replace_metadata
-from . import flow, checks, inputs as input_assets, cad_execution
+from . import flow, checks, design_parameters, inputs as input_assets, cad_execution
 from .cad_documents import observe_effects
 
 
@@ -196,12 +196,14 @@ def drive(folder,state):
                 continue
             parameters=flow.resolve(step['parameters'],state['parameters'])
             inputs=_stage_inputs(folder,state,step)
+            decision=design_parameters.trace(step,parameters,state)
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
             # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
             # phase记录调用边界，不推定CAD是否修改或是否已经补偿。
             execution={'id':path.name,'step':step['id'],'operation':step['operation'],
                        'attempt':len(state['attempts']),'parameters':parameters,
                        'inputs':inputs,'output_stem':path.name,'phase':'in_flight'}
+            if decision:execution['design_decision']=decision
             state.setdefault('executions',[]).append(execution)
             publish(folder,state)
             with observe_effects(record_effect):
@@ -209,6 +211,7 @@ def drive(folder,state):
             execution.update(phase='returned',file=path.name)
             publish(folder,state)
             state['outputs'][step['output']]={'file':path.name,'sha256':digest(path),'measurements':measured}
+            if decision:state['outputs'][step['output']]['design_decision']=decision
             state['completed'].append(step['id'])
             execution.update(phase='output_registered',sha256=state['outputs'][step['output']]['sha256'])
             state['events'].append({'step':step['id'],'attempt':len(state['attempts']),'file':path.name})
@@ -260,6 +263,7 @@ def start(definition,parameters,root):
     folder=Path(root).resolve()/('steering-'+uuid.uuid4().hex)
     folder.mkdir(parents=True)
     state={'run_id':folder.name,'revision':0,'status':'running','flow':definition,
+        'parameter_sources':{n:'submitted' if n in parameters else 'default' for n in values},
         'parameters':values,'completed':[],'outputs':{},'attempts':[values.copy()],
         'events':[],'confirmations':{},'ds_status':'not_evaluated','execution_signature':execution_signature(),
         'flow_signature':hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()}
@@ -518,6 +522,7 @@ def resume(folder,expected_revision,changes):
         state.pop('pending_confirmation',None)
         state['completed']=list(plan['retained'])
         for name in plan['affected_outputs']:state['outputs'].pop(name,None)
+        state.setdefault('parameter_sources',{}).update({n:'revision' for n in changes})
         state.update(parameters=values,status='running',recovery=plan)
         state.pop('check',None);state.pop('error',None)
         state.pop('failed_step',None)

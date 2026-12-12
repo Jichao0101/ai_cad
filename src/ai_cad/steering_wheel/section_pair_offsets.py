@@ -5,6 +5,7 @@ from pathlib import Path
 from ai_cad import native_bridge
 from .inputs import resolve_object
 from . import cad_frame, section_sources
+from .design_parameters import wrap_offsets
 
 
 def validate(parameters):
@@ -15,15 +16,7 @@ def validate(parameters):
     if not isinstance(parameters['axis_path'], list) or not parameters['axis_path']:
         raise ValueError('Explicit section axis path required')
     if clock == '12':
-        layers = parameters['wrap_layers_mm']
-        if (not isinstance(layers, dict) or set(layers) != {'leather', 'mat', 'foam'}
-                or any(type(v) not in (int,float) or not math.isfinite(v) or v < 0 for v in layers.values())):
-            raise ValueError('Wrap layers require three nonnegative finite thicknesses in mm')
-        total = sum(layers.values())
-        if not math.isfinite(total) or total <= 0:
-            raise ValueError('Wrap total must be positive finite mm')
-        # 知识树H42/W42的样件方向，不推定任意输入的向内法向；6点冲突独立保留。
-        return [-total, -total, -total, -total, total]
+        return wrap_offsets(parameters['wrap_layers_mm'])
     values = parameters['offsets_mm']
     if (not isinstance(values, list) or len(values) != 5
             or any(type(v) not in (int,float) or not math.isfinite(v) or v == 0 for v in values)):

@@ -32,6 +32,34 @@ def _clearance_lines(group):
             yield f"{clock} 点距离只描述当前截面，包覆方向和适用范围待确认。"
 
 
+def design_lines(records):
+    """只呈现该次输出的计算依据，独立于实测和工程评分。"""
+    from .steering_wheel.flow import TRIAL_NAMES
+    origins = {'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交'}
+    seen = set()
+    for row in records:
+        for name, item in row.get('bindings', {}).items():
+            if name in seen:
+                continue
+            seen.add(name)
+            unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
+            yield f"{TRIAL_NAMES.get(name,(name,))[0]} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+        rule = row.get('derived')
+        if not rule:
+            continue
+        inputs = rule['operands_mm']
+        value = rule['value_mm']
+        if rule['target'] == 'neutral_offset_mm':
+            yield (f"辐板中性面设计偏置 {inputs['bottom_reserved_thickness_mm']:g}（样件预留）"
+                   f" + {inputs['thickness_mm']:g} / 2 = {value:.9g} mm")
+        elif rule['target'] == 'half_thickness_mm':
+            yield f"辐板单侧拉伸设计值 {inputs['thickness_mm']:g} / 2 = {value:.9g} mm"
+        elif rule['target'] == 'section12_offsets_mm':
+            offsets = '、'.join(f'{v:.9g}' for v in value)
+            yield (f"12 点材料合计 {inputs['leather']:g} + {inputs['mat']:g} + {inputs['foam']:g}"
+                   f" = {value[-1]:.9g} mm，按样件方向偏置 {offsets} mm")
+
+
 def summary_lines(report):
     counts = report.get('rule_counts')
     if not counts:
@@ -92,6 +120,9 @@ def summary_lines(report):
             lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
                          f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
     lines.extend(observation_lines(report.get('observations', [])))
+    if report.get('design_decisions'):
+        lines.append('设计输入与推导值（实测结果另列）')
+        lines.extend(design_lines(report['design_decisions']))
     return lines
 
 
