@@ -1,3 +1,9 @@
+## 2026-12-12 当前续接
+
+唯一工作排序见 [remaining-work-audit.json](migration/remaining-work-audit.json) 的 current_plan。先做 B01 局部形变及拆并边首错对照，并行核对 B03 轮圈确认与末项检查。每件从空选区开始，与已绑定选区对照，登记首错、输入版本及下游影响。受控缩放已完成 23 步和指定单参恢复，真实保存后模拟回执故障已验证。旧调用 59898 已结束。
+
+[执行契约](migration/execution-contract-audit.json) 保留验证明细。[交付周期](migration/development-delivery-cycle.json) 以 v0.2.5 重新计数，包数与用户验收独立。以下均为历史记录，其中的下一步、会话和计数只适用于记录当时。
+
 ## LC2已有几何整组预检接入
 
 生产reference_spoke_locators在update_baffle_width前调用validate_locator_inputs，预解析三段所需已有轴系/引导/草图/曲面路径与更新状态，核对两组A面边唯一性、9点源轮廓角色和辐板草图报告号。读到的拓扑不跨建模修改缓存，后续实际构造保持重新解析当前引用。后续生成面的选择继续作为动态后置检查。
