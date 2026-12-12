@@ -2,11 +2,10 @@
 import copy
 import math
 
-from ai_cad.guide_chain import adjacent_indices, ordered_chain
+from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, ordered_chain
 
 
-def outline_order(candidates, axes=(1, 2)):
-    """按采样点到投影凸包的距离排序，保留全部边供确认；不判定真实轮廓。"""
+def _hull(candidates, axes):
     points = sorted(set((e['samples_mm'][i+axes[0]], e['samples_mm'][i+axes[1]])
                         for e in candidates for i in (0, 3, 6)))
     def half(sequence):
@@ -19,7 +18,12 @@ def outline_order(candidates, axes=(1, 2)):
                 hull.pop()
             hull.append(point)
         return hull[:-1]
-    hull = half(points) + half(points[::-1])
+    return half(points) + half(points[::-1])
+
+
+def outline_order(candidates, axes=(1, 2)):
+    """按采样点到投影凸包的距离排序，保留全部边供确认；不判定真实轮廓。"""
+    hull = _hull(candidates, axes)
     if len(hull) < 2: return list(candidates)
     segments = list(zip(hull, hull[1:] + hull[:1]))
 
@@ -32,6 +36,80 @@ def outline_order(candidates, axes=(1, 2)):
         return max(min(distance((edge['samples_mm'][i+axes[0]], edge['samples_mm'][i+axes[1]]), a, b)
                        for a, b in segments) for i in (0, 3, 6))
     return sorted(candidates, key=score)
+
+
+def guide_groups(candidates):
+    """仅为当前 YZ 左半轮圈生成可审阅的候选。保留同端点的全部替代边。"""
+    hull = set(_hull(candidates, (1, 2)))
+    if not hull:
+        return {}
+    center = (min(y for y, z in hull) + max(y for y, z in hull)) / 2
+    # 按空间端点归并。共用端点不代表同一几何，索引仅指向当前窗口。
+    vertices = []
+    bundles = {}
+    for i, edge in enumerate(candidates):
+        p = edge['samples_mm']
+        if p[4] >= center or tuple(p[4:6]) not in hull:
+            continue
+        pair = []
+        for point in ends(edge):
+            matches = [j for j, v in enumerate(vertices) if math.dist(point, v) <= TOLERANCE]
+            if len(matches) > 1:
+                return {}
+            if not matches:
+                vertices.append(point)
+            pair.append(matches[0] if matches else len(vertices)-1)
+        if pair[0] == pair[1]:
+            return {}
+        bundles.setdefault(tuple(sorted(pair)), []).append(i)
+    # 另一条同端点边的中间采样可能落在凸包内，仍须交给用户区分。
+    included = {i for group in bundles.values() for i in group}
+    for i, edge in enumerate(candidates):
+        if i in included:
+            continue
+        pair = []
+        for point in ends(edge):
+            matches = [j for j, v in enumerate(vertices) if math.dist(point, v) <= TOLERANCE]
+            if len(matches) != 1:
+                break
+            pair.append(matches[0])
+        key = tuple(sorted(pair))
+        if key in bundles:
+            bundles[key].append(i)
+    neighbors = [[] for _ in vertices]
+    for a, b in bundles:
+        neighbors[a].append(b)
+        neighbors[b].append(a)
+    tips = [i for i, links in enumerate(neighbors) if len(links) == 1]
+    if len(tips) != 6 or any(len(links) > 2 for links in neighbors):
+        return {}
+    chains = []
+    seen = set()
+    for start in tips:
+        if start in seen:
+            continue
+        previous, current = None, start
+        chain = []
+        while True:
+            seen.add(current)
+            onward = [v for v in neighbors[current] if v != previous]
+            if not onward:
+                break
+            nxt = onward[0]
+            chain.append(bundles[tuple(sorted((current, nxt)))])
+            previous, current = current, nxt
+        top, bottom = vertices[start][2], vertices[current][2]
+        if abs(top-bottom) <= TOLERANCE:
+            return {}
+        if top < bottom:
+            chain.reverse()
+        chains.append((max(top,bottom), min(top,bottom), chain))
+    if len(seen) != len(vertices):
+        return {}
+    chains.sort(key=lambda c: c[0], reverse=True)
+    if any(upper[1] <= lower[0] + TOLERANCE for upper, lower in zip(chains, chains[1:])):
+        return {}
+    return {key: c[2] for key,c in zip(('twelve','nine','six'), chains)}
 
 
 def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
@@ -189,6 +267,57 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
                            for edge in chain]
         result = chosen
         dialog.destroy()
+
+    def suggest():
+        if any(box.curselection() for box in selectors.values()):
+            note.set('已保留手工选区。需要重新建议时请先清空三栏。')
+            return
+        groups = guide_groups(candidates)
+        if not groups:
+            note.set('无法从当前投影分出三条独立引导链，请手动选边。')
+            return
+        indices = {key: [] for key in keys}
+        for key, label in zip(keys, labels):
+            for alternatives in groups[key]:
+                if len(alternatives) == 1:
+                    indices[key].append(alternatives[0])
+                    continue
+                prompt = tk.Toplevel(dialog)
+                prompt.title(label + '引导边有多个候选')
+                prompt.transient(dialog)
+                prompt.grab_set()
+                ttk.Label(prompt, text='这些边的空间端点相同。请核对中间采样点和长度（mm），或取消后手动选边。',
+                          padding=12).pack()
+                choice = tk.IntVar(value=-1)
+                for index in alternatives:
+                    edge = candidates[index]
+                    xyz = ', '.join(f'{v:.6f}' for v in edge['samples_mm'][3:6])
+                    text = f"边 {index+1}    XYZ ({xyz})    长度 {edge['length_mm']:.6f}"
+                    ttk.Radiobutton(prompt, text=text, variable=choice, value=index).pack(anchor='w', padx=12)
+                confirmed = []
+                def use():
+                    if choice.get() in alternatives:
+                        confirmed.append(choice.get())
+                        prompt.destroy()
+                ttk.Button(prompt, text='使用此边', command=use).pack(side='right', padx=12, pady=12)
+                ttk.Button(prompt, text='取消', command=prompt.destroy).pack(side='right')
+                dialog.wait_window(prompt)
+                if not dialog.winfo_exists():
+                    return
+                dialog.grab_set()
+                if not confirmed:
+                    note.set('已取消分组，选区保持为空。')
+                    return
+                indices[key].append(confirmed[0])
+        for key, box in selectors.items():
+            for index in indices[key]:
+                box.selection_set(index)
+            box.see(indices[key][0])
+        redraw()
+        note.set('已填入左半轮圈投影建议，请核对三栏和预览，可手动调整后确认。')
+
+    if not sections and not spoke_boundaries:
+        ttk.Button(dialog, text='建议分组', command=suggest).pack(side='left', padx=10, pady=10)
 
     ttk.Button(dialog, text='确认选区', command=accept).pack(side='right', padx=10, pady=10)
     ttk.Button(dialog, text='取消', command=dialog.destroy).pack(side='right', padx=10, pady=10)

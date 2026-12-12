@@ -47,6 +47,56 @@ class GuideSelectionTests(unittest.TestCase):
         visit(self.root)
         return found
 
+    def test_suggest_from_empty_preserves_ambiguity_until_explicit_choice(self):
+        import math
+        from clients.guide_selection import guide_groups
+        def arc(a, b, depth=0):
+            points = [v for angle in (a, (a+b)/2, b)
+                      for v in (depth if angle == (a+b)/2 else 0,
+                                -math.sin(math.radians(angle)), math.cos(math.radians(angle)))]
+            return {'samples_mm':points, 'length_mm':float(b-a)}
+        edges = [arc(0,20),arc(20,40),arc(20,40,1),arc(60,120),arc(140,180),arc(250,290)]
+        self.assertEqual(guide_groups(edges),{'twelve':[[0],[1,2]],'nine':[[3]],'six':[[4]]})
+        inside = arc(20,40,2)
+        inside['samples_mm'][4] *= .9
+        self.assertEqual(guide_groups(edges+[inside])['twelve'][1], [1,2,6])
+        self.assertFalse(guide_groups(edges[3:]))
+        self.assertFalse(guide_groups(edges+[arc(20,30)]))
+        observed = []
+        def button(parent, name):
+            return next(w for w in parent.winfo_children()
+                        if w.winfo_class() == 'TButton' and w.cget('text') == name)
+        def resolve(dialog, cancel):
+            prompt = next(w for w in dialog.winfo_children() if isinstance(w, tk.Toplevel))
+            try:
+                button(prompt,'使用此边').invoke()
+                observed.append(bool(prompt.winfo_exists()))
+                if not cancel:
+                    next(w for w in prompt.winfo_children() if w.winfo_class() == 'TRadiobutton'
+                         and 'XYZ (1.000000' in w.cget('text')).invoke()
+                    button(prompt,'使用此边').invoke()
+            finally:
+                if prompt.winfo_exists():
+                    prompt.destroy()
+        def exercise():
+            dialog = next(w for w in self.widgets() if isinstance(w, tk.Toplevel))
+            try:
+                boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
+                self.root.after(20,resolve,dialog,True)
+                button(dialog,'建议分组').invoke()
+                observed.append([box.curselection() for box in boxes])
+                self.root.after(20,resolve,dialog,False)
+                button(dialog,'建议分组').invoke()
+                button(dialog,'建议分组').invoke()
+                button(dialog,'确认选区').invoke()
+            finally:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+        self.root.after(50,exercise)
+        result = choose(self.root,edges)
+        self.assertEqual(observed,[True,[(),(),()],True])
+        self.assertEqual(result,{'twelve':[edges[0],edges[2]],'nine':[edges[3]],'six':[edges[4]]})
+
     def test_projection_cycles_overlaps_without_changing_roles(self):
         self.root.attributes('-alpha', 0)
         self.root.deiconify()
