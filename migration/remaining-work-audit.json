@@ -103,11 +103,11 @@
         "batch": "4",
         "requirements": "R09–R12",
         "subject": "AI 参数决策",
-        "status": "Q06 唯一固定目标可按报告恢复，过期提案回读最新任务，不重放。 对未批准范围的 12 项参数核对用户给出的绝对试验目标，提案服务与开发模型 CLI 共用检查。",
+        "status": "Q06 唯一固定目标可按报告恢复，过期提案回读最新任务，不重放。 对未批准范围的 12 项参数核对用户给出的绝对试验目标，提案服务与开发模型 CLI 共用检查。 审阅快照按运行和版本提示固定厚度恢复，提交提案时重新检查。",
         "gap": "仅覆盖唯一固定目标；业务范围、多解调整与目标优化待明确。",
         "action": "新场景需批准可调范围、冻结条件与调整依据。",
         "exit": "有依据时合法改参并复测，范围未知或候选耗尽时停止求助。模型不能改规则或代签。",
-        "latest_evidence": "migration/v0229-delivery.json"
+        "latest_evidence": "migration/v0242-delivery.json"
       },
       {
         "id": "B09",
@@ -125,11 +125,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。",
+        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。 阶段弹窗与固定恢复确认已增加中英文提示，其他交互和客户机验证待完成。",
         "gap": "同包后续确认、重开、卸载保留和独立件选区待验。",
         "action": "核对任务 6ebb87ad56a0426eb152f6bbb42303f3，保持原任务继续，禁止重复创建。",
         "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
-        "latest_evidence": "migration/v0233-delivery.json"
+        "latest_evidence": "migration/v0242-delivery.json"
       },
       {
         "id": "B11",
@@ -250,7 +250,8 @@
       "migration/v0238-delivery.json",
       "migration/v0239-delivery.json",
       "migration/v0240-delivery.json",
-      "migration/v0241-delivery.json"
+      "migration/v0241-delivery.json",
+      "migration/v0242-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -576,21 +577,21 @@
         }
       ],
       "development_test": {
-        "commit": "4c8b18bde3ce64a1e1a55467061a0be4c80f4b3f",
+        "commit": "d15fa7e54b2f61d3e06824a811e2d49f81cdd635",
         "dirty": false,
-        "registered": 450,
-        "run": 450,
-        "passed": 450,
+        "registered": 451,
+        "run": 451,
+        "passed": 451,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "73881f03e8f76be9d5a3c0a2f680a1d1f5ff39522bdecd358c9b6100610b4e98",
-          "test-report.pdf": "47472a7f0a337042e61c92dc2ac987b9b3796dc1490bd72311636ae2c7670f7e",
-          "tests.log": "36e57fefea4033ea81b1ed671284c77fb6f7da22f82848df74e8ba1e905b6be8"
+          "cases.xlsx": "ad8fe65044c0438a70b09310906426f385319e3fbd03bb0592b6255331ecf1c2",
+          "test-report.pdf": "55b97b979577bfebc4f2fa2e40af7a805367234c5e2a81edf2440e5be5db7e15",
+          "tests.log": "4bd166b4123cf5fbc730f1493bd80c13c448eaa202fa259bd92fd0feb6fc5911"
         },
-        "folder": "runs/review-20261212-151104-761306",
+        "folder": "runs/review-20261212-151531-562596",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-150652-229280"
+        "previous_run": "runs/review-20261212-151104-761306"
       }
     }
   },
