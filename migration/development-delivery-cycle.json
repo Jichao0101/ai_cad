@@ -66,6 +66,13 @@
       "evidence": "migration/v0213-delivery.json",
       "user_acceptance": "pending",
       "change": "选区投影点击定位和重叠候选切换，修正输入就绪提示及清空文件后的状态"
+    },
+    {
+      "number": 9,
+      "version": "0.2.14",
+      "evidence": "migration/v0214-delivery.json",
+      "user_acceptance": "pending",
+      "change": "从当前 A 面的候选边提出左半轮圈引导分组，同端点多解需要用户选择，保留手动选边"
     }
   ],
   "previous_cycles": [

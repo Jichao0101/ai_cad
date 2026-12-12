@@ -1,0 +1,62 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.14_20261212.zip",
+  "sha256": "f011b108f9d290b388ab0f7f8789172069f758aee23876f38ff994e0b1527d52",
+  "source_commit": "d9e8a78",
+  "files_verified": 1039,
+  "tests_passed": 384,
+  "build_exit_code": 0,
+  "build_log": "runs/v0214-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "从当前 A 面的候选边提出左半轮圈引导分组，同端点多解需要用户选择，保留手动选边",
+  "candidate_generation": [
+    {
+      "source": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\edges.json",
+      "sha256": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "control_run": "steering-43931913939c4279a734f71b08566329",
+      "candidate_count": 1705,
+      "complete_options": 2,
+      "control_matches": 1,
+      "unchanged_on_shuffle": true,
+      "unique_edges": 8,
+      "alternative_sample_x_mm": [
+        109.30101664928124,
+        109.22982212487503
+      ]
+    },
+    {
+      "source": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\edges.json",
+      "sha256": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "control_run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "candidate_count": 1705,
+      "complete_options": 2,
+      "control_matches": 1,
+      "unchanged_on_shuffle": true,
+      "unique_edges": 8,
+      "alternative_sample_x_mm": [
+        109.30101664928125,
+        109.22982212487501
+      ]
+    }
+  ],
+  "empty_selection": [
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "initial_selected": 0,
+      "using_control_for_ambiguity_only": [
+        "边 4    XYZ (109.301017, -98.315906, 173.779203)    长度 99.169285"
+      ],
+      "all_nine_match": true
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "initial_selected": 0,
+      "using_control_for_ambiguity_only": [
+        "边 4    XYZ (109.301017, -97.826772, 173.779203)    长度 98.792532"
+      ],
+      "all_nine_match": true
+    }
+  ],
+  "scope_limit": "Source Tk controls and recorded A-surface edges only. Historical selection used to simulate the single ambiguous decision per case. No new CAD host or customer input."
+}
