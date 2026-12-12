@@ -22,12 +22,12 @@
         "batch": "1",
         "requirements": "R02–R05、R08",
         "subject": "几何适配边界",
-        "status": "G3/G4 受控选区对照通过 23 步",
+        "status": "G3/G4 历史对照完成 23 步。新版面板选区来源与报告摘要已离线回放。",
         "gap": "控件空选区到完整人工选择、独立客户件和保留拆边的终态待验。",
         "action": "对照用户实际选区结果和自动化测试真值。",
         "exit": "每件都有输入哈希、变化真值、选区来源、首次失败或完成证据。G5 客户独立件另验。",
         "evidence": "migration/v026-delivery.json",
-        "latest_evidence": "migration/v027-delivery.json"
+        "latest_evidence": "migration/v0216-delivery.json"
       },
       {
         "id": "B02",
@@ -217,7 +217,8 @@
       "migration/v0212-delivery.json",
       "migration/v0213-delivery.json",
       "migration/v0214-delivery.json",
-      "migration/v0215-delivery.json"
+      "migration/v0215-delivery.json",
+      "migration/v0216-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

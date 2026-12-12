@@ -1,0 +1,68 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.16_20261212.zip",
+  "sha256": "fd56a70ac566a777ed8ee2f30e26cfc4a61238bb529ef25ef29fdbe7f7f77abb",
+  "source_commit": "150766a",
+  "files_verified": 1039,
+  "tests_passed": 388,
+  "build_exit_code": 0,
+  "build_log": "runs/v0216-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "记录手选、采纳建议和调整后的选区来源，将输入与选区摘要写入阶段报告",
+  "guide_review": [
+    {
+      "control": "steering-43931913939c4279a734f71b08566329",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        }
+      },
+      "digest": "7caf0c20587158182701079eddec331be002579dbc7853c99c9631cfe75d756e"
+    },
+    {
+      "control": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        }
+      },
+      "digest": "49721c1145ffd10a0f76d2a683f06095b1d15b0eea599da3533e813b919dc3dd"
+    }
+  ],
+  "scope_limit": "Offline replay of known choices on two recorded catalogues. Simulated report revisions only. Not a human selection or new V5 run."
+}
