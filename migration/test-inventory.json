@@ -39,7 +39,7 @@
         "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "aad97e77deae8f060766dd2234632762e8d1fc1d5eecfc32b378943d8c72a175"
+      "source_sha256": "82c684d67d2a9779b2ed733e4b43db1aef0730f55a0895fde764fdcad18b02b3"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -565,6 +565,7 @@
         "test_q03_planar_observations_are_not_regional_draft_acceptance",
         "test_q04_distances_keep_failures_and_do_not_accept_ds",
         "test_q04_gate_uses_actual_signed_offsets_not_configuration",
+        "test_q06_execution_and_report_require_the_same_valid_readback",
         "test_q06_gate_stops_downstream_and_resumes_only_affected_branch",
         "test_q06_partial_geometry_evidence_is_invalidated_with_output",
         "test_q06_table_target_is_not_replaced_by_requested_thickness",
@@ -573,7 +574,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "f6d04cec7d6391a6836c6b2d1f1ed0e78b2eb690f8d3a0ecc26d5e0bf7ad8678"
+      "source_sha256": "66d209d932ecdbf1ba055f7765c08f4b7a62a6c2a01b7f878ef62574f7d9e128"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -918,7 +919,7 @@
         "test_report_keeps_unjudged_evidence_and_drops_invalidated_output",
         "test_six_oclock_observations_remain_separate_and_follow_rollback"
       ],
-      "source_sha256": "27db34593df081bd98b49bb9ce6c8f2c17f76aa6db11b12d24cca71f48252ac2",
+      "source_sha256": "42ba3ecd36d17b7ae23e89708084e39d904fbadc1d0408ce8a3a61f691017948",
       "real_cad_acceptance": false
     },
     {

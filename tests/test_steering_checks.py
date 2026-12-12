@@ -97,6 +97,30 @@ class CheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Missing or invalid measurement'):
             checks.evaluate({'engineering_rules':['Q06.baffle_thickness']},{'q06_measurement':{'status':'not_executed'}})
 
+    def test_q06_execution_and_report_require_the_same_valid_readback(self):
+        step = {'id':'solid','output':'baffle','operation':'reference_baffle_solid',
+                'engineering_rules':['Q06.baffle_thickness']}
+        measured = {'status':'measured','cap_separation_mm':8.4}
+        measurements = {'q06_measurement':measured}
+        state = {'flow':{'engineering_checks':['Q06'],'steps':[step]}, 'run_id':'test', 'revision':1,
+                 'outputs':{'baffle':{'file':'test.CATPart','sha256':'digest','measurements':measurements}}}
+        for valid, value in ((False,8.4),(None,9.0),(True,0),(True,-1),(True,False)):
+            measured.update(technical_consistency=valid, cap_separation_mm=value)
+            with self.assertRaises(ValueError):
+                checks.evaluate(step,measurements)
+            report = checks.engineering_report(state)
+            self.assertEqual(report['not_executed'],1)
+            self.assertEqual(report['rule_counts'],{'passed':0,'failed':0,'not_executed':1})
+            if not valid:
+                self.assertIn('中性面',report['results'][0]['next_action'])
+        for value in (8.4,9.0):
+            measured.update(technical_consistency=True, cap_separation_mm=value)
+            passed = checks.evaluate(step,measurements)[0]['passed']
+            report = checks.engineering_report(state)
+            self.assertEqual(report['results'][0]['status'],'partial' if passed else 'failed')
+        state['outputs'].clear()
+        self.assertEqual(checks.engineering_report(state)['not_executed'],1)
+
     def test_q06_unreliable_construction_is_not_a_design_change(self):
         step={'operation':'reference_baffle_solid','engineering_rules':['Q06.baffle_thickness']}
         measured={'status':'measured','cap_separation_mm':8.4}
@@ -191,7 +215,8 @@ class CheckTests(unittest.TestCase):
                 'distance':{'sha256':'two','measurements':{'minimum_distance_mm':0.0}}}}
         report=checks.engineering_report(state)
         self.assertEqual(report['rule_counts'],{'passed':5,'failed':0,'not_executed':1})
-        self.assertEqual(report['partial'],2)
+        self.assertEqual(report['partial'],1)
+        self.assertEqual(report['not_executed'],1)
         self.assertEqual(report['passed'],0)
         self.assertIsNone(report['pass_rate'])
         self.assertEqual(report['observations'][0]['status'],'pending')
@@ -210,7 +235,8 @@ class CheckTests(unittest.TestCase):
         report=checks.engineering_report(state)
         self.assertEqual(report['total'],8)
         self.assertEqual(report['not_implemented'],6)
-        self.assertEqual(report['partial'],2)
+        self.assertEqual(report['partial'],0)
+        self.assertEqual(report['not_executed'],2)
         self.assertEqual(report['passed'],0)
         self.assertIsNone(report['pass_rate'])
         self.assertEqual(report['ds_status'],'not_evaluated')

@@ -217,7 +217,7 @@ def report_text(reports):
             lines.append(str(title) + '：' + labels.get(status, status))
             for key, label in [('actual', '实测'), ('value', '要求'), ('minimum', '下限'), ('maximum', '上限'),
                                ('criterion', '判据'), ('source', '依据'), ('reason', '说明'), ('next_action', '待处理')]:
-                if key in item:
+                if item.get(key) is not None:
                     lines.append('  ' + label + '：' + str(item[key]))
             for rule in item.get('rule_results', []):
                 lines.append('  ' + str(rule.get('name', rule.get('id', '子检查'))) + '：' + labels.get(rule.get('status'), str(rule.get('status', '未评价'))))

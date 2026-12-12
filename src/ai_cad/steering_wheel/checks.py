@@ -19,6 +19,26 @@ _Q04_RULES = [{'id': f'Q04.offset_{i+1}', 'measurement': f'q04_offset_{i+1}_mm',
                'version': 'knowledge-tree-1124-W42'} for i,value in enumerate(_Q04_TARGETS_MM)]
 
 
+def _signed_offset(measurement, index):
+    values = measurement.get('signed_offsets_mm')
+    if isinstance(values, list) and len(values) == len(_Q04_RULES):
+        return values[index]
+
+
+def _cap_separation(measurement, require_construction):
+    if require_construction and measurement.get('technical_consistency') is not True:
+        raise ValueError('辐板端面厚度、中性面偏置或双向半厚读回不一致或缺失，请核对构造')
+    value = measurement.get('cap_separation_mm')
+    if (measurement.get('status') == 'measured' and type(value) in (int, float)
+            and math.isfinite(value) and value > 0):
+        return value
+
+
+def _within_limits(rule, actual):
+    return (('minimum' not in rule or actual >= rule['minimum'])
+            and ('maximum' not in rule or actual <= rule['maximum']))
+
+
 def _section_observations(step, record):
     """Q02 仅展示已生成截面，保留草图与实体端面的测量来源。"""
     measured = record.get('measurements', {})
@@ -116,16 +136,15 @@ def engineering_report(state):
         if identity == 'Q04':
             result['rule_results'] = []
             measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
-            actuals = measured.get('signed_offsets_mm', [])
             for i, target in enumerate(_Q04_TARGETS_MM):
-                actual = actuals[i] if isinstance(actuals, list) and len(actuals) == 5 else None
+                actual = _signed_offset(measured, i)
                 rule = {'id': _Q04_RULES[i]['id'], 'name': f'12点偏置{i+1}', 'source_cells': 'H42,W42',
                         'target_mm': target, 'actual_mm': None, 'deviation_mm': None,
                         'numerical_tolerance_mm': _Q04_TOLERANCE_MM, 'status': 'not_executed',
                         'scope': 'native signed offset parameter; not final profile clearance'}
                 if type(actual) in (int, float) and math.isfinite(actual):
                     rule.update(actual_mm=actual, deviation_mm=actual-target,
-                                status='passed' if _Q04_RULES[i]['minimum']<=actual<=_Q04_RULES[i]['maximum'] else 'failed')
+                                status='passed' if _within_limits(_Q04_RULES[i], actual) else 'failed')
                 result['rule_results'].append(rule)
         if identity == 'Q06':
             # V45规定样件辐板8.4mm；请求参数不能改变检查目标。
@@ -135,12 +154,15 @@ def engineering_report(state):
                     'scope': 'parallel cap separation only; not foam thickness or regional minimum wall'}
             if len(evidence) == 1:
                 measurement = evidence[0]['measurement']
-                actual = measurement.get('cap_separation_mm')
-                if (measurement.get('status') == 'measured' and not isinstance(actual, bool)
-                        and isinstance(actual, (float, int)) and math.isfinite(actual) and actual > 0):
+                try:
+                    actual = _cap_separation(measurement, require_construction=True)
+                except ValueError as error:
+                    actual = None
+                    result['measurement_issue'] = str(error)
+                if actual is not None:
                     deviation = actual - rule['target_mm']
                     rule.update(actual_mm=actual, deviation_mm=deviation,
-                                status='passed' if _Q06_RULE['minimum'] <= actual <= _Q06_RULE['maximum'] else 'failed')
+                                status='passed' if _within_limits(_Q06_RULE, actual) else 'failed')
             result['rule_results'] = [rule]
             if len(evidence)==1 and measurement.get('status')=='measured':
                 result['construction_readback'] = {k:measurement[k] for k in (
@@ -148,8 +170,17 @@ def engineering_report(state):
                     'technical_consistency') if k in measurement}
         rules = result.get('rule_results', [])
         if rules:
-            result['status'] = 'failed' if any(r['status']=='failed' for r in rules) else 'partial'
-            result['coverage'] = 'partial'
+            executed = [r for r in rules if r['status'] != 'not_executed']
+            result['coverage'] = 'partial' if executed else 'none'
+            result['status'] = 'failed' if any(r['status']=='failed' for r in executed) else (
+                'partial' if executed else 'not_executed')
+            if not executed:
+                if not evidence:
+                    result['next_action'] = ('等待本次运行生成 12 点偏置并读回参数。' if identity == 'Q04'
+                                             else '等待本次运行生成辐板实体并读回厚度。')
+                else:
+                    result['next_action'] = result.get('measurement_issue',
+                        '请核对本次测量记录是否唯一、数值是否有效，修复后重新测量。')
         results.append(result)
     rules = [rule for group in results for rule in group.get('rule_results', [])]
     rule_counts = {status:sum(rule['status']==status for rule in rules)
@@ -227,19 +258,16 @@ def evaluate(step,measured):
     results=[]
     for rule in rules_for(step):
         if rule['id'] in {r['id'] for r in _Q04_RULES}:
-            actuals=measured.get('q04_measurement', {}).get('signed_offsets_mm', [])
             index=next(i for i,r in enumerate(_Q04_RULES) if r['id']==rule['id'])
-            actual=actuals[index] if isinstance(actuals,list) and len(actuals)==5 else None
+            actual=_signed_offset(measured.get('q04_measurement', {}), index)
         elif rule['id'] == _Q06_RULE['id']:
             evidence=measured.get('q06_measurement', {})
-            if step.get('operation')=='reference_baffle_solid' and evidence.get('technical_consistency') is not True:
-                raise ValueError('辐板端面厚度、中性面偏置或双向半厚读回不一致或缺失，请核对构造')
-            actual=evidence.get('cap_separation_mm') if evidence.get('status')=='measured' else None
+            actual=_cap_separation(evidence, step.get('operation')=='reference_baffle_solid')
         else:
             actual=measured.get(rule['measurement'])
         if isinstance(actual,bool) or not isinstance(actual,(int,float)) or not math.isfinite(actual):
             raise ValueError('Missing or invalid measurement: '+rule['measurement'])
-        passed=('minimum' not in rule or actual>=rule['minimum']) and ('maximum' not in rule or actual<=rule['maximum'])
+        passed=_within_limits(rule, actual)
         result = {**rule,'actual':actual,'passed':passed}
         if not passed and rule['measurement']=='profile_geometry_valid':
             result.update(profile_diagnosis(step, measured))

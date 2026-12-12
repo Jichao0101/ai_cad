@@ -81,7 +81,15 @@ class FinalProfileTests(unittest.TestCase):
         report = engineering_report(state)
         self.assertEqual(report['ds_status'], 'not_evaluated')
         self.assertEqual(report['passed'], 0)
-        self.assertEqual(report['results'][0]['status'], 'partial')
+        self.assertEqual(report['results'][0]['status'], 'not_executed')
+        for text in (render_html(report, 'report.json'), report_text([report])):
+            self.assertIn('最近轮廓边为 Profile12_L1、Profile12_L2', text)
+        missing = self.measure([RuntimeError('not measured')] + [6.2]*9)
+        state['outputs']['profile']['measurements']['q04_profile_measurement'] = missing
+        incomplete = engineering_report(state)
+        for text in (render_html(incomplete, 'report.json'), report_text([incomplete])):
+            self.assertIn('Section12Source1 未测全，缺少 Profile12_L1', text)
+            self.assertIn('Section12Source2 的无向最小距离为 6.2 mm', text)
         self.assertIn('已测量，未判定', render_html(report, 'report.json'))
         self.assertIn('6.2 mm', report_text([report]))
         state['outputs'] = {}

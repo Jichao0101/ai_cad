@@ -2,6 +2,36 @@
 from html import escape
 
 
+def _clearance_lines(group):
+    """区分投影偏置与最终轮廓距离，未测全时保留缺项位置。"""
+    if group['id'] == 'Q04':
+        for evidence in group.get('measurement_evidence', []):
+            rows = evidence['measurement'].get('curves', [])
+            if rows:
+                values = []
+                for row in rows:
+                    distance = f"{row['minimum_distance_mm']:.8g} mm" if row['status'] == 'measured' else '未测量'
+                    values.append(f"{row['projection']} {distance}")
+                yield '12 点投影到偏置曲线的无向最小距离分别为 ' + '、'.join(values) + '。'
+    for evidence in group.get('final_profile_evidence', []):
+        measured = evidence['measurement']
+        clock = {'Q04':'12', 'Q05':'6'}[group['id']]
+        for row in measured.get('curves', []):
+            edges = row.get('edges', [])
+            prefix = f"{clock} 点最终轮廓到 {row['source']}"
+            if row['status'] != 'measured':
+                missing = [e['name'] for e in edges if e['status'] != 'measured']
+                reason = '缺少 ' + '、'.join(missing) if missing else '请核对截线和引用'
+                yield f"{prefix} 未测全，{reason}。"
+                continue
+            distance = row['minimum_distance_mm']
+            nearest = [e['name'] for e in edges if e.get('minimum_distance_mm') == distance]
+            detail = '，最近轮廓边为 ' + '、'.join(nearest) if nearest else ''
+            yield f"{prefix} 的无向最小距离为 {distance:.8g} mm{detail}。"
+        if measured.get('curves'):
+            yield f"{clock} 点距离只描述当前截面，包覆方向和适用范围待确认。"
+
+
 def summary_lines(report):
     counts = report.get('rule_counts')
     if not counts:
@@ -29,6 +59,7 @@ def summary_lines(report):
             detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
             lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")
     for group in report['results']:
+        lines.extend(_clearance_lines(group))
         for evidence in group.get('offset_evidence', []):
             values = evidence['signed_offsets_mm']
             detail = '、'.join(f'{v:+.6g}' for v in values) + ' mm' if values else '未测全'

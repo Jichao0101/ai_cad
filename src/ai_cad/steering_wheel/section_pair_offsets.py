@@ -88,8 +88,8 @@ def measure_distances(document, sketch, offsets):
         try:
             references = [part.CreateReferenceFromObject(sketch.GeometricElements.Item(record[key]))
                           for key in ('projection', 'offset')]
-            distance = float(spa.GetMeasurable(references[0]).GetMinimumDistance(references[1]))
-            if not math.isfinite(distance) or distance < 0:
+            distance = spa.GetMeasurable(references[0]).GetMinimumDistance(references[1])
+            if type(distance) not in (int, float) or not math.isfinite(distance) or distance < 0:
                 raise ValueError('Invalid projected-to-offset minimum distance')
             record.update(status='measured', minimum_distance_mm=distance)
         except Exception as error:

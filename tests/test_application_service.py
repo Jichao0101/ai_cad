@@ -93,7 +93,8 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(state['status'],'completed')  # 纯计算夹具完成不提升DS状态。
         report=next(r for r in self.application.reports(request['request_id']) if r.get('kind')=='engineering_checks')
         self.assertEqual(report['not_implemented'],6)
-        self.assertEqual(report['partial'],2)
+        self.assertEqual(report['partial'],0)
+        self.assertEqual(report['not_executed'],2)
         self.assertEqual(report['revision'],state['revision'])
         folder=Path(snapshot['runtime_root'])/state['run_id']
         stage=json.loads((folder/'stages/stage-01/index.json').read_text(encoding='utf-8'))
