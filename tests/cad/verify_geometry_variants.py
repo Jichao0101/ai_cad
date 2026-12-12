@@ -44,7 +44,9 @@ def final_guide_edges(reference, catalog, cut_y):
     raise ValueError('Missing or ambiguous final G4 edge path')
 
 
-def build(doc, path, variant, cut):
+def build(doc, path, variant, cut, *, separate_datums=False):
+    if separate_datums and variant != 'G4':
+        raise ValueError('Separate surface datums require G4')
     part = doc.Part
     base = resolve_object(part, path)
     ref = part.CreateReferenceFromObject
@@ -63,6 +65,11 @@ def build(doc, path, variant, cut):
     right = append(factory.AddNewHybridSplit(ref(base), plane, 1), 'PositiveY')
     if variant == 'G3':
         left = append(factory.AddNewAffinity(left, 1., 1.005, 1.), 'OneSideWidth')
+    if separate_datums:
+        # 测试件使用两份独立拓扑，保持切割位置、长度和原始输入不变。
+        part.InWorkObject = body
+        left = append(factory.AddNewSurfaceDatum(left), 'NegativeYDatum')
+        right = append(factory.AddNewSurfaceDatum(right), 'PositiveYDatum')
     join = factory.AddNewJoin(left, right)
     join.SetSimplify(False)
     append(join, 'TestSurface')
@@ -71,7 +78,7 @@ def build(doc, path, variant, cut):
             {'collection': 'HybridShapes', 'name': join.Name}]
 
 
-def audit(app, original, folder, variant, report):
+def audit(app, original, folder, variant, report, *, separate_datums=False):
     inputs = copy.deepcopy(original)
     binding = inputs['bindings']['A面']
     source = inputs['sources'][binding['source']]
@@ -83,12 +90,13 @@ def audit(app, original, folder, variant, report):
     cut = 0. if variant == 'G3' else first['samples_mm'][4]
     report.update(cut_y_mm=cut, negative_y_ratio=1.005 if variant == 'G3' else 1.,
                   selection_source='Empty selection request, then explicit G2 oracle comparison only')
+    report['separate_datums'] = separate_datums
     target = folder / (variant + '-' + uuid4().hex + '.CATPart')
     doc = app.Documents.NewFrom(str(original_file))
     try:
         path = binding['object_path']
         report['phase'] = 'construct'
-        binding['object_path'] = build(doc, path, variant, cut)
+        binding['object_path'] = build(doc, path, variant, cut, separate_datums=separate_datums)
         report['phase'] = 'save'
         doc.SaveAs(str(target))
     finally:
@@ -158,7 +166,11 @@ if __name__ == '__main__':
     parser.add_argument('--pid', required=True, type=int)
     parser.add_argument('--input-request', required=True, type=Path)
     parser.add_argument('--variant', required=True, choices=['G3','G4'])
+    parser.add_argument('--separate-datums', action='store_true',
+                        help='G4 only: join independent copies of both halves. Verify retained edges after reopening.')
     args = parser.parse_args()
+    if args.separate_datums and args.variant != 'G4':
+        parser.error('--separate-datums requires G4')
     folder = Path(__file__).resolve().parents[2]/'runs'/('geometry-'+args.variant+'-'+uuid4().hex)
     folder.mkdir()
     print(folder, flush=True)
@@ -167,7 +179,7 @@ if __name__ == '__main__':
         pythoncom.CoInitialize()
         try:
             audit(cad_session.bound_connector({'pid':args.pid})(), runtime.read(args.input_request)['design_inputs'],
-                  folder, args.variant, report)
+                  folder, args.variant, report, separate_datums=args.separate_datums)
         except Exception as error:
             report['error'] = repr(error)
             raise

@@ -227,6 +227,7 @@
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_g4_control_distinguishes_final_split_and_rejoined_surface",
         "test_g4_control_rejects_catalogue_change_before_cad",
+        "test_g4_independent_halves_are_copied_in_the_active_body_before_join",
         "test_guide_step_checks_both_later_boundaries_before_creating_container",
         "test_lifecycle_inventory_tracks_all_registered_steps_and_gates",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
@@ -243,7 +244,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "86b9e5798973dea0ab9325dbf5301278204b387afe922a3eba5f7563d8a7ba70"
+      "source_sha256": "da75a2f24410e7d1e27084662e6eec1562a4a1777075c456ae493fbb4e94846e"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -1156,7 +1157,7 @@
       "test_functions": [],
       "real_cad_acceptance": false,
       "evidence": "migration/v026-delivery.json",
-      "source_sha256": "3c075979ccf5471b2a6ca859dc05dd2e13c809fc1c567b65e4ba0a73466906f8"
+      "source_sha256": "f137edf0eaec53b3af765567b92bd73b0e3956c21207fb469ee4153c8220bd09"
     },
     {
       "path": "tests/cad/verify_variant_flow.py",
@@ -1166,7 +1167,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "36995b3cfa5b552ae9676fcfa6f2a58bcf34b318f3f172ca6c808367fef37a49"
+      "source_sha256": "6beb0ef4054471d87636cb69d80b42e7092f24a2f2576d8a84fbe1249c776d0c"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

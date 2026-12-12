@@ -317,6 +317,32 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'ambiguous'):
                 spoke_control(ref,pool,2)
 
+    def test_g4_independent_halves_are_copied_in_the_active_body_before_join(self):
+        from tests.cad import verify_geometry_variants as variants
+        doc=Mock()
+        part=doc.Part
+        factory=part.HybridShapeFactory
+        body=part.HybridBodies.Add.return_value
+        part.CreateReferenceFromObject.side_effect=lambda feature: feature
+        halves=[Mock(),Mock()]
+        factory.AddNewHybridSplit.side_effect=halves
+        copies=[]
+        def duplicate(source):
+            self.assertIs(part.InWorkObject,body)
+            self.assertIs(source,halves[len(copies)])
+            part.UpdateObject.assert_any_call(source)
+            copies.append(Mock())
+            return copies[-1]
+        factory.AddNewSurfaceDatum.side_effect=duplicate
+        with patch.object(variants,'resolve_object'):
+            variants.build(doc,[], 'G4', -25, separate_datums=True)
+        self.assertEqual(len(copies),2)
+        factory.AddNewJoin.assert_called_once_with(*copies)
+        factory.AddNewJoin.return_value.SetSimplify.assert_called_once_with(False)
+        factory.AddNewAffinity.assert_not_called()
+        with self.assertRaisesRegex(ValueError,'require G4'):
+            variants.build(doc,[], 'G3', 0, separate_datums=True)
+
     def test_g4_control_distinguishes_final_split_and_rejoined_surface(self):
         from tests.cad.verify_variant_flow import guide_control
         from tests.cad.verify_geometry_variants import final_guide_edges

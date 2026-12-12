@@ -88,12 +88,13 @@ def select(folder, oracle, definition, connect, require_retained_split=False):
     current['guide_selections'], evidence = guide_control(fixture, oracle, catalog, require_retained_split)
     if require_retained_split and ('catalog_sha256' not in fixture or 'final_path' not in fixture):
         raise ValueError('Retained split requires a saved catalogue with final path evidence')
-    if fixture.get('final_topology')=='retained_split':
+    if evidence['twelve_first']=='retained_split':
         actual=current['guide_selections']['twelve'][:2]
-        if len(fixture['final_path'])!=2 or any(match_edge(edge,actual)!=i
+        if len(fixture.get('final_path',[]))!=2 or any(match_edge(edge,actual)!=i
                                                for i,edge in enumerate(fixture['final_path'])):
             raise ValueError('G4 first two selected edges differ from the final split')
-    evidence.update(catalog_sha256=digest, source_sha256=source['sha256'])
+    evidence.update(catalog_sha256=digest, source_sha256=source['sha256'],
+                    separate_datums=fixture.get('separate_datums', False))
     prepared, _ = input_bindings.compile_workflow(definition, **current)
     preview = input_catalog.section_curves(connect(), prepared)
     curves = preview['candidates']
