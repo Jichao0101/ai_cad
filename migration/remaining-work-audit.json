@@ -3,11 +3,13 @@
     "as_of": "2026-12-12",
     "baseline": "bd8749c",
     "cycle": "migration/development-delivery-cycle.json",
+    "derivation_index": "migration/design-derivation-index.json",
+    "priority_basis": "先核验输入、基准与参数来源，再验证下游生成和检查。B10 现场验收独立保留，未自动续跑。",
     "first": [
-      "B10",
       "B01",
       "B02",
-      "B04"
+      "B04",
+      "B10"
     ],
     "batches": [
       "变体首错表和阶段映射",
