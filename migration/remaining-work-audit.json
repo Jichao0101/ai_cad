@@ -91,11 +91,11 @@
         "batch": "1–5",
         "requirements": "R08、R11",
         "subject": "执行可靠性",
-        "status": "首次执行后最多重试 3 次。同参技术重试与改参重跑分别计数、共用上限。Windows 文件共享冲突下的执行器恢复已离线验证。 服务排队前与执行器持锁后均检查失败步骤依赖、候选和预算。 Windows 实际占用导出文件时可在释放后重新导出，保留阶段、确认及预算。 连续工序在调用前核对输入，10 处工作副本在打开前复核。已测文件替换后停止和原件恢复后局部重试。真实宿主故障待验。 临时目录两步基准计算已覆盖状态登记时的真实文件占用、超限后恢复与持续占用阻塞。",
+        "status": "首次执行后最多重试 3 次。同参技术重试与改参重跑分别计数、共用上限。Windows 文件共享冲突下的执行器恢复已离线验证。 服务排队前与执行器持锁后均检查失败步骤依赖、候选和预算。 Windows 实际占用导出文件时可在释放后重新导出，保留阶段、确认及预算。 连续工序在调用前核对输入，10 处工作副本在打开前复核。已测文件替换后停止和原件恢复后局部重试。真实宿主故障待验。 临时目录两步基准计算已覆盖状态登记时的真实文件占用、超限后恢复与持续占用阻塞。 展示失败时单独重试同一文件。HTTP 替身验证原阶段与确认不变，真实展示故障待验。",
         "gap": "已验证真实文件共享拒绝与模拟 CAD 保存。真实 V5 写入失败、布尔降级及未知效果仍需核对。",
         "action": "在隔离的标准 V5 任务验证保存被拒时的文档状态与候选处置，核对布尔失败可选降级路径。",
         "exit": "注入部分失败后不覆盖上游、不重复建模。预算与停止原因可追溯，未核实结果保持阻塞。",
-        "latest_evidence": "migration/v0236-delivery.json",
+        "latest_evidence": "migration/v0244-delivery.json",
         "state_lock_test": "tests/test_steering_retry.py::RetryTests::test_windows_state_replace_lock_after_output_registration_does_not_replay"
       },
       {
@@ -125,11 +125,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。 阶段弹窗与固定恢复确认已增加中英文提示，其他交互和客户机验证待完成。",
+        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。 阶段弹窗与固定恢复确认已增加中英文提示，其他交互和客户机验证待完成。 第 16 步的隔离日志回放核实了原任务 18 份产物及 16 份工序检查文件，实际重连点击仍待验。",
         "gap": "同包后续确认、重开、卸载保留和独立件选区待验。",
         "action": "核对任务 6ebb87ad56a0426eb152f6bbb42303f3，保持原任务继续，禁止重复创建。",
         "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
-        "latest_evidence": "migration/v0242-delivery.json"
+        "latest_evidence": "migration/v0244-delivery.json"
       },
       {
         "id": "B11",
@@ -252,7 +252,8 @@
       "migration/v0240-delivery.json",
       "migration/v0241-delivery.json",
       "migration/v0242-delivery.json",
-      "migration/v0243-delivery.json"
+      "migration/v0243-delivery.json",
+      "migration/v0244-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -578,21 +579,21 @@
         }
       ],
       "development_test": {
-        "commit": "404a01cab2fb4d490adaa94c6e9ca9b32ebd0f34",
+        "commit": "d02afce4dfa08cf7269bfda08cdcc51b3ce36231",
         "dirty": false,
-        "registered": 453,
-        "run": 453,
-        "passed": 453,
+        "registered": 456,
+        "run": 456,
+        "passed": 456,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "4d3f89fb2c341b036945744b82455762f2ad7feed3a46fcfad76c1ba90c376a2",
-          "test-report.pdf": "14680d0f19d5d4d4b51b66a94eebbb915612266c63e680b7d92e497b95923252",
-          "tests.log": "fa58f0fb4a605d2e08033e9149a8a0b52d7d2d3fd2980c8a2df843222a2fcb20"
+          "cases.xlsx": "60a560455756d9b75126740c0a0825661eccc8e338c03f09033ecd301e7ff08d",
+          "test-report.pdf": "42f014d152f804515a4de9bb85028fcda5b9e503d9d456cb5f05c353495113b4",
+          "tests.log": "2643072b2a75ca3fe524f58c1f43ac5e3f400c8026796c500cb760ae1d046d96"
         },
-        "folder": "runs/review-20261212-152200-790778",
+        "folder": "runs/review-20261212-152906-369548",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-151531-562596"
+        "previous_run": "runs/review-20261212-152200-790778"
       }
     }
   },

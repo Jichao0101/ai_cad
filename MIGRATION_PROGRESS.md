@@ -20,6 +20,8 @@ B12 交付核对已按签字版物理页 18–19 登记 23 项，见工作清单
 
 [v0.2.36](migration/v0236-delivery.json) 连续工序按角色核对输入哈希，工作副本在打开前复核。G3/G4 历史流程共 48 项依赖与登记一致。替换输入会阻止下游启动，恢复原文件后显式重试只执行未完成步骤。434 项回归通过，宿主实测待办。
 
+[v0.2.44](migration/v0244-delivery.json) 阶段零件保存后若展示失败，可用 present 重新展示同一零件。HTTP 替身验证三次展示只建模一次。第 16 步真实记录已隔离回放，原任务仍等待确认。456 项回归通过，标准 V5 未换装。
+
 [v0.2.43](migration/v0243-delivery.json) 手工选区、任务快照和第 5 步匹配按全局 Z 核对 12、9、6 点的引导链自由端。四份历史采样各六种排列，仅原分组通过。453 项离线回归通过。后续在标准 V5 以 tests.cad.verify_geometry_variants 的 --variant G4 --separate-datums 创建对照件，交给 tests.cad.verify_variant_flow --require-retained-split 做终态验证。脚本仅在仓内，真实保留拆边尚待验证。
 
 [v0.2.42](migration/v0242-delivery.json) 阶段审阅提示按模式和可用动作显示中英文。固定厚度恢复由服务核对当前版本和尝试记录。451 项回归通过。标准 V5 仍停在原测试任务的第 16 步，未执行新版换装。
