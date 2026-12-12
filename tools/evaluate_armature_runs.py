@@ -15,7 +15,10 @@ def checked_file(folder, name, expected):
     if path.parent != folder:
         raise ValueError('运行文件越界')
     with path.open('rb') as stream:
-        if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+        digest = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024*1024), b''):
+            digest.update(block)
+        if digest.hexdigest() != expected:
             raise ValueError('文件摘要不符：' + path.name)
         if path.suffix.lower() == '.json':
             stream.seek(0)
