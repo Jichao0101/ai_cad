@@ -91,11 +91,11 @@
         "batch": "1–5",
         "requirements": "R08、R11",
         "subject": "执行可靠性",
-        "status": "首次执行后最多重试 3 次。同参技术重试与改参重跑分别计数、共用上限。Windows 文件共享冲突下的执行器恢复已离线验证。 服务排队前与执行器持锁后均检查失败步骤依赖、候选和预算。 Windows 实际占用导出文件时可在释放后重新导出，保留阶段、确认及预算。",
+        "status": "首次执行后最多重试 3 次。同参技术重试与改参重跑分别计数、共用上限。Windows 文件共享冲突下的执行器恢复已离线验证。 服务排队前与执行器持锁后均检查失败步骤依赖、候选和预算。 Windows 实际占用导出文件时可在释放后重新导出，保留阶段、确认及预算。 连续工序在调用前核对输入，10 处工作副本在打开前复核。已测文件替换后停止和原件恢复后局部重试。真实宿主故障待验。",
         "gap": "已验证真实文件共享拒绝与模拟 CAD 保存。真实 V5 写入失败、布尔降级及未知效果仍需核对。",
         "action": "在隔离的标准 V5 任务验证保存被拒时的文档状态与候选处置，核对布尔失败可选降级路径。",
         "exit": "注入部分失败后不覆盖上游、不重复建模。预算与停止原因可追溯，未核实结果保持阻塞。",
-        "latest_evidence": "migration/v0234-delivery.json"
+        "latest_evidence": "migration/v0236-delivery.json"
       },
       {
         "id": "B08",
@@ -241,7 +241,8 @@
       "migration/v0232-delivery.json",
       "migration/v0233-delivery.json",
       "migration/v0234-delivery.json",
-      "migration/v0235-delivery.json"
+      "migration/v0235-delivery.json",
+      "migration/v0236-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -565,21 +566,21 @@
         }
       ],
       "development_test": {
-        "commit": "4f309f9d96f70a84d16a74592b39207e08eab918",
+        "commit": "455b51ab7e16cc363571aef7cfecfd8ef72d9442",
         "dirty": false,
-        "registered": 432,
-        "run": 432,
-        "passed": 432,
+        "registered": 434,
+        "run": 434,
+        "passed": 434,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "d14ac872c5f0de31bca54c8d77bc0414f38278a41c7aa577ab267d91b65faea2",
-          "test-report.pdf": "7a0d0199e06a12ecbd789f50ad6082bdfbedb88fa629c86d2b2e25a26097d6d0",
-          "tests.log": "8a1d18a52062a33442f41d8fd80ae5fca342dfc5a7bf1979efad67981044a820"
+          "cases.xlsx": "8beaab04176ce0edc24a0f19136386c28efc6625461770cea8116f1531a03404",
+          "test-report.pdf": "42ce4c8d60667bcd0de201376d36ae0bd5c7ad1b50a0c2849feffc1359dfeea3",
+          "tests.log": "ca45912268636551fd237b8dfac754cbd1805e54de1f2358c00b9323c7ff92df"
         },
-        "folder": "runs/review-20261212-142528-625123",
+        "folder": "runs/review-20261212-143206-210668",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-141947-422565"
+        "previous_run": "runs/review-20261212-142528-625123"
       }
     }
   },
