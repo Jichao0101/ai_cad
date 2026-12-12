@@ -117,14 +117,24 @@ class GuideSelectionTests(unittest.TestCase):
         self.root.attributes('-alpha', 0)
         self.root.deiconify()
         self.root.update()
+        import time
         observed = []
+        deadline = time.monotonic()+5
         def locate():
             widgets = self.widgets()
             canvas = next(w for w in widgets if isinstance(w, tk.Canvas))
             boxes = [w for w in widgets if isinstance(w, tk.Listbox)]
-            boxes[0].selection_set(2)
+            # 等待 Configure 实际绘制。机器负载高时固定延时可能早于首次布局。
+            lines = canvas.find_withtag('candidate')
+            if not lines and time.monotonic()<deadline:
+                self.root.after(20, locate)
+                return
             try:
-                line = canvas.find_withtag('candidate')[0]
+                if not lines:
+                    observed.append('候选画布未在五秒内完成绘制')
+                    return
+                boxes[0].selection_set(2)
+                line = lines[0]
                 x, y = canvas.coords(line)[2:4]
                 for _ in range(4):
                     canvas.event_generate('<Button-1>', x=int(x), y=int(y))
@@ -135,7 +145,7 @@ class GuideSelectionTests(unittest.TestCase):
                 observed.append(canvas.find_withtag('locator'))
             finally:
                 next(w for w in widgets if w.winfo_class() == 'TButton' and w.cget('text') == '取消').invoke()
-        self.root.after(80, locate)
+        self.root.after_idle(locate)
         self.assertIsNone(choose(self.root, self.edges))
         self.assertEqual(observed, [(f'定位边 {n}', [(2,), (), ()]) for n in (1,2,3,1)] + [()])
 
