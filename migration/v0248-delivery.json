@@ -1,0 +1,171 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.48_20261212.zip",
+  "sha256": "f8669b1f155ccb59bf6979ed9e192b93855407d2f2713c813bfdc5471e524edc",
+  "source_commit": "5d59a0f",
+  "files_verified": 1050,
+  "tests_passed": 466,
+  "build_exit_code": 0,
+  "build_log": "runs/v0248-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B02 核对扫掠输入与上游截面、轴系和引导线，核对请求宽度",
+  "review": "runs\\review-20261212-162011-903183",
+  "review_manifest": {
+    "commit": "5d59a0f09458879b416ce02c1bef216a3079a54f",
+    "dirty": false,
+    "registered": 466,
+    "run": 466,
+    "passed": 466,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "3659fea20d6d1db2fbaa67b28c5c1c8fc86555b1d43ca9bdce8e0883196f636a",
+      "test-report.pdf": "593528b506798f566c31c6191898b5fa45bf7bf0083760d4954b1a4dd47080d8",
+      "tests.log": "995dad51118156e74ac3f4c37177509ebc471337148502068c313c166c78e9ae"
+    }
+  },
+  "real_cad": false,
+  "replay_scope": "stored measurements compared only, no CAD refresh",
+  "historical_comparisons": [
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "inputs": {
+        "source": "f55a16b00a7af00ebc58cbaea019a2653d6c4d1fac9632fa2a168c66effdb6ab",
+        "profile9": "2f808eb3df07d344ea03ff831dbab2d4fa96424cc1ac7a61e3e1cae99590dcc3",
+        "profile12": "5cf8fec96448f8d4cce8fdb7a4ad008d4c99a8fe79f8c12ddefc3e6f04813a69",
+        "frame9": "ca9fcfd794bcec35a50b24264e498d80703a31e375784ff575df395ea012b065",
+        "frame12": "fced8f6daa6d799a2893a0612a7c86525e35020b006c109f23a2d0d7bb2516ab",
+        "frame6": "d2214623017e3f35b955417e579fbf19168966766a869f3f16e5da7941d9a191",
+        "guides": "a34d1b32109558638d4bcbae2e668fbb019d82afc4858f3a6e182e54ad7b3ad2"
+      },
+      "comparison": [
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "12",
+          "result": "12 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "9",
+          "result": "9 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "6",
+          "result": "6 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "12",
+          "result": "12 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "9",
+          "result": "9 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "6",
+          "result": "6 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        }
+      ]
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "inputs": {
+        "source": "367c09198e79d392da49a935d84398b4298aa33c9cb5cd1bbe70d55149300aa0",
+        "profile9": "aaff682ecaef36f669f6269710663626aa79eb8dd4e727b3d82237a404ebb3a1",
+        "profile12": "57201046551d4a3bb8db2b0033934b128499e18f6f8d0affbe447cb7e05272af",
+        "frame9": "c4834707687b227ce506a362421689d88f3c3a079141055c083930246051d6f9",
+        "frame12": "1481fa63d5bd529d90eb855c41520944ff8c9ada5e4073648be7e78e9c7e7a1d",
+        "frame6": "f0f15270111488124c47929aec619e3d30a53fa1ede05efc624115285f45d692",
+        "guides": "2897a713e726e8f1ba9789d3d1f6b80c3fc2f76c0063f521cd24e237d476346b"
+      },
+      "comparison": [
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "12",
+          "result": "12 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "9",
+          "result": "9 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "6",
+          "result": "6 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "12",
+          "result": "within comparison tolerance"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "9",
+          "result": "within comparison tolerance"
+        },
+        {
+          "other": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "clock": "6",
+          "result": "within comparison tolerance"
+        }
+      ]
+    },
+    {
+      "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "inputs": {
+        "source": "53a8f0476d1b8af24276bc1b0eab423d27b35a75e24864c2f5d9b97284847157",
+        "profile9": "d11732a9dc587aca348325865e6608bc56f8c78d0d7bef24d6e224b516b3caf2",
+        "profile12": "e158abdb3bca43a0cbdcb491a20811152f56c88593b846ac03c4e6d6e09e675d",
+        "frame9": "b4698bf4b03fa1647de2efa17741eb3bf9f0f576002c4984614f194c28d36eda",
+        "frame12": "bd5513d00706a699a5219ce12907757d8be380180cf90a3923a4410e0b111c1c",
+        "frame6": "fc9b7125d8d0f5bb0c10f162e5eddb13e5a7761f6309ff6973ca0b2cb59fe4a9",
+        "guides": "043b9efd246bfb0381607299ce4a06e62e52d031b8a571ce6b56b47ad55093e7"
+      },
+      "comparison": [
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "12",
+          "result": "12 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "9",
+          "result": "9 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-43931913939c4279a734f71b08566329",
+          "clock": "6",
+          "result": "6 点轮圈引导线长度或方向与本次裁剪结果不一致"
+        },
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "12",
+          "result": "within comparison tolerance"
+        },
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "9",
+          "result": "within comparison tolerance"
+        },
+        {
+          "other": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "clock": "6",
+          "result": "within comparison tolerance"
+        }
+      ]
+    }
+  ],
+  "checked_workflows": [
+    "_internal/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
+    "_internal/ai_cad/steering_wheel/workflows/reference_rim_baffle_flow.json",
+    "_internal/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json",
+    "config/workflows/reference_generated_armature_flow.json",
+    "config/workflows/reference_rim_baffle_flow.json",
+    "config/workflows/reference_rim_guides_flow.json"
+  ]
+}
