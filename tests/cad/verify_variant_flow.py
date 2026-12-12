@@ -1,4 +1,4 @@
-"""技术对照。用已知变换模拟选择，按面板顺序排列后走 HTTP，独立于模型。"""
+"""在标准 V5 对照空选区交互和已知变换两种输入。共用 HTTP、四阶段和改参验收。"""
 import argparse
 import copy
 import math
@@ -71,6 +71,96 @@ def spoke_control(group, catalog, ratio):
     return choice
 
 
+def retained_portions(fixture, catalog):
+    """按重开的 A 面复核切口，既要保留两段，也要排除竞争路径。"""
+    from ai_cad.guide_chain import chain_geometry, ends
+    path = fixture.get('final_path', [])
+    if len(path) != 2:
+        raise ValueError('Missing two final G4 portions')
+    ordered, (top, bottom) = chain_geometry(path)
+    cut = fixture['cut_y_mm']
+    if (top[1] - cut) * (bottom[1] - cut) >= 0:
+        raise ValueError('G4 guide does not cross the cutting plane')
+    seam = max(ends(ordered[0]), key=lambda point: math.dist(point, top))
+    reference = {'samples_mm':[*top, *seam, *bottom], 'length_mm':fixture['original_length_mm']}
+    actual = final_guide_edges(reference, catalog, cut)
+    expected = [match_edge(edge, catalog) for edge in ordered]
+    if [match_edge(edge, catalog) for edge in actual] != expected:
+        raise ValueError('Reopened surface does not retain the G4 split')
+    return expected
+
+
+def panel_choices(catalog, current, prepared, connect, output, chooser, required_split=None):
+    """复用插件选区窗口。仅从已绑定的文件和对象出发，用户取消即停止。"""
+    review = {}
+    def pick(key, candidates, **options):
+        choice = chooser(candidates, review=review, **options)
+        if choice is None:
+            raise ValueError('Selection cancelled: ' + key)
+        current[key] = choice
+        save(output/'selection-progress.json', {'confirmed':current, 'selection_review':review})
+
+    pick('guide_selections', catalog)
+    guides = current['guide_selections']
+    if required_split is not None:
+        selected = [match_edge(edge, catalog) for edge in guides['twelve'][:2]]
+        if selected != required_split:
+            raise ValueError('Selected G4 guide does not retain both split portions')
+    pick('spoke_selections', catalog, spoke_boundaries=True, guides=guides)
+    curves, evidence = section_catalogue(prepared, connect, output)
+    pick('section_selections', curves, sections=True, guides=guides)
+    current['selection_review'] = review
+    return evidence
+
+
+def section_catalogue(prepared, connect, output):
+    preview = input_catalog.section_curves(connect(), prepared)
+    if preview['input_snapshot'] != prepared['input_snapshot']:
+        raise ValueError('Section catalogue belongs to another input')
+    curves = preview['candidates']
+    evidence = {'section_candidate_count':len(curves)}
+    if output is not None:
+        path = output/'section-catalog.json'
+        save(path, preview)
+        evidence['section_catalog_sha256'] = runtime.digest(path)
+    return curves, evidence
+
+
+def from_empty(folder, definition, connect, require_retained_split, output, chooser):
+    fixture = runtime.read(folder/'result.json')
+    current = runtime.read(folder/'empty.json')
+    if fixture['phase'] != 'catalogue_complete' or set(current) != {'sources','bindings'}:
+        raise ValueError('Expected completed fixture and empty geometry selections')
+    source = current['sources'][current['bindings']['A面']['source']]
+    if source != fixture['source']:
+        raise ValueError('Fixture input version mismatch')
+    if require_retained_split and (fixture['variant'] != 'G4' or fixture.get('final_topology') != 'retained_split'):
+        raise ValueError('Retained split verification requires a split G4 final surface')
+    # 同一输入的七个对象已绑定。重新读取候选，编号与控件使用的文件次序一致。
+    from ai_cad.steering_wheel.design_inputs import symmetry_spec
+    names = {key:f'source_{i}' for i,key in enumerate(current['sources'])}
+    current = {'sources':{names[key]:asset for key,asset in current['sources'].items()},
+               'bindings':{key:{**item,'source':names[item['source']]} for key,item in current['bindings'].items()}}
+    prepared, _ = input_bindings.compile_workflow(definition, **current)
+    preview = {**prepared['input_snapshot'], 'symmetry':symmetry_spec(definition)}
+    surface = {**current['bindings']['A面'], 'sha256':source['sha256']}
+    paths = [asset['path'] for asset in current['sources'].values()]
+    result = input_catalog.inspect(connect(),paths,surface,preview)['surface_edges']
+    if any(result[k] != value for k,value in surface.items()):
+        raise ValueError('Surface catalogue belongs to another input')
+    save(output/'surface-catalog.json',result)
+    digest = runtime.digest(output/'surface-catalog.json')
+    catalog = result['candidates']
+    split = retained_portions(fixture, catalog) if require_retained_split else None
+    evidence = panel_choices(catalog, current, prepared, connect, output, chooser, split)
+    input_bindings.compile_design_request(definition,current)
+    evidence.update(mode='empty_panel', catalog_sha256=digest, source_sha256=source['sha256'],
+                    variant=fixture['variant'], require_retained_split=require_retained_split,
+                    separate_datums=fixture.get('separate_datums',False),
+                    selection_review=current['selection_review'])
+    return current,evidence
+
+
 def select(folder, oracle, definition, connect, require_retained_split=False, *, output=None):
     fixture = runtime.read(folder/'result.json')
     if fixture['phase'] != 'catalogue_complete':
@@ -96,16 +186,8 @@ def select(folder, oracle, definition, connect, require_retained_split=False, *,
     evidence.update(catalog_sha256=digest, source_sha256=source['sha256'],
                     separate_datums=fixture.get('separate_datums', False))
     prepared, _ = input_bindings.compile_workflow(definition, **current)
-    preview = input_catalog.section_curves(connect(), prepared)
-    if preview['input_snapshot'] != prepared['input_snapshot']:
-        raise ValueError('Section catalogue belongs to another input')
-    curves = preview['candidates']
-    if output is not None:
-        # 保留完整求交候选，后续面板回放不借用另一件的闭环。
-        path = output/'section-catalog.json'
-        save(path, preview)
-        evidence['section_catalog_sha256'] = runtime.digest(path)
-        evidence['section_candidate_count'] = len(curves)
+    curves, details = section_catalogue(prepared, connect, output)
+    evidence.update(details, mode='known_control')
 
     def edge(item):
         return {k: item[k] for k in ('samples_mm','length_mm')}
@@ -137,11 +219,27 @@ def run(args):
     print(folder, flush=True)
     pythoncom.CoInitialize()
     try:
-        current, evidence = select(folder.parent, runtime.read(args.oracle)['design_inputs'], definition,
-                         lambda: cad_session.bound_connector({'pid':args.pid})(), args.require_retained_split,
-                         output=folder)
+        def connect():
+            return cad_session.bound_connector({'pid':args.pid})()
+        if args.panel_selection:
+            import tkinter as tk
+            from functools import partial
+            from clients.guide_selection import choose
+            window = tk.Tk()
+            window.title('AI CAD · 选区技术验证')
+            tk.Label(window, text='请依次核对引导边、辐条边和截交曲线。确认后将自动执行技术测试。',padx=16,pady=16).pack()
+            window.update_idletasks()
+            try:
+                current, evidence = from_empty(folder.parent, definition, connect,
+                    args.require_retained_split, folder, partial(choose,window))
+            finally:
+                window.destroy()
+        else:
+            current, evidence = select(folder.parent, runtime.read(args.oracle)['design_inputs'],
+                                       definition, connect, args.require_retained_split, output=folder)
     except Exception as error:
         save(folder/'selection-failure.json',{'technical_only':True,'error':str(error),
+                                              'panel_selection':args.panel_selection,
                                               'require_retained_split':args.require_retained_split})
         raise
     finally:
@@ -166,6 +264,10 @@ def run(args):
                 continue
             state = snapshot['state']
             save(folder/'result.json',snapshot)
+            if not state or snapshot['receipt']['phase'] != 'returned':
+                raise RuntimeError('Command did not return a stage. Inspect result.json')
+            if any(r.get('status') in {'write_failed','display_failed'} for r in snapshot['reports']):
+                raise RuntimeError('Review the failed export or stage presentation before continuing')
             print(state['status'],state['revision'],state.get('failed_step'),flush=True)
             if state['status']=='waiting_confirmation':
                 client.confirm('user-authorized-automatic-technical-confirmation')
@@ -175,7 +277,7 @@ def run(args):
             elif state['status']=='completed':
                 assert failed and len(state['confirmations']) == 4 and len(state['completed']) == 23
                 retained = state['recovery']['retained']
-                assert len(retained)==16
+                assert retained == [step['id'] for step in state['flow']['steps'][:16]]
                 for step in state['flow']['steps']:
                     if step['id'] in retained:
                         key = step['output']
@@ -190,6 +292,11 @@ def run(args):
                     for i, tip in zip((0,6),guide['trim_endpoints_mm'],strict=True):
                         assert math.dist(guide['samples_mm'][i:i+3],tip)<=.001
                 assert snapshot['receipt']['presentation']['up_to_date']
+                if args.panel_selection:
+                    frozen = state['flow']['input_snapshot']
+                    for key in current:
+                        if frozen[key] != current[key]:
+                            raise ValueError('Selection changed during execution: ' + key)
                 input_bindings.verify(state['flow']['input_snapshot'])
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
                                              'retained':retained,'revision':state['revision'],
@@ -208,7 +315,9 @@ if __name__=='__main__':
     parser.add_argument('--pid',required=True,type=int)
     parser.add_argument('--require-retained-split',action='store_true')
     parser.add_argument('--fixture',required=True,type=Path)
-    parser.add_argument('--oracle',required=True,type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument('--oracle',type=Path,help='Known transformation control only')
+    inputs.add_argument('--panel-selection',action='store_true',help='Choose geometry in empty plug-in dialogs')
     parser.add_argument('--auto-confirm-technical',required=True,action='store_true')
     args = parser.parse_args()
     with _service_instance():

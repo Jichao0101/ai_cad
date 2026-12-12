@@ -1,5 +1,11 @@
 # 显式运行的真实CAD验证
 
+## G3、G4 从空选区验证
+
+在独立的标准 V5 测试会话中，使用已完成候选采集的变体目录。先设置 `$env:PYTHONPATH='src'`，再运行 `.\.venv\Scripts\python.exe -m tests.cad.verify_variant_flow --pid <标准V5进程号> --fixture <变体目录> --panel-selection --auto-confirm-technical`。文件及七个对象角色已经绑定，依次在产品选区窗口中选择轮圈引导边、辐条边界与锚点、截交曲线。取消会停止提交。运行目录保留两个候选目录及选择进度。该入口仅自动确认技术测试阶段，未覆盖 CAA 按钮和客户新件验收。
+
+G4 保留切口专项可在生成变体时使用 `--separate-datums`，验收时追加 `--require-retained-split`。重开后须找到跨切口的唯一两段，且与十二点引导链前两段一致。已知变换对照另用 `--oracle <对照文件>` 替换 `--panel-selection`，两种结果分开记录。
+
 本目录保留原tools中的几何验收脚本，便于按能力缺项选择已有用例；不由默认unittest发现执行。脚本直接调用CAD适配或历史执行器，属于开发集成测试，不是产品客户端，也不代表完整SOR或DS验收。
 
 运行前先查migration/cad-script-current-audit.json。原盘点49份脚本中35份包含直接GetActiveObject，4份依赖归档流程（后续逐项迁移记录以清单为准）；这些用例尚需迁移或复核宿主/文档绑定，不能仅因位于tests/cad就直接运行。仅在需要相应证据且入口核对完成后，从仓库根目录使用源码虚拟环境显式执行；不批量重跑已通过用例。

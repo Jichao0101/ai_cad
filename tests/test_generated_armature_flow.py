@@ -374,6 +374,57 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'disagree'):
             guide_control(changed,oracle,[first,second,bottom])
 
+    def test_panel_split_requires_live_unique_cut_and_matching_selection(self):
+        import tempfile
+        from tests.cad import verify_variant_flow as variant
+        def edge(a, b):
+            return dict(samples_mm=[0,a,a,0,(a+b)/2,(a+b)/2,0,b,b], length_mm=abs(a-b)*2**.5)
+        fixture = dict(final_path=[edge(6,8),edge(10,8)], cut_y_mm=8, original_length_mm=4*2**.5)
+        pool = [edge(8,6),edge(8,10)]
+        split = variant.retained_portions(fixture,pool)
+        self.assertEqual(split,[1,0])
+        for invalid in (pool[:1],pool+pool,pool+[edge(10,6)],[edge(10,6)]):
+            with self.assertRaises(ValueError):
+                variant.retained_portions(fixture,invalid)
+        for cut in (7,11):
+            with self.assertRaises(ValueError):
+                variant.retained_portions(dict(fixture,cut_y_mm=cut),pool)
+        choose = Mock(return_value={'twelve':pool})
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaisesRegex(ValueError,'both split'):
+            variant.panel_choices(pool, {}, {}, None, Path(tmp), choose, split)
+        choose.assert_called_once()
+
+    def test_empty_panel_stops_at_cancel_and_records_only_confirmed_groups(self):
+        import tempfile
+        from tests.cad import verify_variant_flow as variant
+        groups = ['guide_selections','spoke_selections','section_selections']
+        for index, key in enumerate(groups):
+            choose = Mock(side_effect=[{'twelve':[]}] * index + [None])
+            with tempfile.TemporaryDirectory() as tmp, patch.object(variant,'section_catalogue',
+                    return_value=([],{})) as preview, patch.object(variant,'guide_control',
+                    side_effect=AssertionError):
+                current = {}
+                with self.assertRaisesRegex(ValueError,key):
+                    variant.panel_choices([],current,{},None,Path(tmp),choose)
+                self.assertEqual(preview.call_count,int(index==2))
+                self.assertEqual(list(current),groups[:index])
+                progress = Path(tmp)/'selection-progress.json'
+                self.assertEqual(progress.exists(),bool(index))
+                if index:
+                    self.assertEqual(variant.runtime.read(progress)['confirmed'],current)
+
+    def test_empty_panel_rejects_prefilled_geometry_before_connect(self):
+        import tempfile
+        from tests.cad import verify_variant_flow as variant
+        connect = Mock(side_effect=AssertionError)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            variant.save(folder/'result.json',{'phase':'catalogue_complete'})
+            variant.save(folder/'empty.json',dict(sources={},bindings={},guide_selections={}))
+            with self.assertRaisesRegex(ValueError,'empty geometry'):
+                variant.from_empty(folder,{},connect,False,folder,None)
+        connect.assert_not_called()
+
     def test_variant_preview_keeps_whole_catalogue_for_its_own_input(self):
         from tests.cad import verify_variant_flow as variant
         import tempfile
