@@ -84,13 +84,9 @@ After canceling, reopen role selection in the same panel. Yes rechecks inputs an
 
 ### 开始任务 | Start a task
 
-输入就绪后，演示模式直接点“开始任务”。AI 模式先填写“设计要求 / 本阶段修改意见”，再点“开始任务”。例如“使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米。”请明确参数、数值和单位。
+演示模式直接点“开始任务”。AI 模式先填写要求，如“辐板厚度为 8.4 毫米”。新件按选边推导搜索距离，缺值时按提示填写。余量沿曲线从对称面起算。12、6 点从跨面端按全长比例保留，9 点从靠 12 点端起算并保留两点之间的区段。
 
-When inputs are ready, click 开始任务 in demo mode. In AI mode enter your request first. Try this Chinese request. 使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米。 This requests an 8.4 mm web using the selected inputs. Specify the parameter, value and unit.
-
-使用新输入时，程序根据 9 点选边和对称面确定搜索距离。遇到缺少依据的值时，按面板提示填写本次试验值。引导线余量指越过对称面后沿曲线保留的长度。程序分别计算 12 点和 6 点的外推总长。分割比例按外推后的全长计，12 点和 6 点从跨面端起算，9 点从靠 12 点端起算并保留两个分割点之间的区段。
-
-For new inputs, the search distance comes from the selected 9 o’clock edges and symmetry plane. Enter trial values when prompted. The guide allowance is the arc length beyond the plane. The two extensions are solved separately. Measure the retained fraction from the crossing end at 12 and 6 o’clock. At 9 o’clock, measure both fractions from the end nearest 12 o’clock and keep the middle segment.
+Click 开始任务. In AI mode first enter a request such as 辐板厚度为 8.4 毫米. Supply missing values when prompted. Allowance is arc length past the plane. At 12 and 6, measure the retained fraction from the crossing end. At 9, count from the end near 12 and keep the middle segment.
 
 ### 第 4 步和第 16 步 | Steps 4 and 16
 
