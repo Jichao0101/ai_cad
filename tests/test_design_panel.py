@@ -83,6 +83,9 @@ class PanelInteractionTests(unittest.TestCase):
     def test_real_tk_three_actions_and_stage_popup_never_auto_confirms(self):
         self.exercise_panel()
 
+    def test_tk_reconcile_then_retry_requires_two_distinct_clicks(self):
+        self.exercise_panel(technical_failure=True)
+
     def test_recovery_uses_only_matching_report_and_never_enables_parameter_changes(self):
         state={'run_id':'current','revision':8,'status':'execution_error'}
         report={'kind':'execution_recovery','run_id':'current','revision':8,'available_command':'reconcile'}
@@ -105,7 +108,7 @@ class PanelInteractionTests(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 self.exercise_panel(outcome)
 
-    def exercise_panel(self, outcome=None):
+    def exercise_panel(self, outcome=None, technical_failure=False):
         import tkinter as tk
         from tkinter import ttk
         with tempfile.TemporaryDirectory() as folder:
@@ -114,6 +117,18 @@ class PanelInteractionTests(unittest.TestCase):
             state = {'status': 'waiting_confirmation', 'run_id': 'run', 'revision': 2, 'completed': ['one'],
                      'pending_confirmation': {'fingerprint': 'report'}}
             snapshot = {'workflow': 'reference_generated_armature', 'state': state}
+            if technical_failure:
+                state.pop('pending_confirmation')
+                state['status']='execution_error'
+                def submit(command,expected_revision):
+                    if command=='reconcile' and expected_revision==2:
+                        state['revision']=3
+                    elif command=='retry' and expected_revision==3:
+                        state.update(status='waiting_confirmation',revision=4,pending_confirmation={'fingerprint':'new'})
+                    else: raise AssertionError('Unexpected recovery action')
+                    client.record['pending']=True
+                    return {'phase':'accepted'}
+                client.submit.side_effect=submit
             def propose(**kwargs):
                 client.proposal_snapshot = {'id': 'p', 'status': 'ready', 'proposal': {'decision': 'propose', 'reason': '按要求构建'}}
                 return {'proposal': client.proposal_snapshot}
@@ -157,6 +172,10 @@ class PanelInteractionTests(unittest.TestCase):
                         if outcome == 'stale_sections': frozen['sources']['new']['sha256'] = 'b'*64
                         return {'section_curves': {'input_snapshot': frozen, 'roles': roles, 'candidates': candidates}}
                     return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': [], 'guide_roles': ['twelve', 'nine', 'six'] if outcome else []}
+                if route.startswith('/reports/') and state['status']=='execution_error':
+                    return [{'kind':'execution_recovery','run_id':'run','revision':state['revision'],
+                             'available_command':'reconcile' if state['revision']==2 else 'retry',
+                             'scope':'fixture','results':[]}]
                 if route.startswith('/reports/'): return [{'results': [{'id': 'sample', 'passed': True}]}]
                 self.fail('Unexpected route: '+route)
             def widgets(widget):
@@ -224,6 +243,15 @@ class PanelInteractionTests(unittest.TestCase):
                     client.confirm.assert_not_called()
                     button('返回任务').invoke(); window.update()
                     client.confirm.assert_not_called()
+                    if technical_failure:
+                        client.submit.assert_not_called()
+                        for i,label in enumerate(('核对并保留失败文件','按原参数重试')):
+                            button(label).invoke()
+                            wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))
+                            button('返回任务').invoke(); window.update()
+                            self.assertEqual(client.submit.call_count,i+1)
+                            client.confirm.assert_not_called()
+                        self.assertEqual(client.propose.call_count,1)
                     self.assertEqual(str(button('继续下一步').cget('state')), 'normal')
                     client.confirm.return_value = {'phase': 'accepted'}
                     button('继续下一步').invoke()

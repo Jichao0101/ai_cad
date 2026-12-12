@@ -355,13 +355,14 @@
       "category": "client_contract",
       "scope": "未知请求不重放、版本/指纹确认、CATEnv保留原路径",
       "test_functions": [
+        "test_reopen_after_recovery_queries_latest_receipt_instead_of_accepted_proposal",
         "test_uncertain_post_is_journaled_and_never_replayed",
         "test_confirm_uses_server_revision_and_fingerprint",
         "test_cat_env_keeps_original_paths",
         "test_isolated_settings_keep_normal_profile_without_overwriting"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "02e248995755dff4824575870588e43328b1087903b9a7faa3c57cbc4029db32"
+      "source_sha256": "56fd28278a7b96e87c9f0cbc4571c98b1b642d92ebbd098f46c43c6a968a3a98"
     },
     {
       "path": "tests/test_proposal_service.py",
@@ -864,11 +865,12 @@
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_confirmation_report_does_not_dump_internal_step_configuration",
         "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
+        "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
         "test_cancelled_or_stale_selection_never_submits_a_task"
       ],
-      "source_sha256": "6ead2eb9d1a7a9c3f8022748169a8494189ed7a6e16560eef7e4d94feab909fc"
+      "source_sha256": "6ef3e162abe755e97faccc0e50f853761415e22475806d2beae38fc8b381040d"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -1047,6 +1049,16 @@
       ],
       "real_cad_acceptance": false,
       "source_sha256": "161450a5940cd9da1cb232ebc6fd635562fdb4ed3aa20eaa4f6c7149c176d89f"
+    },
+    {
+      "path": "tests/cad/verify_stage_recovery.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "标准V5真实SaveAs后模拟回执异常，再核对和显式重试至基准确认点。入仓时将运行现场的PID与输入请求改为命令行参数。",
+      "test_functions": [],
+      "real_cad_acceptance": true,
+      "evidence": "migration/execution-contract-audit.json",
+      "source_sha256": "69b6c9ac940ac272b0f832db4740b384f97acf13456f63b9a1a34b7ae04fada8"
     }
   ],
   "pending": [

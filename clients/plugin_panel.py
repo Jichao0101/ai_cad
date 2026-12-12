@@ -30,6 +30,9 @@ class TaskClient:
         self.proposal_record = json.loads(self.proposal_journal.read_text(encoding='utf-8')) if self.proposal_journal.exists() else None
         if self.proposal_record and self.proposal_record['request']['binding'] != binding:
             raise ValueError('Proposal journal belongs to another host/document')
+        # 直接提交的确认、核对或重试接替此前提案。重新打开时只查询最新请求。
+        if self.proposal_record and self.record.get('superseded_proposal') == self.proposal_record['request']['proposal_id']:
+            self.proposal_record = None
         self.proposal_snapshot = None
 
     def _save_proposal(self):
@@ -85,13 +88,18 @@ class TaskClient:
             request["binding"] = self.binding
         else:
             request["task_id"] = self.record["task_id"]
+        previous = (self.proposal_record['request']['proposal_id'] if self.proposal_record
+                    else self.record.get('superseded_proposal'))
         self.record = {"binding": self.binding, "task_id": request.get("task_id", request["request_id"]),
                        "request_id": request["request_id"], "pending": True, "request": request}
+        if previous:
+            self.record['superseded_proposal'] = previous
         self.journal.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.journal.with_suffix(".tmp")
         temporary.write_text(json.dumps(self.record, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(self.journal)
         # 请求ID在发送前落盘，网络错误后只能查询原回执，不自动重放修改。
+        self.proposal_record = self.proposal_snapshot = None
         return call(self.connection, "POST", "/commands", request)
 
     def refresh(self):

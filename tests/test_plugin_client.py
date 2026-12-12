@@ -8,6 +8,26 @@ from clients.plugin_panel import TaskClient
 
 
 class PluginClientTests(unittest.TestCase):
+    def test_reopen_after_recovery_queries_latest_receipt_instead_of_accepted_proposal(self):
+        with tempfile.TemporaryDirectory() as folder:
+            journal=Path(folder)/'client.json'
+            client=TaskClient({}, {'pid':123}, journal)
+            client.record={'task_id':'t'}
+            client.proposal_record={'request':{'proposal_id':'old','binding':client.binding}}
+            client._save_proposal()
+            for action in ('reconcile','retry'):
+                with patch('clients.plugin_panel.call',side_effect=TimeoutError):
+                    with self.assertRaises(TimeoutError):client.submit(action,expected_revision=7)
+                identity=client.record['request_id']
+                client=TaskClient({},client.binding,journal)
+                self.assertIsNone(client.proposal_record)
+                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},{'state':{'status':'execution_error'}}]) as transport:
+                    client.refresh()
+                    self.assertEqual(transport.call_args_list[0].args[1:],('GET','/receipts/'+identity))
+            with patch('clients.plugin_panel.call',return_value={'status':'generating'}):
+                client.propose(workflow='sample',requirement='new')
+            self.assertEqual(TaskClient({},client.binding,journal).proposal_record,client.proposal_record)
+
     def test_uncertain_post_is_journaled_and_never_replayed(self):
         with tempfile.TemporaryDirectory() as folder:
             journal=Path(folder)/'client.json'

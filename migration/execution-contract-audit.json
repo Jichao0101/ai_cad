@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "核验第四包。继续技术失败后插件核对及重试的真实V5验证。保留开关0 mm测量待判定。",
+  "next_review": "核验第五包后暂停，等待用户在安装环境验证。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4349,6 +4349,27 @@
         }
       ],
       "scope": "标准V5独立CATEnv，受控缩放输入，Qwen 9.0触发Q06后8.4恢复。随后接入技术恢复面板，369项源码回归通过。技术故障核对重试仅有替身证据，独立客户件、完整DS和正式本地模型待验。"
+    },
+    {
+      "date": "2026-12-12",
+      "batch": "LC3",
+      "scope": "真实标准V5保存后注入回执异常，HTTP和TaskClient完成20核对、21显式重试、66等待确认。候选未覆盖，输入哈希未变。另修复重开面板错查旧提案，真实Tk配模拟服务测试两次独立点击。",
+      "evidence": [
+        {
+          "path": "runs/recovery-v5-20261212-102139/result.json",
+          "sha256": "8d714d6acbb378e2584689924fc423ccdd599102bd0280c1803b8a12fb3f2944"
+        },
+        {
+          "path": "runs/verify_lc3_v5.py",
+          "sha256": "f2b15bf64792b585316a2b3497f965b24d0347ee468974fc4ec15e57dee8e099"
+        },
+        {
+          "path": "runs/v025-regression.log",
+          "sha256": "a8e4b586bbaf6d866600c23e57ea565f1e861c0edcbacd60e30db3dc30db4268"
+        }
+      ],
+      "tests_passed": 371,
+      "limits": "模拟保存后故障，未制造磁盘故障。真实宿主与Tk点击分开验证。"
     }
   ]
 }
