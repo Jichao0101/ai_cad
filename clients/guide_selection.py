@@ -2,7 +2,7 @@
 import copy
 import math
 
-from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, ordered_chain, spoke_anchor_points
+from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, clock_chains, spoke_anchor_points
 
 
 def _hull(candidates, axes):
@@ -413,16 +413,14 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                     return
             result = selected
             finish(); return
-        chosen = {}
-        for key, label in zip(keys, labels):
-            try:
-                chain = ordered_chain([candidates[i] for i in selectors[key].curselection()])
-            except ValueError as error:
-                note.set(label + '：' + str(error))
-                return
-            chosen[key] = [{field: copy.deepcopy(edge[field]) for field in ('length_mm','samples_mm')}
-                           for edge in chain]
-        result = chosen
+        try:
+            chosen = clock_chains({key: [candidates[i] for i in selectors[key].curselection()]
+                                   for key in keys})
+        except ValueError as error:
+            note.set(str(error))
+            return
+        result = {key: [{field: copy.deepcopy(edge[field]) for field in ('length_mm','samples_mm')}
+                        for edge in chain] for key,chain in chosen.items()}
         finish()
 
     def suggest():

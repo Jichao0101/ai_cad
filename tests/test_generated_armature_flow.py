@@ -21,6 +21,11 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             candidates.extend(parameters['boundary_checks'][group])
         matched = rim_guides.bind_surface_selections(parameters, candidates[::-1])
         self.assertEqual(sum(map(len,matched.values())),9)
+        swapped = copy.deepcopy(parameters)
+        guides = swapped['guides']
+        guides['twelve'], guides['six'] = guides['six'], guides['twelve']
+        with self.assertRaisesRegex(inputs.InputSelectionError, '上下颠倒'):
+            rim_guides.bind_surface_selections(swapped, candidates)
         doc = Mock()
         doc.Part.HybridBodies.Count = 0
         doc.GetWorkbench.return_value.GetMeasurable.side_effect = lambda ref:ref

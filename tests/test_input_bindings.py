@@ -29,7 +29,7 @@ class BindingTests(unittest.TestCase):
         from ai_cad.steering_wheel.checks import engineering_report
         from ai_cad.engineering_report import render_html
         from clients.plugin_panel import report_text
-        guides = {name:[{'length_mm':1,'samples_mm':[i,0,0,i,.5,0,i,1,0]}]
+        guides = {name:[{'length_mm':1,'samples_mm':[i,0,1-2*i,i,0,.5-2*i,i,0,-2*i]}]
                   for i,name in enumerate(('twelve','nine','six'))}
         review = {k:{'method':'manual','pool':10,'choices':[]} for k in guides}
         review['twelve'].update(method='edited',choices=[[2,3]])
@@ -152,7 +152,7 @@ class BindingTests(unittest.TestCase):
                           'object_path': [{'collection': 'HybridShapes', 'name': role}]}
                     for role in definition['input_roles']}
         ordinary, _ = compile_workflow(definition, self.sources, bindings)
-        selected = {name: [{'length_mm': 10.0 + i, 'samples_mm': [i, 0, 0, i, 5, 0, i, 10, 0]}]
+        selected = {name: [{'length_mm': 10.0 + i, 'samples_mm': [i, 0, 10-20*i, i, 0, 5-20*i, i, 0, -20*i]}]
                     for i, name in enumerate(('twelve', 'nine', 'six'))}
         section_choices = copy.deepcopy(next(s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])
         for edge in section_choices.values():
@@ -196,6 +196,19 @@ class BindingTests(unittest.TestCase):
         definition['steps'] = [s for s in definition['steps'] if s['operation'] != 'rim_guides']
         with self.assertRaisesRegex(ValueError, 'does not declare'):
             compile_workflow(definition, self.sources, bindings, selected)
+
+    def test_clock_regions_check_the_whole_chain_including_split_edges(self):
+        def edge(a, b):
+            return {'length_mm':abs(b-a),'samples_mm':[0,0,a,0,0,(a+b)/2,0,0,b]}
+        top = [edge(3,4), edge(5,4)]
+        groups = {'twelve':top, 'nine':[edge(1,2)], 'six':[edge(-1,0)]}
+        frozen = snapshot(self.sources,self.bindings,self.roles,groups)
+        self.assertEqual(frozen['guide_selections']['twelve'],top[::-1])
+        for changed in (dict(groups,nine=top),dict(groups,nine=[edge(1,3.5)]),
+                        dict(groups,twelve=groups['six'],six=top),
+                        dict(groups,nine=[{'length_mm':1,'samples_mm':[0,0,1,0,.5,1,0,1,1]}])):
+            with self.assertRaisesRegex(ValueError,'引导选区'):
+                snapshot(self.sources,self.bindings,self.roles,changed)
 
     def test_invalid_and_reversed_duplicate_guide_selections_rejected(self):
         edge = {'length_mm': 10, 'samples_mm': [0, 0, 0, 0, 5, 0, 0, 10, 0]}
@@ -247,7 +260,7 @@ class BindingTests(unittest.TestCase):
             for name in ('middle','baffle')}
         request['design_inputs']['spoke_selections'] = copy.deepcopy(spokes)
         request['design_inputs']['guide_selections'] = {
-            name: [{'length_mm':10+i,'samples_mm':[i,0,0,i,5,0,i,10,0]}]
+            name: [{'length_mm':10+i,'samples_mm':[i,0,10-20*i,i,0,5-20*i,i,0,-20*i]}]
             for i,name in enumerate(('twelve','nine','six'))}
         request['design_inputs']['section_selections'] = copy.deepcopy(next(
             s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])

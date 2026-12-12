@@ -82,6 +82,25 @@ def chain_geometry(edges):
     return result, tips
 
 
+def clock_chains(groups):
+    """当前左半轮圈按全局 Z 从上至下选取，组内可以有任意多段。"""
+    ordered = {}
+    previous = None
+    for key, label in (('twelve', '12 点'), ('nine', '9 点'), ('six', '6 点')):
+        edges = groups[key]
+        try:
+            chain, (upper, lower) = chain_geometry(edges)
+        except ValueError as exc:
+            raise ValueError(f'{label}引导选区：{exc}') from exc
+        if previous is not None:
+            prior_label, bottom = previous
+            if upper[2] > bottom[2] + TOLERANCE:
+                raise ValueError(f'{prior_label}与{label}引导选区上下颠倒或重叠，请按全局 Z 从高到低分组。')
+        ordered[key] = chain
+        previous = label, lower
+    return ordered
+
+
 def adjacent_indices(candidates, selected):
     """仅提示接在当前选区自由端的候选，不替用户处理多解。"""
     tips = [p for i in selected for p in ends(candidates[i])]

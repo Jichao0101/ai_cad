@@ -6,7 +6,7 @@
 import math
 import re
 
-from ai_cad.guide_chain import chain_geometry
+from ai_cad.guide_chain import chain_geometry, clock_chains
 from .inputs import resolve_object, selected_edge, InputSelectionError
 from . import multi_extract
 
@@ -179,6 +179,11 @@ def bind_surface_selections(parameters, candidates):
             raise InputSelectionError(role,role+'的多条选边指向同一条实际边，请重新选边。')
         return indices
     bindings = {name:bind(name,spec['edges']) for name,spec in parameters['guides'].items()}
+    if set(bindings) == {'twelve', 'nine', 'six'}:
+        try:
+            clock_chains({k: [candidates[i] for i in ids] for k,ids in bindings.items()})
+        except ValueError as exc:
+            raise InputSelectionError('轮圈引导', str(exc)) from exc
     for name,edges in parameters.get('boundary_checks',{}).items():
         bind(name,edges)
     return bindings

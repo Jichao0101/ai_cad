@@ -151,7 +151,7 @@ class ProposalTests(unittest.TestCase):
         self.app.workflows['sample'] = definition
         request['design_inputs']['bindings'] = {role: {'source': 'customer',
             'object_path': [{'collection': 'HybridShapes', 'name': role}]} for role in definition['input_roles']}
-        selection = {name: [{'length_mm': 10+i, 'samples_mm': [i,0,0,i,5,0,i,10,0]}]
+        selection = {name: [{'length_mm': 10+i, 'samples_mm': [i,0,10-20*i,i,0,5-20*i,i,0,-20*i]}]
                      for i, name in enumerate(('twelve', 'nine', 'six'))}
         request['design_inputs']['guide_selections'] = copy.deepcopy(selection)
         sections = copy.deepcopy(next(s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])

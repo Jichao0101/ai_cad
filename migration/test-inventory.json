@@ -243,7 +243,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "e987ac931a336a75ed7af907733859328d845fe1217f63c406ff369043dad65d"
+      "source_sha256": "86b9e5798973dea0ab9325dbf5301278204b387afe922a3eba5f7563d8a7ba70"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -411,7 +411,7 @@
         "test_trial_labels_cover_registered_flows_and_reset_requires_instruction",
         "test_trial_requires_user_value_on_current_parameter_not_model_reason"
       ],
-      "source_sha256": "282baed8e86cce6486dc11a3717f99a8cb68e70493da3238b6a8210d202d3e75"
+      "source_sha256": "fd9865513e0495da9b292f2b046e6a3286e86477d63fa3e7835ce856010d4f3e"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -882,10 +882,11 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "fc1bf2f55a7c6a7a80e4756f7aa43fa9bf233a59e4e103a19b3d0f4877d083a5",
+      "source_sha256": "f63fad659882a65e561354b167ec5bf1568cd429f8ec4a00adf9b142ea8e3fef",
       "test_functions": [
         "test_application_persists_customer_definition_and_uses_a_surface_directory",
         "test_changed_file_cannot_refresh_frozen_version",
+        "test_clock_regions_check_the_whole_chain_including_split_edges",
         "test_compilation_rewires_import_and_later_envelope_without_mutating_template",
         "test_current_input_guide_selection_changes_only_edges_and_is_frozen",
         "test_customer_multifile_snapshot_is_independent_of_registered_sample",
@@ -976,7 +977,7 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "c13f773e188e0743b769db26242ab828c2a0f06e3e769f70d9240267b87382b0",
+      "source_sha256": "07d8959dea95f04d8dab44326fc0448048952d46b541723d0f4e5351902666fa",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",

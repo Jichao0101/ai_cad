@@ -141,8 +141,9 @@ class GuideSelectionTests(unittest.TestCase):
 
     def test_coincident_candidates_keep_dialog_and_other_roles_for_reselection(self):
         from unittest.mock import patch
-        duplicate = {'length_mm':10.000001,'samples_mm':[0,10,0,0,5.000001,0,0,0,0]}
-        edges = self.edges + [duplicate,{'length_mm':14,'samples_mm':[4,0,0,4,5,0,4,10,0]}]
+        self.edges = self.clock_edges()
+        duplicate = {'length_mm':10.000001,'samples_mm':[0,0,0,0,0,5.000001,0,0,10]}
+        edges = self.edges + [duplicate,{'length_mm':14,'samples_mm':[4,0,14,4,0,7,4,0,0]}]
         retained = []
         def select():
             boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
@@ -163,14 +164,31 @@ class GuideSelectionTests(unittest.TestCase):
         self.assertEqual(retained, [(0,),(1,),(2,)])
         self.assertEqual(result['twelve'][0]['length_mm'],14)
 
+    def clock_edges(self):
+        return [{'length_mm':10, 'samples_mm':[i,0,10-20*i,i,0,5-20*i,i,0,-20*i]}
+                for i in range(3)]
+
     def test_real_tk_confirm_returns_geometry_not_display_ids(self):
+        self.edges = self.clock_edges()
+        retained = []
         def accept():
             boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
-            for i, box in enumerate(boxes):
-                box.selection_set(i); box.event_generate('<<ListboxSelect>>')
-            next(w for w in self.widgets() if w.winfo_class() == 'TButton' and w.cget('text') == '确认选区').invoke()
+            buttons = {w.cget('text'): w for w in self.widgets() if w.winfo_class() == 'TButton'}
+            ordered = outline_order(self.edges)
+            for indices in ((2,1,0), (0,1,2)):
+                for i, box in zip(indices,boxes):
+                    box.selection_clear(0,tk.END)
+                    box.selection_set(ordered.index(self.edges[i]))
+                    box.event_generate('<<ListboxSelect>>')
+                buttons['确认选区'].invoke()
+                if not boxes[0].winfo_exists():
+                    return
+                retained.append([box.curselection() for box in boxes])
+            buttons['取消'].invoke()
         self.root.after(50, accept)
         result = choose(self.root, self.edges)
+        self.assertEqual(len(retained), 1)
+        self.assertTrue(all(retained[0]))
         self.assertEqual(list(result), ['twelve', 'nine', 'six'])
         for i, edges in enumerate(result.values()):
             self.assertEqual(edges, [{k: self.edges[i][k] for k in ('length_mm', 'samples_mm')}])

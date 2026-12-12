@@ -5,7 +5,7 @@ import math
 import json
 import re
 
-from .guide_chain import matching_edges, ordered_chain, spoke_anchor_points
+from .guide_chain import matching_edges, clock_chains, spoke_anchor_points
 from pathlib import Path
 
 
@@ -121,7 +121,7 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
             if not isinstance(edges, list) or not edges:
                 raise ValueError('Each guide requires selected current-input edges')
             _validate_edges(edges)
-        result['guide_selections'] = {k: copy.deepcopy(ordered_chain(v)) for k, v in guide_selections.items()}
+        result['guide_selections'] = copy.deepcopy(clock_chains(guide_selections))
     if section_selections is not None:
         from .steering_wheel.section_sources import validate_curves
         if required_roles.get('A面') != 'surface':
