@@ -1,0 +1,41 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.17_20261212.zip",
+  "sha256": "db73859d5c64e2ad97e1ac03499502d73c8698e34c6005cd5e157e860551444f",
+  "source_commit": "16c46cd",
+  "files_verified": 1039,
+  "tests_passed": 390,
+  "build_exit_code": 0,
+  "build_log": "runs/v0217-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "辐板平面侧壁倾角及未测非平面数量进入报告，区域拔模仍待判定，重整安装包说明",
+  "analytic_tests": [
+    {
+      "analytic_half_angle_deg": 0,
+      "max_abs_error_deg": 0.0,
+      "axis_reversal_checked": true
+    },
+    {
+      "analytic_half_angle_deg": 3,
+      "max_abs_error_deg": 4.440892098500626e-16,
+      "axis_reversal_checked": true
+    },
+    {
+      "analytic_half_angle_deg": 9,
+      "max_abs_error_deg": 1.7763568394002505e-15,
+      "axis_reversal_checked": true
+    },
+    {
+      "analytic_half_angle_deg": 10,
+      "max_abs_error_deg": 1.7763568394002505e-15,
+      "axis_reversal_checked": true
+    },
+    {
+      "analytic_half_angle_deg": 45,
+      "max_abs_error_deg": 7.105427357601002e-15,
+      "axis_reversal_checked": true
+    }
+  ],
+  "scope_limit": "Offline normal calculation, mocked SPA plane selection and stage report rollback only. No live CAD measurement. Q03 remains not implemented."
+}

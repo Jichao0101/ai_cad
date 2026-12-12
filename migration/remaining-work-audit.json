@@ -56,11 +56,11 @@
         "batch": "3",
         "requirements": "R03、R09",
         "subject": "工程判定与报告",
-        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核",
+        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核，Q03 组合前辐板平面侧壁倾角已接入，待实测。",
         "gap": "已知六项子规则可判定。完整工程组尚未闭合，开关零距离待判定。",
-        "action": "按知识树继续明确区域、中心、方向和检查范围。",
+        "action": "标准 V5 获取平面侧壁证据并核对 Q06 端面测量。区域拔模须补脱模方向、外法向、排除范围和曲面测量。",
         "exit": "相同输入在服务、插件和归档报告结论一致。缺证据显示待判定，已知硬规则失败阻断对应阶段。",
-        "latest_evidence": "migration/v0212-delivery.json"
+        "latest_evidence": "migration/v0217-delivery.json"
       },
       {
         "id": "B05",
@@ -218,7 +218,8 @@
       "migration/v0213-delivery.json",
       "migration/v0214-delivery.json",
       "migration/v0215-delivery.json",
-      "migration/v0216-delivery.json"
+      "migration/v0216-delivery.json",
+      "migration/v0217-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
