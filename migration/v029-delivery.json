@@ -1,0 +1,28 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.9_20261212.zip",
+  "sha256": "4799b8b8df34b6b4d85f5a02e51f32dff91d9c2469fb110e3b873e949fef0ea1",
+  "source_commit": "a569a5d",
+  "files_verified": 1039,
+  "tests_passed": 377,
+  "build_exit_code": 0,
+  "build_log": "runs/v029-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "经用户选择按固定判据恢复，复核单参数、版本和历史尝试",
+  "technical_run": {
+    "result": "runs\\model-changed-input-20261212-112218\\result.json",
+    "task": "e2202f7e1fad4a7fb309632c3db35ebe",
+    "revision": 272,
+    "changes": [
+      {
+        "baffle_thickness_mm": 9.0
+      },
+      {
+        "baffle_thickness_mm": 8.4
+      }
+    ],
+    "retained": 16,
+    "scope": "standard V5 and Qwen with fixed rule and workflow defaults visible; no correction value in either user instruction. Automatic technical confirmations only."
+  }
+}
