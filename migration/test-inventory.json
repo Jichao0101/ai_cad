@@ -244,6 +244,7 @@
         "test_locator_specs_have_no_legacy_support_fallback",
         "test_missing_or_nonfinite_locator_angle_remains_technical_error",
         "test_missing_or_reversed_intersection_requires_selection_before_extract",
+        "test_new_input_waits_before_first_use_and_records_explicit_sample_equal_trial",
         "test_panel_split_requires_live_unique_cut_and_matching_selection",
         "test_parameter_preflight_before_cad_and_invalidation",
         "test_recovery_requires_preserved_bridge_files_and_associated_closures",
@@ -255,7 +256,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "de888d95d038fe73e5d089724acf0dee19bc73d5c95f224fb994332896694b9a"
+      "source_sha256": "57be0755dfa4fe6a261c1278bee67ee78abc193f0dcc9b65ab71187ab6f1a895"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -412,6 +413,7 @@
         "test_explicit_trial_can_be_revised_without_reusing_rejected_number",
         "test_invalid_selected_input_is_rejected_before_model_request",
         "test_invalid_width_stops_before_execution_submission",
+        "test_new_design_proposal_pauses_before_search_and_resumes_same_task",
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
         "test_proposal_stops_on_frozen_default_or_unapproved_value",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
@@ -423,7 +425,7 @@
         "test_trial_labels_cover_registered_flows_and_reset_requires_instruction",
         "test_trial_requires_user_value_on_current_parameter_not_model_reason"
       ],
-      "source_sha256": "fd9865513e0495da9b292f2b046e6a3286e86477d63fa3e7835ce856010d4f3e"
+      "source_sha256": "937480dd031c257d6a6f0502a9b6bf1610510ca7474740e4ca347f7d991eeaf5"
     },
     {
       "path": "tests/test_qwen_steering_state.py",

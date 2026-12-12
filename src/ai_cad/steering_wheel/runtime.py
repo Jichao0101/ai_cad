@@ -196,6 +196,12 @@ def drive(folder,state):
                 continue
             parameters=flow.resolve(step['parameters'],state['parameters'])
             inputs=_stage_inputs(folder,state,step)
+            missing=design_parameters.missing_trial(state,step)
+            if missing:
+                state.update(status='waiting_parameter',pending_parameter=missing)
+                state['events'].append({'event':'parameter_required',**missing})
+                publish(folder,state)
+                return state
             decision=design_parameters.trace(step,parameters,state)
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
             # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
@@ -263,7 +269,7 @@ def start(definition,parameters,root):
     folder=Path(root).resolve()/('steering-'+uuid.uuid4().hex)
     folder.mkdir(parents=True)
     state={'run_id':folder.name,'revision':0,'status':'running','flow':definition,
-        'parameter_sources':{n:'submitted' if n in parameters else 'default' for n in values},
+        'parameter_sources':design_parameters.initial_sources(definition,parameters,values),
         'parameters':values,'completed':[],'outputs':{},'attempts':[values.copy()],
         'events':[],'confirmations':{},'ds_status':'not_evaluated','execution_signature':execution_signature(),
         'flow_signature':hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()}
@@ -495,6 +501,15 @@ def plan_resume(state, changes):
     if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
     verify_versions(state)
     _reject_recorded_uncertainty(state)
+    if state['status']=='waiting_parameter':
+        pending=state['pending_parameter']
+        if set(changes)!={pending['parameter']}:
+            raise ValueError('请仅填写当前缺少的试验参数')
+        values=validated_values(state['flow'],changes,state['parameters'])
+        plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
+        if plan['invalidated'] or plan['execute'][0]!=pending['step']:
+            raise ValueError('试验参数与当前工序不一致')
+        return values,plan
     if state['status'] not in {'completed','waiting_confirmation','check_failed'}:
         raise ValueError('Parameter change requires completed, waiting_confirmation or check_failed')
     if len(changes)!=1:raise ValueError('Change one design parameter per call')
@@ -515,6 +530,19 @@ def resume(folder,expected_revision,changes):
         values,plan=plan_resume(state,changes)
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')
+        if state['status']=='waiting_parameter':
+            # 首次使用前补值，没有失败的 CAD 尝试，保留确认及技术重试预算。
+            pending=state.pop('pending_parameter')
+            key=pending['parameter']
+            state['parameter_sources'][key]='explicit_trial'
+            # 本参数此前没有消费者。补齐候选向量，保留历史执行的实际入参和重试分类。
+            for candidate in state['attempts']:
+                candidate[key]=values[key]
+            state['events'].append({'event':'explicit_trial',**pending,'value':values[key],
+                                    'revision':expected_revision})
+            state.update(parameters=values,status='running')
+            publish(folder,state)
+            return drive(folder,state)
         for step_id in plan['invalidated']:
             state.get('check_reports',{}).pop(step_id,None)
             previous=state.get('confirmations',{}).pop(step_id,None)

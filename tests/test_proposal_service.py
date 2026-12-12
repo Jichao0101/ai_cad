@@ -145,6 +145,51 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(sent,{k:frozen[k] for k in ('sources','bindings')})
         self.assertNotIn('required_roles',sent)
 
+    def test_new_design_proposal_pauses_before_search_and_resumes_same_task(self):
+        from unittest.mock import patch
+        from ai_cad.steering_wheel import runtime
+        request,asset=self.customer_request()
+        definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
+        definition['steps']=definition['steps'][:3]
+        for step in definition['steps']:
+            step.pop('checks',None)
+            step['engineering_rules']=[]
+            step['requires_confirmation']=False
+        definition['engineering_checks']=['Q02']
+        self.app.workflows['sample']=definition
+        request['design_inputs']['bindings']={role:{'source':'customer','object_path':[{'collection':'HybridShapes','name':role}]} for role in definition['input_roles']}
+        def load(folder,state):
+            path=folder/'loaded.CATPart'
+            path.write_bytes(asset.read_bytes())
+            state['outputs']['customer_input_0']={'file':path.name,'sha256':runtime.digest(path)}
+            return True
+        def simulate(folder,step,parameters,inputs,path):
+            path.write_text(step['id'])
+            return path,{}
+        def wait(job):
+            until=time.monotonic()+5
+            while time.monotonic()<until and self.app.active is not None:
+                time.sleep(.01)
+            receipt=self.app.receipt(job)
+            self.assertEqual(receipt['phase'],'returned',receipt.get('error'))
+            return self.app.inspect(receipt['task_id'])['state']
+        with patch.object(runtime,'load_inputs',load),patch.object(runtime.cad_execution,'execute',side_effect=simulate) as cad,patch('ai_cad.application._present_stage'):
+            record=self.ready(request)
+            self.assertEqual(record['status'],'ready',record.get('error'))
+            self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+            state=wait(record['id'])
+            self.assertEqual(state['status'],'waiting_parameter',state.get('error'))
+            self.assertEqual(cad.call_count,2)
+            job=uuid.uuid4().hex
+            self.app.submit(dict(command='resume',task_id=record['id'],expected_revision=state['revision'],
+                                 request_id=job,parameter_changes={'reference_offset_mm':310}))
+            final=wait(job)
+            self.assertEqual(final['run_id'],state['run_id'])
+            self.assertEqual(final['status'],'completed',final.get('error'))
+            self.assertEqual(cad.call_count,3)
+            self.assertEqual(cad.call_args.args[2]['offset_mm'],310)
+            self.assertEqual(final['parameter_sources']['reference_offset_mm'],'explicit_trial')
+
     def test_confirmed_guide_selection_survives_model_proposal_and_acceptance(self):
         request, asset = self.customer_request()
         definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))

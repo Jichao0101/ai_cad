@@ -216,9 +216,9 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
     if export_issue(state, reports) or display_issue(state, reports):
         return {'start':False, 'continue':not blocked, 'change':False}
     return {
-        'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
+        'start': not blocked and status in {None, 'completed', 'needs_input', 'waiting_parameter'} and proposal_status != 'ready',
         'continue': not blocked and ((status == 'waiting_confirmation' and bool(state.get('pending_confirmation')))
-                                     or bool(recovery_action(state, reports))),
+                                     or status == 'waiting_parameter' or bool(recovery_action(state, reports))),
         'change': not blocked and not exhausted and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
     }
 
@@ -442,7 +442,8 @@ def main():
     def update_controls():
         flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
         action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
-        task_buttons['continue'].config(text={'republish':'重新导出报告','present':'重新展示零件','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
+        waiting = ((client.snapshot or {}).get('state') or {}).get('status') == 'waiting_parameter'
+        task_buttons['continue'].config(text='填写本次试验值' if waiting and not action else {'republish':'重新导出报告','present':'重新展示零件','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
@@ -645,6 +646,15 @@ def main():
         action = recovery_action(state, reports)
         if action:
             launch(lambda: client.submit(action, expected_revision=state['revision']))
+        elif state['status'] == 'waiting_parameter':
+            from tkinter import simpledialog
+            pending = state['pending_parameter']
+            value = simpledialog.askfloat('指定本次试验值',
+                f"{pending['reason']}\n{pending['label']}（{pending['unit']}）\n确定后继续当前任务。取消则保持暂停。",
+                parent=window)
+            if value is not None:
+                launch(lambda: client.submit('resume', expected_revision=state['revision'],
+                                             parameter_changes={pending['parameter']:value}))
         elif state['status'] == 'waiting_confirmation':
             launch(lambda: client.confirm('plugin-user-stage-confirmation'))
 
@@ -834,10 +844,13 @@ def main():
                     issues = '；'.join(item.get('message', '') for item in state.get('input_issues', []))
                     input_note.set(issues or '输入未通过校验，请重新选择文件或对象角色。')
                     append('请纠正设计输入后开始新任务：' + issues)
-                titles = {'waiting_confirmation': '阶段完成，等待确认', 'check_failed': '检查未通过，等待修改',
+                if state['status'] == 'waiting_parameter':
+                    pending = state['pending_parameter']
+                    append(f"{pending['step']} · {pending['label']}（{pending['unit']}）。{pending['reason']}")
+                titles = {'waiting_parameter':'等待指定本次试验值', 'waiting_confirmation': '阶段完成，等待确认', 'check_failed': '检查未通过，等待修改',
                           'completed': '流程完成', 'execution_error': '技术错误，已停止', 'needs_input': '输入校验未通过'}
                 stage = 1
-                target = (state.get('pending_confirmation', {}).get('step') or state.get('failed_step')
+                target = (state.get('pending_parameter', {}).get('step') or state.get('pending_confirmation', {}).get('step') or state.get('failed_step')
                           or (state['completed'][-1] if state['status']=='completed' and state.get('completed')
                               else state.get('check', {}).get('step')))
                 for step in state.get('flow', {}).get('steps', []):

@@ -26,6 +26,47 @@ def wrap_offsets(layers):
     return [-total, -total, -total, -total, total]
 
 
+def configure_design(registered, definition, basis):
+    """由提案服务提供已经核对的本次试验依据。路径搬迁不改变样件身份。"""
+    def identity(spec):
+        assets = spec['external_objects']
+        return {name: (assets[r['asset']]['sha256'], assets[r['asset']]['objects'][r['binding']],
+                       assets[r['asset']]['coordinate_system'], assets[r['asset']]['unit'])
+                for name,r in spec['input_roles'].items()}
+    if registered.get('id') != 'real-design-inputs-generated-armature':
+        return
+    definition['design_policy'] = {
+        'new_input': identity(registered) != identity(definition)
+                     or any(a['parameters'] != b['parameters'] for a,b in
+                            zip(registered['steps'], definition['steps']) if a['operation'] != 'design_inputs'),
+        'explicit_trials': dict(basis),
+    }
+
+
+def initial_sources(definition, submitted, values):
+    sources = {n:'submitted' if n in submitted else 'default' for n in values}
+    policy = definition.get('design_policy', {})
+    for key, row in policy.get('explicit_trials', {}).items():
+        if (key not in flow.TRIAL_NAMES or row.get('basis') != 'explicit_trial'
+                or row.get('unit') != definition['parameters'][key]['unit'] or row['value'] != values[key]):
+            raise ValueError('试验参数与本次提案依据不符')
+        sources[key] = 'explicit_trial'
+    return sources
+
+
+def missing_trial(state, step):
+    definition = state['flow']
+    if not definition.get('design_policy', {}).get('new_input'):
+        return None
+    for key,_ in flow._binding_paths(step['parameters']):
+        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision'):
+            continue
+        spec = definition['parameters'][key]
+        return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
+                'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
+    return None
+
+
 def trace(step, values, state):
     """保存本次决定的数值与来源。显式提交与默认值相等时仍须区分。"""
     bindings = {}

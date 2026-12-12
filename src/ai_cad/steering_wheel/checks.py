@@ -211,6 +211,7 @@ def engineering_report(state):
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
             'total': len(results), **group_counts, 'pass_rate': None,
             'design_decisions': list(current_records(state)),
+            'pending_parameter': state.get('pending_parameter'),
             'rule_counts': rule_counts, 'observations': observations, 'attempt_budget': state.get('attempt_budget')}
 
 

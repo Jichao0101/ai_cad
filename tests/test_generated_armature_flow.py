@@ -337,6 +337,56 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)
 
+    def test_new_input_waits_before_first_use_and_records_explicit_sample_equal_trial(self):
+        import tempfile
+        from copy import deepcopy
+        from ai_cad.steering_wheel import runtime, design_parameters
+        from clients.plugin_panel import action_states
+        definition=deepcopy(self.definition)
+        asset=next(iter(definition['external_objects'].values()))
+        asset['path']='relocated.CATPart'
+        design_parameters.configure_design(self.definition,definition,{})
+        self.assertFalse(definition['design_policy']['new_input'])
+        asset['sha256']='a'*64
+        design_parameters.configure_design(self.definition,definition,{})
+        self.assertTrue(definition['design_policy']['new_input'])
+        steps=[]
+        for s in (self.steps[2],self.steps[8]):
+            item=dict(s,inputs={},engineering_rules=[])
+            item.pop('checks')
+            steps.append(item)
+        definition.update(steps=steps,input_roles={},external_objects={},engineering_checks=['Q02'])
+        def simulate(folder,step,parameters,inputs,path):
+            path.write_text(step['id'])
+            return path,{}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runtime.cad_execution,'execute',side_effect=simulate) as cad:
+            folder,state=runtime.start(definition,{'reference_offset_mm':300},tmp)
+            self.assertEqual(state['status'],'waiting_parameter',state.get('error'))
+            self.assertFalse(cad.called)
+            self.assertEqual(state['pending_parameter']['parameter'],'reference_offset_mm')
+            self.assertTrue(action_states('ai',{'state':state})['continue'])
+            revision=state['revision']
+            with self.assertRaises(ValueError):
+                runtime.resume(folder,revision,{'section12_mat_mm':2})
+            with self.assertRaises(ValueError):
+                runtime.resume(folder,revision,{'reference_offset_mm':-1})
+            with self.assertRaises(ValueError):
+                runtime.resume(folder,revision-1,{'reference_offset_mm':300})
+            state=runtime.resume(folder,revision,{'reference_offset_mm':300})
+            self.assertEqual(cad.call_count,1)
+            first=state['engineering_report']['design_decisions'][0]
+            self.assertEqual(first['bindings']['reference_offset_mm']['origin'],'explicit_trial')
+            for _ in range(3):
+                self.assertEqual(state['status'],'waiting_parameter')
+                key=state['pending_parameter']['parameter']
+                self.assertEqual(cad.call_count,1)
+                state=runtime.resume(folder,state['revision'],{key:state['parameters'][key]})
+            self.assertEqual(state['status'],'completed',state.get('error'))
+            self.assertEqual(cad.call_count,2)
+            self.assertEqual(state['attempt_budget']['remaining'],3)
+            self.assertEqual(state['engineering_report']['design_decisions'][0],first)
+            self.assertNotIn('pending_parameter',state)
+
     def test_design_decisions_are_bound_to_current_outputs_after_resume(self):
         import io
         import tempfile

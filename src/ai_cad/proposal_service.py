@@ -278,7 +278,10 @@ class ProposalService:
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:
-                receipt = self.application.submit(command)
+                if 'design_inputs' in command:
+                    receipt = self.application.submit(command, trial_basis=record.get('trial_basis', {}))
+                else:
+                    receipt = self.application.submit(command)
             except StaleRevision:
                 record.update(status='stale_revision')
                 self._save(record)

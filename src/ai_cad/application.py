@@ -446,7 +446,7 @@ class Application:
                                'revision': state['revision']})
         return {**snapshot, 'reports': result}
 
-    def submit(self, request):
+    def submit(self, request, *, trial_basis=None):
         """相同request_id与相同内容复用回执；未知结果不发起第二次修改。"""
         if runtime.execution_signature() != self.code_signature:
             raise ValueError("Execution code changed; restart service before submitting")
@@ -478,6 +478,9 @@ class Application:
                 definition, primary = compile_design_request(self.workflows[request['workflow']], supplied)
             else:
                 definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
+            if trial_basis is not None and 'design_inputs' in request:
+                from .steering_wheel.design_parameters import configure_design
+                configure_design(self.workflows[request['workflow']], definition, trial_basis)
             runtime_root = directory / 'runtime'
             external = definition.get('external_objects', {})
             if primary is not None and (not isinstance(primary, str) or primary not in external):

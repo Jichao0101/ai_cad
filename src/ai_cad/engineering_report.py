@@ -35,7 +35,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交'}
+    origins = {'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验'}
     seen = set()
     for row in records:
         for name, item in row.get('bindings', {}).items():
@@ -120,6 +120,9 @@ def summary_lines(report):
             lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
                          f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
     lines.extend(observation_lines(report.get('observations', [])))
+    pending = report.get('pending_parameter')
+    if pending:
+        lines.append(f"{pending['step']} 等待指定{pending['label']}（{pending['unit']}）。{pending['reason']}")
     if report.get('design_decisions'):
         lines.append('设计输入与推导值（实测结果另列）')
         lines.extend(design_lines(report['design_decisions']))
