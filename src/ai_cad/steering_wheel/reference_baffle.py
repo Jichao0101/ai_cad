@@ -261,6 +261,41 @@ def measure_profile(doc, sketch, specification):
             'vertices_mm':vertices, **_polygon_measurement(vertices)}
 
 
+def verify_profile_input(before, current):
+    """同一运行的求解结果必须保持六条边的顺序与解支，不能只比较草图外廓宽高。"""
+    for row in (before, current):
+        if (row.get('profile_geometry_valid') != 1 or row.get('up_to_date') != 1
+                or row.get('unsatisfied_constraints') != 0
+                or not 0 <= row['closed_max_error_mm'] <= 1e-7
+                or not 0 <= row['profile_alignment_error_mm'] <= 1e-6
+                or not 0 <= row['profile_dimension_error_mm'] <= 1e-6):
+            raise ValueError('辐板草图失效或尺寸与请求不符')
+        if len(row['vertices_mm']) != 6 or any(len(p) != 2 for p in row['vertices_mm']):
+            raise ValueError('辐板需六个有序平面顶点')
+    errors = [math.dist(p,q) for p,q in zip(before['vertices_mm'], current['vertices_mm'])]
+    if not all(error <= 1e-6 for error in errors):
+        raise ValueError('辐板草图重开后的顶点与本次求解结果不符')
+    return max(errors)
+
+
+def fillet_corners(edges):
+    """每一对相邻侧面只能共享一条候选边。重复或跨草图的引用不能用于倒圆角。"""
+    corners = {}
+    sketches = set()
+    for edge in edges:
+        reports = re.findall(r';0:\(Brp:\(Sketch\.(\d+);(\d+)\)\)', edge.DisplayName)
+        pair = tuple(sorted(int(value) for _,value in reports))
+        if pair not in ((1, 2), (2, 3), (3, 4), (4, 5)):
+            continue
+        sketches.update(sketch for sketch,_ in reports)
+        if len(sketches) != 1 or pair in corners:
+            raise ValueError(f'辐板圆角边 {pair} 引用不唯一或来自不同草图')
+        corners[pair] = edge
+    if len(corners) != 4:
+        raise ValueError(f'Expected four profile corner edges; found {list(corners)}')
+    return corners
+
+
 def create_solid(doc, sketch, specification):
     """按原半侧轮廓生成对称厚度、四边圆角和底边侧面拔模。"""
     part = doc.Part
@@ -281,15 +316,7 @@ def create_solid(doc, sketch, specification):
     selection.Search('Topology.CGMEdge,sel')
     edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
     selection.Clear()
-    # ReportName与参考草图一致；只取相邻侧面1/2、2/3、3/4、4/5的竖边。
-    corners = {}
-    for edge in edges:
-        reports = re.findall(r';0:\(Brp:\(Sketch\.\d+;(\d+)\)\)', edge.DisplayName)
-        pair = tuple(sorted(int(value) for value in reports))
-        if pair in [(1, 2), (2, 3), (3, 4), (4, 5)]:
-            corners[pair] = edge
-    if len(corners) != 4:
-        raise ValueError(f'Expected four profile corner edges; found {list(corners)}')
+    corners = fillet_corners(edges)
     fillet = part.ShapeFactory.AddNewEdgeFilletWithConstantRadius(
         corners[(1, 2)], 1, specification['edge_radius_mm'])
     for pair in [(2, 3), (3, 4), (4, 5)]:

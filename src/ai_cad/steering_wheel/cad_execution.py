@@ -252,7 +252,12 @@ def execute(folder, step, parameters, inputs, path):
                 measured=reference_baffle.measure_profile(doc,sketch,parameters)
             else:
                 if step['operation']=='reference_baffle_solid':
-                    sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+                    sketch = input_assets.resolve_object(part, [
+                        {'collection':'HybridBodies','name':'工作界面'},
+                        {'collection':'HybridBodies','name':'2.辐板结构创建'},
+                        {'collection':'HybridSketches','name':'辐板草绘面'}])
+                    vertex_delta = reference_baffle.verify_profile_input(
+                        inputs['source']['measurements'], reference_baffle.measure_profile(doc, sketch, parameters))
                     reference_baffle.create_solid(doc,sketch,parameters)
                 else:
                     reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters['upstream_bindings'])
@@ -264,6 +269,8 @@ def execute(folder, step, parameters, inputs, path):
                 doc.Activate()
                 body = input_assets.resolve_object(doc.Part, [{'collection':'Bodies','name':'辐板'}])
                 measured = _body_metrics(doc, body)
+                measured['profile_input_readback'] = {'sha256': inputs['source']['sha256'],
+                                                       'max_vertex_delta_mm':vertex_delta}
                 # CATIA可能将不可用的创建角度替换为默认5°且仍报告更新成功。
                 requested=[parameters['draft_angle_deg'],parameters['draft_second_angle_deg']]
                 actual=[body.Shapes.Item(name).DraftDomains.Item(1).DraftAngle.Value

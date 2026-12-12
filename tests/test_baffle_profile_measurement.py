@@ -25,6 +25,33 @@ class BaffleProfileMeasurementTests(unittest.TestCase):
         doc=Mock();doc.Part.IsUpToDate.return_value=True
         return doc,sketch,lines
 
+    def test_reopened_profile_rejects_changed_solution_with_same_dimensions(self):
+        doc,sketch,_=self.document()
+        shifted = copy.deepcopy(self.vertices)
+        shifted[1][0] += 1
+        changed,second,_=self.document(shifted)
+        with patch.object(reference_baffle,'_coordinates',side_effect=lambda p:p):
+            first=reference_baffle.measure_profile(doc,sketch,self.spec)
+            other=reference_baffle.measure_profile(changed,second,self.spec)
+        self.assertTrue(all(row['passed'] for row in checks.evaluate(self.step,other)))
+        self.assertEqual(reference_baffle.verify_profile_input(first,copy.deepcopy(first)),0)
+        with self.assertRaisesRegex(ValueError,'顶点'):
+            reference_baffle.verify_profile_input(first,other)
+        with self.assertRaises(ValueError):
+            reference_baffle.verify_profile_input(first,{**first,'unsatisfied_constraints':1})
+
+    def test_fillet_rejects_duplicate_missing_and_mixed_sketch_edges(self):
+        def edge(i,sketch=3):
+            display = ''.join(f'Brp:(Pad.1;0:(Brp:(Sketch.{sketch};{k})))' for k in (i+1,i))
+            return SimpleNamespace(DisplayName=display)
+        edges=[edge(i) for i in range(1,5)]
+        for order in (edges,edges[::-1]):
+            corners=reference_baffle.fillet_corners(order+[edge(5)])
+            self.assertIs(corners[(2,3)],edges[1])
+        for invalid in (edges[:-1],edges+[edge(1)],edges[:-1]+[edge(4,7)]):
+            with self.assertRaises(ValueError):
+                reference_baffle.fillet_corners(invalid)
+
     def test_solved_dimensions_and_geometry_are_independently_checked(self):
         doc,sketch,_=self.document()
         with patch.object(reference_baffle,'_coordinates',side_effect=lambda p:p):
