@@ -392,6 +392,12 @@ class Application:
         issue = self._export_issue(task_id, state)
         if issue:
             result.append(issue)
+        elif state['status'] == 'check_failed':
+            from .proposal_service import recovery_target
+            definition = self.workflows.get(snapshot['workflow'])
+            if definition and recovery_target(definition, state):
+                result.append({'kind': 'rule_recovery', 'run_id': state['run_id'],
+                               'revision': state['revision']})
         return {**snapshot, 'reports': result}
 
     def submit(self, request):

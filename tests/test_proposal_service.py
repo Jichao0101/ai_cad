@@ -242,8 +242,16 @@ class ProposalTests(unittest.TestCase):
         self.app.submit=Mock(return_value={'task_id':task_id})
         def request():
             return dict(self.request(),task_id=task_id,expected_revision=7,rule_recovery=True)
+        def offered():
+            from unittest.mock import patch
+            snapshot = dict(workflow='sample', runtime_root=self.temp.name,
+                            state=dict(state, run_id='fixture', events=[]))
+            with patch.object(self.app, 'inspect', return_value=snapshot):
+                return any(r['kind']=='rule_recovery' for r in self.app.review(task_id)['reports'])
+        self.assertTrue(offered())
         spec = definition['parameters']['baffle_thickness_mm']
         spec['freeze'] = {'at':'start','source':'test rule'}
+        self.assertFalse(offered())
         self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
         self.model.assert_not_called()
         del spec['freeze']
@@ -251,6 +259,7 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
         state['check']['results'].pop()
         state['attempts'].append({'baffle_thickness_mm':8.4})
+        self.assertFalse(offered())
         self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
         self.model.assert_not_called()
         state['attempts'].pop()

@@ -215,11 +215,64 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
     }
 
 
+def offers_rule_recovery(state, reports):
+    return state.get('status') == 'check_failed' and any(
+        r.get('kind') == 'rule_recovery' and r.get('run_id') == state['run_id']
+        and r.get('revision') == state['revision'] for r in reports)
+
+
+def stage_notice(mode, state, reports, proposal=None):
+    """Derive both languages from the same task and recovery decisions as the buttons."""
+    flags = action_states(mode, {'state': state}, proposal=proposal, reports=reports)
+    status = state['status']
+    remaining = (state.get('attempt_budget') or {}).get('remaining')
+    issue = export_issue(state, reports)
+    action = recovery_action(state, reports)
+    if issue:
+        zh = issue['reason'] + ' 请返回任务后重新导出报告。模型与确认状态保持不变。'
+        en = 'Export failed. Return to the task and select 重新导出报告 to export again. The model and approvals stay unchanged.'
+    elif status == 'completed':
+        zh = '技术流程已完成。请阅读报告，核对尚待判定的工程项目。'
+        en = 'The technical workflow is complete. Review the outstanding engineering checks. DS acceptance remains separate.'
+    elif status == 'execution_error':
+        if flags['continue'] and action == 'reconcile':
+            zh = '构建已停止。阅读报告后点“核对并保留失败文件”。重试需要另行选择。'
+            en = 'Build stopped. Review the report, then select 核对并保留失败文件 to retain the failed files. Retry is a separate action.'
+        elif flags['continue'] and action == 'retry':
+            zh = '请先排除技术故障，再点“按原参数重试”。已完成的上游阶段会保留。'
+            en = 'Resolve the technical issue, then select 按原参数重试 to retry with the same parameters. Earlier stages are retained.'
+        else:
+            zh = '构建已停止。请阅读报告，核对执行记录和候选文件。'
+            en = 'Build stopped. Review the execution log and candidate files before taking further action.'
+    elif status == 'check_failed':
+        zh = '检查未通过，任务已暂停。请阅读报告核对失败原因。'
+        en = 'A check failed. The task is paused. Review the failure in the report.'
+    else:
+        zh = '本阶段已暂停。请阅读报告。'
+        en = 'This stage is paused. Review the report.'
+        if flags['continue']:
+            zh += '确认结果后点“继续下一步”。'
+            en += ' To approve this result, select 继续下一步.'
+    if not issue and status != 'completed':
+        if remaining == 0:
+            zh += '重试次数已用完。'
+            en += ' No retries remain.'
+        elif flags['change'] and status in ('waiting_confirmation', 'check_failed'):
+            zh += '如需调整，请填写修改意见并点“按意见重新执行”。'
+            en += ' To request a change, enter your feedback and select 按意见重新执行.'
+            if offers_rule_recovery(state, reports) and (proposal or {}).get('status') != 'ready':
+                zh += '也可清空意见，申请按样件固定厚度恢复。'
+                en += ' Alternatively, clear the feedback to request recovery to the fixed sample thickness.'
+    return zh + '\n\n' + en + '\n\n阅读报告 / Read report       返回任务 / Return to task'
+
+
 def report_text(reports):
     """面向用户呈现检查结论；不要求理解JSON或内部请求协议。"""
     from ai_cad.engineering_report import summary_lines, observation_lines, status_label
     lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
     for report in reports:
+        if report.get('kind') == 'rule_recovery':
+            continue
         if report.get('kind') == 'report_export':
             lines.append('阶段文件未完整导出。' + report['reason'] + ' 重新导出不会重跑建模。')
         if report.get('kind') == 'execution_recovery':
@@ -528,13 +581,13 @@ def main():
         nonlocal authorized_proposal
         feedback = prompt.get('1.0', 'end').strip()
         state = (client.snapshot or {}).get('state') or {}
-        guided = not feedback and state.get('status')=='check_failed'
+        guided = not feedback and offers_rule_recovery(state, reports)
         if guided:
             from tkinter import messagebox
             if client.proposal_snapshot and client.proposal_snapshot['status']=='ready':
                 status.set('请填写具体意见以修订上次建议。'); return
             if not messagebox.askyesno('按检查报告恢复',
-                    '仅允许按样件固定判据恢复一个参数并重新执行。依据不足时停止，阶段仍需确认。是否继续？',
+                    '仅允许按样件固定判据恢复一个参数并重新执行。依据不足时停止，阶段仍需确认。是否继续？\n\nRetry one parameter using the fixed sample rule? Insufficient evidence stops recovery. Stage approval is still required.',
                     parent=window):
                 return
             feedback = '根据本次失败报告，选择有固定依据的单参数恢复方案。依据不足时停止。'
@@ -575,22 +628,7 @@ def main():
         if key in noticed: return
         noticed.add(key)
         dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
-        text = '本阶段已生成检查报告。任务已暂停，请阅读后选择继续下一步或按意见重新执行。'
-        if state['status'] == 'check_failed': text = '检查未通过，任务已暂停。可填写修改意见，或在 AI 模式清空意见后点“按意见重新执行”，确认按固定判据恢复。'
-        if state['status'] == 'completed': text = '当前流程已完成。请阅读检查报告；未实现的DS检查不计作通过。'
-        if state['status'] == 'execution_error':
-            text = {'reconcile':'构建已停止。请阅读报告。核对后将保留失败文件，等待你另行选择重试。',
-                    'retry':'请先排除技术故障，再按原参数重试。执行器将保留已完成的上游阶段。'
-                    }.get(recovery_action(state, reports), '构建已停止，当前无法重试。请阅读报告核对原因。')
-        budget = state.get('attempt_budget')
-        if budget and not budget['remaining']:
-            text = {'check_failed':'检查未通过，重试次数已用完。请查阅报告核对失败原因。',
-                    'execution_error':'技术故障导致构建停止，重试次数已用完。请核对执行记录和候选文件。',
-                    'waiting_confirmation':'重试次数已用完。请阅读报告，确认当前结果后仍可继续下一步。'
-                    }.get(state['status'], text)
-        issue = export_issue(state, reports)
-        if issue:
-            text = issue['reason'] + ' 请返回任务后重新导出报告。原建模结果和确认状态保持不变。'
+        text = stage_notice(mode.get(), state, reports, client.proposal_snapshot)
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
         ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
         ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)

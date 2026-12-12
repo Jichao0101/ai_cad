@@ -127,6 +127,28 @@ class PanelInteractionTests(unittest.TestCase):
         self.assertNotIn('private_name', text)
         self.assertIn('length：通过', text)
 
+    def test_notice_tracks_available_stage_actions_in_both_languages(self):
+        state = dict(run_id='a', revision=2, status='waiting_confirmation', pending_confirmation={'step':'rim'})
+        demo = panel.stage_notice('demo', state, [])
+        self.assertIn('继续下一步', demo)
+        self.assertIn('To approve', demo)
+        self.assertNotIn('按意见重新执行', demo)
+        state.update(status='check_failed', check={'id':'Q04.offset_1'})
+        self.assertNotIn('按意见重新执行', panel.stage_notice('demo', state, []))
+        self.assertNotIn('fixed sample thickness', panel.stage_notice('ai', state, []))
+        offer = dict(kind='rule_recovery', run_id='a', revision=2)
+        self.assertNotIn('fixed sample thickness', panel.stage_notice('ai', state, [dict(offer,revision=1)]))
+        self.assertIn('fixed sample thickness', panel.stage_notice('ai', state, [offer]))
+        state.update(attempt_budget={'remaining':0})
+        notice = panel.stage_notice('ai', state, [])
+        self.assertIn('No retries remain', notice)
+        self.assertNotIn('按意见重新执行', notice)
+        issue = dict(kind='report_export', run_id='a', revision=2, status='write_failed', reason='文件被占用')
+        notice = panel.stage_notice('ai', state, [issue])
+        self.assertIn('Export failed', notice)
+        self.assertIn('重新导出报告', notice)
+        self.assertNotIn('No retries', notice)
+
     def test_real_tk_three_actions_and_stage_popup_never_auto_confirms(self):
         self.exercise_panel()
 
@@ -351,6 +373,8 @@ class PanelInteractionTests(unittest.TestCase):
                     prompt.insert('1.0', '构建方向盘')
                     button('开始任务').invoke()
                     wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))
+                    self.assertTrue(any(isinstance(w, ttk.Label) and 'Read report' in w.cget('text')
+                                        for w in widgets(window)))
                     client.review_proposal.assert_called_once()
                     sent = client.propose.call_args.kwargs
                     self.assertIn('design_inputs', sent)

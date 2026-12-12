@@ -411,7 +411,7 @@
         "test_trial_labels_cover_registered_flows_and_reset_requires_instruction",
         "test_trial_requires_user_value_on_current_parameter_not_model_reason"
       ],
-      "source_sha256": "819f1513845dcb8f00d8e6e295db67b334f516b1dd08262567e5f9924ef52ae4"
+      "source_sha256": "282baed8e86cce6486dc11a3717f99a8cb68e70493da3238b6a8210d202d3e75"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -934,6 +934,7 @@
         "test_input_failure_allows_new_task_but_not_continue_or_parameter_change",
         "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
+        "test_notice_tracks_available_stage_actions_in_both_languages",
         "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
         "test_reconnect_reads_original_task_before_enabling_panel_without_post",
         "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
@@ -943,7 +944,7 @@
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "b47c30bdbb768307bf531161b1730182ad004b96e566e9afbe17ab47584dd555"
+      "source_sha256": "bee9938e0694faced1e71a20f9738a87d13035959036c60d802d742bfb2e0a06"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
