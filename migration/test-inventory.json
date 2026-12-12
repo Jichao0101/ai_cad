@@ -168,15 +168,15 @@
       "scope": "验证开发包包含真实流程运行资源；不生成包或声称部署验收。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again",
-        "test_rollback_failure_preserves_original_error_and_artifact_locations",
-        "test_publish_does_not_expose_zip_when_directory_is_locked",
-        "test_failed_frozen_check_never_publishes_output",
         "test_deployment_rewrites_internal_paths_without_changing_rules",
+        "test_failed_frozen_check_never_publishes_output",
+        "test_native_runtime_requires_complete_explicit_project_artifacts",
+        "test_publish_does_not_expose_zip_when_directory_is_locked",
         "test_registered_workflow_runtime_resources_are_included",
-        "test_native_runtime_requires_complete_explicit_project_artifacts"
+        "test_rollback_failure_preserves_original_error_and_artifact_locations",
+        "test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again"
       ],
-      "source_sha256": "82af51043904792b1a5271745bc41aa6fdbb6dcda099936c4f912767af4646b9"
+      "source_sha256": "cc30e6981f56865af4d811de109bc7fc2f6a5fc6f78f17386e048c0786c49ff6"
     },
     {
       "path": "tests/test_execution_signature.py",

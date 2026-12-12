@@ -73,7 +73,8 @@ def publish(target, output, staged_archive=None, archive=None):
             except PermissionError as error:
                 if getattr(error, 'winerror', None) not in (5, 32) or attempt == 2:
                     raise
-                time.sleep(1)
+                # 发布时目录中的冻结二进制可能仍被占用。只等待当前改名，不重建。
+                time.sleep((2, 10)[attempt])
 
     rename(target, output)
     if staged_archive:

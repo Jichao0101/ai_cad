@@ -62,10 +62,11 @@ class PackageTests(unittest.TestCase):
             parent=Path(directory);stage=parent/'stage';stage.mkdir()
             staged_zip=parent/'stage.zip';staged_zip.write_bytes(b'archive')
             error=PermissionError('locked');error.winerror=5
-            with patch.object(Path,'rename',side_effect=error) as rename,patch.object(builder.time,'sleep'):
+            with patch.object(Path,'rename',side_effect=error) as rename,patch.object(builder.time,'sleep') as sleep:
                 with self.assertRaises(PermissionError):
                     builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
                 self.assertEqual(rename.call_count,3)
+                self.assertEqual([item.args[0] for item in sleep.call_args_list],[2,10])
             self.assertTrue(staged_zip.exists())
             self.assertFalse((parent/'release.zip').exists())
             builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
