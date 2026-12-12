@@ -205,6 +205,16 @@ class CadPersistenceTests(unittest.TestCase):
     def test_baffle_requires_persisted_body_before_measurement(self):
         from contextlib import nullcontext
         first, reopened, body = Mock(), Mock(), Mock()
+        node = first.Part
+        for collection,name in [('HybridBodies','工作界面'),('HybridBodies','2.辐板结构创建'),
+                                ('HybridSketches','辐板草绘面')]:
+            group = getattr(node,collection)
+            group.Count = 1
+            node = group.Item.return_value
+            node.Name = name
+        profile = dict(profile_geometry_valid=1, up_to_date=1, unsatisfied_constraints=0,
+                       closed_max_error_mm=0, profile_alignment_error_mm=0, profile_dimension_error_mm=0,
+                       vertices_mm=[[0,45],[-35,45],[-65,21],[-65,-43],[-39,-66],[0,-66]])
         reopened.Part.Bodies.Count = 1
         reopened.Part.Bodies.Item.return_value = body
         body.Name = '辐板'
@@ -219,6 +229,7 @@ class CadPersistenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(
                 cad_execution.cad_session,'connect'), patch.object(cad_execution,'acquire_document',acquire), patch.object(
                 cad_execution,'save_document',side_effect=lambda *a,**kw:events.append('save')), patch.object(
+                reference_baffle,'measure_profile',return_value=profile), patch.object(
                 reference_baffle,'create_solid'), patch.object(cad_execution,'_body_metrics',return_value={}), patch.object(
                 reference_baffle,'measure_planes',return_value={'q06_measurement':{}}) as measure:
             folder = Path(directory)
@@ -226,7 +237,8 @@ class CadPersistenceTests(unittest.TestCase):
             for fail in (True, False):
                 events.clear()
                 args = (folder,dict(operation='reference_baffle_solid'),params,
-                        {'source':{'file':'source.CATPart', 'sha256': hashlib.sha256((folder/'source.CATPart').read_bytes()).hexdigest()}},folder/f'solid-{fail}')
+                        {'source':{'file':'source.CATPart', 'measurements':profile,
+                                   'sha256': hashlib.sha256((folder/'source.CATPart').read_bytes()).hexdigest()}},folder/f'solid-{fail}')
                 if fail:
                     with self.assertRaisesRegex(RuntimeError,'cannot reopen'):
                         cad_execution.execute(*args)
@@ -234,6 +246,7 @@ class CadPersistenceTests(unittest.TestCase):
                 else:
                     _, result = cad_execution.execute(*args)
                     measure.assert_called_once_with(reopened,body,params)
+                    self.assertEqual(result['profile_input_readback']['max_vertex_delta_mm'],0)
                     self.assertEqual(result['q06_measurement']['source'],'reopened_catpart')
                 self.assertEqual(events,['Open','save','Open'])
 
