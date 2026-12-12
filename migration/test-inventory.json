@@ -528,6 +528,9 @@
         "test_geometry_failure_retains_upstream_and_resumes_same_run",
         "test_missing_or_nonfinite_coordinates_remain_technical_errors",
         "test_nine_oclock_measure_reports_closed_self_intersecting_profile",
+        "test_offset_reopen_checks_frame_and_curve_length",
+        "test_reference_measurement_stays_separate_from_spoke_acceptance",
+        "test_reopened_section_rejects_shift_or_reference_change_even_at_equal_area",
         "test_rim_rechecks_each_section_and_guide_before_first_sweep",
         "test_rim_workflows_require_all_same_run_records_before_cad",
         "test_solid_consumers_reject_invalid_or_unproven_profiles_before_mutation",
@@ -535,7 +538,7 @@
         "test_width_must_match_request_before_saving_profile",
         "test_width_rerun_keeps_six_upstream_steps"
       ],
-      "source_sha256": "e26fbd0bf4db0e5d149664b20fd5c98a0c41746716f3ab47da476bcf5ef32b9e"
+      "source_sha256": "7e34a2d03e8e63e23c914c1081a5b2385e77a92467a2c5d0e3c8229144681549"
     },
     {
       "path": "tests/test_service_instance.py",

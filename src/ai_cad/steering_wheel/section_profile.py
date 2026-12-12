@@ -135,6 +135,27 @@ def measure(document):
         raise ValueError('Nonfinite section measurement')
     if closure > 1e-7 or abs(width-expected) > 1e-7 or not part.IsUpToDate(sketch):
         raise ValueError('Invalid closed section geometry or width readback')
-    return {'constraint_count': len(statuses), 'closed_max_error_mm': closure,
+    reference = sketch.Constraints.Item('偏移.168')
+    if reference.Mode != 1 or not math.isfinite(reference.Dimension.Value):
+        raise ValueError('偏移.168 必须保留为有效的参考测量')
+    return {'reference_distance_mm':reference.Dimension.Value,
+            'constraint_count': len(statuses), 'closed_max_error_mm': closure,
             'width_mm': width, 'vertices_mm': vertices, 'up_to_date': 1,
             **_polygon_measurement(vertices)}
+
+
+def verify_reopened(before, after, width_mm):
+    """逐点核对解支。稳定复现的自交仍由几何检查判失败，允许改参。"""
+    if (before['constraint_count']!=after['constraint_count']
+            or before['profile_geometry_valid']!=after['profile_geometry_valid']
+            or not math.isclose(after['width_mm'],width_mm,rel_tol=0,abs_tol=1e-7)):
+        raise ValueError('截面重开后约束、轮廓状态或驱动宽度改变')
+    for key in ('area_mm2','reference_distance_mm'):
+        if key in before or key in after:
+            if (key not in before or key not in after or not math.isfinite(after[key])
+                    or not math.isclose(before[key],after[key],rel_tol=0,abs_tol=1e-5)):
+                raise ValueError('截面重开后测量不一致：'+key)
+    a,b = before['vertices_mm'],after['vertices_mm']
+    if (len(a)!=10 or len(b)!=10 or any(len(x)!=2 or len(y)!=2 or not (math.dist(x,y) <= 1e-5)
+                                       for x,y in zip(a,b))):
+        raise ValueError('截面重开后有序顶点改变')

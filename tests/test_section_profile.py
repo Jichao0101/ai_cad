@@ -11,6 +11,38 @@ from ai_cad.steering_wheel import flow, section_profile, checks, runtime
 
 
 class SectionProfileTests(unittest.TestCase):
+    def test_reopened_section_rejects_shift_or_reference_change_even_at_equal_area(self):
+        initial=dict(constraint_count=25,profile_geometry_valid=1,area_mm2=42.,width_mm=13.,
+                     vertices_mm=[[i,i*i] for i in range(10)],reference_distance_mm=17.)
+        verify=section_profile.verify_reopened
+        verify(initial,copy.deepcopy(initial),13.)
+        for change in (dict(width_mm=14.),dict(area_mm2=43.),dict(reference_distance_mm=14.),
+                       dict(vertices_mm=initial['vertices_mm'][::-1]),dict(constraint_count=24),
+                       dict(reference_distance_mm=float('nan'))):
+            with self.assertRaises(ValueError):
+                verify(initial,{**initial,**change},13.)
+        bad=dict(initial,profile_geometry_valid=0)
+        del bad['area_mm2']
+        verify(bad,copy.deepcopy(bad),13.)
+
+    def test_reference_measurement_stays_separate_from_spoke_acceptance(self):
+        step=dict(id='section9_profile',operation='section_profile')
+        m=dict(width_mm=13.,reference_distance_mm=17.48,reopened_verified=True,
+               area_mm2=87.,profile_geometry_valid=1,up_to_date=1)
+        record=dict(measurements=m,sha256='a'*64,file='test.CATPart')
+        rows=list(checks._section_observations(step,record))
+        self.assertEqual([r['actual_mm'] for r in rows if 'actual_mm' in r],[13.,17.48])
+        self.assertTrue(all(r['group']=='rim_process' and r['status']=='observed' for r in rows))
+        m['reopened_verified']=False
+        self.assertFalse(any('actual_mm' in r for r in checks._section_observations(step,record)))
+
+    def test_offset_reopen_checks_frame_and_curve_length(self):
+        from ai_cad.steering_wheel import section_offset
+        before=dict(axis_data=[0.]*9,curve_length_mm=100.)
+        for change in (dict(axis_data=[1.]*9),dict(axis_data=[float('nan')]*9),dict(curve_length_mm=99.)):
+            with patch.object(section_offset,'measure',return_value={**before,**change}),self.assertRaises(ValueError):
+                section_offset.read_reopened(None,-6.2,before)
+
     def test_end_sections_compare_identity_even_for_equal_areas(self):
         from ai_cad.steering_wheel import rim_end_sections as ends
         before = {f'Rim{clock}_{end}': dict(area_mm2=87.48, perimeter_mm=56.86,
@@ -146,7 +178,7 @@ class SectionProfileTests(unittest.TestCase):
         sketch = Mock()
         sketch.Constraints.Count = 25
         sketch.Constraints.Item.side_effect = lambda key: (SimpleNamespace(Status=0) if isinstance(key,int)
-            else SimpleNamespace(Dimension=SimpleNamespace(Value=math.dist(vertices[0],vertices[3]))))
+            else SimpleNamespace(Mode=1, Dimension=SimpleNamespace(Value=math.dist(vertices[0],vertices[3]))))
         sketch.GeometricElements.Item.side_effect = lambda name: lines[int(name.rsplit('.',1)[1])-4]
         document = Mock()
         document.Part.HybridBodies.Item.return_value.HybridSketches.Item.return_value = sketch

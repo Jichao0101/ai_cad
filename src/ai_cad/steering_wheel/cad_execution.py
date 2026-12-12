@@ -197,6 +197,15 @@ def execute(folder, step, parameters, inputs, path):
                             raise ValueError(name+' 裁剪后跨面端点与外推求解不一致')
                     readback['extension_solutions']=solutions
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
+        elif step['operation']=='section_offset':
+            with acquire_document(app,'Open',path) as reopened:
+                measured=section_offset.read_reopened(reopened,parameters['offset_mm'],measured)
+        elif step['operation'] in ('section_profile','section_pair_profiles'):
+            with acquire_document(app,'Open',path) as reopened:
+                after = (section_profile.measure(reopened) if step['operation']=='section_profile'
+                         else section_pair_profiles.measure(reopened,parameters['clock']))
+                section_profile.verify_reopened(measured,after,parameters['width_mm'])
+                measured=dict(after,reopened_verified=True,offset_source_sha256=source['sha256'])
         elif step['operation']=='rim_end_sections':
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_end_sections.measure(reopened)

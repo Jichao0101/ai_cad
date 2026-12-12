@@ -40,10 +40,19 @@ def _within_limits(rule, actual):
 
 
 def _section_observations(step, record):
-    """Q02 仅展示已生成截面，保留草图与实体端面的测量来源。"""
+    """轮圈工序观察独立于 Q02 辐条截面积。"""
     measured = record.get('measurements', {})
     if not record.get('sha256') or not record.get('file'):
         return
+    if measured.get('reopened_verified') and step.get('operation') in ('section_profile','section_pair_profiles'):
+        clock = '9' if step['operation']=='section_profile' else step['parameters']['clock']
+        for field, label in [('width_mm','宽度'),('reference_distance_mm','参考距离')]:
+            value = measured.get(field)
+            if type(value) in (int,float) and math.isfinite(value):
+                yield {'step':step['id'],'group':'rim_process','name':clock+' 点轮圈草图'+label,
+                       'actual_mm':value,'file':record['file'],'sha256':record['sha256'],
+                       'status':'observed','reason':('保存重开实测，与驱动宽度核对。' if field=='width_mm'
+                           else '保存重开后读取参考约束，仅供工序复核。')}
     if step.get('operation') == 'section_profile' and step['id'] == 'section9_profile':
         if type(measured.get('profile_geometry_valid')) is not int or measured['profile_geometry_valid'] != 1:
             return
@@ -204,7 +213,7 @@ def engineering_report(state):
                     for status in ('passed','failed','partial','not_executed','not_implemented')}
     observations = []
     for step in state['flow'].get('steps', []):
-        if step.get('operation') in ('section_profile','rim_end_sections'):
+        if step.get('operation') in ('section_profile','section_pair_profiles','rim_end_sections'):
             record = state.get('outputs', {}).get(step['output'], {})
             observations.extend(_section_observations(step, record))
         if step.get('id') != 'switch_clearance':
