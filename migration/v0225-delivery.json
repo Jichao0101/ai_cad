@@ -1,0 +1,25 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.25_20261212.zip",
+  "sha256": "bd4d19635efb4d6bebf29d7ffb545d5649d3d0560b9b50bc3c01c5ec03ae9ac4",
+  "source_commit": "d380b24",
+  "files_verified": 1039,
+  "tests_passed": 406,
+  "build_exit_code": 0,
+  "build_log": "runs/v0225-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "失败改参依赖预检及过期提案回读，未连接宿主",
+  "dependency_comparison": {
+    "prior_task": "e2202f7e1fad4a7fb309632c3db35ebe",
+    "result_sha256": "918b70ccc77740fc28fda5b5a89e9790dc9c8beaf413c9766b51b2ee7eec7dc6",
+    "failed": "baffle_solid",
+    "retained": 16,
+    "invalidated": [
+      "baffle_profile",
+      "baffle_solid"
+    ],
+    "unrelated_parameter": "first_spline_start_tension",
+    "mode": "dependency comparison only; no CAD replay"
+  }
+}

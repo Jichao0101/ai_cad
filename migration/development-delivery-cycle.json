@@ -143,6 +143,13 @@
       "evidence": "migration/v0224-delivery.json",
       "user_acceptance": "pending",
       "change": "批准范围与技术边界取交集，登记默认值和任务初值冻结校验，模型与执行器共用限制"
+    },
+    {
+      "number": 20,
+      "version": "0.2.25",
+      "evidence": "migration/v0225-delivery.json",
+      "user_acceptance": "pending",
+      "change": "失败改参依赖预检及过期提案回读，未连接宿主"
     }
   ],
   "previous_cycles": [
