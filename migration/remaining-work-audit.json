@@ -22,12 +22,12 @@
         "batch": "1",
         "requirements": "R02–R05、R08",
         "subject": "几何适配边界",
-        "status": "G3/G4 历史对照完成 23 步。新版面板选区来源与报告摘要已离线回放。新件七角色选边前预检已接入，双文件替身测试通过。 已区分最终保留拆边与接合后恢复单边，历史 G4 只满足并边对照。 选边前按登记配对核对四点和管柱。G3/G4 采样绕 X 轴翻转 180° 后对称仍成立，候选分组已变化，整件姿态适配待证。",
+        "status": "G3/G4 历史对照完成 23 步。新版面板选区来源与报告摘要已离线回放。新件七角色选边前预检已接入，双文件替身测试通过。 已区分最终保留拆边与接合后恢复单边，历史 G4 只满足并边对照。 选边前按登记配对核对四点和管柱。G3/G4 采样绕 X 轴翻转 180° 后对称仍成立，候选分组已变化，整件姿态适配待证。 执行前对运行副本的全部七个角色核对类型和跨文件对称基准，错误输入在第一步前停止。",
         "gap": "控件空选区到完整人工选择、独立客户件和保留拆边的终态待验。",
         "action": "用最终保留两段的 G4 输入执行 --require-retained-split，并核对四次确认和改参后的引导读回。独立新件和人工选择另验。",
         "exit": "每件都有输入哈希、变化真值、选区来源、首次失败或完成证据。G5 客户独立件另验。",
         "evidence": "migration/v026-delivery.json",
-        "latest_evidence": "migration/v0237-delivery.json"
+        "latest_evidence": "migration/v0238-delivery.json"
       },
       {
         "id": "B02",
@@ -57,11 +57,11 @@
         "batch": "3",
         "requirements": "R03、R09",
         "subject": "工程判定与报告",
-        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核，Q03 组合前辐板平面侧壁倾角已接入，待实测。Q05 原生偏置已核对两份历史快照，6 点最终轮廓距离待宿主测量。Q04、Q06 无有效判定时计为未执行，面板与 HTML 同步展示距离来源和缺测轮廓边。 辐板实体改在保存重开后按关联轴系 +Z 校核基面、中性面与底部预留，离线回归通过。 HTML、PDF、Excel 共用工程快照，运行按版本保存报告，移交记录文件哈希。",
+        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核，Q03 组合前辐板平面侧壁倾角已接入，待实测。Q05 原生偏置已核对两份历史快照，6 点最终轮廓距离待宿主测量。Q04、Q06 无有效判定时计为未执行，面板与 HTML 同步展示距离来源和缺测轮廓边。 辐板实体改在保存重开后按关联轴系 +Z 校核基面、中性面与底部预留，离线回归通过。 HTML、PDF、Excel 共用工程快照，运行按版本保存报告，移交记录文件哈希。 开关最近点坐标已在面板、HTML、PDF 和 Excel 对照三份历史测量，零距离仍待判定。",
         "gap": "已知六项子规则可判定。完整工程组尚未闭合，开关零距离待判定。",
         "action": "标准 V5 获取平面侧壁证据并核对重开后 Q06 有向偏置、底部预留和端面厚度。区域拔模须补脱模方向、外法向、排除范围和曲面测量。同时核对 6 点截线引用和最终轮廓距离。",
         "exit": "相同输入在服务、插件和归档报告结论一致。缺证据显示待判定，已知硬规则失败阻断对应阶段。",
-        "latest_evidence": "migration/v0232-delivery.json"
+        "latest_evidence": "migration/v0238-delivery.json"
       },
       {
         "id": "B05",
@@ -246,7 +246,8 @@
       "migration/v0235-delivery.json",
       "migration/v0236-delivery.json",
       "migration/v0237-delivery.json",
-      "migration/b09-historical-evaluation.json"
+      "migration/b09-historical-evaluation.json",
+      "migration/v0238-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -570,21 +571,21 @@
         }
       ],
       "development_test": {
-        "commit": "c2bd264859749519cc3ca3784e01a75bb766295a",
+        "commit": "d40344790ab0b0bada5e8f8b92cb1a10f1146b08",
         "dirty": false,
-        "registered": 440,
-        "run": 440,
-        "passed": 440,
+        "registered": 442,
+        "run": 442,
+        "passed": 442,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "ba78f9da52eea89a8988bae5fe7a9d6a9a9005fef5dc3c529bc48b96a7bd9afd",
-          "test-report.pdf": "71f9eb6c9be3a4d4b18ee1e9cd5cb513316222203d86626eb3c666311ef59f01",
-          "tests.log": "65104a05ac22046c9eb9d6fe160f1049dccd7800220dad3066a09bed56df2efe"
+          "cases.xlsx": "80dfa7f1a67366264dc6ba78d98e7b93e2de04c1c271653210557d23782bcee8",
+          "test-report.pdf": "2c890e6ab153e027bc036bc09647d699c90bf526fff2f17bf9c78ea2089fb959",
+          "tests.log": "aa3d0ce9de82d9b8caea0149b0dfc252908f564f23d250de37569da81a7789a1"
         },
-        "folder": "runs/review-20261212-144602-026872",
+        "folder": "runs/review-20261212-145109-918226",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-144153-025763"
+        "previous_run": "runs/review-20261212-144602-026872"
       }
     }
   },

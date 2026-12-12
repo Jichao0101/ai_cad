@@ -234,6 +234,13 @@
       "evidence": "migration/v0237-delivery.json",
       "user_acceptance": "pending",
       "change": "B01 跨文件选边前核对四点与管柱"
+    },
+    {
+      "number": 33,
+      "version": "0.2.38",
+      "evidence": "migration/v0238-delivery.json",
+      "user_acceptance": "pending",
+      "change": "B01 执行副本七角色预检及 B04 开关包络最近点坐标"
     }
   ],
   "previous_cycles": [
@@ -296,5 +303,5 @@
       }
     }
   ],
-  "next_work": "用户重新计数，继续新几何输入适配与知识树工程检查。每个新增包交付后询问，未回复继续，累计五包暂停。"
+  "next_work": "继续新输入适配与知识树工程检查。每个新增包交付后询问，未回复继续开发，验收状态保持待定。"
 }
