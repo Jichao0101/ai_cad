@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "第5包已核验并暂停，见development-delivery-cycle.json。等待用户安装验收。后续保留独立客户输入、业务判据、正式本地模型和目标环境验证。",
+  "next_review": "2026-12-12 用户恢复目标并要求重新计数，以 v0.2.5 为基线。计数见 development-delivery-cycle.json。继续核对新几何输入和已定义工程检查，保留既有待验收状态。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",

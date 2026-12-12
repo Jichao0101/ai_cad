@@ -1,58 +1,75 @@
 {
-  "started": "2026-12-10",
   "authorization": "每次交付询问；无回复继续开发；本次恢复后累计五个新增开发包后暂停",
-  "baseline_package": "AI_CAD_v0.2.0_20261210.zip",
   "count_limit": 5,
-  "deliveries": [
-    {
-      "number": 1,
-      "version": "0.2.1",
-      "evidence": "migration/v021-delivery.json",
-      "user_acceptance": "pending",
-      "change": "Current-construction tangent supports and relative orientation"
-    },
-    {
-      "number": 2,
-      "version": "0.2.2",
-      "evidence": "migration/v022-delivery.json",
-      "user_acceptance": "pending",
-      "change": "Section geometry check failures and local recovery"
-    },
-    {
-      "number": 3,
-      "version": "0.2.3",
-      "evidence": "migration/v023-delivery.json",
-      "user_acceptance": "pending",
-      "change": "Shared model/user section diagnosis and real model recovery protocol"
-    },
-    {
-      "number": 4,
-      "version": "0.2.4",
-      "evidence": "migration/v024-delivery.json",
-      "user_acceptance": "pending",
-      "change": "阶段预检、拔模读回、失败文件核对及显式重试"
-    },
-    {
-      "number": 5,
-      "version": "0.2.5",
-      "evidence": "migration/v025-delivery.json",
-      "user_acceptance": "pending",
-      "change": "面板重开查询最新回执及独立核对重试交互"
-    }
-  ],
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
-  "next_work": "已达5/5，按用户要求暂停，等待用户验收。",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
     "no invented business dimensions or DS thresholds",
     "standard V5 only",
     "preserve local configs"
   ],
-  "unreleased_build": {
-    "version": "0.2.4",
-    "source_commit": "1189611",
-    "status": "failed_publish_WinError5",
-    "log": "runs/v024-build.log",
-    "counted": false
-  }
+  "started": "2026-12-12",
+  "baseline_package": "AI_CAD_v0.2.5_20261212.zip",
+  "deliveries": [],
+  "previous_cycles": [
+    {
+      "started": "2026-12-10",
+      "authorization": "每次交付询问；无回复继续开发；本次恢复后累计五个新增开发包后暂停",
+      "baseline_package": "AI_CAD_v0.2.0_20261210.zip",
+      "count_limit": 5,
+      "deliveries": [
+        {
+          "number": 1,
+          "version": "0.2.1",
+          "evidence": "migration/v021-delivery.json",
+          "user_acceptance": "pending",
+          "change": "Current-construction tangent supports and relative orientation"
+        },
+        {
+          "number": 2,
+          "version": "0.2.2",
+          "evidence": "migration/v022-delivery.json",
+          "user_acceptance": "pending",
+          "change": "Section geometry check failures and local recovery"
+        },
+        {
+          "number": 3,
+          "version": "0.2.3",
+          "evidence": "migration/v023-delivery.json",
+          "user_acceptance": "pending",
+          "change": "Shared model/user section diagnosis and real model recovery protocol"
+        },
+        {
+          "number": 4,
+          "version": "0.2.4",
+          "evidence": "migration/v024-delivery.json",
+          "user_acceptance": "pending",
+          "change": "阶段预检、拔模读回、失败文件核对及显式重试"
+        },
+        {
+          "number": 5,
+          "version": "0.2.5",
+          "evidence": "migration/v025-delivery.json",
+          "user_acceptance": "pending",
+          "change": "面板重开查询最新回执及独立核对重试交互"
+        }
+      ],
+      "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
+      "next_work": "已达5/5，按用户要求暂停，等待用户验收。",
+      "scope_unchanged": [
+        "environment-driven design/foam/CAE suspended",
+        "no invented business dimensions or DS thresholds",
+        "standard V5 only",
+        "preserve local configs"
+      ],
+      "unreleased_build": {
+        "version": "0.2.4",
+        "source_commit": "1189611",
+        "status": "failed_publish_WinError5",
+        "log": "runs/v024-build.log",
+        "counted": false
+      }
+    }
+  ],
+  "next_work": "用户重新计数，继续新几何输入适配与知识树工程检查。每个新增包交付后询问，未回复继续，累计五包暂停。"
 }
