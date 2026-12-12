@@ -511,6 +511,9 @@ def plan_resume(state, changes):
         pending=state['pending_parameter']
         if set(changes)!={pending['parameter']}:
             raise ValueError('请仅填写当前缺少的试验参数')
+        if pending.get('embedded'):
+            design_parameters.validate_embedded(state,changes)
+            return state['parameters'].copy(),None
         values=validated_values(state['flow'],changes,state['parameters'])
         plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
         if plan['invalidated'] or plan['execute'][0]!=pending['step']:
@@ -540,11 +543,14 @@ def resume(folder,expected_revision,changes):
             # 首次使用前补值，没有失败的 CAD 尝试，保留确认及技术重试预算。
             pending=state.pop('pending_parameter')
             key=pending['parameter']
-            state['parameter_sources'][key]='explicit_trial'
-            # 本参数此前没有消费者。补齐候选向量，保留历史执行的实际入参和重试分类。
-            for candidate in state['attempts']:
-                candidate[key]=values[key]
-            state['events'].append({'event':'explicit_trial',**pending,'value':values[key],
+            if pending.get('embedded'):
+                state.setdefault('embedded_trials',{})[key]=changes[key]
+            else:
+                state['parameter_sources'][key]='explicit_trial'
+                # 本参数此前没有消费者。补齐候选向量，保留历史执行的实际入参和重试分类。
+                for candidate in state['attempts']:
+                    candidate[key]=values[key]
+            state['events'].append({'event':'explicit_trial',**pending,'value':changes[key],
                                     'revision':expected_revision})
             state.update(parameters=values,status='running')
             publish(folder,state)

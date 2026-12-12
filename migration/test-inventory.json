@@ -239,6 +239,7 @@
         "test_g4_independent_halves_are_copied_in_the_active_body_before_join",
         "test_guide_crossing_uses_retained_endpoints_and_current_axis",
         "test_guide_step_checks_both_later_boundaries_before_creating_container",
+        "test_internal_parameters_are_scoped_trials_and_do_not_overwrite_sample",
         "test_lifecycle_inventory_tracks_all_registered_steps_and_gates",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_group_preflight_rejects_last_operation_config_before_connecting",
@@ -259,7 +260,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "ad304151e0e439c38b8d3613756fd9149615514dfe4a31d613929a666c0807ed"
+      "source_sha256": "8ab7dbdffd3f4f3860114a4de6be77bf22198b52ae11a1ab788229ab12eb9ff6"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -975,9 +976,10 @@
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
         "test_step_verdict_requires_boolean_and_preserves_missing_results",
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
+        "test_trial_rejection_preserves_paused_task_but_timeout_requires_reconciliation",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "bfe3ccb729a097e22143ed9bdb98687cccefc01e682adfa8706e3951ddea2dc9"
+      "source_sha256": "79ed61ae90e587b8d08efc35561b8d6062d32d0f4f2a6fd09b149c7156054b00"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

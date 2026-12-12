@@ -62,6 +62,75 @@ def initial_sources(definition, submitted, values):
     return sources
 
 
+def embedded_fields(step):
+    """仅允许按已知语义填入当前工序的缺项，路径和方向规则由服务持有。"""
+    operation = step['operation']
+    if operation == 'rim_guides':
+        for name, label in [('twelve','12 点'),('nine','9 点'),('six','6 点')]:
+            for i,cut in enumerate(step['parameters']['guides'][name]['cuts']):
+                end = '末端' if cut['reverse'] else '起端'
+                yield f'{name}_cut_{i+1}',f'{label}自{end}的第 {i+1} 个分段比例（0 到 1 之间）','ratio',('guides',name,'cuts',i,'ratio')
+    elif operation=='section_pair_offsets' and step['parameters']['clock']=='6':
+        for i in range(5):
+            yield f'section6_signed_{i+1}',f'6 点第 {i+1} 条曲线带符号偏置（C07 待定）','mm',('offsets_mm',i)
+    elif operation=='reference_spoke_locators':
+        for key,label,unit in [('position_u_mm','中间段起点到竖轴距离','mm'),
+                               ('position_v_mm','中间段起点到横轴距离','mm'),
+                               ('angle_deg','中间段直线与草图横轴夹角','deg')]:
+            yield 'middle_'+key,label,unit,('middle',key)
+
+
+def apply_embedded(step, values, trials):
+    records = {}
+    for key,label,unit,path in embedded_fields(step):
+        if key not in trials:
+            continue
+        node = values
+        for component in path[:-1]:
+            node = node[component]
+        value = trials[key]
+        if type(value) not in (int,float) or not math.isfinite(value):
+            raise ValueError('请填写有限数值')
+        if key.startswith('middle_position') and value <= 0:
+            raise ValueError('定位距离须大于零')
+        if key=='middle_angle_deg' and not 0 < value < 90:
+            raise ValueError('当前草图仅支持向右下方倾斜的锐角')
+        node[path[-1]]=value
+        records[key]={'value':value,'unit':unit,'label':label,'origin':'explicit_trial',
+                      'targets':['/'+ '/'.join(map(str,path))]}
+    if records and step['operation']=='reference_spoke_locators':
+        spec = values['middle']
+        if all('middle_'+k in trials for k in ('position_u_mm','position_v_mm','angle_deg')):
+            x,y = -spec['position_u_mm'],spec['position_v_mm']
+            radians = math.radians(spec['angle_deg'])
+            spec['start_mm']=[x,y]
+            spec['end_mm']=[x+math.cos(radians)*spec['length_mm'],y-math.sin(radians)*spec['length_mm']]
+    return records
+
+
+def validate_embedded(state, changes):
+    from . import rim_guides, section_pair_offsets, reference_spoke
+    step=next(s for s in state['flow']['steps'] if s['id']==state['pending_parameter']['step'])
+    if missing_trial(state,step)!=state['pending_parameter']:
+        raise ValueError('当前缺项已变化')
+    values=flow.resolve(step['parameters'],state['parameters'])
+    trials={**state.get('embedded_trials',{}),**changes}
+    apply_embedded(step,values,trials)
+    if step['operation']=='rim_guides':
+        # 同一条曲线两个比例需一起校验。未指定的上限不应用样件值限制本次下限。
+        if 'nine_cut_1' in changes:
+            if not 0 < changes['nine_cut_1'] < 1:
+                raise ValueError('分段比例应在 0 和 1 之间')
+        else:
+            rim_guides.validate(values)
+    elif step['operation']=='section_pair_offsets':
+        section_pair_offsets.validate(values)
+    elif step['operation']=='reference_spoke_locators':
+        reference_spoke.validate_locator_parameters(values)
+    else:
+        raise ValueError('未登记的试验项')
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
@@ -72,8 +141,11 @@ def missing_trial(state, step):
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
+    for key,label,unit,_ in embedded_fields(step):
+        if key not in state.get('embedded_trials',{}):
+            return {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
+                    'reason':'当前缺少已确认的设计推导关系，仅记录本次试验，不判定 DS。'}
     return None
-
 
 def crossing_measurements(basis, guides, parameters):
     """根据重开后的保留段端点检查跨面。异侧证明存在交点，不推断唯一性和余量。"""
@@ -129,6 +201,10 @@ def origin_span(symmetry, distance, edges):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    if state.get('embedded_trials'):
+        records=apply_embedded(step,values,state['embedded_trials'])
+        if records:
+            decision.setdefault('bindings',{}).update(records)
     if step['operation']=='reference_baffle_assembly' and state['flow'].get('id')=='real-design-inputs-generated-armature':
         steps = {s['operation']:s for s in state['flow']['steps']}
         profile = state['outputs'][steps['reference_baffle_profile']['output']]

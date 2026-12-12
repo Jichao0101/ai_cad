@@ -52,6 +52,23 @@ class InputSelectionTests(unittest.TestCase):
 
 
 class PanelInteractionTests(unittest.TestCase):
+    def test_trial_rejection_preserves_paused_task_but_timeout_requires_reconciliation(self):
+        from io import BytesIO
+        from urllib.error import HTTPError
+        with tempfile.TemporaryDirectory() as temp:
+            client=panel.TaskClient({}, {}, Path(temp)/'journal.json')
+            client.snapshot={'state':{'status':'waiting_parameter'}}
+            client.record={'request_id':'prior','task_id':'task','binding':{},'pending':False}
+            error=HTTPError('http://localhost',400,'invalid',{},BytesIO(b'{"error":"invalid ratio"}'))
+            with patch.object(panel,'call',side_effect=error),self.assertRaisesRegex(ValueError,'invalid ratio'):
+                client.submit('resume',expected_revision=4,parameter_changes={'nine_cut_2':-1})
+            restored=panel.TaskClient({}, {}, client.journal)
+            self.assertEqual(restored.record,client.record)
+            self.assertEqual(client.record['request_id'],'prior')
+            with patch.object(panel,'call',side_effect=TimeoutError),self.assertRaises(TimeoutError):
+                client.submit('resume',expected_revision=4,parameter_changes={'nine_cut_2':0.7})
+            self.assertTrue(client.record['pending'])
+
     def test_input_failure_allows_new_task_but_not_continue_or_parameter_change(self):
         flags = panel.action_states('ai', {'state': {'status': 'needs_input'}})
         self.assertTrue(flags['start'])

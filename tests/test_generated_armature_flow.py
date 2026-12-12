@@ -435,6 +435,42 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(final['confirmations']['baffle_assembly']['width_change'],change)
             self.assertEqual(cad.call_count,3)
 
+    def test_internal_parameters_are_scoped_trials_and_do_not_overwrite_sample(self):
+        from ai_cad.steering_wheel import runtime
+        import tempfile,math
+        subset=[]
+        for i in (4,10,19):
+            step=dict(self.steps[i],inputs={},engineering_rules=[])
+            step.pop('checks')
+            subset.append(step)
+        definition=dict(self.definition,steps=subset,input_roles={},external_objects={},engineering_checks=['Q02'],
+                        design_policy={'new_input':True,'explicit_trials':{}})
+        def simulate(folder,step,parameters,inputs,path):
+            path.write_text(step['id'])
+            return path,{}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runtime.cad_execution,'execute',side_effect=simulate) as cad:
+            folder,state=runtime.start(definition,{},tmp)
+            trials={'guide_extension_mm':6,'twelve_cut_1':0.55,'six_cut_1':0.54,'nine_cut_1':0.3,'nine_cut_2':0.7,
+                    'middle_position_u_mm':132,'middle_position_v_mm':63,'middle_angle_deg':45}
+            trials.update({'section6_signed_'+str(i+1):v for i,v in enumerate([-5,6,-7,5,-6])})
+            while trials:
+                self.assertEqual(state['status'],'waiting_parameter',state.get('error'))
+                name=state['pending_parameter']['parameter']
+                for bad in {'nine_cut_2':[0.2],'section6_signed_1':[0],'middle_position_u_mm':[-1],
+                            'middle_angle_deg':[float('nan')]}.get(name,[]):
+                    with self.assertRaises(ValueError):
+                        runtime.resume(folder,state['revision'],{name:bad})
+                state=runtime.resume(folder,state['revision'],{name:trials.pop(name)})
+            self.assertEqual(state['status'],'completed',state.get('error'))
+            self.assertEqual(cad.call_count,3)
+            self.assertEqual(cad.call_args_list[1].args[2]['offsets_mm'],[-5,6,-7,5,-6])
+            spec=cad.call_args.args[2]['middle']
+            self.assertEqual(spec['start_mm'],[-132,63])
+            self.assertAlmostEqual(math.dist(spec['start_mm'],spec['end_mm']),25)
+            self.assertEqual(self.steps[19]['parameters']['middle']['position_u_mm'],130)
+            self.assertEqual(state['attempt_budget']['remaining'],3)
+            self.assertEqual(len(state['embedded_trials']),12)
+
     def test_design_index_covers_source_rows_details_and_live_workflow(self):
         root=Path(__file__).resolve().parents[1]
         index=json.loads((root/'migration/design-derivation-index.json').read_text(encoding='utf8'))

@@ -43,7 +43,7 @@ def design_lines(records):
                 continue
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
-            yield f"{TRIAL_NAMES.get(name,(name,))[0]} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+            yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
         change = row.get('width_change')
         if change:
             yield (f"辐板草图实测宽度 {change['before_mm']:g} mm，辐条定位样件要求 "

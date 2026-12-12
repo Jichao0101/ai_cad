@@ -121,6 +121,18 @@ class TaskClient:
         try:
             return call(self.connection, "POST", "/commands", request)
         except HTTPError as error:
+            if error.code==400 and command=='resume' and (self.snapshot or {}).get('state',{}).get('status')=='waiting_parameter':
+                # 服务在接单前拒绝试验参数，保留原任务供修正。网络超时仍先核对回执。
+                reason=json.load(error).get('error')
+                if not reason:
+                    raise
+                original=dict(prior)
+                if previous:
+                    original['superseded_proposal']=previous
+                temporary.write_text(json.dumps(original,ensure_ascii=False,indent=2),encoding='utf-8')
+                temporary.replace(self.journal)
+                self.record=original
+                raise ValueError(reason) from error
             if error.code != 409 or command == 'start' or json.load(error).get('code') != 'stale_revision':
                 raise
             # 服务明确拒绝了旧版本，未发起 CAD 命令。恢复原回执，只查询当前阶段。
