@@ -24,6 +24,18 @@ def save(path, value):
     replace_metadata(temporary, path)
 
 
+def _publish_reports(folder, state, receipt):
+    from .stage_artifacts import write_index, ReportWriteError
+    record = dict(kind='report_export',run_id=state['run_id'],revision=state['revision'])
+    try:
+        write_index(folder, state)
+    except ReportWriteError as error:
+        record.update(status='write_failed', reason=str(error))
+    else:
+        record.update(status='published')
+    receipt['report_export'] = record
+
+
 class Application:
     """一个服务独占一个串行worker。job是调用回执，state.json是建模事实。"""
 
@@ -44,12 +56,32 @@ class Application:
         self.closed = False
         from .proposal_service import ProposalService
         self.proposals = ProposalService(self, proposer)
+        # 回执的可重建索引，避免每次查看报告读取其他任务的输入和历史。
+        self._report_exports = {}
         # 重启不自动重放：CAD外部效果可能已发生。
         for path in self.root.glob("*/receipt.json"):
             receipt = runtime.read(path)
             if receipt["phase"] in {"accepted", "running"}:
-                receipt.update(phase="interrupted_unknown", error="Service stopped; inspect CAD effects before continuing")
+                if receipt.get('request',{}).get('command') == 'republish':
+                    # 重导出不接触 CAD，原始失败回执继续指向可恢复的版本。
+                    receipt.update(phase='returned', error='报告导出中断，请核对原任务后重新导出。')
+                else:
+                    receipt.update(phase="interrupted_unknown", error="Service stopped; inspect CAD effects before continuing")
                 save(path, receipt)
+            self._index_export(receipt)
+
+    def _index_export(self, receipt):
+        record = receipt.get('report_export')
+        if record and receipt['phase'] == 'returned':
+            key = receipt['task_id'], record['run_id'], record['revision']
+            # 同一版本只有导出失败后才可重导，重启扫描顺序不影响最终状态。
+            if self._report_exports.get(key, {}).get('status') != 'published':
+                self._report_exports[key] = record.copy()
+
+    def _export_issue(self, task_id, state):
+        record = self._report_exports.get((task_id,state['run_id'],state['revision']))
+        if record and record['status'] == 'write_failed':
+            return record.copy()
 
     def capabilities(self):
         return {name: {**flow.describe(definition),
@@ -355,6 +387,9 @@ class Application:
             result.append(engineering)
         recovery=runtime.execution_recovery_report(folder,state)
         if recovery is not None:result.append(recovery)
+        issue = self._export_issue(task_id, state)
+        if issue:
+            result.append(issue)
         return {**snapshot, 'reports': result}
 
     def submit(self, request):
@@ -365,7 +400,7 @@ class Application:
         request_id = request["request_id"]
         directory = self._directory(request_id)
         command = request["command"]
-        if command not in {"start", "resume", "confirm", "retry", "retry_inputs", "reconcile"}:
+        if command not in {"start", "resume", "confirm", "retry", "retry_inputs", "reconcile", "republish"}:
             raise ValueError("Unsupported command")
         fields = {"request_id", "command"}
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}
@@ -439,6 +474,8 @@ class Application:
                     raise ValueError("Missing runtime")
                 if state["revision"] != request["expected_revision"]:
                     raise StaleRevision("Stale revision")
+                if command == 'republish' and not self._export_issue(task_id, state):
+                    raise StaleRevision('No pending report export for this revision')
                 if command == "resume":
                     runtime.plan_resume(state, request["parameter_changes"])
             directory.mkdir(exist_ok=False)
@@ -465,6 +502,17 @@ class Application:
         try:
             if runtime.execution_signature() != self.code_signature:
                 raise ValueError("Execution code changed before worker started")
+            if request['command'] == 'republish':
+                snapshot = self.inspect(task_id)
+                folder = Path(snapshot['runtime_root']) / snapshot['state']['run_id']
+                with runtime.lock(folder):
+                    state = self.review(task_id)['state']
+                    if state['revision'] != request['expected_revision']:
+                        raise StaleRevision('Stale report revision')
+                    runtime.verify_versions(state)
+                    _publish_reports(folder, state, receipt)
+                receipt['phase'] = 'returned'
+                return
             if self.worker_context:
                 self.worker_context(True)
             else:
@@ -492,8 +540,7 @@ class Application:
                         getattr(runtime, command)(folder, revision)
                 state = self.inspect(task_id)["state"]
                 if state:
-                    from .stage_artifacts import write_index
-                    write_index(self._runtime_root(task_id) / state['run_id'], state)
+                    _publish_reports(self._runtime_root(task_id) / state['run_id'], state, receipt)
                 if state and state["status"] in {"waiting_confirmation", "completed"}:
                     steps = {step["id"]: step for step in state["flow"]["steps"]}
                     if state["completed"]:
@@ -524,6 +571,7 @@ class Application:
                 receipt.update(phase="rejected_or_failed", error="Worker cleanup: " + str(error))
             with self.guard:
                 save(receipt_path, receipt)
+                self._index_export(receipt)
                 self.active = None
 
     def request_shutdown(self):

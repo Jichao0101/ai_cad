@@ -181,7 +181,14 @@ def role_choices(candidates, role):
             for index, item in ordered]
 
 
+def export_issue(state, reports):
+    return next((r for r in reports if r.get('kind') == 'report_export' and r.get('status') == 'write_failed'
+                 and r.get('run_id') == state.get('run_id') and r.get('revision') == state.get('revision')), None)
+
+
 def recovery_action(state, reports):
+    if export_issue(state, reports):
+        return 'republish'
     if state.get('status') != 'execution_error':
         return None
     for report in reports:
@@ -198,6 +205,8 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
     exhausted = (state.get('attempt_budget') or {}).get('remaining') == 0
     proposal_status = (proposal or {}).get('status')
     blocked = busy or pending or proposal_status in {'generating', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}
+    if export_issue(state, reports):
+        return {'start':False, 'continue':not blocked, 'change':False}
     return {
         'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
         'continue': not blocked and ((status == 'waiting_confirmation' and bool(state.get('pending_confirmation')))
@@ -213,6 +222,8 @@ def report_text(reports):
               'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
     lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
     for report in reports:
+        if report.get('kind') == 'report_export':
+            lines.append('阶段文件未完整导出。' + report['reason'] + ' 重新导出不会重跑建模。')
         if report.get('kind') == 'execution_recovery':
             lines.extend(['执行结果核对', report['scope']])
         if report.get('kind') == 'engineering_checks' or 'ds_status' in report:
@@ -357,7 +368,7 @@ def main():
     def update_controls():
         flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
         action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
-        task_buttons['continue'].config(text={'reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
+        task_buttons['continue'].config(text={'republish':'重新导出报告','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
@@ -569,6 +580,9 @@ def main():
                     'execution_error':'技术故障导致构建停止，重试次数已用完。请核对执行记录和候选文件。',
                     'waiting_confirmation':'重试次数已用完。请阅读报告，确认当前结果后仍可继续下一步。'
                     }.get(state['status'], text)
+        issue = export_issue(state, reports)
+        if issue:
+            text = issue['reason'] + ' 请返回任务后重新导出报告。原建模结果和确认状态保持不变。'
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
         ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
         ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)
@@ -741,6 +755,11 @@ def main():
                     if step.get('requires_confirmation') and step['id'] in state.get('completed', []): stage += 1
                 status.set('第 ' + str(stage) + ' 阶段：' + titles.get(state['status'], state['status']))
                 key = (state['run_id'], state['revision'])
+                issue = export_issue(state, reports)
+                if issue:
+                    status.set(issue['reason'] + ' 请重新导出报告。')
+                elif value.get('receipt',{}).get('request',{}).get('command') == 'republish':
+                    append('报告已重新导出。阶段与确认状态保持不变。')
                 if key not in noticed:
                     append(status.get() + '；已完成 ' + str(len(state.get('completed', []))) + ' 项工序。')
                     if value.get('runtime_root'): append('产物目录：' + value['runtime_root'])

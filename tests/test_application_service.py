@@ -82,6 +82,75 @@ class ServiceTests(unittest.TestCase):
         self.assertIn('不解除重试限制',rendered)
         self.assertEqual(self.application.inspect(request['request_id'])['state'],state)
 
+    def test_report_lock_republish_retains_gate_and_never_replays_cad(self):
+        from ai_cad import stage_artifacts
+        from ai_cad.steering_wheel import runtime
+        from clients.plugin_panel import action_states, recovery_action, report_text
+        definition = self.application.workflows['basis']
+        definition['steps'][0]['requires_confirmation'] = True
+        definition['engineering_checks'] = ['Q06']
+        original = stage_artifacts.replace_metadata
+        def locked(temporary, path):
+            if path.suffix == '.xlsx':
+                with temporary.open('rb'):
+                    original(temporary, path)
+            else:
+                original(temporary, path)
+        request = self.request()
+        task_id = request['request_id']
+        def republish():
+            return dict(request_id=uuid.uuid4().hex,command='republish',task_id=task_id,
+                        expected_revision=state['revision'])
+        with patch.object(stage_artifacts, 'replace_metadata', locked):
+            self.application.submit(request)
+            receipt = self.wait(task_id)
+            self.assertEqual(receipt['phase'],'returned')
+            self.assertEqual(receipt['report_export']['status'],'write_failed')
+            review = self.application.review(task_id)
+            state = review['state']
+            folder = Path(review['runtime_root'])/state['run_id']
+            before = (folder/'state.json').read_bytes()
+            self.assertEqual(state['status'],'waiting_confirmation')
+            self.assertEqual(recovery_action(state,review['reports']),'republish')
+            self.assertIn('xlsx',report_text(review['reports']))
+            self.assertEqual(action_states('ai',review,reports=review['reports']),
+                             {'start':False,'continue':True,'change':False})
+            self.assertFalse(any(action_states('demo',review,pending=True,reports=review['reports']).values()))
+            self.application.connector_factory = unittest.mock.Mock(side_effect=AssertionError('Unexpected connection'))
+            retry = republish()
+            self.application.submit(retry)
+            self.assertEqual(self.wait(retry['request_id'])['report_export']['status'],'write_failed')
+        self.application.close()
+        self.application = Application(self.temp.name,{'basis':definition},
+            connector_factory=unittest.mock.Mock(side_effect=AssertionError('Unexpected connection')))
+        self.addCleanup(self.application.close)
+        self.assertEqual(recovery_action(state,self.application.reports(task_id)),'republish')
+        with patch.object(runtime.cad_execution,'execute') as execute:
+            command = republish()
+            self.application.submit(command)
+            receipt = self.wait(command['request_id'])
+            self.assertEqual(receipt['report_export']['status'],'published')
+            self.assertEqual(self.application.submit(command),receipt)
+            with self.assertRaisesRegex(ValueError,'No pending'):
+                self.application.submit(republish())
+            execute.assert_not_called()
+        self.application.connector_factory.assert_not_called()
+        self.assertEqual((folder/'state.json').read_bytes(),before)
+        self.assertTrue((folder/f"engineering-checks-r{state['revision']}.xlsx").is_file())
+        self.application.close()
+        self.application = Application(self.temp.name,{'basis':definition})
+        self.addCleanup(self.application.close)
+        self.assertIsNone(recovery_action(state,self.application.reports(task_id)))
+        self.assertFalse(any(r.get('kind')=='report_export' for r in self.application.reports(task_id)))
+
+    def test_report_integrity_error_is_not_an_export_lock(self):
+        request = self.request()
+        with patch('ai_cad.stage_artifacts.write_index',side_effect=ValueError('Stage asset missing or changed')):
+            self.application.submit(request)
+            receipt = self.wait(request['request_id'])
+        self.assertEqual(receipt['phase'],'rejected_or_failed')
+        self.assertNotIn('report_export',receipt)
+
     def test_engineering_gaps_reach_client_reports_and_stage_index(self):
         definition=copy.deepcopy(self.definition)
         definition['engineering_checks']=['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']

@@ -6,14 +6,26 @@ from .report_files import exports
 from .steering_wheel import flow, runtime
 
 
+class ReportWriteError(OSError):
+    """仅表示派生文件写入失败。读取证据或核对哈希失败仍须停止。"""
+
+
+def _publish(path, data):
+    temporary = path.with_name(path.name+'.tmp')
+    try:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        temporary.write_bytes(data)
+        replace_metadata(temporary, path)
+    except OSError as error:
+        raise ReportWriteError(f'{path.name} 写入失败，请检查文件占用、剩余空间与权限。') from error
+
+
 def write_index(folder, state):
     recovery=runtime.execution_recovery_report(folder,state)
     recovery_record=None
     if recovery is not None:
         path=folder/'execution-recovery.json'
-        temporary=folder/'execution-recovery.json.tmp'
-        temporary.write_text(json.dumps(recovery,ensure_ascii=False,indent=2),encoding='utf-8')
-        replace_metadata(temporary, path)
+        _publish(path, json.dumps(recovery,ensure_ascii=False,indent=2).encode('utf-8'))
         recovery_record={'file':'../../'+path.name,'sha256':runtime.digest(path)}
     engineering_html = None
     if state.get('engineering_report') is not None:
@@ -27,14 +39,10 @@ def write_index(folder, state):
         downloads = {}
         for name, content in documents.items():
             path = folder/name
-            temporary = folder/(name+'.tmp')
-            temporary.write_bytes(content)
-            replace_metadata(temporary, path)
+            _publish(path, content)
             downloads[path.suffix[1:]] = {'file':'../../'+name, 'sha256':runtime.digest(path)}
         path = folder/'engineering-checks.html'
-        temporary = folder/'engineering-checks.html.tmp'
-        temporary.write_text(render_html(report, 'state.json', documents), encoding='utf-8')
-        replace_metadata(temporary, path)
+        _publish(path, render_html(report, 'state.json', documents).encode('utf-8'))
         engineering_html = {'file': '../../'+path.name, 'sha256': runtime.digest(path),
                             'scope': 'whole run at current revision; not this stage alone'}
     groups=[];current=[]
@@ -73,12 +81,10 @@ def write_index(folder, state):
             stage['engineering_html'] = engineering_html
             stage['engineering_downloads'] = downloads
         if recovery_record is not None:stage['execution_recovery']=recovery_record
-        directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
-        temporary=directory/'index.tmp'
-        temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')
-        replace_metadata(temporary, directory/'index.json')
+        directory=folder/'stages'/('stage-%02d'%number)
+        _publish(directory/'index.json', json.dumps(stage,ensure_ascii=False,indent=2).encode('utf-8'))
         stages.append({'stage':number,'exit_step':exit_step,'index':str((directory/'index.json').relative_to(folder))})
-    (folder/'stages/README.md').write_text(
+    _publish(folder/'stages/README.md', (
         '# 阶段产物与报告\n\n各stage目录的index.json指向本运行原始产物，不复制CATPart。'
-        '索引随每次命令刷新；以state.json的revision与确认记录为准，旧索引不得作为继续执行依据。\n',encoding='utf-8')
+        '索引随每次命令刷新；以state.json的revision与确认记录为准，旧索引不得作为继续执行依据。\n').encode('utf-8'))
     return stages

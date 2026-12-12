@@ -33,6 +33,8 @@
         "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
         "test_reconcile_command_retains_candidate_until_explicit_retry",
         "test_registered_freeze_is_enforced_on_direct_commands_and_model_context",
+        "test_report_integrity_error_is_not_an_export_lock",
+        "test_report_lock_republish_retains_gate_and_never_replays_cad",
         "test_restart_never_replays_unknown_operation",
         "test_selected_input_preserves_registered_identity_and_is_task_local",
         "test_selected_output_is_used_for_execution_and_all_readers",
@@ -41,7 +43,7 @@
         "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "9cf60187d8f37a71cf5555cdb1af098b9b306ff443d5e621a199944b016bdcbd"
+      "source_sha256": "84577f9ec0f5ad54fadd585333486c22915ed35e149a9370fd6b8e2dd7f0add5"
     },
     {
       "path": "tests/test_armature_chain.py",
