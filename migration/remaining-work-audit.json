@@ -125,11 +125,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。 阶段弹窗与固定恢复确认已增加中英文提示，其他交互和客户机验证待完成。 第 16 步的隔离日志回放核实了原任务 18 份产物及 16 份工序检查文件，实际重连点击仍待验。",
+        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。 阶段弹窗与固定恢复确认已增加中英文提示，其他交互和客户机验证待完成。 第 16 步的隔离日志回放核实了原任务 18 份产物及 16 份工序检查文件，实际重连点击仍待验。 v0.2.49 本地模式跳过公网密钥，公网凭据按 Base URL 绑定。临时重装及冻结模型 CLI 回环验证通过，客户现场升级待验。",
         "gap": "同包后续确认、重开、卸载保留和独立件选区待验。",
         "action": "核对任务 6ebb87ad56a0426eb152f6bbb42303f3，保持原任务继续，禁止重复创建。",
         "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
-        "latest_evidence": "migration/v0244-delivery.json"
+        "latest_evidence": "migration/v0249-delivery.json"
       },
       {
         "id": "B11",
@@ -258,7 +258,8 @@
       "migration/empty-panel-validation.json",
       "migration/v0246-delivery.json",
       "migration/v0247-delivery.json",
-      "migration/v0248-delivery.json"
+      "migration/v0248-delivery.json",
+      "migration/v0249-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -584,21 +585,21 @@
         }
       ],
       "development_test": {
-        "commit": "5d59a0f09458879b416ce02c1bef216a3079a54f",
+        "commit": "8c922d7eab89c76632e0062d79fded00e5eeeb78",
         "dirty": false,
-        "registered": 466,
-        "run": 466,
-        "passed": 466,
+        "registered": 470,
+        "run": 470,
+        "passed": 470,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "3659fea20d6d1db2fbaa67b28c5c1c8fc86555b1d43ca9bdce8e0883196f636a",
-          "test-report.pdf": "593528b506798f566c31c6191898b5fa45bf7bf0083760d4954b1a4dd47080d8",
-          "tests.log": "995dad51118156e74ac3f4c37177509ebc471337148502068c313c166c78e9ae"
+          "cases.xlsx": "211353a6186b136ffe5508bae0456a00ad55f82517080dcdf83d14808ba2a058",
+          "test-report.pdf": "f4b506831796f31c5af622c15583651b35c21e921ad00f90e32b84eb3e35d7d7",
+          "tests.log": "0bb26939ed5809346e9e298063bab337fd18a1dc41a34d86401e5aacaa29a456"
         },
-        "folder": "runs/review-20261212-162011-903183",
+        "folder": "runs/review-20261212-163042-395532",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-160416-892070"
+        "previous_run": "runs/review-20261212-162011-903183"
       }
     }
   },

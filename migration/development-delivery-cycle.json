@@ -311,6 +311,13 @@
       "evidence": "migration/v0248-delivery.json",
       "user_acceptance": "pending",
       "change": "B02 核对扫掠输入与上游截面、轴系和引导线，核对请求宽度"
+    },
+    {
+      "number": 44,
+      "version": "0.2.49",
+      "evidence": "migration/v0249-delivery.json",
+      "user_acceptance": "pending",
+      "change": "B10 本地模型无需读取公网密钥，公网凭据绑定地址"
     }
   ],
   "previous_cycles": [

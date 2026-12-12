@@ -1,0 +1,36 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.49_20261212.zip",
+  "sha256": "646cef617c81add789df55d377e145820989beda5bbcab6f51660ccd80cda568",
+  "source_commit": "8c922d7",
+  "files_verified": 1050,
+  "tests_passed": 470,
+  "build_exit_code": 0,
+  "build_log": "runs/v0249-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B10 本地模型无需读取公网密钥，公网凭据绑定地址",
+  "review": "runs\\review-20261212-163042-395532",
+  "review_manifest": {
+    "commit": "8c922d7eab89c76632e0062d79fded00e5eeeb78",
+    "dirty": false,
+    "registered": 470,
+    "run": 470,
+    "passed": 470,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "211353a6186b136ffe5508bae0456a00ad55f82517080dcdf83d14808ba2a058",
+      "test-report.pdf": "f4b506831796f31c5af622c15583651b35c21e921ad00f90e32b84eb3e35d7d7",
+      "tests.log": "0bb26939ed5809346e9e298063bab337fd18a1dc41a34d86401e5aacaa29a456"
+    }
+  },
+  "real_cad": false,
+  "frozen_model_cli": {
+    "synthetic_loopback": true,
+    "task_auth_present": true,
+    "model_auth_present": false,
+    "proposal": "stop",
+    "exit_code": 2,
+    "commands": 0
+  }
+}
