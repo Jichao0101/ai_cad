@@ -1,0 +1,151 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.47_20261212.zip",
+  "sha256": "f9ca00bf4f7b0c70af548c9521860c19ee9bbde413bd08cd57060935ad92981f",
+  "source_commit": "dc9f4fc",
+  "files_verified": 1050,
+  "tests_passed": 463,
+  "build_exit_code": 0,
+  "build_log": "runs/v0247-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B02/B04 轮圈两个截面偏置保存重开后复核投影、方向、数值、长度与草图轴系",
+  "review": "runs\\review-20261212-160416-892070",
+  "review_manifest": {
+    "commit": "dc9f4fc73ac3f28e03bffb7d63f6108cd9bd58a9",
+    "dirty": false,
+    "registered": 463,
+    "run": 463,
+    "passed": 463,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "a88cc87b0620de86f4186562f227253ffd5082a924983de8d52dc2215565b239",
+      "test-report.pdf": "915149e53f5aa4b5e8bb809acf9344f79c9d8cee80b20868fcba915888e2f9d2",
+      "tests.log": "97f2070ca2f696cd6a7c9fbcd6aba1a6dbd7053d5dc20be66bd4965f3719d1fc"
+    }
+  },
+  "real_cad": false,
+  "replay_scope": "prior construction reports only; not a live read after reopening",
+  "historical_native_reports": [
+    {
+      "run": "steering-4934eb88d00046be91f0355f551c3545",
+      "reports": {
+        "12": {
+          "file_sha256": "4349157897eab3dd3d54a43f5e9caada88d2b84944178cdfc242916829c790b5",
+          "report": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-680d15dd487f41db920ef81dbcb4f2d9\\steering-4934eb88d00046be91f0355f551c3545\\section12_offsets-abb0c4d859544a4a9fffa479a134fba0.native\\5\\offsets.jsonl",
+          "report_sha256": "2ca36bf8ebfb739066c22be913dddabe41009a256a6e3ab70de6bdf541cfdf75",
+          "native_values_mm": [
+            -6.2,
+            -6.2,
+            -6.2,
+            -6.2,
+            6.2
+          ]
+        },
+        "6": {
+          "file_sha256": "583257a1fcb0a976a7ca7daea5c1fdab1722bf90394f1eaff2b7cca986482099",
+          "report": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-680d15dd487f41db920ef81dbcb4f2d9\\steering-4934eb88d00046be91f0355f551c3545\\section6_offsets-754d6bb4db4c4591a7ef53ed0bb56c9c.native\\5\\offsets.jsonl",
+          "report_sha256": "7f2dc487893d4290f2848fe5d729c24abfe538336066720fe2d70918529d9427",
+          "native_values_mm": [
+            -6.2,
+            6.2,
+            -6.2,
+            6.2,
+            -6.2
+          ]
+        }
+      },
+      "twelve_references_values_aliases_unchanged_in_six": true
+    },
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "reports": {
+        "12": {
+          "file_sha256": "fced8f6daa6d799a2893a0612a7c86525e35020b006c109f23a2d0d7bb2516ab",
+          "report": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-bae0cb352a48414cbffef57cd3ce295a\\steering-43931913939c4279a734f71b08566329\\section12_offsets-9d1e04ea1bf4477fa1664b795090ef27.native\\5\\offsets.jsonl",
+          "report_sha256": "2ca36bf8ebfb739066c22be913dddabe41009a256a6e3ab70de6bdf541cfdf75",
+          "native_values_mm": [
+            -6.2,
+            -6.2,
+            -6.2,
+            -6.2,
+            6.2
+          ]
+        },
+        "6": {
+          "file_sha256": "d2214623017e3f35b955417e579fbf19168966766a869f3f16e5da7941d9a191",
+          "report": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-bae0cb352a48414cbffef57cd3ce295a\\steering-43931913939c4279a734f71b08566329\\section6_offsets-47501c8b621a442e859b969b35f57b77.native\\5\\offsets.jsonl",
+          "report_sha256": "7f2dc487893d4290f2848fe5d729c24abfe538336066720fe2d70918529d9427",
+          "native_values_mm": [
+            -6.2,
+            6.2,
+            -6.2,
+            6.2,
+            -6.2
+          ]
+        }
+      },
+      "twelve_references_values_aliases_unchanged_in_six": true
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "reports": {
+        "12": {
+          "file_sha256": "1481fa63d5bd529d90eb855c41520944ff8c9ada5e4073648be7e78e9c7e7a1d",
+          "report": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-7aa842c58fc341e294955b9134fd9edb\\steering-b22ecb5f09d3463f8d42ffc217fb865d\\section12_offsets-f5b45f3de6b7491e95be131120888bcb.native\\5\\offsets.jsonl",
+          "report_sha256": "c30f8672e8adb1739f7a880a586929b38a75e3d9e7285f3ce2b840284b4337ef",
+          "native_values_mm": [
+            -6.2,
+            -6.2,
+            -6.2,
+            -6.2,
+            6.2
+          ]
+        },
+        "6": {
+          "file_sha256": "f0f15270111488124c47929aec619e3d30a53fa1ede05efc624115285f45d692",
+          "report": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-7aa842c58fc341e294955b9134fd9edb\\steering-b22ecb5f09d3463f8d42ffc217fb865d\\section6_offsets-b11c67c670144b2794d5b8af550eba55.native\\5\\offsets.jsonl",
+          "report_sha256": "eabb844aa37c04cb3193b2919b3de6634dff6bbcf905f238fb847e66ab49b186",
+          "native_values_mm": [
+            -6.2,
+            6.2,
+            -6.2,
+            6.2,
+            -6.2
+          ]
+        }
+      },
+      "twelve_references_values_aliases_unchanged_in_six": true
+    },
+    {
+      "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "reports": {
+        "12": {
+          "file_sha256": "bd5513d00706a699a5219ce12907757d8be380180cf90a3923a4410e0b111c1c",
+          "report": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-dfd9b0c0b0d84b4d906522e5719a4cbd\\steering-ac0e1cf27a8a4971b5442b77c3225611\\section12_offsets-b05b8da048c145fd85b0936191a59067.native\\5\\offsets.jsonl",
+          "report_sha256": "c30f8672e8adb1739f7a880a586929b38a75e3d9e7285f3ce2b840284b4337ef",
+          "native_values_mm": [
+            -6.2,
+            -6.2,
+            -6.2,
+            -6.2,
+            6.2
+          ]
+        },
+        "6": {
+          "file_sha256": "fc9b7125d8d0f5bb0c10f162e5eddb13e5a7761f6309ff6973ca0b2cb59fe4a9",
+          "report": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-dfd9b0c0b0d84b4d906522e5719a4cbd\\steering-ac0e1cf27a8a4971b5442b77c3225611\\section6_offsets-9d7e2e3e718447438de0bea9ebaa61ad.native\\5\\offsets.jsonl",
+          "report_sha256": "eabb844aa37c04cb3193b2919b3de6634dff6bbcf905f238fb847e66ab49b186",
+          "native_values_mm": [
+            -6.2,
+            6.2,
+            -6.2,
+            6.2,
+            -6.2
+          ]
+        }
+      },
+      "twelve_references_values_aliases_unchanged_in_six": true
+    }
+  ]
+}
