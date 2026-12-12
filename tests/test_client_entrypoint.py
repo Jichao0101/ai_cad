@@ -15,7 +15,7 @@ class EntryPointTests(unittest.TestCase):
             for command in ('setup','service','panel','model','cli','configure','launch'):
                 with self.subTest(command=command):
                     result=subprocess.run([sys.executable,"-X","utf8",str(script),command,'--help'],
-                        cwd=directory,capture_output=True,text=True,timeout=15)
+                        cwd=directory,capture_output=True,encoding='utf-8',timeout=15)
                     self.assertEqual(result.returncode,0,result.stderr)
                     self.assertIn('usage:',result.stdout)
     def test_dispatch_preserves_arguments_exit_code_and_restores_argv(self):

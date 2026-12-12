@@ -116,7 +116,7 @@
     },
     {
       "path": "tests/cad/verify_native_basis_inputs.py",
-      "sha256": "111330765f80a9160b397afea5d66c0cdb148c767187d3fd24fb4a28261f4d83",
+      "sha256": "1ba03432c246881c8baa6f389110b7bcc4cd519b954e1ad59c68501960a4c6dd",
       "purpose": "真实设计输入→原生基准链；不继承阶段轮圈、原点或对称面。\n\n本用例供显式CAD集成验证；不经过模型，不改变业务检查阈值。\n暂存模式保留未保存文档及报告，不能记为运行时/保存重开验收。",
       "observed_source_flags": {
         "raw_com": true,
@@ -128,7 +128,9 @@
       },
       "disposition": "retain_scoped_fixture",
       "next_action": "review_host_and_document_binding_before_execution",
-      "live_acceptance": "not_run_in_this_audit"
+      "live_acceptance": "not_run_in_this_audit",
+      "previous_sha256": "111330765f80a9160b397afea5d66c0cdb148c767187d3fd24fb4a28261f4d83",
+      "review_note": "67183a1 更新输入导入接口，仍需人工指定清单。当前脚本使用活动实例，本轮只做源码核对，不作为标准 V5 绑定验收。"
     },
     {
       "path": "tests/cad/verify_native_symmetry.py",

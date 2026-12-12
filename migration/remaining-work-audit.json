@@ -245,7 +245,323 @@
       "B01",
       "B03"
     ],
-    "cycle_status": "active; resumed after v0.2.10; no delivery count limit"
+    "cycle_status": "active; resumed after v0.2.10; no delivery count limit",
+    "delivery_review": {
+      "source": "方向盘骨架发泡AI自动设计项目SOR_ V1.0_签字版.pdf",
+      "source_sha256": "ac92e96cd6a7a8fc1507bf04f0b4a54a7312b27dbd3e65d6844e02a47aecf86e",
+      "scope": "R14/R15，签字版物理页18–19。空值待指定。开发引用仅供定位，不能认定责任、完成、适用性或验收。07与18保留各自交付口径。",
+      "items": [
+        {
+          "id": 1,
+          "page": 18,
+          "name": "系统方案设计报告",
+          "format": "文档",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "README.md"
+          ],
+          "verification": "补业务操作、判断逻辑、算法与修订履历，逐项对照需求。"
+        },
+        {
+          "id": 2,
+          "page": 18,
+          "name": "问题跟踪表",
+          "format": "文档",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "migration/remaining-work-audit.json"
+          ],
+          "verification": "按六阶段复核发现时间、优先级、解决计划与关闭证据。"
+        },
+        {
+          "id": 3,
+          "page": 18,
+          "name": "用户使用手册",
+          "format": "中英文文档",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "README.md"
+          ],
+          "verification": "在客户工作站按双语说明完成安装、选区、改参与报告读取。"
+        },
+        {
+          "id": 4,
+          "page": 19,
+          "name": "功能演示视频",
+          "format": "视频",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "按 S19 核对录制工具、双语字幕排版及中文解说。"
+        },
+        {
+          "id": 5,
+          "page": 19,
+          "name": "AI 端可执行模块",
+          "format": "Win_b64 软件模块",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "migration/v0232-delivery.json"
+          ],
+          "verification": "在合同版本矩阵中逐台冷启动并断网验证。"
+        },
+        {
+          "id": 6,
+          "page": 19,
+          "name": "CAA 用户使用授权封装",
+          "format": "CATIA 端软件模块",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "核对公司授权接口和许可，分别验证授权、拒绝和统计。"
+        },
+        {
+          "id": 7,
+          "page": 19,
+          "name": "源程序",
+          "format": "源代码",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "src/ai_cad"
+          ],
+          "verification": "按双方编码规范审查源码及约定权属、提交范围。"
+        },
+        {
+          "id": 8,
+          "page": 19,
+          "name": "技术方案",
+          "format": "PDF 和 PPT",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "README.md"
+          ],
+          "verification": "审查技术架构、算法选型和 CATIA 集成，核对两个版本。"
+        },
+        {
+          "id": 9,
+          "page": 19,
+          "name": "详细设计",
+          "format": "PDF 和 UML",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "clients/caa/README.md"
+          ],
+          "verification": "按接口与数据流逐一对照类图、时序图和异常路径。"
+        },
+        {
+          "id": 10,
+          "page": 19,
+          "name": "训练数据集",
+          "format": "结构化数据与标注说明",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "核对 CAS、总成与周边件的来源、授权、标注和数据划分。"
+        },
+        {
+          "id": 11,
+          "page": 19,
+          "name": "数据标注工具",
+          "format": "程序与使用手册",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "验证特征框选、标签录入和导出复读。"
+        },
+        {
+          "id": 12,
+          "page": 19,
+          "name": "数据预处理脚本",
+          "format": "Python 脚本",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "重放清洗、转换、增强及训练验证测试集划分。"
+        },
+        {
+          "id": 13,
+          "page": 19,
+          "name": "模型训练代码",
+          "format": "Python 与训练配置",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "复核脚本、超参数和训练日志并复现实验。"
+        },
+        {
+          "id": 14,
+          "page": 19,
+          "name": "模型权重",
+          "format": "模型文件",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "校验版本哈希、离线加载和独立推理结果。"
+        },
+        {
+          "id": 15,
+          "page": 19,
+          "name": "模型训练报告",
+          "format": "PDF",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "根据日志核对损失、收敛、验证集准确率及混淆矩阵。"
+        },
+        {
+          "id": 16,
+          "page": 19,
+          "name": "模型评估报告",
+          "format": "PDF",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [],
+          "verification": "在独立测试集复核准确率、泛化及边界案例。"
+        },
+        {
+          "id": 17,
+          "page": 19,
+          "name": "模型推理部署包",
+          "format": "推理引擎和部署脚本",
+          "applicability": "待双方确认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "src/ai_cad/model_adapter.py"
+          ],
+          "verification": "适配器仅调用端点。需在客户环境部署引擎并验证离线插件调用。"
+        },
+        {
+          "id": 18,
+          "page": 19,
+          "name": "程序源代码",
+          "format": "代码仓库和编译脚本",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "clients/caa/build.cmd",
+            "build.cmd",
+            "tests"
+          ],
+          "verification": "核对 CAA/C++ 注释、单测、构建说明，并在干净环境从 SVN 构建。"
+        },
+        {
+          "id": 19,
+          "page": 19,
+          "name": "自动化建模插件程序",
+          "format": "软件安装包和部署脚本",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "clients/installation.py",
+            "migration/v0232-delivery.json"
+          ],
+          "verification": "核对同一版安装、按钮、无文档启动、重连及卸载保留。"
+        },
+        {
+          "id": 20,
+          "page": 19,
+          "name": "测试用例",
+          "format": "Excel 和测试脚本",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "migration/test-inventory.json",
+            "tests"
+          ],
+          "verification": "核对功能覆盖和复现条件，真实 CAD 用例单列。"
+        },
+        {
+          "id": 21,
+          "page": 19,
+          "name": "测试报告",
+          "format": "PDF",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "migration/v0232-delivery.json"
+          ],
+          "verification": "核对测试通过率分母、失败记录与未执行项，客户测试按阶段另列。"
+        },
+        {
+          "id": 22,
+          "page": 19,
+          "name": "自动化校验模块",
+          "format": "插件内软件模块",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "src/ai_cad/steering_wheel/checks.py"
+          ],
+          "verification": "实测成功、失败及缺测三类，核对阶段阻断、改参与回退。"
+        },
+        {
+          "id": 23,
+          "page": 19,
+          "name": "报告生成模块",
+          "format": "HTML 和 PDF 软件模块",
+          "applicability": "SOR列项，待签认",
+          "provider": null,
+          "acceptor": null,
+          "accepted_version": null,
+          "development_refs": [
+            "src/ai_cad/report_files.py",
+            "src/ai_cad/engineering_report.py"
+          ],
+          "verification": "与阶段结果逐项核对，另按 R09 验证 Excel、截图与模板。"
+        }
+      ]
+    }
   },
   "scope": "R1执行清单盘点：全部152条逐项有归类和动作，验收结论不提升；仍含明确的证据不足工作项。",
   "catalog_sha256": "313f344af85ef6025ff9884579c394e09674a08e1f72d3ee0f4db92b839abae4",

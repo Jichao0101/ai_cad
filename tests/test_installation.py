@@ -60,7 +60,7 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(record['plugin_configured'])
         self.assertFalse((self.target/'unlisted-secret.env').exists())
         self.assertEqual(product.unprotect((self.data/'model-key.dpapi').read_bytes()), 'test-secret')
-        self.assertNotIn('test-secret', (self.data/'installation.json').read_text())
+        self.assertNotIn('test-secret', (self.data/'installation.json').read_text(encoding='utf-8'))
         self.assertNotIn(b'test-secret', (self.data/'model-key.dpapi').read_bytes())
 
     def test_corrupt_or_escaping_package_is_rejected_before_copy(self):

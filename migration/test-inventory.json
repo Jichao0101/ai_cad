@@ -135,7 +135,7 @@
         "test_all_commands_from_unrelated_directory",
         "test_dispatch_preserves_arguments_exit_code_and_restores_argv"
       ],
-      "source_sha256": "7df58aeabe4e3c126dae2e61ec9018d76fe02ffc9f9dd8aaebff42a25c16b277"
+      "source_sha256": "0def7113beb56c8b639566cc9a397755b38c897b81a38ad422faa01062f82d9e"
     },
     {
       "path": "tests/test_deployment_paths.py",
@@ -408,11 +408,12 @@
       "category": "service_contract",
       "scope": "模型上下文省略私有输入、保存产物哈希；不调用Qwen",
       "test_functions": [
-        "test_saved_output_evidence_and_source_metadata_omission",
-        "test_recovery_context_filters_parameters_and_preserves_unknown_business_ranges"
+        "test_profile_diagnosis_is_scoped_and_does_not_forward_arbitrary_text",
+        "test_recovery_context_filters_parameters_and_preserves_unknown_business_ranges",
+        "test_saved_output_evidence_and_source_metadata_omission"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "52560ab119e7d4db91e580303141d4f78f0500021a95d44f68376d005087a1fb"
+      "source_sha256": "ee1d684be2393602f3767e4b6003558d772e66186dd039276dabcb7d60bba2e6"
     },
     {
       "path": "tests/test_reference_baffle_flow.py",
@@ -465,14 +466,14 @@
       "scope": "截面宽度依赖、自交与凹轮廓、来源尺寸约束",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_concave_profile_is_allowed",
         "test_derived_offsets_reach_native_commands_and_report",
-        "test_wrap_layer_change_derives_offsets_and_invalidates_consumers",
         "test_section_width_reruns_profile_and_solid_consumers",
         "test_self_intersection_rejected_even_with_nonzero_shoelace_area",
-        "test_concave_profile_is_allowed",
-        "test_source_contours_and_reference_dimension"
+        "test_source_contours_and_reference_dimension",
+        "test_wrap_layer_change_derives_offsets_and_invalidates_consumers"
       ],
-      "source_sha256": "e80e85d58851e67d50663e4fbe26eda63f5cab01e264e04df92d61d517c0c835"
+      "source_sha256": "a1ed58271cf9cf105b5580ac1ea7c9d9b422d9ad5ef93d8f45e0c7b79c12c0cf"
     },
     {
       "path": "tests/test_section_profile.py",
@@ -510,13 +511,14 @@
       "scope": "启动配置契约；不启动CATIA、模型服务或实际GUI。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_frozen_command_never_uses_source_python_script",
         "test_no_arguments_selects_setup_without_changing_business_entry",
-        "test_secret_only_enters_child_environment",
-        "test_public_endpoint_requires_cloud_mode_and_https",
         "test_partial_native_runtime_cannot_report_installation",
-        "test_frozen_command_never_uses_source_python_script"
+        "test_plugin_environment_inherits_selected_install_and_setting_path",
+        "test_public_endpoint_requires_cloud_mode_and_https",
+        "test_secret_only_enters_child_environment"
       ],
-      "source_sha256": "b8ff7dddc675c52d2bb814ae48d56876ec14337fb66c472a2856d3ac2bcd7e35"
+      "source_sha256": "00187e68b2f679e17ad32d8cfa03130b413d829f10a2b3bff20a8dc019c65ca1"
     },
     {
       "path": "tests/test_spoke_edge_binding.py",
@@ -842,7 +844,7 @@
       "category": "deployment_contract",
       "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
       "real_cad_acceptance": false,
-      "source_sha256": "73ce83134da482f4caa09c967a408db4cd18bc72ecbb6f89e3efccb1aba6c647",
+      "source_sha256": "14ccf3b5e9977096a7cf054d4ab902c2b71a7a3a5e4c3a1df5b8e71ece278335",
       "test_functions": [
         "test_busy_maintenance_does_not_delete_files",
         "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
