@@ -89,19 +89,30 @@ class CadPersistenceTests(unittest.TestCase):
         doc.GetWorkbench.return_value.GetMeasurable.side_effect=lambda reference:geometric[reference]
         selected=['lower','upper'];doc.Selection.Count2=2
         doc.Selection.Item2.side_effect=lambda i:Mock(Reference=selected[i-1])
-        with patch.object(reference_baffle,'_values',side_effect=lambda obj,method,count:obj.plane):
-            measured=reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+        axis = Mock(OriginType=0, ZAxisType=0)
+        axis.GetOrigin.return_value = [0, 0, 0]
+        axis.GetZAxis.return_value = [1, 0, 0]
+        def values(obj, method, count):
+            return getattr(obj, method)() if obj is axis else obj.plane
+        def measure(thickness=8.4):
+            return reference_baffle.measure_planes(doc, Mock(), {
+                'thickness_mm':thickness, 'bottom_reserved_thickness_mm':3,
+                'upstream_bindings':{'axis_path':[{'collection':'AxisSystems','name':'B10_AssociativeAxis'}]}})
+        with patch.object(reference_baffle,'_values',side_effect=values), patch.object(
+                reference_baffle,'resolve_object',return_value=axis):
+            measured=measure()
             self.assertEqual(measured['q03_planar_observation']['status'],'not_executed')
             result=measured['q06_measurement']
             self.assertAlmostEqual(result['cap_separation_mm'],8.4)
             self.assertAlmostEqual(result['neutral_to_base_mm'],7.2)
             self.assertTrue(result['technical_consistency'])
+            self.assertAlmostEqual(result['bottom_reserve_mm'],3)
             geometric.update(side=Mock(GeometryName=7,plane=[0,0,0,0,0,1,3,-4,0]),
                              parallel=Mock(GeometryName=7,plane=[0,0,0,1,0,0,0,1,0]),
                              curved=Mock(GeometryName=4))
             selected.extend(['side','curved','parallel'])
             doc.Selection.Count2=len(selected)
-            measured=reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':9,'bottom_reserved_thickness_mm':3})
+            measured=measure(9)
             obs=measured['q03_planar_observation']
             self.assertEqual((obs['face_count'],obs['cap_count'],obs['nonplanar_count']),(5,2,1))
             self.assertEqual(obs['min_absolute_deg'],0)
@@ -112,8 +123,76 @@ class CadPersistenceTests(unittest.TestCase):
             self.assertFalse(result['technical_consistency'])
             selected.append('extra');doc.Selection.Count2=len(selected)
             with self.assertRaisesRegex(ValueError,'exactly two'):
-                reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+                measure()
+            doc.Selection.Count2=2
+            from ai_cad.steering_wheel import checks
+            from ai_cad.engineering_report import summary_lines
+            step = dict(id='solid', operation='reference_baffle_solid', output='baffle',
+                        engineering_rules=['Q06.baffle_thickness'])
+            axis.GetZAxis.return_value = [-1,0,0]
+            wrong = measure()
+            self.assertAlmostEqual(wrong['q06_measurement']['neutral_to_base_mm'],-7.2)
+            with self.assertRaisesRegex(ValueError,'底部预留'):
+                checks.evaluate(step,wrong)
+            wrong['q06_measurement']['source']='reopened_catpart'
+            state = dict(flow=dict(engineering_checks=['Q06'],steps=[step]),run_id='test',revision=1,
+                         outputs=dict(baffle=dict(file='test.CATPart',sha256='digest',measurements=wrong)))
+            report = checks.engineering_report(state)
+            self.assertEqual(report['rule_counts']['not_executed'],1)
+            self.assertIn('重开零件后，沿管柱轴系 +Z，基面相对原点 0 mm，底部预留 -11.4 mm',
+                          ''.join(summary_lines(report)).replace('-0 mm','0 mm'))
+            axis.GetZAxis.return_value = [1,0,0]
+            axis.GetOrigin.return_value = [1,0,0]
+            self.assertFalse(measure()['q06_measurement']['technical_consistency'])
+            geometric.update({'辐板关联XY基面':plane(1),'辐板中性面':plane(8.5),
+                              'lower':plane(4),'upper':plane(13)})
+            for name in ('lower','辐板中性面','辐板关联XY基面'):
+                geometric[name].plane[4] = -1
+            changed = measure(9)
+            self.assertTrue(changed['q06_measurement']['technical_consistency'])
+            self.assertFalse(checks.evaluate(step,changed)[0]['passed'])
+            axis.GetZAxis.return_value = [0,0,1]
+            with self.assertRaisesRegex(ValueError,'perpendicular'):
+                measure()
+            axis.OriginType=1
+            with self.assertRaisesRegex(ValueError,'updated geometric origin'):
+                measure()
         doc.Selection.Clear.assert_called()
+
+    def test_baffle_requires_persisted_body_before_measurement(self):
+        from contextlib import nullcontext
+        first, reopened, body = Mock(), Mock(), Mock()
+        reopened.Part.Bodies.Count = 1
+        reopened.Part.Bodies.Item.return_value = body
+        body.Name = '辐板'
+        body.Shapes.Item.return_value.DraftDomains.Item.return_value.DraftAngle.Value = 10
+        events = []
+        def acquire(app, method, path):
+            events.append(method)
+            if len(events)==3 and fail:
+                raise RuntimeError('cannot reopen')
+            return nullcontext(first if len(events)==1 else reopened)
+        params = dict(draft_angle_deg=10,draft_second_angle_deg=10)
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                cad_execution.cad_session,'connect'), patch.object(cad_execution,'acquire_document',acquire), patch.object(
+                cad_execution,'save_document',side_effect=lambda *a,**kw:events.append('save')), patch.object(
+                reference_baffle,'create_solid'), patch.object(cad_execution,'_body_metrics',return_value={}), patch.object(
+                reference_baffle,'measure_planes',return_value={'q06_measurement':{}}) as measure:
+            folder = Path(directory)
+            (folder/'source.CATPart').write_bytes(b'profile')
+            for fail in (True, False):
+                events.clear()
+                args = (folder,dict(operation='reference_baffle_solid'),params,
+                        {'source':{'file':'source.CATPart'}},folder/f'solid-{fail}')
+                if fail:
+                    with self.assertRaisesRegex(RuntimeError,'cannot reopen'):
+                        cad_execution.execute(*args)
+                    measure.assert_not_called()
+                else:
+                    _, result = cad_execution.execute(*args)
+                    measure.assert_called_once_with(reopened,body,params)
+                    self.assertEqual(result['q06_measurement']['source'],'reopened_catpart')
+                self.assertEqual(events,['Open','save','Open'])
 
     def run_step(self, save_effect):
         with tempfile.TemporaryDirectory() as directory:

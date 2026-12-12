@@ -27,7 +27,7 @@ def _signed_offset(measurement, index):
 
 def _cap_separation(measurement, require_construction):
     if require_construction and measurement.get('technical_consistency') is not True:
-        raise ValueError('辐板端面厚度、中性面偏置或双向半厚读回不一致或缺失，请核对构造')
+        raise ValueError('辐板轴系基面、底部预留、端面厚度、中性面偏置或双向半厚读回不一致或缺失，请核对构造')
     value = measurement.get('cap_separation_mm')
     if (measurement.get('status') == 'measured' and type(value) in (int, float)
             and math.isfinite(value) and value > 0):
@@ -167,6 +167,7 @@ def engineering_report(state):
             if len(evidence)==1 and measurement.get('status')=='measured':
                 result['construction_readback'] = {k:measurement[k] for k in (
                     'neutral_to_base_mm','expected_neutral_offset_mm','cap_offsets_from_neutral_mm',
+                    'source','reference_direction','base_axis_offset_mm','bottom_reserve_mm','expected_bottom_reserve_mm',
                     'technical_consistency') if k in measurement}
         rules = result.get('rule_results', [])
         if rules:

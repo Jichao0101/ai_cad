@@ -29,6 +29,13 @@ def read(path):
 
 
 
+def _body_metrics(doc, body):
+    part = doc.Part
+    measurable=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))
+    return {'volume_mm3':measurable.Volume*1e9,'area_mm2':measurable.Area*1e6,
+              'up_to_date':int(part.IsUpToDate(body))}
+
+
 def execute(folder, step, parameters, inputs, path):
     """执行一个完整工序；失败向上抛出，由运行时记录失败状态。"""
     # 此契约要求所有文档经acquire_document取得、保存经save_document执行。
@@ -218,31 +225,33 @@ def execute(folder, step, parameters, inputs, path):
             else:
                 if step['operation']=='reference_baffle_solid':
                     sketch=part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建').HybridSketches.Item('辐板草绘面')
-                    body=reference_baffle.create_solid(doc,sketch,parameters)
+                    reference_baffle.create_solid(doc,sketch,parameters)
                 else:
                     reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters['upstream_bindings'])
                     publications.prepare_display(doc)
-                    body=part.MainBody
-                measurable=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))
-                measured={'volume_mm3':measurable.Volume*1e9,'area_mm2':measurable.Area*1e6,
-                          'up_to_date':int(part.IsUpToDate(body))}
-                if step['operation']=='reference_baffle_solid':
-                    # CATIA可能将不可用的创建角度替换为默认5°且仍报告更新成功。
-                    requested=[parameters['draft_angle_deg'],parameters['draft_second_angle_deg']]
-                    actual=[body.Shapes.Item(name).DraftDomains.Item(1).DraftAngle.Value
-                            for name in ['辐板拔模','辐板拔模第二侧']]
-                    measured.update(draft_angle_deg=actual[0],draft_second_angle_deg=actual[1],
-                                    draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
-                                                                   for a,b in zip(actual,requested)))
-                    try:
-                        measured.update(reference_baffle.measure_planes(doc, body, parameters))
-                    except Exception as error:
-                        # 工程测量失败必须可见，但不伪造几何失败或丢弃已构建实体。
-                        measured['q03_planar_observation'] = {'status': 'not_executed',
-                            'reason': '辐板平面读取或端面识别失败，见厚度测量记录'}
-                        measured['q06_measurement'] = {'status': 'not_executed',
-                            'reason': type(error).__name__+': '+str(error), 'technical_consistency': None}
+                    measured = _body_metrics(doc, part.MainBody)
             save_document(doc, path, previous_sha256=before_save_sha256)
+        if step['operation']=='reference_baffle_solid':
+            with acquire_document(app, 'Open', path) as doc:
+                doc.Activate()
+                body = input_assets.resolve_object(doc.Part, [{'collection':'Bodies','name':'辐板'}])
+                measured = _body_metrics(doc, body)
+                # CATIA可能将不可用的创建角度替换为默认5°且仍报告更新成功。
+                requested=[parameters['draft_angle_deg'],parameters['draft_second_angle_deg']]
+                actual=[body.Shapes.Item(name).DraftDomains.Item(1).DraftAngle.Value
+                        for name in ['辐板拔模','辐板拔模第二侧']]
+                measured.update(draft_angle_deg=actual[0],draft_second_angle_deg=actual[1],
+                                draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
+                                                               for a,b in zip(actual,requested)))
+                try:
+                    measured.update(reference_baffle.measure_planes(doc, body, parameters))
+                except Exception as error:
+                    # 工程测量失败必须可见，但不伪造几何失败或丢弃已构建实体。
+                    measured['q03_planar_observation'] = {'status': 'not_executed',
+                        'reason': '辐板平面读取或端面识别失败，见厚度测量记录'}
+                    measured['q06_measurement'] = {'status': 'not_executed',
+                        'reason': type(error).__name__+': '+str(error), 'technical_consistency': None}
+                measured['q06_measurement']['source'] = 'reopened_catpart'
     elif step['operation'] in {'reference_spoke_locators','reference_spoke_bridges','reference_spoke_assembly'}:
         if step['operation']=='reference_spoke_locators':
             reference_spoke.validate_locator_parameters(parameters)

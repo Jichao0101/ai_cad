@@ -79,6 +79,11 @@ def summary_lines(report):
         if 'neutral_to_base_mm' in readback and 'cap_offsets_from_neutral_mm' in readback:
             offsets = '、'.join(f'{x:.6g}' for x in readback['cap_offsets_from_neutral_mm'])
             conclusion = '一致' if readback.get('technical_consistency') is True else '未确认一致'
+            if readback.get('reference_direction') == 'upstream_axis_positive_z':
+                prefix = '重开零件后，' if readback.get('source') == 'reopened_catpart' else ''
+                lines.append(f"{prefix}沿管柱轴系 +Z，基面相对原点 {readback['base_axis_offset_mm']:.6g} mm，"
+                             f"底部预留 {readback['bottom_reserve_mm']:.6g} mm，"
+                             f"设计输入 {readback['expected_bottom_reserve_mm']:.6g} mm。")
             lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
                          f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
     for item in report.get('observations', []):

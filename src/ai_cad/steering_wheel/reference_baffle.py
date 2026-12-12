@@ -16,6 +16,13 @@ def planar_inclination_deg(face_normal, axis):
     return math.degrees(math.asin(max(-1.0, min(1.0, cosine))))
 
 
+def _upstream_axis(part, bindings):
+    axis = resolve_object(part, bindings['axis_path'])
+    if not part.IsUpToDate(axis) or axis.OriginType != 0 or axis.ZAxisType != 0:
+        raise ValueError('Baffle requires an updated geometric origin and positive column direction')
+    return axis, _values(axis, 'GetOrigin', 3), unit(_values(axis, 'GetZAxis', 3))
+
+
 def measure_planes(doc, body, specification):
     """同一次面遍历分别提供平面侧壁倾角观察和端面间距检查。"""
     part = doc.Part
@@ -30,6 +37,17 @@ def measure_planes(doc, body, specification):
     base, base_normal = plane_frame(support.HybridShapes.Item('辐板关联XY基面'))
     if abs(abs(dot(normal, base_normal))-1) > 1e-8:
         raise ValueError('Baffle neutral and base planes are not parallel')
+    _, axis_origin, z = _upstream_axis(part, specification['upstream_bindings'])
+
+    def axial_position(point, n):
+        # 平面与管柱轴的交点坐标，翻转平面自身法向不改变符号。
+        projection = dot(n, z)
+        if abs(abs(projection)-1) > 1e-8:
+            raise ValueError('Baffle plane is not perpendicular to the upstream Z axis')
+        return dot([p-o for p, o in zip(point, axis_origin)], n) / projection
+
+    base_z = axial_position(base, base_normal)
+    neutral_z = axial_position(origin, normal)
     selection = doc.Selection
     selection.Clear(); selection.Add(body)
     try:
@@ -49,7 +67,7 @@ def measure_planes(doc, body, specification):
         a, b = values[3:6], values[6:9]
         axis = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
         if abs(abs(dot(normal, axis))-1) <= 1e-8:
-            offsets.append(dot([p-o for p,o in zip(values[:3], origin)], normal))
+            offsets.append(axial_position(values[:3], axis) - neutral_z)
         else:
             angle = planar_inclination_deg(axis, normal)
             sides.append({'face_index': index, 'plane_normal': axis,
@@ -62,15 +80,20 @@ def measure_planes(doc, body, specification):
     if len(levels) != 2 or not levels[0] < 0 < levels[1]:
         raise ValueError('Baffle requires exactly two distinct cap planes straddling the neutral plane')
     separation = levels[1]-levels[0]
-    neutral_distance = abs(dot([p-o for p,o in zip(origin,base)],base_normal))
+    neutral_distance = neutral_z - base_z
+    reserve = neutral_distance + levels[0]
     if not math.isfinite(neutral_distance): raise ValueError('Invalid neutral plane distance')
-    expected = specification['thickness_mm']
-    expected_neutral = specification['bottom_reserved_thickness_mm']+expected/2
+    expected, expected_reserve = validate_thickness(specification)
+    expected_neutral = expected_reserve + expected/2
     errors = {'thickness_error_mm': separation-expected,
+              'base_axis_offset_mm': base_z,
+              'bottom_reserve_error_mm': reserve-expected_reserve,
               'neutral_offset_error_mm': neutral_distance-expected_neutral,
               'half_symmetry_error_mm': abs(levels[0]+levels[1])}
     thickness = {'status': 'measured', 'method': 'parallel_planar_caps_and_geometric_support_planes',
             'scope': 'baffle solid before assembly; cap separation, not regional minimum wall thickness',
+            'reference_direction': 'upstream_axis_positive_z',
+            'bottom_reserve_mm': reserve, 'expected_bottom_reserve_mm': expected_reserve,
             'cap_separation_mm': separation, 'neutral_to_base_mm': neutral_distance,
             'cap_offsets_from_neutral_mm': levels, 'parallel_cap_face_count': len(offsets),
             'expected_thickness_mm': expected, 'expected_neutral_offset_mm': expected_neutral,
@@ -112,12 +135,9 @@ def create_profile(doc, specification):
         raise ValueError('Baffle bindings require axis_path and surface_path')
     if 'plane_reference' in specification or 'frame' in specification:
         raise ValueError('Bound baffle must derive its plane and frame from upstream')
-    axis = resolve_object(part, bindings['axis_path'])
+    axis, origin, z = _upstream_axis(part, bindings)
     surface = resolve_object(part, bindings['surface_path'])
-    origin = _values(axis, 'GetOrigin', 3)
-    x, y, z = [unit(_values(axis, method, 3)) for method in ('GetXAxis', 'GetYAxis', 'GetZAxis')]
-    if not part.IsUpToDate(axis) or axis.OriginType != 0 or axis.ZAxisType != 0:
-        raise ValueError('Baffle requires an updated geometric origin and positive column direction')
+    x, y = [unit(_values(axis, method, 3)) for method in ('GetXAxis', 'GetYAxis')]
     # 新链保留旧辐板工序的容器命名，供已有实体/辐条步骤消费；不复制阶段成品。
     roots = [part.HybridBodies.Item(i) for i in range(1, part.HybridBodies.Count+1)
              if part.HybridBodies.Item(i).Name == '工作界面']
