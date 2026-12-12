@@ -387,6 +387,35 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(state['engineering_report']['design_decisions'][0],first)
             self.assertNotIn('pending_parameter',state)
 
+    def test_design_index_covers_source_rows_details_and_live_workflow(self):
+        root=Path(__file__).resolve().parents[1]
+        index=json.loads((root/'migration/design-derivation-index.json').read_text(encoding='utf8'))
+        catalog=json.loads((root/'src/ai_cad/capabilities.json').read_text(encoding='utf8'))
+        expected={row['id']:row['tree_row'] for row in catalog['requirements'] if row['id'].isdigit()}
+        sources=index['sources']
+        self.assertEqual(len(sources),148)
+        self.assertEqual({key:r['tree_row'] for key,r in sources.items()},expected)
+        self.assertEqual(sorted(d['row'] for r in sources.values() for d in r['details']),list(range(2,257)))
+        self.assertEqual(sources['0017']['audit_target'],'Q02')
+        self.assertEqual(sources['0052']['details'][0]['kind'],'reserve_plus_half_thickness')
+        def numeric(value,path=''):
+            if isinstance(value,dict):
+                for field,item in value.items():
+                    yield from numeric(item,path+'/'+field.replace('~','~0').replace('/','~1'))
+            elif isinstance(value,list):
+                for item in value:
+                    yield from numeric(item,path+'/*')
+            elif type(value) in (int,float,bool):
+                yield path
+        self.assertEqual(list(index['steps']),[s['id'] for s in self.steps])
+        for r in sources.values():
+            self.assertFalse(set(r['related_steps'])-index['steps'].keys())
+        for s in self.steps:
+            entry=index['steps'][s['id']]
+            self.assertEqual(entry['operation'],s['operation'])
+            self.assertEqual(entry['public_bindings'],[list(pair) for pair in flow._binding_paths(s['parameters'])])
+            self.assertEqual(entry['embedded_numeric_paths'],sorted(set(numeric(s['parameters']))))
+
     def test_design_decisions_are_bound_to_current_outputs_after_resume(self):
         import io
         import tempfile

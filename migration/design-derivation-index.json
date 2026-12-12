@@ -1,0 +1,3696 @@
+{
+  "workbook_sha256": "d7462f683b0fcb1b48f4a542845619c8a413d1b10a65fb35511da81b6d232ce2",
+  "scope": "审计关联。related_steps 仅定位，内嵌数值路径中 * 表示数组元素。配置默认值和样件读数均不授予新件使用权。",
+  "sources": {
+    "0001": {
+      "tree_row": 3,
+      "purpose": "原生平面，随工程坐标核对，不能把全局轴直接当设计轴",
+      "related_steps": [
+        "design_inputs",
+        "origin"
+      ],
+      "audit_target": "01/04",
+      "details": [
+        {
+          "row": 2,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0002": {
+      "tree_row": 4,
+      "purpose": "原生平面，随工程坐标核对，不能把全局轴直接当设计轴",
+      "related_steps": [
+        "design_inputs",
+        "origin"
+      ],
+      "audit_target": "01/04",
+      "details": [
+        {
+          "row": 3,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0003": {
+      "tree_row": 5,
+      "purpose": "原生平面，随工程坐标核对，不能把全局轴直接当设计轴",
+      "related_steps": [
+        "design_inputs",
+        "origin"
+      ],
+      "audit_target": "01/04",
+      "details": [
+        {
+          "row": 4,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0004": {
+      "tree_row": 6,
+      "purpose": "输入分组，核对文件与对象角色",
+      "related_steps": [
+        "design_inputs"
+      ],
+      "audit_target": "01",
+      "details": [
+        {
+          "row": 5,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0005": {
+      "tree_row": 6,
+      "purpose": "输入分组，核对文件与对象角色",
+      "related_steps": [
+        "design_inputs"
+      ],
+      "audit_target": "01",
+      "details": [
+        {
+          "row": 6,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0006": {
+      "tree_row": 6,
+      "purpose": "客户曲面输入，须固定版本、空间及单位",
+      "related_steps": [
+        "design_inputs"
+      ],
+      "audit_target": "01",
+      "details": [
+        {
+          "row": 7,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0007": {
+      "tree_row": 7,
+      "purpose": "客户绑定的点，需核查对称配对与面上归属",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 8,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0008": {
+      "tree_row": 8,
+      "purpose": "客户绑定的点，需核查对称配对与面上归属",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 9,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0009": {
+      "tree_row": 9,
+      "purpose": "客户绑定的点，需核查对称配对与面上归属",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 10,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0010": {
+      "tree_row": 10,
+      "purpose": "客户绑定的点，需核查对称配对与面上归属",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 11,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0011": {
+      "tree_row": 11,
+      "purpose": "输入管柱轴线，后续检查轴线在对称面内",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 12,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0012": {
+      "tree_row": 11,
+      "purpose": "输入管柱轴线，后续检查轴线在对称面内",
+      "related_steps": [
+        "design_inputs",
+        "symmetry"
+      ],
+      "audit_target": "01/02",
+      "details": [
+        {
+          "row": 13,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0013": {
+      "tree_row": 12,
+      "purpose": "开关包络供末项测量，定位设计尚缺反馈",
+      "related_steps": [
+        "design_inputs",
+        "switch_clearance"
+      ],
+      "audit_target": "01/23",
+      "details": [
+        {
+          "row": 14,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0014": {
+      "tree_row": 12,
+      "purpose": "开关包络供末项测量，定位设计尚缺反馈",
+      "related_steps": [
+        "design_inputs",
+        "switch_clearance"
+      ],
+      "audit_target": "01/23",
+      "details": [
+        {
+          "row": 15,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0015": {
+      "tree_row": 13,
+      "purpose": "校核分类，容器不产生实测值",
+      "related_steps": [],
+      "audit_target": "K80",
+      "details": [
+        {
+          "row": 16,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0016": {
+      "tree_row": 13,
+      "purpose": "检查对象和量法沿用 C07 第 1 项",
+      "related_steps": [],
+      "audit_target": "Q01",
+      "details": [
+        {
+          "row": 17,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0017": {
+      "tree_row": 14,
+      "purpose": "辐条区域，沿用 C07 第 2 项",
+      "related_steps": [],
+      "audit_target": "Q02",
+      "details": [
+        {
+          "row": 18,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0018": {
+      "tree_row": 15,
+      "purpose": "脱模方向和排除范围沿用 C07 第 3 项",
+      "related_steps": [],
+      "audit_target": "Q03",
+      "details": [
+        {
+          "row": 19,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0019": {
+      "tree_row": 16,
+      "purpose": "过程分组，检查引用及命名",
+      "related_steps": [
+        "symmetry",
+        "reference_distance",
+        "origin"
+      ],
+      "audit_target": "02–04",
+      "details": [
+        {
+          "row": 20,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0020": {
+      "tree_row": 17,
+      "purpose": "过程分组，检查引用及命名",
+      "related_steps": [
+        "symmetry",
+        "reference_distance",
+        "origin"
+      ],
+      "audit_target": "02–04",
+      "details": [
+        {
+          "row": 21,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0021": {
+      "tree_row": 17,
+      "purpose": "点对限定线端，零延伸为构造设置",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 22,
+          "field": "开始偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 23,
+          "field": "结束偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0022": {
+      "tree_row": 18,
+      "purpose": "点对限定线端，零延伸为构造设置",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 24,
+          "field": "开始偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 25,
+          "field": "结束偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0023": {
+      "tree_row": 19,
+      "purpose": "由中点定义确定等分比",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 26,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "midpoint"
+        }
+      ]
+    },
+    "0024": {
+      "tree_row": 20,
+      "purpose": "由中点定义确定等分比",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 27,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "midpoint"
+        }
+      ]
+    },
+    "0025": {
+      "tree_row": 21,
+      "purpose": "两中点确定连线，零延伸为构造设置",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 28,
+          "field": "开始偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 29,
+          "field": "结束偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0026": {
+      "tree_row": 22,
+      "purpose": "中点线和管柱定面，另验整面",
+      "related_steps": [
+        "symmetry"
+      ],
+      "audit_target": "02",
+      "details": [
+        {
+          "row": 30,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0027": {
+      "tree_row": 23,
+      "purpose": "搜索辅助量，取值和侧向需验证有效域",
+      "related_steps": [
+        "reference_distance"
+      ],
+      "audit_target": "03",
+      "details": [
+        {
+          "row": 31,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        }
+      ]
+    },
+    "0028": {
+      "tree_row": 24,
+      "purpose": "最近点与最小距离由本件实测",
+      "related_steps": [
+        "reference_distance"
+      ],
+      "audit_target": "03",
+      "details": [
+        {
+          "row": 32,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0029": {
+      "tree_row": 24,
+      "purpose": "最近点与最小距离由本件实测",
+      "related_steps": [
+        "reference_distance"
+      ],
+      "audit_target": "03",
+      "details": [
+        {
+          "row": 33,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0030": {
+      "tree_row": 25,
+      "purpose": "法线起点派生，线长范围为样件辅助量",
+      "related_steps": [
+        "origin"
+      ],
+      "audit_target": "04",
+      "details": [
+        {
+          "row": 34,
+          "field": "开始偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 35,
+          "field": "结束偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0031": {
+      "tree_row": 26,
+      "purpose": "由相交和方向基准推导，核对唯一解",
+      "related_steps": [
+        "origin"
+      ],
+      "audit_target": "04",
+      "details": [
+        {
+          "row": 36,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0032": {
+      "tree_row": 27,
+      "purpose": "由相交和方向基准推导，核对唯一解",
+      "related_steps": [
+        "origin"
+      ],
+      "audit_target": "04",
+      "details": [
+        {
+          "row": 37,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0033": {
+      "tree_row": 28,
+      "purpose": "由相交和方向基准推导，核对唯一解",
+      "related_steps": [
+        "origin"
+      ],
+      "audit_target": "04",
+      "details": [
+        {
+          "row": 38,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0034": {
+      "tree_row": 29,
+      "purpose": "由相交和方向基准推导，核对唯一解",
+      "related_steps": [
+        "origin"
+      ],
+      "audit_target": "04",
+      "details": [
+        {
+          "row": 39,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0035": {
+      "tree_row": 30,
+      "purpose": "轮圈过程分组",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 40,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0036": {
+      "tree_row": 30,
+      "purpose": "从当前选区重绑，验证连续和分区",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 41,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0037": {
+      "tree_row": 31,
+      "purpose": "从当前选区重绑，验证连续和分区",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 42,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0038": {
+      "tree_row": 32,
+      "purpose": "从当前选区重绑，验证连续和分区",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 43,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0039": {
+      "tree_row": 33,
+      "purpose": "样件长度，待由越界目的确定",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 44,
+          "field": "外推长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        }
+      ]
+    },
+    "0040": {
+      "tree_row": 34,
+      "purpose": "样件长度，待由越界目的确定",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 45,
+          "field": "外推长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        }
+      ]
+    },
+    "0041": {
+      "tree_row": 35,
+      "purpose": "样件比例，需结合起算端和分缝要求",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 46,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0042": {
+      "tree_row": 36,
+      "purpose": "样件比例，需结合起算端和分缝要求",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 47,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0043": {
+      "tree_row": 37,
+      "purpose": "样件比例，需结合起算端和分缝要求",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 48,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0044": {
+      "tree_row": 38,
+      "purpose": "样件比例，需结合起算端和分缝要求",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 49,
+          "field": "比率",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0045": {
+      "tree_row": 39,
+      "purpose": "由分割点及保留侧决定，复测端点",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 50,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0046": {
+      "tree_row": 40,
+      "purpose": "由分割点及保留侧决定，复测端点",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 51,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0047": {
+      "tree_row": 41,
+      "purpose": "由分割点及保留侧决定，复测端点",
+      "related_steps": [
+        "rim_guides"
+      ],
+      "audit_target": "05",
+      "details": [
+        {
+          "row": 52,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0048": {
+      "tree_row": 42,
+      "purpose": "五偏置为层厚和加模板符号，.100 试验宽，.156 参考，其余模板约束",
+      "related_steps": [
+        "section_sources",
+        "section12_offsets",
+        "section12_profile"
+      ],
+      "audit_target": "08–10",
+      "details": [
+        {
+          "row": 53,
+          "field": "偏移.84",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 54,
+          "field": "偏移.86",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 55,
+          "field": "偏移.100",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        },
+        {
+          "row": 56,
+          "field": "角度.102",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 57,
+          "field": "偏移.104",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 58,
+          "field": "偏移.106",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 59,
+          "field": "偏移.107",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 60,
+          "field": "角度.109",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 61,
+          "field": "长度.110",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 62,
+          "field": "角度.112",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 63,
+          "field": "偏移.115",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 64,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "wrap_sum_sample_direction"
+        },
+        {
+          "row": 65,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "wrap_sum_sample_direction"
+        },
+        {
+          "row": 66,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "wrap_sum_sample_direction"
+        },
+        {
+          "row": 67,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "wrap_sum_sample_direction"
+        },
+        {
+          "row": 68,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "wrap_sum_sample_direction"
+        },
+        {
+          "row": 69,
+          "field": "偏移.156",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "reference_only"
+        }
+      ]
+    },
+    "0049": {
+      "tree_row": 43,
+      "purpose": ".178 试验宽，.168 参考，其余定位与形状约束按模板",
+      "related_steps": [
+        "section9_offset",
+        "section9_profile"
+      ],
+      "audit_target": "06–07",
+      "details": [
+        {
+          "row": 70,
+          "field": "偏移.160",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 71,
+          "field": "偏移.164",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 72,
+          "field": "偏移.168",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "reference_only"
+        },
+        {
+          "row": 73,
+          "field": "偏移.178",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        },
+        {
+          "row": 74,
+          "field": "偏移.180",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 75,
+          "field": "偏移.182",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 76,
+          "field": "偏移.184",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 77,
+          "field": "偏移.185",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 78,
+          "field": "长度.186",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 79,
+          "field": "角度.188",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 80,
+          "field": "角度.190",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 81,
+          "field": "角度.192",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0050": {
+      "tree_row": 44,
+      "purpose": ".100 试验宽，五偏置独立，C07 待定，其余模板",
+      "related_steps": [
+        "section_sources",
+        "section6_offsets",
+        "section6_profile"
+      ],
+      "audit_target": "08/11–12",
+      "details": [
+        {
+          "row": 82,
+          "field": "偏移.84",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 83,
+          "field": "偏移.86",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 84,
+          "field": "偏移.100",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "trial_input"
+        },
+        {
+          "row": 85,
+          "field": "角度.102",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 86,
+          "field": "偏移.104",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 87,
+          "field": "偏移.106",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 88,
+          "field": "偏移.107",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 89,
+          "field": "角度.109",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 90,
+          "field": "长度.110",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 91,
+          "field": "角度.112",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 92,
+          "field": "偏移.115",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 93,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "unresolved_direction"
+        },
+        {
+          "row": 94,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "unresolved_direction"
+        },
+        {
+          "row": 95,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "unresolved_direction"
+        },
+        {
+          "row": 96,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "unresolved_direction"
+        },
+        {
+          "row": 97,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "unresolved_direction"
+        }
+      ]
+    },
+    "0051": {
+      "tree_row": 45,
+      "purpose": "辐板构造分组",
+      "related_steps": [
+        "baffle_profile"
+      ],
+      "audit_target": "17",
+      "details": [
+        {
+          "row": 98,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0052": {
+      "tree_row": 45,
+      "purpose": "未导出数值，当前由预留加半厚派生",
+      "related_steps": [
+        "baffle_profile"
+      ],
+      "audit_target": "17",
+      "details": [
+        {
+          "row": 99,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "当前值未导出",
+          "kind": "reserve_plus_half_thickness"
+        }
+      ]
+    },
+    "0053": {
+      "tree_row": 46,
+      "purpose": "驱动尺寸，.403 对应后期宽度，首次宽度另核",
+      "related_steps": [
+        "baffle_profile",
+        "spoke_locators"
+      ],
+      "audit_target": "17/20",
+      "details": [
+        {
+          "row": 100,
+          "field": "偏移.399",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 101,
+          "field": "偏移.401",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 102,
+          "field": "偏移.403",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0054": {
+      "tree_row": 47,
+      "purpose": "辐条分组",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 103,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0055": {
+      "tree_row": 47,
+      "purpose": "相对投影的上下偏移，间距依据待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 104,
+          "field": "偏移.423",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 105,
+          "field": "偏移.426",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0056": {
+      "tree_row": 48,
+      "purpose": "百分比与角度现为样件值，.429 参考，长度为模板",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 106,
+          "field": "方向盘9点位置半径的70%",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 107,
+          "field": "偏移.429",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 108,
+          "field": "底罩A面与XOY平面夹角",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 109,
+          "field": "长度.433",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 110,
+          "field": "方向盘高度的60%",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0057": {
+      "tree_row": 49,
+      "purpose": "独立驱动，7.2 和 65 的来源不能按同值推定",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 111,
+          "field": "偏移.437",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 112,
+          "field": "偏移.439",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 113,
+          "field": "偏移.490",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 114,
+          "field": "偏移.491",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 115,
+          "field": "半径.496",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 116,
+          "field": "角度.505",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0058": {
+      "tree_row": 50,
+      "purpose": "样件角度与圆弧半径，需核有效保留侧",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 117,
+          "field": "初始设置15°",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 118,
+          "field": "初始设置15°.Renamed",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 119,
+          "field": "半径.449",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 120,
+          "field": "半径.450",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0059": {
+      "tree_row": 51,
+      "purpose": "含投影定位、间距和模板约束，导出偏移不全是驱动",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 121,
+          "field": "偏移.458",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 122,
+          "field": "偏移.460",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 123,
+          "field": "偏移.462",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 124,
+          "field": "偏移.464",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 125,
+          "field": "与A面边界15mm间距",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 126,
+          "field": "与A面边界15mm间距1",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0060": {
+      "tree_row": 52,
+      "purpose": "含投影定位、间距和模板约束，导出偏移不全是驱动",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 127,
+          "field": "偏移.470",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 128,
+          "field": "偏移.472",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 129,
+          "field": "角度.475",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 130,
+          "field": "角度.477",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 131,
+          "field": "偏移.479",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 132,
+          "field": "偏移.481",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 133,
+          "field": "半径.489",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 134,
+          "field": "半径.503",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 135,
+          "field": "与A面边界15mm间距2",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 136,
+          "field": "与A面边界15mm间距3",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0061": {
+      "tree_row": 53,
+      "purpose": "中性支撑由对象和方向建立，延长范围属辅助量",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 137,
+          "field": "开始偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 138,
+          "field": "结束偏移",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0062": {
+      "tree_row": 54,
+      "purpose": "中性支撑由对象和方向建立，延长范围属辅助量",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 139,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0063": {
+      "tree_row": 55,
+      "purpose": "中性支撑由对象和方向建立，延长范围属辅助量",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 140,
+          "field": "限制1",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 141,
+          "field": "限制2",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0064": {
+      "tree_row": 56,
+      "purpose": "中性支撑由对象和方向建立，延长范围属辅助量",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 142,
+          "field": "限制1",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 143,
+          "field": "限制2",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0069": {
+      "tree_row": 57,
+      "purpose": "轮圈侧连接面，核实际相邻边",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 144,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0074": {
+      "tree_row": 58,
+      "purpose": "连接侧面与端面，按当前邻接关系核对",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 145,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0075": {
+      "tree_row": 59,
+      "purpose": "连接侧面与端面，按当前邻接关系核对",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 146,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0076": {
+      "tree_row": 60,
+      "purpose": "连接侧面与端面，按当前邻接关系核对",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 147,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0081": {
+      "tree_row": 61,
+      "purpose": "实体端面支持桥接，核边界",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 148,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0082": {
+      "tree_row": 62,
+      "purpose": "实体端面支持桥接，核边界",
+      "related_steps": [
+        "spoke_locators",
+        "spoke_bridges"
+      ],
+      "audit_target": "20/21",
+      "details": [
+        {
+          "row": 149,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0083": {
+      "tree_row": 63,
+      "purpose": "样条张力，首条起点可试改，其他取配置",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 150,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 151,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 152,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 153,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 154,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 155,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 156,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 157,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 158,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 159,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 160,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 161,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0084": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 162,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0085": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 163,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0086": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 164,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0087": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 165,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0088": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 166,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0089": {
+      "tree_row": 63,
+      "purpose": "按本次边界填充，检查切向与缝隙",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 167,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0090": {
+      "tree_row": 64,
+      "purpose": "拼接精度为技术设置",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 168,
+          "field": "合并距离",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0091": {
+      "tree_row": 65,
+      "purpose": "第二组张力取配置，选值依据待核",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 169,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 170,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 171,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 172,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 173,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 174,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 175,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 176,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 177,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 178,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 179,
+          "field": "Tension.1",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 180,
+          "field": "Tension.2",
+          "unit": "—",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0092": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 181,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0093": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 182,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0094": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 183,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0095": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 184,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0096": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 185,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0097": {
+      "tree_row": 65,
+      "purpose": "检查边界闭合、切向和曲面过渡",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 186,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0098": {
+      "tree_row": 66,
+      "purpose": "拼接精度为技术设置",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 187,
+          "field": "合并距离",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0099": {
+      "tree_row": 67,
+      "purpose": "主骨架容器，核合并对象",
+      "related_steps": [
+        "baffle_assembly",
+        "spoke_assembly"
+      ],
+      "audit_target": "19/22",
+      "details": [
+        {
+          "row": 188,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0116": {
+      "tree_row": 67,
+      "purpose": "组合消费本次轮圈实体",
+      "related_steps": [
+        "baffle_assembly"
+      ],
+      "audit_target": "19",
+      "details": [
+        {
+          "row": 189,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0121": {
+      "tree_row": 68,
+      "purpose": "辐板合并，后续宽度有变更",
+      "related_steps": [
+        "baffle_assembly"
+      ],
+      "audit_target": "19",
+      "details": [
+        {
+          "row": 190,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0132": {
+      "tree_row": 69,
+      "purpose": "接入第二组实体与总成",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 191,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0133": {
+      "tree_row": 70,
+      "purpose": "镜像分散实现，核平台对称资格",
+      "related_steps": [
+        "rim_finish",
+        "baffle_assembly",
+        "spoke_assembly"
+      ],
+      "audit_target": "16/19/22",
+      "details": [
+        {
+          "row": 192,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0134": {
+      "tree_row": 71,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 193,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0135": {
+      "tree_row": 71,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 194,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0136": {
+      "tree_row": 72,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 195,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0137": {
+      "tree_row": 73,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 196,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0138": {
+      "tree_row": 73,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 197,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0139": {
+      "tree_row": 73,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 198,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0101": {
+      "tree_row": 74,
+      "purpose": "制造支撑集合，独立交付映射待核",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 199,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0140": {
+      "tree_row": 74,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 200,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0141": {
+      "tree_row": 75,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 201,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0142": {
+      "tree_row": 76,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 202,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0143": {
+      "tree_row": 77,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 203,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0144": {
+      "tree_row": 78,
+      "purpose": "制造或辅助组织，未证完整树和发布关系",
+      "related_steps": [],
+      "audit_target": "K90",
+      "details": [
+        {
+          "row": 204,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0110": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 205,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0109": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 206,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0112": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 207,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0111": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 208,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0105": {
+      "tree_row": 79,
+      "purpose": "端盖和边界按端点及截面匹配",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 209,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0104": {
+      "tree_row": 79,
+      "purpose": "端盖和边界按端点及截面匹配",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 210,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0108": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 211,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0107": {
+      "tree_row": 79,
+      "purpose": "端盖和边界需唯一，不能只比较面积",
+      "related_steps": [
+        "rim_end_sections"
+      ],
+      "audit_target": "14",
+      "details": [
+        {
+          "row": 212,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0145": {
+      "tree_row": 80,
+      "purpose": "区域起始面与传播规则待定",
+      "related_steps": [],
+      "audit_target": "Q07",
+      "details": [
+        {
+          "row": 213,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0146": {
+      "tree_row": 81,
+      "purpose": "预期来自发泡厚度，消费者待定",
+      "related_steps": [],
+      "audit_target": "Q07",
+      "details": [
+        {
+          "row": 214,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "review_region_pending"
+        }
+      ]
+    },
+    "0147": {
+      "tree_row": 82,
+      "purpose": "桥接区域边界待定",
+      "related_steps": [],
+      "audit_target": "Q08",
+      "details": [
+        {
+          "row": 215,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0148": {
+      "tree_row": 83,
+      "purpose": "材料和有依据，适用区域及消费者待定",
+      "related_steps": [],
+      "audit_target": "Q08",
+      "details": [
+        {
+          "row": 216,
+          "field": "偏移量",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "review_region_pending"
+        }
+      ]
+    },
+    "0100": {
+      "tree_row": 84,
+      "purpose": "轮圈体承载三段扫掠",
+      "related_steps": [
+        "rim_segments"
+      ],
+      "audit_target": "13",
+      "details": [
+        {
+          "row": 217,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0102": {
+      "tree_row": 84,
+      "purpose": "当前轮廓与裁剪导线决定扫掠",
+      "related_steps": [
+        "rim_segments"
+      ],
+      "audit_target": "13",
+      "details": [
+        {
+          "row": 218,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0103": {
+      "tree_row": 85,
+      "purpose": "当前轮廓与裁剪导线决定扫掠",
+      "related_steps": [
+        "rim_segments"
+      ],
+      "audit_target": "13",
+      "details": [
+        {
+          "row": 219,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0106": {
+      "tree_row": 86,
+      "purpose": "6 点当前轮廓与引导决定扫掠",
+      "related_steps": [
+        "rim_segments"
+      ],
+      "audit_target": "13",
+      "details": [
+        {
+          "row": 220,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0113": {
+      "tree_row": 87,
+      "purpose": "截面顶点对应决定闭合点，方向仍依模板",
+      "related_steps": [
+        "rim_bridges"
+      ],
+      "audit_target": "15",
+      "details": [
+        {
+          "row": 221,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0114": {
+      "tree_row": 88,
+      "purpose": "截面顶点对应决定闭合点，方向仍依模板",
+      "related_steps": [
+        "rim_bridges"
+      ],
+      "audit_target": "15",
+      "details": [
+        {
+          "row": 222,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0115": {
+      "tree_row": 89,
+      "purpose": "按关联面对半裁剪，核保留侧",
+      "related_steps": [
+        "rim_finish"
+      ],
+      "audit_target": "16",
+      "details": [
+        {
+          "row": 223,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0117": {
+      "tree_row": 90,
+      "purpose": "辐板实体容器",
+      "related_steps": [
+        "baffle_solid"
+      ],
+      "audit_target": "18",
+      "details": [
+        {
+          "row": 224,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0118": {
+      "tree_row": 90,
+      "purpose": "双向各为当前厚度的一半",
+      "related_steps": [
+        "baffle_solid"
+      ],
+      "audit_target": "18",
+      "details": [
+        {
+          "row": 225,
+          "field": "第一限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "half_thickness"
+        },
+        {
+          "row": 226,
+          "field": "第二限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "half_thickness"
+        }
+      ]
+    },
+    "0119": {
+      "tree_row": 91,
+      "purpose": "样件半径，四条棱须唯一",
+      "related_steps": [
+        "baffle_solid"
+      ],
+      "audit_target": "18",
+      "details": [
+        {
+          "row": 227,
+          "field": "半径",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0120": {
+      "tree_row": 92,
+      "purpose": "样件角度，第二侧允许明确试验",
+      "related_steps": [
+        "baffle_solid"
+      ],
+      "audit_target": "18",
+      "details": [
+        {
+          "row": 228,
+          "field": "拔模角度",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0122": {
+      "tree_row": 93,
+      "purpose": "辐条结果分组",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 229,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0123": {
+      "tree_row": 93,
+      "purpose": "组合三段当前定位体",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 230,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0124": {
+      "tree_row": 94,
+      "purpose": "组合三段当前定位体",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 231,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0125": {
+      "tree_row": 95,
+      "purpose": "组合三段当前定位体",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 232,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0128": {
+      "tree_row": 96,
+      "purpose": "接入第一组连接实体",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 233,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0131": {
+      "tree_row": 97,
+      "purpose": "接入第二组实体与总成",
+      "related_steps": [
+        "spoke_assembly"
+      ],
+      "audit_target": "22",
+      "details": [
+        {
+          "row": 234,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0065": {
+      "tree_row": 98,
+      "purpose": "轮圈段体与关联扫掠，核导线及截面引用",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 235,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0066": {
+      "tree_row": 98,
+      "purpose": "轮圈段体与关联扫掠，核导线及截面引用",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 236,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0067": {
+      "tree_row": 98,
+      "purpose": "原切除深度，现用保留体求交，核材料侧",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 237,
+          "field": "第一限制深度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0068": {
+      "tree_row": 99,
+      "purpose": "模板角，检查拔模引用与区域",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 238,
+          "field": "拔模角度",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0070": {
+      "tree_row": 100,
+      "purpose": "薄壁坯体，延长为辅助量，壁厚依据待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 239,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0071": {
+      "tree_row": 100,
+      "purpose": "薄壁坯体，延长为辅助量，壁厚依据待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 240,
+          "field": "第一限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 241,
+          "field": "第二限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 242,
+          "field": "薄壁厚度1",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 243,
+          "field": "薄壁厚度2",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0072": {
+      "tree_row": 100,
+      "purpose": "保留体求交，边界随投影更新",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 244,
+          "field": "第一限制深度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0073": {
+      "tree_row": 101,
+      "purpose": "模板角，独立复核脱模方向",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 245,
+          "field": "拔模角度",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0077": {
+      "tree_row": 102,
+      "purpose": "薄壁坯体，4.2 是否联动辐板待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 246,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0078": {
+      "tree_row": 102,
+      "purpose": "薄壁坯体，4.2 是否联动辐板待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 247,
+          "field": "第一限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 248,
+          "field": "第二限制长度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 249,
+          "field": "薄壁厚度1",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        },
+        {
+          "row": 250,
+          "field": "薄壁厚度2",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0079": {
+      "tree_row": 102,
+      "purpose": "保留体求交，侧向与清根范围待核",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 251,
+          "field": "第一限制深度",
+          "unit": "mm",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0080": {
+      "tree_row": 103,
+      "purpose": "模板角，命令角与工程测角分开",
+      "related_steps": [
+        "spoke_locators"
+      ],
+      "audit_target": "20",
+      "details": [
+        {
+          "row": 252,
+          "field": "拔模角度",
+          "unit": "deg",
+          "export": "已提取",
+          "kind": "sample_setting_under_review"
+        }
+      ]
+    },
+    "0126": {
+      "tree_row": 104,
+      "purpose": "封闭第一组面，核域和实体有效性",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 253,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0127": {
+      "tree_row": 104,
+      "purpose": "封闭第一组面，核域和实体有效性",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 254,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0129": {
+      "tree_row": 105,
+      "purpose": "封闭第二组面，核域和实体有效性",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 255,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    },
+    "0130": {
+      "tree_row": 105,
+      "purpose": "封闭第二组面，核域和实体有效性",
+      "related_steps": [
+        "spoke_bridges"
+      ],
+      "audit_target": "21",
+      "details": [
+        {
+          "row": 256,
+          "field": "未发现独立可变参数",
+          "unit": "—",
+          "export": "无独立数值参数",
+          "kind": "reference_or_container"
+        }
+      ]
+    }
+  },
+  "steps": {
+    "design_inputs": {
+      "operation": "design_inputs",
+      "intent": "从本件取得同一坐标系中的 A 面、左右点对、管柱与包络。",
+      "verification": "换文件拆分方式，核对单位、角色、几何重合及哈希。错位回到输入。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "symmetry": {
+      "operation": "native_symmetry",
+      "intent": "用两对对称点的中点和管柱确定对称面。",
+      "verification": "交换点序或只改一侧，分别核对方向与整面镜像残差；非对称转平台决策。",
+      "public_bindings": [],
+      "embedded_numeric_paths": [
+        "/positive_normal/*"
+      ]
+    },
+    "reference_distance": {
+      "operation": "native_reference_distance",
+      "intent": "由 9 点侧辅助面找 A 面最近极值和距离，供原点定位。",
+      "verification": "改变辅助面距离，仍在同侧且极值唯一时距离应变、选中位置应稳定。多解退回选区。",
+      "public_bindings": [
+        [
+          "reference_offset_mm",
+          "/offset_mm"
+        ]
+      ],
+      "embedded_numeric_paths": [
+        "/extremum_type",
+        "/reverse_offset"
+      ]
+    },
+    "origin": {
+      "operation": "native_datum",
+      "intent": "按 C02 从最近点作法线，与管柱定面，再交对称面、交底部得到原点并建立轴系。",
+      "verification": "多交点需有底部选取依据。换轴向后核对原点在各支撑上、正交及车辆方向，缺依据停在基准。",
+      "public_bindings": [],
+      "embedded_numeric_paths": [
+        "/allow_non_coplanar",
+        "/line_limits_mm/*",
+        "/positive_y/*",
+        "/positive_z/*"
+      ]
+    },
+    "rim_guides": {
+      "operation": "rim_guides",
+      "intent": "由外轮廓分区确定有向引导链，补足越过对称面的长度并划定桥接区。",
+      "verification": "保留切口、打乱边序、改变起点至平面距离，验证链连续且确实越界。错边回到选区，长度不足重算外推。",
+      "public_bindings": [
+        [
+          "guide_extension_mm",
+          "/guides/twelve/extension/length_mm"
+        ],
+        [
+          "guide_extension_mm",
+          "/guides/six/extension/length_mm"
+        ]
+      ],
+      "embedded_numeric_paths": [
+        "/guides/nine/constraint/angular_active",
+        "/guides/nine/constraint/angular_threshold",
+        "/guides/nine/constraint/complementary",
+        "/guides/nine/constraint/curvature_active",
+        "/guides/nine/constraint/curvature_threshold",
+        "/guides/nine/constraint/distance_active",
+        "/guides/nine/constraint/distance_threshold",
+        "/guides/nine/constraint/federated",
+        "/guides/nine/constraint/propagation",
+        "/guides/nine/cuts/*/orientation",
+        "/guides/nine/cuts/*/ratio",
+        "/guides/nine/cuts/*/reverse",
+        "/guides/nine/edges/*/length_mm",
+        "/guides/nine/edges/*/samples_mm/*",
+        "/guides/six/constraint/angular_active",
+        "/guides/six/constraint/angular_threshold",
+        "/guides/six/constraint/complementary",
+        "/guides/six/constraint/curvature_active",
+        "/guides/six/constraint/curvature_threshold",
+        "/guides/six/constraint/distance_active",
+        "/guides/six/constraint/distance_threshold",
+        "/guides/six/constraint/federated",
+        "/guides/six/constraint/propagation",
+        "/guides/six/cuts/*/orientation",
+        "/guides/six/cuts/*/ratio",
+        "/guides/six/cuts/*/reverse",
+        "/guides/six/edges/*/length_mm",
+        "/guides/six/edges/*/samples_mm/*",
+        "/guides/six/extension/assemble",
+        "/guides/six/extension/boundary_end",
+        "/guides/six/extension/continuity",
+        "/guides/twelve/constraint/angular_active",
+        "/guides/twelve/constraint/angular_threshold",
+        "/guides/twelve/constraint/complementary",
+        "/guides/twelve/constraint/curvature_active",
+        "/guides/twelve/constraint/curvature_threshold",
+        "/guides/twelve/constraint/distance_active",
+        "/guides/twelve/constraint/distance_threshold",
+        "/guides/twelve/constraint/federated",
+        "/guides/twelve/constraint/propagation",
+        "/guides/twelve/cuts/*/orientation",
+        "/guides/twelve/cuts/*/ratio",
+        "/guides/twelve/cuts/*/reverse",
+        "/guides/twelve/edges/*/length_mm",
+        "/guides/twelve/edges/*/samples_mm/*",
+        "/guides/twelve/extension/assemble",
+        "/guides/twelve/extension/boundary_end",
+        "/guides/twelve/extension/continuity"
+      ]
+    },
+    "section9_offset": {
+      "operation": "section_offset",
+      "intent": "按 9 点截面处的材料空间和内侧方向生成参考线。",
+      "verification": "翻转曲线方向验证物理侧，检查实际包覆距离。材料适用范围未明时独立处理。",
+      "public_bindings": [
+        [
+          "section9_offset_mm",
+          "/offset_mm"
+        ]
+      ],
+      "embedded_numeric_paths": []
+    },
+    "section9_profile": {
+      "operation": "section_profile",
+      "intent": "根据分缝和位置要求约束 9 点轮廓。",
+      "verification": "换分缝或改宽，复测十点、闭合、位置和参考尺寸。错误回到截面约束。",
+      "public_bindings": [
+        [
+          "section9_width_mm",
+          "/width_mm"
+        ]
+      ],
+      "embedded_numeric_paths": []
+    },
+    "section_sources": {
+      "operation": "section_sources",
+      "intent": "由轴系截面与本件 A 面求交，确定 12/6 点各五条有向来源。",
+      "verification": "切换候选顺序、反向或拆边，核对区域、方向及唯一性，多解重选。",
+      "public_bindings": [],
+      "embedded_numeric_paths": [
+        "/curves/Section12Source1/length_mm",
+        "/curves/Section12Source1/samples_mm/*",
+        "/curves/Section12Source2/length_mm",
+        "/curves/Section12Source2/samples_mm/*",
+        "/curves/Section12Source3/length_mm",
+        "/curves/Section12Source3/samples_mm/*",
+        "/curves/Section12Source4/length_mm",
+        "/curves/Section12Source4/samples_mm/*",
+        "/curves/Section12Source5/length_mm",
+        "/curves/Section12Source5/samples_mm/*",
+        "/curves/Section6Source1/length_mm",
+        "/curves/Section6Source1/samples_mm/*",
+        "/curves/Section6Source2/length_mm",
+        "/curves/Section6Source2/samples_mm/*",
+        "/curves/Section6Source3/length_mm",
+        "/curves/Section6Source3/samples_mm/*",
+        "/curves/Section6Source4/length_mm",
+        "/curves/Section6Source4/samples_mm/*",
+        "/curves/Section6Source5/length_mm",
+        "/curves/Section6Source5/samples_mm/*"
+      ]
+    },
+    "section12_offsets": {
+      "operation": "section_pair_offsets",
+      "intent": "根据适用材料层求总厚度，按曲线朝向取内侧。",
+      "verification": "改一层，五项绝对值应同量变化；重开后另查最终轮廓包覆，不能仅复核命令值。",
+      "public_bindings": [
+        [
+          "section12_leather_mm",
+          "/wrap_layers_mm/leather"
+        ],
+        [
+          "section12_mat_mm",
+          "/wrap_layers_mm/mat"
+        ],
+        [
+          "section12_foam_mm",
+          "/wrap_layers_mm/foam"
+        ]
+      ],
+      "embedded_numeric_paths": []
+    },
+    "section12_profile": {
+      "operation": "section_pair_profiles",
+      "intent": "用 12 点偏置与定位约束形成可扫掠轮廓。",
+      "verification": "改变 A 面后核对有向内外侧、最终轮廓距离及解支，冲突回到定位与偏置。",
+      "public_bindings": [
+        [
+          "section12_width_mm",
+          "/width_mm"
+        ]
+      ],
+      "embedded_numeric_paths": []
+    },
+    "section6_offsets": {
+      "operation": "section_pair_offsets",
+      "intent": "确定 6 点自己的来源顺序和向内厚度。",
+      "verification": "先确认曲线与内侧对应再试翻向，保留 Q05 待定，按经确认的物理侧核对。",
+      "public_bindings": [],
+      "embedded_numeric_paths": [
+        "/offsets_mm/*"
+      ]
+    },
+    "section6_profile": {
+      "operation": "section_pair_profiles",
+      "intent": "生成符合 6 点区域的断面。",
+      "verification": "改宽后复测截面有效性及端面变化，方向争议返回第 11 步。",
+      "public_bindings": [
+        [
+          "section6_width_mm",
+          "/width_mm"
+        ]
+      ],
+      "embedded_numeric_paths": []
+    },
+    "rim_segments": {
+      "operation": "reference_rim",
+      "intent": "三组截面沿各自引导线扫掠，保持定位和方向。",
+      "verification": "调换同名草图或反向导线须拒绝；实体体积有效后另查分缝、位置及包覆。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "rim_end_sections": {
+      "operation": "rim_end_sections",
+      "intent": "按扫掠端点提取四个有界端面和闭合边。",
+      "verification": "同面积端面互换必须失败，改 6 点宽度复测四面，保留其余端面位置。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "rim_bridges": {
+      "operation": "reference_rim_bridges",
+      "intent": "在对应端面间保持截面闭合侧和切向关系。",
+      "verification": "平移与换序保持物理对应。非十边形或多解停下，改宽后重开检验 Loft 及接缝。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "rim_finish": {
+      "operation": "rim_finish",
+      "intent": "按当前对称面剪去越界部分，形成完整轮圈。",
+      "verification": "轴向翻转保持目标半侧，非对称平台禁止自动套用。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "baffle_profile": {
+      "operation": "reference_baffle_profile",
+      "intent": "由轴系、底部预留 t 和厚度 h 得中性面，交 A 面、偏置并约束半轮廓。",
+      "verification": "改 h，检查中性面、底面及六点解支。t 与偏置是否同源须确认，避免仅按数值合并。",
+      "public_bindings": [
+        [
+          "baffle_thickness_mm",
+          "/thickness_mm"
+        ]
+      ],
+      "embedded_numeric_paths": [
+        "/bottom_mm",
+        "/bottom_reserved_thickness_mm",
+        "/draft_angle_deg",
+        "/draft_second_angle_deg",
+        "/edge_radius_mm",
+        "/foam_offset_mm",
+        "/top_mm",
+        "/vertices_mm/*/*",
+        "/width_mm"
+      ]
+    },
+    "baffle_solid": {
+      "operation": "reference_baffle_solid",
+      "intent": "围绕中性面各拉伸 h/2，选角、倒圆、按脱模方向拔模。",
+      "verification": "9.0 触发样件 Q06 后改 8.4，保留前 16 步。重复候选属技术错误，禁止改阈值放行。",
+      "public_bindings": [
+        [
+          "baffle_thickness_mm",
+          "/thickness_mm"
+        ],
+        [
+          "draft_second_angle_deg",
+          "/draft_second_angle_deg"
+        ]
+      ],
+      "embedded_numeric_paths": [
+        "/bottom_mm",
+        "/bottom_reserved_thickness_mm",
+        "/draft_angle_deg",
+        "/edge_radius_mm",
+        "/foam_offset_mm",
+        "/top_mm",
+        "/vertices_mm/*/*",
+        "/width_mm"
+      ]
+    },
+    "baffle_assembly": {
+      "operation": "reference_baffle_assembly",
+      "intent": "把当前轮圈与辐板合入骨架，冻结审阅版本。",
+      "verification": "比较第 19、20 步的辐板宽度、圆角和拔模。设计改变须重审受影响项。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "spoke_locators": {
+      "operation": "reference_spoke_locators",
+      "intent": "按环境、轮圈和辐板确定三段截面、切除边界、薄壁与中性支撑。",
+      "verification": "对半径、高度、包络各做单因素试验。参数来源不明先停在对应决定，选边失效返回绑定。",
+      "public_bindings": [],
+      "embedded_numeric_paths": [
+        "/baffle/boundary_sources/anchor_endpoints/*/edge",
+        "/baffle/boundary_sources/anchor_endpoints/*/endpoint",
+        "/baffle/boundary_sources/baffle_profile_reports/*",
+        "/baffle/boundary_sources/baffle_width_mm",
+        "/baffle/boundary_sources/curves/*/Construction",
+        "/baffle/boundary_sources/curves/*/ReportName",
+        "/baffle/boundary_sources/curves/*/center/*",
+        "/baffle/boundary_sources/curves/*/end/*",
+        "/baffle/boundary_sources/curves/*/radius",
+        "/baffle/boundary_sources/curves/*/start/*",
+        "/baffle/boundary_sources/edge_clearance_mm",
+        "/baffle/boundary_sources/pocket_depth_mm",
+        "/baffle/boundary_sources/source_edge_bindings/*/length_mm",
+        "/baffle/boundary_sources/source_edge_bindings/*/samples_mm/*",
+        "/baffle/boundary_sources/source_edge_bindings/*/source_pair/*",
+        "/baffle/constraints/*/AngleSector",
+        "/baffle/constraints/*/Dimension",
+        "/baffle/constraints/*/Orientation",
+        "/baffle/constraints/*/Side",
+        "/baffle/constraints/*/mode",
+        "/baffle/constraints/*/type",
+        "/baffle/draft/angle_deg",
+        "/baffle/draft/begin_mm",
+        "/baffle/draft/end_mm",
+        "/baffle/elements/*/Construction",
+        "/baffle/elements/*/ReportName",
+        "/baffle/elements/*/center/*",
+        "/baffle/elements/*/coordinates/*",
+        "/baffle/elements/*/end/*",
+        "/baffle/elements/*/radius",
+        "/baffle/elements/*/start/*",
+        "/baffle/pad_half_length_mm",
+        "/baffle/wall_1_mm",
+        "/baffle/wall_2_mm",
+        "/baffle_width_mm",
+        "/middle/angle_deg",
+        "/middle/boundary/anchor_endpoints/*/edge",
+        "/middle/boundary/anchor_endpoints/*/endpoint",
+        "/middle/boundary/edge_clearance_mm",
+        "/middle/boundary/inner_u_mm",
+        "/middle/boundary/lines/*/construction",
+        "/middle/boundary/lines/*/end/*",
+        "/middle/boundary/lines/*/report",
+        "/middle/boundary/lines/*/start/*",
+        "/middle/boundary/outer_u_mm",
+        "/middle/boundary/pocket_depth_mm",
+        "/middle/boundary/source_edge_bindings/*/length_mm",
+        "/middle/boundary/source_edge_bindings/*/samples_mm/*",
+        "/middle/draft/angle_deg",
+        "/middle/draft/extrude_begin_mm",
+        "/middle/draft/extrude_end_mm",
+        "/middle/end_mm/*",
+        "/middle/length_mm",
+        "/middle/pad_half_length_mm",
+        "/middle/position_u_mm",
+        "/middle/position_v_mm",
+        "/middle/start_mm/*",
+        "/middle/wall_1_mm",
+        "/middle/wall_2_mm",
+        "/rim/bottom_offset_mm",
+        "/rim/boundary/constraints/*/AngleSector",
+        "/rim/boundary/constraints/*/Dimension",
+        "/rim/boundary/constraints/*/Orientation",
+        "/rim/boundary/constraints/*/Side",
+        "/rim/boundary/constraints/*/mode",
+        "/rim/boundary/constraints/*/type",
+        "/rim/boundary/depth_mm",
+        "/rim/boundary/elements/*/Construction",
+        "/rim/boundary/elements/*/ReportName",
+        "/rim/boundary/elements/*/center/*",
+        "/rim/boundary/elements/*/coordinates/*",
+        "/rim/boundary/elements/*/end/*",
+        "/rim/boundary/elements/*/extents/*",
+        "/rim/boundary/elements/*/radius",
+        "/rim/boundary/elements/*/start/*",
+        "/rim/draft/angle_deg",
+        "/rim/draft/begin_mm",
+        "/rim/draft/end_mm",
+        "/rim/top_offset_mm",
+        "/rim/vertices_mm/*/*"
+      ]
+    },
+    "spoke_bridges": {
+      "operation": "reference_spoke_bridges",
+      "intent": "从实际相邻端点和切线生成两组桥接，填充、拼接并封闭。",
+      "verification": "改张力应保留定位体，验端点、切向、连续性、封闭和连接区域截面。",
+      "public_bindings": [
+        [
+          "first_spline_start_tension",
+          "/groups/0/splines/0/points/0/tension"
+        ]
+      ],
+      "embedded_numeric_paths": [
+        "/groups/*/fills/*/bounds/*/continuity",
+        "/groups/*/fills/*/bounds/*/support",
+        "/groups/*/fills/*/continuity",
+        "/groups/*/fills/*/tolerant_mode",
+        "/groups/*/join/AngularTolerance",
+        "/groups/*/join/AngularToleranceMode",
+        "/groups/*/join/Connex",
+        "/groups/*/join/Deviation",
+        "/groups/*/join/FederationPropagation",
+        "/groups/*/join/HealingMode",
+        "/groups/*/join/Manifold",
+        "/groups/*/join/Simplify",
+        "/groups/*/join/SuppressMode",
+        "/groups/*/join/TangencyContinuity",
+        "/groups/*/splines/*/closed",
+        "/groups/*/splines/*/points/*/continuity",
+        "/groups/*/splines/*/points/*/tangent_construction/pad_slots/*/*",
+        "/groups/*/splines/*/points/*/tangent_construction/rib_profile_reports/*",
+        "/groups/*/splines/*/points/*/tangent_interior_sense",
+        "/groups/*/splines/*/points/*/tension",
+        "/groups/*/splines/*/points/*/vertex_construction/pad_slots/*/*",
+        "/groups/*/splines/*/points/*/vertex_construction/rib_profile_reports/*",
+        "/groups/*/splines/*/spline_type"
+      ]
+    },
+    "spoke_assembly": {
+      "operation": "reference_spoke_assembly",
+      "intent": "合并本件辐条并按配置完成另一侧。",
+      "verification": "按平台验证域数、干涉和装配接口；超范围返回平台选择。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    },
+    "switch_clearance": {
+      "operation": "clearance",
+      "intent": "核对骨架与环境空间，向决策端提供可定位的检查结果。",
+      "verification": "移动开关应改变读数及最近点。零距离需区分接触和穿透，业务判据缺失保持待定。",
+      "public_bindings": [],
+      "embedded_numeric_paths": []
+    }
+  }
+}
