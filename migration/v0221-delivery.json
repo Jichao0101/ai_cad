@@ -1,0 +1,84 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.21_20261212.zip",
+  "sha256": "e136bc868d0360d6dfb9bbd63a3b905226fb8619504b721b17c1ab2eb9d93380",
+  "source_commit": "0579a4e",
+  "files_verified": 1039,
+  "tests_passed": 398,
+  "build_exit_code": 0,
+  "build_log": "runs/v0221-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "左半轮圈投影下中间段边与端点候选，用户确认后关联辐板段建议",
+  "controls": [
+    {
+      "control": "steering-43931913939c4279a734f71b08566329",
+      "review": {
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              180
+            ],
+            [
+              3,
+              97
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        }
+      },
+      "digest": "e9c697f5e227a2aa8cb5295ecc98db10e64c6883bde1f1df8d401c551f6714d7"
+    },
+    {
+      "control": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "review": {
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              185
+            ],
+            [
+              3,
+              99
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        }
+      },
+      "digest": "43a2005adc9876533b52b22332468d4b4c7c599c171c256ec6b2df893692c872"
+    }
+  ],
+  "scope_limit": "Offline Tk using historical choices for disambiguation. No automatic selection or live CAD acceptance."
+}
