@@ -126,6 +126,29 @@ def section_catalogue(prepared, connect, output):
     return curves, evidence
 
 
+def verify_section_evidence(path, digest, state):
+    """仅用本次输入的完整候选核对选择，再核对该次提取的有向读回。"""
+    from ai_cad.steering_wheel import section_sources
+    if runtime.digest(path) != digest:
+        raise ValueError('Section catalogue changed after selection')
+    preview = runtime.read(path)
+    frozen = state['flow']['input_snapshot']
+    snapshot = preview['input_snapshot']
+    if (any(snapshot[key] != frozen[key] for key in ('sources','bindings','required_roles'))
+            or any(value != frozen.get(key) for key,value in snapshot.items())
+            or preview['roles'] != list(section_sources.CURVE_NAMES)):
+        raise ValueError('Section catalogue belongs to another input or role set')
+    selected = frozen['section_selections']
+    section_sources.validate_curves(selected)
+    pool = preview['candidates']
+    indices = {key:match_edge(edge,pool) for key,edge in selected.items()}
+    section_sources.verify_directed_curves(selected,{key:pool[i] for key,i in indices.items()})
+    source = state['outputs']['section_sources_part']
+    section_sources.verify_directed_curves(selected, section_sources.source_snapshot(source))
+    return {'catalogue_sha256':digest, 'candidate_count':len(pool),
+            'index_by_role':indices, 'section_sources_sha256':source['sha256']}
+
+
 def from_empty(folder, definition, connect, require_retained_split, output, chooser):
     fixture = runtime.read(folder/'result.json')
     current = runtime.read(folder/'empty.json')
@@ -282,6 +305,8 @@ def run(args):
                     if step['id'] in retained:
                         key = step['output']
                         assert state['outputs'][key] == failed['outputs'][key]
+                sections = verify_section_evidence(folder/'section-catalog.json',
+                                                   evidence['section_catalog_sha256'], state)
                 offsets = {}
                 for clock in ('12','6'):
                     record = state['outputs']['section'+clock+'_offsets_part']
@@ -311,7 +336,7 @@ def run(args):
                 input_bindings.verify(state['flow']['input_snapshot'])
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
                                              'retained':retained,'revision':state['revision'],
-                                             'reopened_offsets':offsets,
+                                             'section_evidence':sections,'reopened_offsets':offsets,
                                              'rim_guide_readback':readback,'guide_control':evidence})
                 return
             else:

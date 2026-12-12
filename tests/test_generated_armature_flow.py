@@ -425,6 +425,45 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
                 variant.from_empty(folder,{},connect,False,folder,None)
         connect.assert_not_called()
 
+    def test_section_evidence_binds_catalogue_direction_and_readback_to_input(self):
+        import copy
+        import tempfile
+        from tests.cad import verify_variant_flow as variant
+        from ai_cad.steering_wheel import section_sources
+        curves = variant.runtime.read(Path(__file__).parent/'fixtures/section_sources_sample.json')['curves']
+        binding = dict(sources={'surface':{'sha256':'variant'}},bindings={'A面':{'source':'surface'}},
+                       required_roles={'A面':'surface'})
+        state = {'flow':{'input_snapshot':dict(binding,section_selections=curves)},
+                 'outputs':{'section_sources_part':{'measurements':{'curves':curves,'up_to_date':1},'sha256':'part'}}}
+        original = dict(input_snapshot=binding,candidates=list(reversed(list(curves.values()))),
+                        roles=list(section_sources.CURVE_NAMES))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'sections.json'
+            for fault in ('none','hash','source','binding','duplicate','reverse','readback'):
+                preview = copy.deepcopy(original)
+                task = copy.deepcopy(state)
+                if fault=='source': preview['input_snapshot']['sources']['surface']['sha256']='other'
+                if fault=='binding': preview['input_snapshot']['bindings']['A面']['source']='other'
+                if fault=='duplicate': preview['candidates'].append(preview['candidates'][0])
+                if fault=='reverse':
+                    edge = preview['candidates'][0]
+                    a = edge['samples_mm']
+                    edge['samples_mm'] = a[6:]+a[3:6]+a[:3]
+                if fault=='readback':
+                    actual = copy.deepcopy(curves)
+                    actual['Section6Source1']['length_mm'] += .01
+                    task['outputs']['section_sources_part']['measurements']['curves']=actual
+                variant.save(path, preview)
+                digest = variant.runtime.digest(path)
+                if fault=='hash': path.write_bytes(path.read_bytes()+b' ')
+                if fault=='none':
+                    check = variant.verify_section_evidence(path,digest,task)
+                    self.assertEqual(len(check['index_by_role']),10)
+                    self.assertEqual(check['section_sources_sha256'],'part')
+                else:
+                    with self.subTest(fault=fault), self.assertRaises(ValueError):
+                        variant.verify_section_evidence(path,digest,task)
+
     def test_variant_preview_keeps_whole_catalogue_for_its_own_input(self):
         from tests.cad import verify_variant_flow as variant
         import tempfile

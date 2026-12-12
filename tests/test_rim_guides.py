@@ -15,6 +15,32 @@ class RimGuideTests(unittest.TestCase):
         self.definition=json.loads((root/'src/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json').read_text(encoding='utf-8'))
         self.parameters=flow.resolve(next(s for s in self.definition['steps'] if s['id']=='rim_guides')['parameters'],{'guide_extension_mm':5})
 
+    def test_one_cut_can_split_both_clock_chains_before_extraction(self):
+        from ai_cad.steering_wheel.inputs import InputSelectionError
+        from tests.cad.verify_geometry_variants import final_guide_edges
+        def edge(a,b):
+            return dict(length_mm=abs(a-b)*2**.5, samples_mm=[0,a,a, 0,(a+b)/2,(a+b)/2, 0,b,b])
+        def portion(a,b,sign):
+            row = edge(a,b)
+            row['samples_mm'][1::3] = [sign*y for y in row['samples_mm'][1::3]]
+            return row
+        groups = {'twelve':[portion(12,10,-1),portion(8,10,-1),portion(8,6,-1),portion(6,4,-1)],
+                  'nine':[edge(3,1),edge(1,-1),edge(-1,-3)],
+                  'six':[edge(-4,-6),edge(-6,-8),edge(-10,-8),edge(-10,-12)]}
+        pool = list(reversed([e for rows in groups.values() for e in rows]))
+        self.assertEqual(final_guide_edges(portion(12,8,-1),pool,-10),groups['twelve'][:2])
+        self.assertEqual(final_guide_edges(edge(-8,-12),pool,-10),groups['six'][-2:])
+        for key, edges in groups.items():
+            self.parameters['guides'][key]['edges'] = edges
+        rim_guides.validate(self.parameters)
+        found = rim_guides.bind_surface_selections(self.parameters,pool)
+        for key,indices in found.items():
+            self.assertEqual([pool[i] for i in indices],groups[key])
+        for item in groups['twelve'][:2]+groups['six'][-2:]:
+            for invalid in ([e for e in pool if e!=item],pool+[item]):
+                with self.assertRaises(InputSelectionError):
+                    rim_guides.bind_surface_selections(self.parameters,invalid)
+
     def test_split_chain_orientation_uses_free_ends_not_edge_enumeration(self):
         from ai_cad.guide_chain import chain_geometry
         def segment(a, b):

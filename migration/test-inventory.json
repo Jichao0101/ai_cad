@@ -244,6 +244,7 @@
         "test_missing_or_reversed_intersection_requires_selection_before_extract",
         "test_panel_split_requires_live_unique_cut_and_matching_selection",
         "test_parameter_preflight_before_cad_and_invalidation",
+        "test_section_evidence_binds_catalogue_direction_and_readback_to_input",
         "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_spoke_assembly_preflight_and_preserved_operation_order",
         "test_spoke_control_preserves_physical_endpoints_when_catalogue_reverses",
@@ -251,7 +252,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "ac4f9c54913223a373aac0b7d75b7ef1160f355171b0c55b2dfb5dd8af72b11d"
+      "source_sha256": "a61317116575a394bca9e85334ffbaab67053f8c33819de1278c3152f9df870c"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -458,6 +459,7 @@
         "test_equal_length_wrong_trim_end_fails_readback",
         "test_extension_rebuild_keeps_this_run_basis",
         "test_intervals_preserve_middle_and_reverse_end",
+        "test_one_cut_can_split_both_clock_chains_before_extraction",
         "test_outside_tolerance_competitor_and_nonfinite_measurement",
         "test_reverse_native_extract_requires_verified_inverse",
         "test_saved_guides_are_closed_and_reopened_before_publication",
@@ -465,7 +467,7 @@
         "test_undeclared_or_invalid_geometry_policy_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "1d8877bfcca17be66649e36ad3cebd05ad3b7a6f44122dbe2a3c7b36ead11e6a"
+      "source_sha256": "73867a6bb78be976a5246aff55f325b021e5a3f0c603dc2f4e893162477ce0a3"
     },
     {
       "path": "tests/test_section_offset.py",
@@ -1184,7 +1186,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "9cc26bca224311e8ceaa8e18b402d79aa009cc14d8bfc7badea6cb00bf7f7add"
+      "source_sha256": "22c9a621286a9ab6f6a3614e4e9b5aa4dc72588db4efba0340b5848342129fd8"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",
