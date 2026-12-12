@@ -9,9 +9,39 @@ from uuid import uuid4
 from ai_cad import cad_session, input_catalog
 from ai_cad.input_bindings import compile_design_request
 from ai_cad.server import _service_instance
-from ai_cad.guide_chain import match_edge
+from ai_cad.guide_chain import TOLERANCE, ends, match_edge, ordered_chain
 from ai_cad.steering_wheel import runtime
 from ai_cad.steering_wheel.inputs import resolve_object
+
+
+def final_guide_edges(reference, catalog, cut_y):
+    """仅用于 G4 已知切割平面的技术对照，按最终 A 面识别直连或跨切口的两段。"""
+    start, end = ends(reference)
+    direct, first, second = [], [], []
+    for index, edge in enumerate(catalog):
+        for a, b in (ends(edge), ends(edge)[::-1]):
+            if math.dist(a, start) < .001:
+                if math.dist(b, end) < .001 and abs(edge['length_mm'] - reference['length_mm']) < .001:
+                    direct.append(index)
+                if abs(b[1] - cut_y) < .001:
+                    first.append((index, b))
+            if math.dist(b, end) < .001 and abs(a[1] - cut_y) < .001:
+                second.append((index, a))
+    split = [(i, j) for i, a in first for j, b in second
+             if i != j and math.dist(a, b) <= TOLERANCE
+             and abs(catalog[i]['length_mm'] + catalog[j]['length_mm'] - reference['length_mm']) < .001]
+    if direct and split:
+        raise ValueError('Both direct and split paths found on final surface')
+    if len(split) == 1:
+        return ordered_chain([catalog[i] for i in split[0]])
+    if not split and direct:
+        if len(direct) > 1:
+            # 未发生拆分的相邻竞争边仍须用采样点区分，不能凭枚举位置取第一条。
+            direct = [i for i in direct if math.dist(catalog[i]['samples_mm'][3:6],
+                                                     reference['samples_mm'][3:6]) < .001]
+        if len(direct) == 1:
+            return [catalog[direct[0]]]
+    raise ValueError('Missing or ambiguous final G4 edge path')
 
 
 def build(doc, path, variant, cut):
@@ -81,6 +111,7 @@ def audit(app, original, folder, variant, report):
     catalogue = input_catalog.inspect(app, [str(target)], {**binding, 'source':'source_0', 'sha256':source['sha256']})
     edges = catalogue['surface_edges']['candidates']
     (folder/'edges.json').write_text(json.dumps(edges), encoding='utf8')
+    report['catalog_sha256'] = runtime.digest(folder/'edges.json')
     report.update(edges=len(edges), phase='rim_guides', unmatched=[])
     for group, selectors in inputs['guide_selections'].items():
         for i, selector in enumerate(selectors):
@@ -110,13 +141,14 @@ def audit(app, original, folder, variant, report):
         report['original_length_mm'] = first['length_mm']
         if abs(sum(report['split_lengths_mm'])-first['length_mm']) > .001:
             raise ValueError('Unexpected split length')
-        joined = [e for e in edges if abs(e['length_mm']-first['length_mm']) < .001 and any(
-            math.dist(e['samples_mm'][j:j+3], a[:3]) < .001 and
-            math.dist(e['samples_mm'][6-j:9-j], a[6:]) < .001 for j in (0,6))]
-        report['joined_candidates'] = joined
-        if len(joined) != 1:
-            raise ValueError('Joined edge not unique')
-        report['sample_shift_mm'] = math.dist(joined[0]['samples_mm'][3:6],a[3:6])
+        final = final_guide_edges(first, edges, cut)
+        report['final_topology'] = 'retained_split' if len(final)==2 else 'rejoined'
+        report['final_path'] = final
+        if len(final)==1:
+            report['sample_shift_mm'] = math.dist(final[0]['samples_mm'][3:6],a[3:6])
+        elif any(abs(actual-expected) > .001 for actual, expected in zip(
+                sorted(e['length_mm'] for e in final), sorted(report['split_lengths_mm']), strict=True)):
+            raise ValueError('Final split differs from the two source portions')
     report['phase'] = 'catalogue_complete'
 
 

@@ -232,6 +232,52 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)
 
+    def test_g4_control_distinguishes_final_split_and_rejoined_surface(self):
+        from tests.cad.verify_variant_flow import guide_control
+        from tests.cad.verify_geometry_variants import final_guide_edges
+        import math
+        import copy
+        def edge(a,b):
+            return {'samples_mm':[0,a,a,0,(a+b)/2,(a+b)/2,0,b,b],
+                    'length_mm':math.sqrt(2)*abs(a-b)}
+        first, second, bottom=edge(10,8),edge(6,8),edge(6,2)
+        top=edge(10,6)
+        fixture={'variant':'G4','cut_y_mm':8.}
+        oracle={'guide_selections':{'twelve':[top,bottom]}}
+        choices,evidence=guide_control(fixture,oracle,[second,bottom,first],True)
+        self.assertEqual(choices['twelve'],[first,second,bottom])
+        self.assertEqual(evidence['edge_counts_per_reference']['twelve'],[2,1])
+        self.assertEqual(evidence['twelve_first'],'retained_split')
+        self.assertEqual(guide_control(fixture,oracle,[bottom,top])[1]['twelve_first'],'rejoined')
+        with self.assertRaisesRegex(ValueError,'rejoined'):
+            guide_control(fixture,oracle,[bottom,top],True)
+        with self.assertRaisesRegex(ValueError,'Both'):
+            final_guide_edges(top,[first,second,top],8)
+        for pool in ([first,second,second],[first],[first,dict(second,length_mm=5)]):
+            with self.assertRaisesRegex(ValueError,'ambiguous'):
+                final_guide_edges(top,pool,8)
+        with self.assertRaisesRegex(ValueError,'ambiguous'):
+            final_guide_edges(top,[first,second],7)
+        changed=copy.deepcopy(fixture)
+        changed['final_topology']='rejoined'
+        with self.assertRaisesRegex(ValueError,'disagree'):
+            guide_control(changed,oracle,[first,second,bottom])
+
+    def test_g4_control_rejects_catalogue_change_before_cad(self):
+        from tests.cad.verify_variant_flow import select
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            folder=Path(directory)
+            oracle={'bindings':{'A面':{'source':'a'}},'sources':{'a':{'sha256':'control'}}}
+            fixture={'phase':'catalogue_complete','negative_y_ratio':1,'original_sha256':'control',
+                     'source':{'sha256':'new'},'catalog_sha256':'changed'}
+            for name,row in [('result',fixture),('empty',dict(oracle,sources={'a':fixture['source']})),('edges',[])]:
+                (folder/(name+'.json')).write_text(json.dumps(row),encoding='utf8')
+            connect=Mock()
+            with self.assertRaisesRegex(ValueError,'catalogue changed'):
+                select(folder,oracle,self.definition,connect,True)
+            connect.assert_not_called()
+
     def test_all_spoke_steps_consume_generated_predecessors(self):
         self.assertEqual(len(self.steps),23)
         self.assertEqual(set(self.definition['external_objects']),{'design_source','switch_environment'})

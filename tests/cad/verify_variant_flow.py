@@ -10,21 +10,72 @@ from uuid import uuid4
 
 from ai_cad import input_bindings, input_catalog, cad_session
 from ai_cad.application import Application, save
-from ai_cad.guide_chain import ordered_chain
+from ai_cad.guide_chain import ordered_chain, match_edge
+from tests.cad.verify_geometry_variants import final_guide_edges
 from ai_cad.server import create_server, _service_instance
 from ai_cad.steering_wheel import runtime
 from clients.guide_selection import outline_order
 from clients.plugin_panel import TaskClient
 
 
-def select(folder, oracle, definition, app):
+def guide_control(fixture, oracle, catalog, require_retained_split=False):
+    """用对照件生成选择；只提交最终候选池的几何，不能以中间拆分结果代替。"""
+    if require_retained_split and fixture['variant'] != 'G4':
+        raise ValueError('Retained split verification requires G4')
+    def resolve(ref):
+        if fixture['variant']=='G4':
+            return final_guide_edges(ref, catalog, fixture['cut_y_mm'])
+        # G3 单侧形变保留原始采样序列，按变换后的三点筛选。
+        points=[v*fixture['negative_y_ratio'] if i%3==1 and v<0 else v
+                for i,v in enumerate(ref['samples_mm'])]
+        matches=[edge for edge in catalog if all(math.dist(points[i:i+3],edge['samples_mm'][i:i+3]) < .001
+                                                 for i in (0,3,6))]
+        if len(matches)!=1:
+            raise ValueError('Ambiguous G3 transformed samples')
+        return matches
+    choices, counts = {}, {}
+    for name, group in oracle['guide_selections'].items():
+        paths = [resolve(ref) for ref in group]
+        counts[name] = [len(path) for path in paths]
+        edges = ordered_chain([e for path in paths for e in path])
+        if len({match_edge(edge,catalog) for edge in edges}) != len(edges):
+            raise ValueError('Repeated G4 path edge')
+        choices[name] = [{k:e[k] for k in ('samples_mm','length_mm')} for e in edges]
+    topology = 'deformed'
+    if fixture['variant']=='G4':
+        topology = 'retained_split' if counts['twelve'][0]==2 else 'rejoined'
+        if fixture.get('final_topology', topology) != topology:
+            raise ValueError('G4 catalogue and control disagree')
+    if require_retained_split and topology != 'retained_split':
+        raise ValueError('G4 final surface rejoined the selected edge; retained split not verified')
+    return choices, {'twelve_first':topology, 'edge_counts_per_reference':counts}
+
+
+def select(folder, oracle, definition, connect, require_retained_split=False):
     fixture = runtime.read(folder/'result.json')
-    assert fixture['phase'] == 'catalogue_complete'
+    if fixture['phase'] != 'catalogue_complete':
+        raise ValueError('Incomplete fixture catalogue')
     ratio = fixture['negative_y_ratio']
     current = runtime.read(folder/'empty.json')
+    source = current['sources'][current['bindings']['A面']['source']]
+    original = oracle['sources'][oracle['bindings']['A面']['source']]
+    if source != fixture['source'] or original['sha256'] != fixture['original_sha256']:
+        raise ValueError('Fixture input or control version mismatch')
+    digest = runtime.digest(folder/'edges.json')
+    if fixture.get('catalog_sha256',digest) != digest:
+        raise ValueError('Fixture geometry catalogue changed')
     catalog = outline_order(runtime.read(folder/'edges.json'))
+    current['guide_selections'], evidence = guide_control(fixture, oracle, catalog, require_retained_split)
+    if require_retained_split and ('catalog_sha256' not in fixture or 'final_path' not in fixture):
+        raise ValueError('Retained split requires a saved catalogue with final path evidence')
+    if fixture.get('final_topology')=='retained_split':
+        actual=current['guide_selections']['twelve'][:2]
+        if len(fixture['final_path'])!=2 or any(match_edge(edge,actual)!=i
+                                               for i,edge in enumerate(fixture['final_path'])):
+            raise ValueError('G4 first two selected edges differ from the final split')
+    evidence.update(catalog_sha256=digest, source_sha256=source['sha256'])
     prepared, _ = input_bindings.compile_workflow(definition, **current)
-    preview = input_catalog.section_curves(app, prepared)
+    preview = input_catalog.section_curves(connect(), prepared)
     curves = preview['candidates']
 
     def edge(item):
@@ -38,9 +89,6 @@ def select(folder, oracle, definition, app):
             raise ValueError('Ambiguous transformed endpoints')
         return matches[0]
 
-    current['guide_selections'] = {
-        name: ordered_chain([edge(catalog[i]) for i in sorted(map(directed_index, refs))])
-        for name,refs in oracle['guide_selections'].items()}
     current['spoke_selections'] = {
         name: {'edges':[edge(catalog[directed_index(ref)]) for ref in group['edges']],
                'anchor_endpoints':copy.deepcopy(group['anchor_endpoints'])}
@@ -56,7 +104,7 @@ def select(folder, oracle, definition, app):
     current['section_selections'] = {
         name: section(reference)
         for name,reference in oracle['section_selections'].items()}
-    return current
+    return current, evidence
 
 
 def run(args):
@@ -68,10 +116,15 @@ def run(args):
     print(folder, flush=True)
     pythoncom.CoInitialize()
     try:
-        current = select(folder.parent, runtime.read(args.oracle)['design_inputs'], definition,
-                         cad_session.bound_connector({'pid':args.pid})())
+        current, evidence = select(folder.parent, runtime.read(args.oracle)['design_inputs'], definition,
+                         lambda: cad_session.bound_connector({'pid':args.pid})(), args.require_retained_split)
+    except Exception as error:
+        save(folder/'selection-failure.json',{'technical_only':True,'error':str(error),
+                                              'require_retained_split':args.require_retained_split})
+        raise
     finally:
         pythoncom.CoUninitialize()
+    save(folder/'guide-control.json', evidence)
     save(folder/'input-request.json', {'design_inputs':current})
     app = Application(folder/'service', {'armature': definition})
     token = secrets.token_hex(32)
@@ -118,7 +171,7 @@ def run(args):
                 input_bindings.verify(state['flow']['input_snapshot'])
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
                                              'retained':retained,'revision':state['revision'],
-                                             'rim_guide_readback':readback})
+                                             'rim_guide_readback':readback,'guide_control':evidence})
                 return
             else:
                 raise RuntimeError('Inspect first failure in result.json')
@@ -131,8 +184,10 @@ def run(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pid',required=True,type=int)
+    parser.add_argument('--require-retained-split',action='store_true')
     parser.add_argument('--fixture',required=True,type=Path)
     parser.add_argument('--oracle',required=True,type=Path)
     parser.add_argument('--auto-confirm-technical',required=True,action='store_true')
+    args = parser.parse_args()
     with _service_instance():
-        run(parser.parse_args())
+        run(args)

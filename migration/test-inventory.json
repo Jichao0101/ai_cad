@@ -217,6 +217,8 @@
         "test_baffle_width_preflight_preserves_geometry_when_late_reference_is_missing",
         "test_baffle_width_rejects_invalid_values_before_document_access",
         "test_each_locator_draft_angle_is_read_and_checked",
+        "test_g4_control_distinguishes_final_split_and_rejoined_surface",
+        "test_g4_control_rejects_catalogue_change_before_cad",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_group_preflight_rejects_last_operation_config_before_connecting",
         "test_locator_input_preflight_checks_both_boundaries_without_mutation",
@@ -229,7 +231,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "eb591d95107a4fbe2e5af15d5028a55c5f81d1274a0a1cca3e0f0b27c5d3c401"
+      "source_sha256": "94f9f8a6ecac99bcc7fce564871da1ea37ed72a433830cf94286b87fa94d9d5f"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -1117,7 +1119,7 @@
       "test_functions": [],
       "real_cad_acceptance": false,
       "evidence": "migration/v026-delivery.json",
-      "source_sha256": "09a2f4746d59e7cce54271b16c5eb1188b0b711d37e64194bc62db22fe977c79"
+      "source_sha256": "3c075979ccf5471b2a6ca859dc05dd2e13c809fc1c567b65e4ba0a73466906f8"
     },
     {
       "path": "tests/cad/verify_variant_flow.py",
@@ -1127,7 +1129,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "34bffb06218591874b2b6c24dcaae4889828f42b183c4d48fae51d6b91c7678a"
+      "source_sha256": "e46652e5cb6f4a311fe47e05f42075aead27bafe5cf9ab60aec914d5a7e8f2ce"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",
