@@ -230,9 +230,11 @@ def execute(folder, step, parameters, inputs, path):
                                     draft_parameter_mismatches=sum(not math.isclose(a,b,rel_tol=0,abs_tol=1e-9)
                                                                    for a,b in zip(actual,requested)))
                     try:
-                        measured['q06_measurement'] = reference_baffle.measure_thickness(doc, body, parameters)
+                        measured.update(reference_baffle.measure_planes(doc, body, parameters))
                     except Exception as error:
                         # 工程测量失败必须可见，但不伪造几何失败或丢弃已构建实体。
+                        measured['q03_planar_observation'] = {'status': 'not_executed',
+                            'reason': '辐板平面读取或端面识别失败，见厚度测量记录'}
                         measured['q06_measurement'] = {'status': 'not_executed',
                             'reason': type(error).__name__+': '+str(error), 'technical_consistency': None}
             save_document(doc, path, previous_sha256=before_save_sha256)

@@ -107,6 +107,48 @@ class CheckTests(unittest.TestCase):
         measured['technical_consistency']=True
         self.assertTrue(checks.evaluate(step,{'q06_measurement':measured})[0]['passed'])
 
+    def test_q03_local_inclination_with_analytic_cone_normals(self):
+        import math
+        from ai_cad.steering_wheel.reference_baffle import planar_inclination_deg
+        # 圆锥沿 X 增径，外法向轴向分量为负。仅验证已知法向的计算。
+        for angle in (0, 3, 9, 10, 45):
+            slope = math.tan(math.radians(angle))
+            for phase in (0, .6, 2.5):
+                normal = [-slope, math.cos(phase), math.sin(phase)]
+                self.assertAlmostEqual(planar_inclination_deg(normal,[2,0,0]), -angle)
+                self.assertAlmostEqual(planar_inclination_deg(normal,[-2,0,0]), angle)
+                self.assertAlmostEqual(planar_inclination_deg([-x for x in normal],[1,0,0]), angle)
+        for direction in ([0,0,0],[float('nan'),1,0]):
+            with self.assertRaises(ValueError):
+                planar_inclination_deg([0,1,0],direction)
+
+    def test_q03_planar_observations_are_not_regional_draft_acceptance(self):
+        from ai_cad.engineering_report import render_html
+        from clients.plugin_panel import report_text
+        obs = {'status':'measured','face_count':5,'cap_count':2,'nonplanar_count':1,
+               'planar_sides':[{'absolute_angle_deg':0},{'absolute_angle_deg':10}],
+               'min_absolute_deg':0,'max_absolute_deg':10}
+        state = {'flow':{'engineering_checks':['Q03'],'steps':[
+            {'id':'solid','operation':'reference_baffle_solid','output':'part'}]},
+            'run_id':'fixture','revision':9,'outputs':{'part':{'sha256':'abc','file':'part.CATPart',
+                'measurements':{'draft_angle_deg':10,'q03_planar_observation':obs}}}}
+        report = checks.engineering_report(state)
+        group = report['results'][0]
+        self.assertEqual(group['planar_evidence'][0]['sha256'],'abc')
+        self.assertIsNone(group['actual'])
+        self.assertEqual(group['status'],'not_implemented')
+        self.assertEqual(report['passed']+report['failed'],0)
+        self.assertEqual(report['ds_status'],'not_evaluated')
+        for text in (report_text([report]),render_html(report,'state.json')):
+            self.assertIn('0° 至 10°',text)
+            self.assertIn('1 个非平面未测',text)
+            self.assertIn('区域拔模仍待判定',text)
+        obs.clear()
+        obs.update(status='not_executed',reason='未找到侧壁')
+        self.assertIn('未找到侧壁',report_text([checks.engineering_report(state)]))
+        del state['outputs']['part']
+        self.assertEqual(checks.engineering_report(state)['results'][0]['planar_evidence'],[])
+
     def test_q02_sections_are_evidence_only_and_follow_current_outputs(self):
         from ai_cad.engineering_report import render_html
         from clients.plugin_panel import report_text

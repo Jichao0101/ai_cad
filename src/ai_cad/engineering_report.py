@@ -24,6 +24,16 @@ def summary_lines(report):
             detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
             lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")
     for group in report['results']:
+        for evidence in group.get('planar_evidence', []):
+            obs = evidence['observation']
+            if obs['status'] != 'measured':
+                lines.append('Q03 辐板平面倾角未测量。' + obs['reason'])
+                continue
+            lines.append(f"Q03 组合前辐板共 {obs['face_count']} 个面，排除 {obs['cap_count']} 个端面，"
+                         f"测得 {len(obs['planar_sides'])} 个平面侧壁相对中性面法向的倾角绝对值为 "
+                         f"{obs['min_absolute_deg']:.6g}° 至 {obs['max_absolute_deg']:.6g}°，"
+                         f"另有 {obs['nonplanar_count']} 个非平面未测。"
+                         "实际脱模方向、外法向及排除区域待确认，区域拔模仍待判定。")
         readback = group.get('construction_readback', {})
         if 'neutral_to_base_mm' in readback and 'cap_offsets_from_neutral_mm' in readback:
             offsets = '、'.join(f'{x:.6g}' for x in readback['cap_offsets_from_neutral_mm'])

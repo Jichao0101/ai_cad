@@ -10,8 +10,14 @@ from .datum import dot, unit
 from .section_profile import _coordinates, _polygon_measurement
 
 
-def measure_thickness(doc, body, specification):
-    """测量辐板两平行端面间距及中性面位置，不声称区域最小壁厚或DS合格。"""
+def planar_inclination_deg(face_normal, axis):
+    """有向法向与参考轴的夹角余角。符号随法向翻转，不能直接判断倒扣。"""
+    cosine = dot(unit(face_normal), unit(axis))
+    return math.degrees(math.asin(max(-1.0, min(1.0, cosine))))
+
+
+def measure_planes(doc, body, specification):
+    """同一次面遍历分别提供平面侧壁倾角观察和端面间距检查。"""
     part = doc.Part
     spa = doc.GetWorkbench('SPAWorkbench')
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('2.辐板结构创建')
@@ -32,14 +38,22 @@ def measure_thickness(doc, body, specification):
     finally:
         selection.Clear()
     offsets = []
-    for face in faces:
+    sides = []
+    nonplanar = 0
+    for index, face in enumerate(faces, 1):
         measurable = spa.GetMeasurable(face)
-        if measurable.GeometryName != 7: continue
+        if measurable.GeometryName != 7:
+            nonplanar += 1
+            continue
         values = _values(measurable, 'GetPlane', 9)
         a, b = values[3:6], values[6:9]
         axis = unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]])
         if abs(abs(dot(normal, axis))-1) <= 1e-8:
             offsets.append(dot([p-o for p,o in zip(values[:3], origin)], normal))
+        else:
+            angle = planar_inclination_deg(axis, normal)
+            sides.append({'face_index': index, 'plane_normal': axis,
+                          'frame_angle_deg': angle, 'absolute_angle_deg': abs(angle)})
     if not offsets or not all(math.isfinite(v) for v in offsets):
         raise ValueError('Baffle has no measurable parallel planar caps')
     levels = []
@@ -55,13 +69,25 @@ def measure_thickness(doc, body, specification):
     errors = {'thickness_error_mm': separation-expected,
               'neutral_offset_error_mm': neutral_distance-expected_neutral,
               'half_symmetry_error_mm': abs(levels[0]+levels[1])}
-    return {'status': 'measured', 'method': 'parallel_planar_caps_and_geometric_support_planes',
+    thickness = {'status': 'measured', 'method': 'parallel_planar_caps_and_geometric_support_planes',
             'scope': 'baffle solid before assembly; cap separation, not regional minimum wall thickness',
             'cap_separation_mm': separation, 'neutral_to_base_mm': neutral_distance,
             'cap_offsets_from_neutral_mm': levels, 'parallel_cap_face_count': len(offsets),
             'expected_thickness_mm': expected, 'expected_neutral_offset_mm': expected_neutral,
             **errors, 'technical_tolerance_mm': 1e-6,
             'technical_consistency': all(abs(value) <= 1e-6 for value in errors.values())}
+
+    angles = [row['absolute_angle_deg'] for row in sides]
+    inclination = {
+        'status': 'measured' if sides else 'not_executed',
+        'method': 'planar_sides_relative_to_neutral_plane_normal',
+        'scope': 'pre-assembly baffle; frame sign only, not outward normal or release direction',
+        'reference_axis': normal, 'face_count': len(faces), 'cap_count': len(offsets),
+        'nonplanar_count': nonplanar, 'planar_sides': sides,
+        'min_absolute_deg': min(angles, default=None), 'max_absolute_deg': max(angles, default=None)}
+    if not sides:
+        inclination['reason'] = '没有可测的非端面平面侧壁'
+    return {'q06_measurement': thickness, 'q03_planar_observation': inclination}
 
 
 def validate_thickness(specification):

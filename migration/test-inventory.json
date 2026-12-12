@@ -73,16 +73,16 @@
       "scope": "保存意图落盘、调用返回/非空及哈希证据、部分保存异常和保存后回执失败禁止重放；几何测量替身，不代替重开几何验证",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_save_intent_precedes_host_call_and_disk_receipt_matches_output",
-        "test_partial_save_exception_and_post_save_failure_both_require_reconciliation",
-        "test_save_as_requires_nonempty_file_and_observer_does_not_leak",
-        "test_q06_measures_geometry_independently_of_requested_thickness",
-        "test_save_returning_without_writing_is_a_technical_error",
         "test_changed_file_allows_existing_result_contract",
+        "test_partial_save_exception_and_post_save_failure_both_require_reconciliation",
+        "test_q06_measures_geometry_independently_of_requested_thickness",
+        "test_save_as_requires_nonempty_file_and_observer_does_not_leak",
         "test_save_exception_is_preserved_without_retry",
+        "test_save_intent_precedes_host_call_and_disk_receipt_matches_output",
+        "test_save_returning_without_writing_is_a_technical_error",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "83acb9286e416a23175bc94ab353d3974769e56a239464507b68c574d333526a"
+      "source_sha256": "ed0ad659c27b1aeea24d47d3587a82b9772fe574bc31eb45d7ca6d87a66ae008"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -559,6 +559,8 @@
         "test_invalid_rules_rejected",
         "test_legacy_rule_is_rejected",
         "test_q02_sections_are_evidence_only_and_follow_current_outputs",
+        "test_q03_local_inclination_with_analytic_cone_normals",
+        "test_q03_planar_observations_are_not_regional_draft_acceptance",
         "test_q04_distances_keep_failures_and_do_not_accept_ds",
         "test_q04_gate_uses_actual_signed_offsets_not_configuration",
         "test_q06_gate_stops_downstream_and_resumes_only_affected_branch",
@@ -569,7 +571,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "92c33cc88accd13b3332e6eba874924b3c92182cb04502fc3192dc46ae14b2d5"
+      "source_sha256": "f6d04cec7d6391a6836c6b2d1f1ed0e78b2eb690f8d3a0ecc26d5e0bf7ad8678"
     },
     {
       "path": "tests/test_steering_confirmation.py",

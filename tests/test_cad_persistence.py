@@ -90,16 +90,29 @@ class CadPersistenceTests(unittest.TestCase):
         selected=['lower','upper'];doc.Selection.Count2=2
         doc.Selection.Item2.side_effect=lambda i:Mock(Reference=selected[i-1])
         with patch.object(reference_baffle,'_values',side_effect=lambda obj,method,count:obj.plane):
-            result=reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+            measured=reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+            self.assertEqual(measured['q03_planar_observation']['status'],'not_executed')
+            result=measured['q06_measurement']
             self.assertAlmostEqual(result['cap_separation_mm'],8.4)
             self.assertAlmostEqual(result['neutral_to_base_mm'],7.2)
             self.assertTrue(result['technical_consistency'])
-            result=reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':9,'bottom_reserved_thickness_mm':3})
+            geometric.update(side=Mock(GeometryName=7,plane=[0,0,0,0,0,1,3,-4,0]),
+                             parallel=Mock(GeometryName=7,plane=[0,0,0,1,0,0,0,1,0]),
+                             curved=Mock(GeometryName=4))
+            selected.extend(['side','curved','parallel'])
+            doc.Selection.Count2=len(selected)
+            measured=reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':9,'bottom_reserved_thickness_mm':3})
+            obs=measured['q03_planar_observation']
+            self.assertEqual((obs['face_count'],obs['cap_count'],obs['nonplanar_count']),(5,2,1))
+            self.assertEqual(obs['min_absolute_deg'],0)
+            self.assertAlmostEqual(obs['max_absolute_deg'],53.130102354)
+            self.assertEqual([r['face_index'] for r in obs['planar_sides']],[3,5])
+            result=measured['q06_measurement']
             self.assertAlmostEqual(result['cap_separation_mm'],8.4)
             self.assertFalse(result['technical_consistency'])
-            selected.append('extra');doc.Selection.Count2=3
+            selected.append('extra');doc.Selection.Count2=len(selected)
             with self.assertRaisesRegex(ValueError,'exactly two'):
-                reference_baffle.measure_thickness(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
+                reference_baffle.measure_planes(doc,Mock(),{'thickness_mm':8.4,'bottom_reserved_thickness_mm':3})
         doc.Selection.Clear.assert_called()
 
     def run_step(self, save_effect):
