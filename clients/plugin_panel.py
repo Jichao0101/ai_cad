@@ -323,7 +323,11 @@ def main():
         for number, path in enumerate(selected_paths):
             files.insert('', 'end', iid=str(number), values=(Path(path).name, '正在识别…'))
         if not selected_paths:
-            input_note.set('请选择设计输入文件。'); return
+            input_note.set('请选择设计输入文件。')
+            status.set('请选择设计输入，然后开始任务。')
+            update_controls()
+            return
+        status.set('正在识别设计输入…')
         request = {'workflow': workflow, 'files': list(selected_paths)}
         launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request)})
 
@@ -335,6 +339,7 @@ def main():
         if values: select_files()
 
     def remove_files():
+        if not files.selection(): return
         for index in sorted((int(i) for i in files.selection()), reverse=True): selected_paths.pop(index)
         select_files()
 
@@ -383,6 +388,7 @@ def main():
                 roles = [role for role, binding in bindings.items() if binding['source'] == key]
                 files.insert('', 'end', iid=str(index), values=(Path(source['path']).name, '、'.join(roles)))
             input_note.set('对象角色已绑定，开始任务后校验几何并导入。')
+            status.set('请确认选区。' if catalog.get('guide_roles') else '设计输入已就绪，可以开始任务。')
             dialog.destroy(); update_controls()
             if catalog.get('guide_roles'):
                 selection['ready'] = False
@@ -545,6 +551,7 @@ def main():
                     else:
                         selection['ready'] = True
                         input_note.set('输入对象与A面选区已确认。')
+                        status.set('设计输入已就绪，可以开始任务。')
             else:
                 input_note.set('选区未确认，请重新选择对象角色后继续。')
             update_controls()
@@ -561,7 +568,8 @@ def main():
             selection['ready'] = chosen is not None
             if chosen is not None:
                 inputs['section_selections'] = chosen
-                input_note.set('输入对象、A面选边及截交曲线已确认，可以开始任务。')
+                input_note.set('输入对象、A面选边及截交曲线已确认。')
+                status.set('设计输入已就绪，可以开始任务。')
             else:
                 input_note.set('截交曲线未确认，请重新选择对象角色后继续。')
             update_controls()
@@ -575,6 +583,7 @@ def main():
                 files.insert('', 'end', iid=str(number), values=(item['name'], '、'.join(item['roles']) or '待绑定新件角色'))
             selected_paths[:] = [item['path'] for item in selection['files']]
             input_note.set('输入已识别。' if selection['ready'] else '；'.join(selection['issues']))
+            status.set('设计输入已就绪，可以开始任务。' if selection['ready'] else '请补齐输入或选择对象角色。')
         elif 'proposal' in value:
             proposal = value['proposal']; state = proposal['status']
             if authorized_proposal == 'new': authorized_proposal = proposal['id']

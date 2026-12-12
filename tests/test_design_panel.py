@@ -233,6 +233,10 @@ class PanelInteractionTests(unittest.TestCase):
                             client.review_proposal.assert_not_called()
                             return
                     wait(lambda: str(button('开始任务').cget('state')) == 'normal')
+                    self.assertTrue(any(isinstance(w, ttk.Label) and w.cget('text') == '设计输入已就绪，可以开始任务。'
+                                        for w in widgets(window)))
+                    button('移除所选').invoke()
+                    self.assertEqual(str(button('开始任务').cget('state')), 'normal')
                     prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
                     prompt.insert('1.0', '构建方向盘')
                     button('开始任务').invoke()
