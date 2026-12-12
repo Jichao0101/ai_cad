@@ -35,7 +35,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验'}
+    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验'}
     seen = set()
     for row in records:
         for name, item in row.get('bindings', {}).items():
@@ -53,7 +53,11 @@ def design_lines(records):
             continue
         inputs = rule['operands_mm']
         value = rule['value_mm']
-        if rule['target'] == 'line_limits_mm':
+        if rule['target'] == 'offset_mm':
+            yield (f"搜索辅助面取 9 点选边最大投影 {inputs['max_projection']:.9g} mm"
+                   f" 加最长边长 {inputs['longest_edge']:.9g} mm，合计 {value:.9g} mm。"
+                   "该距离仅用于搜索，最近点由实际 A 面确定。")
+        elif rule['target'] == 'line_limits_mm':
             yield (f"9 点侧最近点至对称面 {abs(inputs['signed_seed']):.9g} mm，"
                    f"法线范围 [{value[0]:.9g}, {value[1]:.9g}] mm。"
                    f"最近点至辅助面 {inputs['gap']:.9g} mm，仅用于复核。")

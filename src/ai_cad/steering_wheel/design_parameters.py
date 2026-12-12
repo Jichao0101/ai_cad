@@ -138,6 +138,8 @@ def missing_trial(state, step):
     for key,_ in flow._binding_paths(step['parameters']):
         if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision'):
             continue
+        if key == 'reference_offset_mm' and _search_edges(state, step):
+            continue
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
@@ -171,8 +173,21 @@ def crossing_measurements(basis, guides, parameters):
     return result
 
 
-def origin_span(symmetry, distance, edges):
-    """用 9 点选区确定半空间。以种子为中心的对称线限不依赖 CATIA 法向符号。"""
+def _search_edges(state, step):
+    """只在新件具备本次 9 点选区和对称面时替代样件搜索距离。"""
+    definition = state['flow']
+    if (step['operation'] != 'native_reference_distance'
+            or not definition.get('design_policy', {}).get('new_input')
+            or state['parameter_sources'].get('reference_offset_mm') in ('explicit_trial','revision')):
+        return None
+    source = state.get('outputs', {}).get(step['inputs'].get('source'), {})
+    if not source.get('measurements'):
+        return None
+    guides = next((s for s in definition['steps'] if s['operation']=='rim_guides'), None)
+    return guides and guides['parameters']['guides']['nine']['edges']
+
+
+def _nine_projection(symmetry, edges):
     from .datum import dot, unit, vector
     from .inputs import InputSelectionError
     p = vector(symmetry['point_mm'])
@@ -181,9 +196,36 @@ def origin_span(symmetry, distance, edges):
         return dot([x-y for x,y in zip(vector(point),p)],n)
     samples = [signed(e['samples_mm'][i:i+3]) for e in edges for i in (0,3,6)]
     tol = 1e-5
-    if not samples or min(samples) <= tol and max(samples) >= -tol:
+    if (not samples or not all(math.isfinite(x) for x in samples)
+            or min(samples) <= tol and max(samples) >= -tol):
         raise InputSelectionError('nine','9 点引导边未唯一确定对称面的一侧，请复核选区。')
-    side = 1 if min(samples)>0 else -1
+    return signed, samples, 1 if min(samples)>0 else -1
+
+
+def search_offset(symmetry, edges):
+    """0027 的试探面。距任一端点的投影增量至多为边长，整张 A 面另由极值和 SPA 核对。"""
+    from .inputs import InputSelectionError
+    _, samples, side = _nine_projection(symmetry, edges)
+    lengths = [e.get('length_mm') for e in edges]
+    for edge, length in zip(edges, lengths):
+        points = edge['samples_mm']
+        if (type(length) not in (int,float) or not math.isfinite(length) or length <= 1e-5
+                or len(points) != 9 or math.dist(points[:3], points[6:]) > length + 1e-5):
+            raise InputSelectionError('nine','9 点选边的长度与端点不符，请重新选择。')
+    radius = max(side*v for v in samples)
+    offset = radius + max(lengths)
+    if not math.isfinite(offset) or offset <= radius:
+        raise InputSelectionError('nine','无法从选区确定外侧搜索距离。')
+    return {'target':'offset_mm', 'rule':'nine_projection_plus_longest_edge', 'source':'0027',
+            'operands_mm':{'max_projection':radius,'longest_edge':max(lengths)},
+            'side':side,'value_mm':offset}
+
+
+def origin_span(symmetry, distance, edges):
+    """用 9 点选区确定半空间。以种子为中心的对称线限不依赖 CATIA 法向符号。"""
+    from .inputs import InputSelectionError
+    signed, samples, side = _nine_projection(symmetry, edges)
+    tol = 1e-5
     seed, projection = distance['surface_point_mm'], distance['plane_point_mm']
     radius = side*signed(seed)
     offset = side*signed(projection)
@@ -201,6 +243,13 @@ def origin_span(symmetry, distance, edges):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    edges = _search_edges(state, step)
+    if edges:
+        symmetry = inputs['source']
+        rule = search_offset(symmetry['measurements'], edges)
+        values = dict(values, offset_mm=rule['value_mm'])
+        decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
+        decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
     if state.get('embedded_trials'):
         records=apply_embedded(step,values,state['embedded_trials'])
         if records:

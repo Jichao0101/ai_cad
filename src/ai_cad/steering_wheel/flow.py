@@ -90,7 +90,9 @@ def effective_attempts(state):
     """以前一轮尚无消费者的空位作补值比较，保留各次实际提交快照。"""
     rows=[dict(item) for item in state.get('attempts',[])]
     for event in state.get('events',[]):
-        if event.get('event')=='explicit_trial' and not event.get('embedded'):
+        if event.get('event')=='geometry_parameter':
+            rows[event['attempt']-1][event['parameter']]=event['value']
+        elif event.get('event')=='explicit_trial' and not event.get('embedded'):
             for row in rows[:event['attempt']]:
                 row[event['parameter']]=event['value']
     return rows

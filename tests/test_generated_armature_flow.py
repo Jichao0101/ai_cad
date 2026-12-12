@@ -337,6 +337,40 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)
 
+    def test_new_input_search_records_actual_distance_and_can_override_to_original_default(self):
+        from tempfile import TemporaryDirectory
+        from ai_cad.steering_wheel import runtime
+        definition=self.definition
+        symmetry,search,guide=[definition['steps'][i] for i in (1,2,4)]
+        symmetry['inputs']={}
+        guide['inputs']={'source':search['output']}
+        definition.update(steps=[symmetry,search,guide],external_objects={},input_roles={},
+                          engineering_checks=['Q02'],design_policy={'new_input':True})
+        for step in definition['steps']:
+            step.pop('checks',None)
+            step.update(engineering_rules=[],requires_confirmation=step is search)
+        def simulate(folder,step,parameters,inputs,path):
+            path.write_text(step['id'])
+            if step['id']==symmetry['id']:
+                return path,dict(point_mm=[0,0,0],normal=[0,1,0])
+            return path,dict(offset_mm=parameters['offset_mm'])
+        key='reference_offset_mm'
+        with TemporaryDirectory() as tmp,patch.object(runtime.cad_execution,'execute',side_effect=simulate):
+            folder,state=runtime.start(definition,{},tmp)
+            self.assertEqual(state['status'],'waiting_confirmation',state.get('error'))
+            actual=state['outputs'][search['output']]['measurements']['offset_mm']
+            self.assertNotEqual(actual,300)
+            self.assertEqual(state['attempts'][0][key],300)
+            self.assertEqual(state['parameters'][key],actual)
+            self.assertEqual(flow.effective_attempts(state)[0][key],actual)
+            with self.assertRaisesRegex(ValueError,'already attempted'):
+                runtime.plan_resume(state,{key:actual})
+            state=runtime.resume(folder,state['revision'],{key:300})
+            self.assertEqual(state['status'],'waiting_confirmation',state.get('error'))
+            self.assertEqual(state['attempt_budget']['parameter_retries'],1)
+            self.assertEqual(state['outputs'][search['output']]['measurements']['offset_mm'],300)
+            self.assertEqual(state['parameter_sources'][key],'revision')
+
     def test_new_input_waits_before_first_use_and_records_explicit_sample_equal_trial(self):
         import tempfile
         from copy import deepcopy

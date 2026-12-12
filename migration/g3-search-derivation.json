@@ -1,0 +1,159 @@
+{
+  "scope": "Standard CATIA V5 PID 32144. Source steps 03 and 04 on copied G3 symmetry output. Release package unchanged.",
+  "baseline": "steering-c87fd4569fe74788a9d131da9c6aa72e",
+  "baseline_offset_mm": 300.0,
+  "difference_mm": {
+    "surface_point_mm": 0.0,
+    "origin_mm": 0.0
+  },
+  "local_file": "runs\\derived-search-G3-32144\\evidence.json",
+  "sha256": "635bbfcb7b83fba3530ebe66b5dfb76a31c8c14fa04a46e1cef95a430fd157d0",
+  "outputs": {
+    "symmetry_part": {
+      "file": "symmetry-3289631b0ad84f52b9dbd45fd695431d.CATPart",
+      "sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76",
+      "measurements": {
+        "point_mm": [
+          109.300605816,
+          8.526512829121202e-14,
+          142.58645639299993
+        ],
+        "normal": [
+          -1.2042461011008775e-14,
+          1.0,
+          -3.797892255449564e-11
+        ],
+        "midpoints_mm": [
+          [
+            109.300605816,
+            8.526512829121202e-14,
+            142.58645639299993
+          ],
+          [
+            109.29691405202391,
+            -9.570896963850828e-09,
+            -109.42127686451614
+          ]
+        ],
+        "maximum_pair_deviation_mm": 4.218125129590144e-08,
+        "midpoint_error_mm": 0.0,
+        "plane_error_mm": 1.6132150291506326e-24,
+        "normal_error": 3.797934258019417e-11,
+        "up_to_date": 1,
+        "plane_parents": [
+          "MidpointLine",
+          "管柱轴线"
+        ]
+      }
+    },
+    "distance_part": {
+      "file": "reference_distance.CATPart",
+      "sha256": "eb834bf2913b9aacc800bb697222391962789a7a847735e2a2a3e20a6533faf5",
+      "measurements": {
+        "minimum_distance_mm": 120.90511438773683,
+        "line_length_mm": 120.90511438773683,
+        "maximum_residual_mm": 0.0,
+        "surface_point_mm": [
+          109.29856789623258,
+          -190.48312344274922,
+          5.119257653565243
+        ],
+        "plane_point_mm": [
+          109.29856789623403,
+          -311.38823783048605,
+          5.119257658157088
+        ],
+        "offset_mm": 311.38823782526526,
+        "up_to_date": 1,
+        "line_parents": [
+          "ClosestSurfacePoint",
+          "PlaneProjection"
+        ],
+        "reopened_verified": true
+      },
+      "design_decision": {
+        "bindings": {
+          "reference_offset_mm": {
+            "value": 311.38823782526526,
+            "unit": "mm",
+            "origin": "geometry",
+            "targets": [
+              "/offset_mm"
+            ]
+          }
+        },
+        "derived": {
+          "target": "offset_mm",
+          "rule": "nine_projection_plus_longest_edge",
+          "source": "0027",
+          "operands_mm": {
+            "max_projection": 190.48289866957788,
+            "longest_edge": 120.90533915568741
+          },
+          "side": -1,
+          "value_mm": 311.38823782526526,
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        }
+      }
+    },
+    "basis_part": {
+      "file": "origin.CATPart",
+      "sha256": "afe2417cac6a17721550878a76c18e0e4245d934c1d8f5e23de1df57ec18b9b4",
+      "measurements": {
+        "line_limits_mm": [
+          -190.48312343752843,
+          190.48312343752843
+        ],
+        "origin_mm": [
+          12.350987274732928,
+          -2.4723966328458693e-09,
+          5.119391699693968
+        ],
+        "x": [
+          -1.3827406749986784e-06,
+          -3.7978922571110923e-11,
+          -0.9999999999990441
+        ],
+        "y": [
+          -1.2042461011008775e-14,
+          1.0,
+          -3.797892255449563e-11
+        ],
+        "z": [
+          0.9999999999990441,
+          1.198994600998854e-14,
+          -1.3827406749986784e-06
+        ],
+        "origin_error_mm": 2.4723966328458693e-09,
+        "orthogonality_error": 4.553652311451551e-25,
+        "up_to_date": 1,
+        "origin_reference": "OriginPoint",
+        "y_reference": "SymmetryPlane",
+        "z_reference": "管柱轴线",
+        "origin_type": 0,
+        "x_type": 0,
+        "y_type": 2,
+        "z_type": 0,
+        "reopened_verified": true
+      },
+      "design_decision": {
+        "derived": {
+          "target": "line_limits_mm",
+          "rule": "symmetric_span_to_plane",
+          "source": "0027–0030",
+          "operands_mm": {
+            "signed_seed": -190.48312343752843,
+            "signed_offset": -311.38823782526526,
+            "gap": 120.90511438773683
+          },
+          "value_mm": [
+            -190.48312343752843,
+            190.48312343752843
+          ],
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76",
+          "distance_sha256": "eb834bf2913b9aacc800bb697222391962789a7a847735e2a2a3e20a6533faf5"
+        }
+      }
+    }
+  }
+}

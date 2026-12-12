@@ -248,6 +248,7 @@
         "test_locator_specs_have_no_legacy_support_fallback",
         "test_missing_or_nonfinite_locator_angle_remains_technical_error",
         "test_missing_or_reversed_intersection_requires_selection_before_extract",
+        "test_new_input_search_records_actual_distance_and_can_override_to_original_default",
         "test_new_input_waits_before_first_use_and_records_explicit_sample_equal_trial",
         "test_panel_split_requires_live_unique_cut_and_matching_selection",
         "test_parameter_preflight_before_cad_and_invalidation",
@@ -260,7 +261,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "8ab7dbdffd3f4f3860114a4de6be77bf22198b52ae11a1ab788229ab12eb9ff6"
+      "source_sha256": "cbc43b0c1ce7b95ebd33d4c33d0a56f2297ae9afb5263155a38e2dbb1ee31c05"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -344,10 +345,12 @@
         "test_multiple_extrema_select_only_unique_global_minimum",
         "test_nine_side_determines_search_and_projected_span_not_gap",
         "test_reference_distance_requires_explicit_side_and_positive_offset",
+        "test_search_offset_follows_selected_edges_and_preserves_explicit_override",
+        "test_search_rejects_inconsistent_edges_before_cad",
         "test_tied_minima_and_wrong_extremum_side_are_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "69d6451997dd4718ba58a91af43109d569d3565fc68bd051ad63f98d95384286"
+      "source_sha256": "f66f328708d04bc5c9a646d25c029cdd3cf4fec8c89d0d704f926376194126e4"
     },
     {
       "path": "tests/test_native_sketch_report.py",

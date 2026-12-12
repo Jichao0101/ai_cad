@@ -13,6 +13,52 @@ class NativeDatumTests(unittest.TestCase):
         self.parameters.update(line_limits_mm=[-50, 50], allow_non_coplanar=False,
                                positive_y=[0, 1, 0], positive_z=[0, 0, 1])
 
+    def test_search_offset_follows_selected_edges_and_preserves_explicit_override(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.engineering_report import design_lines
+        step = dict(id='search', operation='native_reference_distance', inputs={'source':'sym'},
+                    parameters={'offset_mm':{'parameter':'reference_offset_mm'}})
+        edge = dict(samples_mm=[0,-30,0, 0,-35,0, 0,-40,0], length_mm=12)
+        guide = dict(operation='rim_guides', parameters={'guides':{'nine':{'edges':[edge]}}})
+        source = dict(sha256='a'*64, measurements=dict(point_mm=[0,10,0],normal=[0,1,0]))
+        key = 'reference_offset_mm'
+        state = dict(flow=dict(steps=[step,guide],design_policy={'new_input':True},
+                               parameters={key:{'unit':'mm'}}), outputs={'sym':source},
+                     parameter_sources={key:'default'}, parameters={key:300})
+        self.assertIsNone(dp.missing_trial(state,step))
+        def prepare():
+            return dp.prepare(step,dict(offset_mm=state['parameters'][key]),state,{'source':source})
+        params,record = prepare()
+        self.assertEqual(params['offset_mm'],62)
+        self.assertEqual(record['bindings'][key]['value'],62)
+        self.assertEqual(record['derived']['symmetry_sha256'],source['sha256'])
+        self.assertIn('本件几何推导',''.join(design_lines([record])))
+        self.assertNotIn('300',''.join(design_lines([record])))
+        source['measurements']['normal']=[0,-1,0]
+        self.assertEqual(prepare()[0],params)
+        source['measurements']['point_mm'][1]=15
+        self.assertEqual(prepare()[0]['offset_mm'],67)
+        edge['length_mm']=20
+        self.assertEqual(prepare()[0]['offset_mm'],75)
+        for origin in ('explicit_trial','revision'):
+            state['parameter_sources'][key]=origin
+            state['parameters'][key]=310
+            params,record=prepare()
+            self.assertEqual(params['offset_mm'],310)
+            self.assertNotIn('derived',record)
+        state['flow']['design_policy']['new_input']=False
+        state['parameter_sources'][key]='default'
+        state['parameters'][key]=300
+        self.assertEqual(prepare()[0]['offset_mm'],300)
+
+    def test_search_rejects_inconsistent_edges_before_cad(self):
+        from ai_cad.steering_wheel.design_parameters import search_offset
+        from ai_cad.steering_wheel.inputs import InputSelectionError
+        symmetry=dict(point_mm=[0,0,0],normal=[0,1,0])
+        for length,y in [(50,2),(1,-5),(float('nan'),-5),(True,-5)]:
+            with self.assertRaises(InputSelectionError):
+                search_offset(symmetry,[dict(samples_mm=[0,y,0,0,-10,0,0,-15,0],length_mm=length)])
+
     def test_nine_side_determines_search_and_projected_span_not_gap(self):
         from ai_cad.steering_wheel.design_parameters import origin_span
         from ai_cad.steering_wheel.inputs import InputSelectionError

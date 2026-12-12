@@ -138,8 +138,8 @@ def confirmation_report(state,step):
     """仅绑定本阶段参数与输入/输出版本，无关分支改参不使确认失效。"""
     actual=flow.resolve(step['parameters'],state['parameters'])
     derived=state['outputs'][step['output']].get('design_decision',{}).get('derived',{})
-    if derived.get('target')=='line_limits_mm':
-        actual['line_limits_mm']=derived['value_mm']
+    if derived.get('target') in ('line_limits_mm','offset_mm'):
+        actual[derived['target']]=derived['value_mm']
     payload={'run_id':state['run_id'],'step':step,
              'parameters':actual,
              'parameter_specs':{name:state['flow']['parameters'][name] for name in sorted(flow.parameter_names(step['parameters']))},
@@ -209,6 +209,12 @@ def drive(folder,state):
                 publish(folder,state)
                 return state
             parameters,decision=design_parameters.prepare(step,parameters,state,inputs)
+            for key, binding in decision.get('bindings',{}).items():
+                if binding['origin']=='geometry':
+                    state['parameters'][key]=binding['value']
+                    state['parameter_sources'][key]='geometry'
+                    state['events'].append({'event':'geometry_parameter','parameter':key,
+                        'value':binding['value'],'attempt':len(state['attempts']),'step':step['id']})
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
             # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
             # phase记录调用边界，不推定CAD是否修改或是否已经补偿。
