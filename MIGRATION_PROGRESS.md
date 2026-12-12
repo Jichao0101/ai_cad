@@ -2,6 +2,8 @@
 
 当前 B10 以 [v0.2.11 独立安装](migration/v0211-host-acceptance.json) 为准。任务 6ebb87ad56a0426eb152f6bbb42303f3 已在标准 V5 从面板启动，通过首个确认点，轮圈第 174 版待确认。保留现场，勿重发。此前 v0.2.10 服务测试未覆盖面板缺少 win32timezone 的问题。[v0.2.12](migration/v0212-delivery.json) 通过 382 项测试，增加维护占用检查和 Q02 三处面积展示。仅离线复核，未替换用户安装。
 
+[v0.2.13](migration/v0213-delivery.json) 支持投影定位。G3/G4 分别回放 1,705 条候选，九条已选引导边与各自运行快照一致。独立客户件和人工从空选区建立绑定仍待验证。
+
 ### 前五包基线
 
 v0.2.6–v0.2.10 交付后曾按约定暂停。用户已恢复开发并取消数量限制，五个开发包的用户验收均待回复。当前先核对 [工作清单](migration/remaining-work-audit.json) 的 current_plan 和 [交付周期](migration/development-delivery-cycle.json)。禁止直接重跑已完成的 CAD 调用。

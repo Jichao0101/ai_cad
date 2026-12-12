@@ -1,0 +1,32 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.13_20261212.zip",
+  "sha256": "59b43b0e1892041766196c82dbc41a99e2a31f734396f7ce5f81c291b80502b2",
+  "source_commit": "f88db44",
+  "files_verified": 1039,
+  "tests_passed": 383,
+  "build_exit_code": 0,
+  "build_log": "runs/v0213-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "选区投影点击定位和重叠候选切换，修正输入就绪提示及清空文件后的状态",
+  "selection_replay": [
+    {
+      "source": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\edges.json",
+      "sha256": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "tested": 9,
+      "same_as_snapshot": true,
+      "projected": 1705
+    },
+    {
+      "source": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\edges.json",
+      "sha256": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "tested": 9,
+      "same_as_snapshot": true,
+      "projected": 1705
+    }
+  ],
+  "validation_scope": "Tk controls with prior G3/G4 candidates and known selectors. No manual selection or new V5 session."
+}
