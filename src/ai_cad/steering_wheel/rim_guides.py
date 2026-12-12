@@ -47,7 +47,7 @@ def _interval(cuts):
     return low, high
 
 
-def validate(parameters):
+def validate(parameters, *, solve_crossing=False):
     if 'boundary_checks' in parameters:
         groups = parameters['boundary_checks']
         if not isinstance(groups,dict) or set(groups) != {'middle','baffle'} or any(
@@ -77,7 +77,10 @@ def validate(parameters):
                     or extension['assemble'] is not True):
                 raise ValueError('Unsupported curve extension policy')
             value = extension['length_mm']
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+            if solve_crossing and name in ('twelve','six'):
+                if value is not None:
+                    raise ValueError('不能同时指定跨面余量和外推总长')
+            elif isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
                 raise ValueError('Extrapolation length must be positive finite millimetres')
         _interval(spec['cuts'])
 
@@ -164,6 +167,85 @@ def _extend(doc, support, name, curve, settings):
     return feature
 
 
+def crossing_extension(start, margin, endpoint):
+    """以原生外推曲线端点到平面的有向距离求交。仅接受局部严格单调的延伸。"""
+    tol = 1e-5
+    if not all(type(v) in (float,int) and math.isfinite(v) for v in (start,margin)) or margin <= tol:
+        raise ValueError('跨面余量须为大于数值容差的有限正数')
+    if start >= margin:
+        return dict(start_mm=start, margin_mm=margin, length_mm=0., mode='already_clear')
+    # 端点是否落面沿用 _orientation 的 0.001 mm 建模容差，避免创建亚容差外推特征。
+    on_plane = .001
+    if start > on_plane:
+        raise ValueError('源边已越界但无法从投影确认弧长余量，请明确外推总长')
+    samples = {0.:start}
+    def at(length):
+        if length not in samples:
+            value = endpoint(length)
+            if not math.isfinite(value):
+                raise ValueError('外推端点读数无效')
+            for x,y in samples.items():
+                if (value-y)*(length-x) <= 0 or abs(value-y)>abs(length-x)+.001:
+                    raise ValueError(f'外推端点移动反向、相切或存在多解风险：{x:g}→{y:g}, {length:g}→{value:g}')
+            samples[length]=value
+        return samples[length]
+    root = 0.
+    if start < -on_plane:
+        lo, hi = 0., -start+margin
+        for _ in range(5):
+            if at(hi) >= 0:
+                break
+            lo, hi = hi, hi*2
+        else:
+            raise ValueError('有限外推范围内未找到对称面交点')
+        for _ in range(18):
+            root = lo - at(lo)*(hi-lo)/(at(hi)-at(lo))
+            residual = at(root)
+            if abs(residual) <= tol:
+                break
+            if residual < 0:
+                lo = root
+            else:
+                hi = root
+        else:
+            raise ValueError('外推到对称面的弧长未收敛')
+    total = root + margin
+    # 两侧单独求解。检查交点前后，拒绝可见的方向反转。
+    if root and at(root/2) >= 0:
+        raise ValueError('延伸段出现更早的交点')
+    if at(root+margin/2) <= 0 or at(total) <= tol:
+        raise ValueError('外推后未形成有效越界')
+    return dict(start_mm=start,margin_mm=margin,to_plane_mm=root,length_mm=total,
+                end_mm=at(total),mode='crossing_plus_margin')
+
+
+def _extend_to_plane(doc,support,name,curve,settings,plane):
+    part = doc.Part
+    spa = doc.GetWorkbench('SPAWorkbench')
+    def distance(feature):
+        measured = spa.GetMeasurable(part.CreateReferenceFromObject(feature))
+        i = 6*settings['boundary_end']
+        pt = _values(measured,'GetPointsOnCurve',9)[i:i+3]
+        return sum((a-b)*c for a,b,c in zip(pt,plane['origin_mm'],plane['outward']))
+    feature = None
+    def endpoint(length):
+        nonlocal feature
+        if feature is None:
+            feature = _extend(doc,support,name,curve,dict(settings,length_mm=length))
+        else:
+            feature.GetLength(1).Value = length
+            part.UpdateObject(feature)
+        return distance(feature)
+    record = crossing_extension(distance(curve),plane['margin_mm'],endpoint)
+    length = record['length_mm']
+    if not length:
+        return curve,record
+    if abs(feature.GetLength(1).Value-length)>1e-7:
+        if abs(endpoint(length)-record['end_mm'])>1e-5:
+            raise ValueError('外推求解后端点复测不一致')
+    return feature,record
+
+
 def bind_surface_selections(parameters, candidates):
     """复用一次拓扑枚举，创建容器前核对引导链和后续切除边界。"""
     if not candidates or any(not math.isfinite(edge['length_mm']) or edge['length_mm'] <= 0
@@ -189,9 +271,9 @@ def bind_surface_selections(parameters, candidates):
     return bindings
 
 
-def create(doc, parameters):
+def create(doc, parameters, *, crossing_plan=None):
     """生成三类原生操作；选边失败发生在创建容器之前，禁止模糊选择首个候选。"""
-    validate(parameters)
+    validate(parameters,solve_crossing=crossing_plan is not None)
     part = doc.Part
     if any(part.HybridBodies.Item(i).Name == CONTAINER for i in range(1, part.HybridBodies.Count+1)):
         raise ValueError('Rim guides already exist; update parameters or use a fresh run copy')
@@ -207,6 +289,7 @@ def create(doc, parameters):
     support.Name = CONTAINER
     part.InWorkObject = support
     factory, reference = part.HybridShapeFactory, part.CreateReferenceFromObject
+    solved = {}
     for name, spec in parameters['guides'].items():
         # 借鉴历史案例的句柄转换，但绑定当前A面的拓扑与上下文，不导入案例代码或旧BRep编号。
         references = [part.CreateReferenceFromBRepName(_editable_edge_name(candidates[i]['reference'].DisplayName), surface)
@@ -215,7 +298,13 @@ def create(doc, parameters):
         _, tips = chain_geometry(spec['edges'])
         curve, _ = _oriented(doc, support, name, raw, tips, create=True)
         if spec['extension'] is not None:
-            curve = _extend(doc, support, name, curve, spec['extension'])
+            if crossing_plan and name in ('six','twelve'):
+                settings = spec['extension']
+                curve, record = _extend_to_plane(doc,support,name,curve,settings,crossing_plan)
+                solved[name] = record
+                spec['extension'] = dict(settings,length_mm=record['length_mm']) if record['length_mm'] else None
+            else:
+                curve = _extend(doc, support, name, curve, spec['extension'])
         points = []
         for index, cut in enumerate(spec['cuts'], 1):
             point = factory.AddNewPointOnCurveFromPercent(reference(curve), float(cut['ratio']), cut['reverse'])
@@ -231,6 +320,8 @@ def create(doc, parameters):
         part.UpdateObject(feature)
     part.Update()
     measured = measure(doc, parameters)
+    if solved:
+        measured['extension_solutions'] = solved
     measured['edge_preflight'] = {
         'candidate_count':len(candidates),
         'guide_counts':{name:len(indices) for name,indices in bindings.items()},

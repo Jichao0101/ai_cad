@@ -86,6 +86,17 @@ def parameter_context(spec):
     return result
 
 
+def effective_candidate(state, values, changes=()):
+    # 一项余量会产生两条不同的外推长度，不能与样件共用的总长合并比较。
+    margin = state.get('embedded_trials',{}).get('guide_margin_mm')
+    if (margin is None or 'guide_extension_mm' in changes
+            or state.get('parameter_sources',{}).get('guide_extension_mm')=='revision'):
+        return values
+    result = dict(values,guide_margin_mm=margin)
+    result.pop('guide_extension_mm',None)
+    return result
+
+
 def effective_attempts(state):
     """以前一轮尚无消费者的空位作补值比较，保留各次实际提交快照。"""
     rows=[dict(item) for item in state.get('attempts',[])]
@@ -95,6 +106,14 @@ def effective_attempts(state):
         elif event.get('event')=='explicit_trial' and not event.get('embedded'):
             for row in rows[:event['attempt']]:
                 row[event['parameter']]=event['value']
+    margin = state.get('embedded_trials',{}).get('guide_margin_mm')
+    if margin is not None:
+        first_total = next((e['attempt'] for e in state['events']
+                            if e.get('event')=='parameter_retry' and e['parameter']=='guide_extension_mm'),
+                           len(rows)+1)
+        for row in rows[:first_total-1]:
+            row.pop('guide_extension_mm',None)
+            row['guide_margin_mm']=margin
     return rows
 
 

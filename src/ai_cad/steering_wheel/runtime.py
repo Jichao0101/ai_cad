@@ -226,6 +226,8 @@ def drive(folder,state):
             publish(folder,state)
             with observe_effects(record_effect):
                 path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
+            if 'extension_solutions' in measured:
+                decision['extension_solutions']=measured['extension_solutions']
             execution.update(phase='returned',file=path.name)
             publish(folder,state)
             state['outputs'][step['output']]={'file':path.name,'sha256':digest(path),'measurements':measured}
@@ -530,7 +532,7 @@ def plan_resume(state, changes):
     if len(changes)!=1:raise ValueError('Change one design parameter per call')
     if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
     values=validated_values(state['flow'],changes,state['parameters'])
-    if values in flow.effective_attempts(state):raise ValueError('Parameter candidate already attempted')
+    if flow.effective_candidate(state,values,changes) in flow.effective_attempts(state):raise ValueError('Parameter candidate already attempted')
     plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
     if state['status']=='check_failed' and state.get('check',{}).get('step') not in plan['invalidated']:
         raise ValueError('改参必须影响当前检查失败的步骤，请查看阶段报告后重新选择参数。')

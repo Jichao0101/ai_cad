@@ -15,6 +15,65 @@ class RimGuideTests(unittest.TestCase):
         self.definition=json.loads((root/'src/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json').read_text(encoding='utf-8'))
         self.parameters=flow.resolve(next(s for s in self.definition['steps'] if s['id']=='rim_guides')['parameters'],{'guide_extension_mm':5})
 
+    def test_independent_curve_travel_to_plane_and_explicit_margin(self):
+        solve=rim_guides.crossing_extension
+        a=solve(-2.,3.,lambda length:length*.5-2)
+        b=solve(-2.,3.,lambda length:length-2)
+        self.assertAlmostEqual(a['length_mm'],7.)
+        self.assertAlmostEqual(b['length_mm'],5.)
+        self.assertAlmostEqual(a['end_mm'],1.5)
+        self.assertEqual(solve(-.000036,3.,lambda length:length-.000036)['length_mm'],3.)
+        self.assertEqual(solve(4.,3.,lambda length:self.fail())['length_mm'],0.)
+        for start,measure in [(1.,lambda t:t),(-1.,lambda t:-1.),(-1.,lambda t:-1.-t),
+                              (-1.,lambda t:float('nan')),(-2.,lambda t:min(t-2,3-t)),
+                              (-2.,lambda t:-2+.0001*t)]:
+            with self.assertRaises(ValueError):
+                solve(start,3.,measure)
+
+    def test_new_guide_requires_margin_and_keeps_total_length_override_distinct(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.engineering_report import design_lines
+        step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
+        self.definition['design_policy']={'new_input':True}
+        basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],origin_mm=[0,0,0]))
+        key='guide_extension_mm'
+        state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
+                   parameters={key:5},parameter_sources={key:'default'})
+        pending=dp.missing_trial(state,step)
+        self.assertEqual(pending['parameter'],'guide_margin_mm')
+        state['pending_parameter']=pending
+        for value in (0,True,-1,float('inf')):
+            with self.assertRaises(ValueError):
+                dp.validate_embedded(state,{'guide_margin_mm':value})
+        dp.validate_embedded(state,{'guide_margin_mm':3.})
+        state['embedded_trials']={'guide_margin_mm':3.}
+        self.assertEqual(dp.missing_trial(state,step)['parameter'],'twelve_cut_1')
+        params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+        plan=params.pop('crossing_plan')
+        self.assertEqual(plan['margin_mm'],3.)
+        self.assertNotIn(key,decision['bindings'])
+        rim_guides.validate(params,solve_crossing=True)
+        with self.assertRaises(ValueError):
+            rim_guides.validate(params)
+        self.assertIn('余量',''.join(design_lines([decision])))
+        state['parameter_sources'][key]='revision'
+        params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+        self.assertNotIn('crossing_plan',params)
+        self.assertEqual(decision['bindings'][key]['value'],5)
+
+    def test_margin_and_explicit_total_have_distinct_retry_identity(self):
+        key='guide_extension_mm'
+        values={key:5}
+        state=dict(attempts=[values],embedded_trials={'guide_margin_mm':5},events=[])
+        self.assertEqual(flow.effective_candidate(state,values),{'guide_margin_mm':5})
+        self.assertNotIn(flow.effective_candidate(state,values,{key}),flow.effective_attempts(state))
+        state['attempts'].append(dict(values))
+        state['events'].append(dict(event='parameter_retry',attempt=2,parameter=key))
+        state['parameter_sources']={key:'revision'}
+        self.assertEqual(flow.effective_attempts(state),[{'guide_margin_mm':5},values])
+        self.assertEqual(flow.effective_candidate(state,values),values)
+        self.assertEqual(state['attempts'],[{key:5},{key:5}])
+
     def test_one_cut_can_split_both_clock_chains_before_extraction(self):
         from ai_cad.steering_wheel.inputs import InputSelectionError
         from tests.cad.verify_geometry_variants import final_guide_edges

@@ -333,6 +333,8 @@ class Application:
                     'completed', 'recovery', 'ds_status'] if key in state}
         if 'attempts' in result:
             result['attempts']=flow.effective_attempts(state)
+            if 'parameters' in result:
+                result['parameters']=flow.effective_candidate(state,result['parameters'])
         if state.get('engineering_report') is not None:
             report = state['engineering_report']
             # 模型获得逐项缺口，不发送测量证据中的本机路径、原始COM异常或CAD内容。

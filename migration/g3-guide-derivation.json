@@ -1,0 +1,72 @@
+{
+  "scope": "Standard CATIA V5, PID 32144. Step 05 only. Real native features from copied G3 basis. 5 mm test margin only, not approved. Perturbation shifts the calculation plane by +2 mm along Y and uses normal (0,1,.005); unchanged CATPart datum.",
+  "tests": "runs/review-20261212-231523-424596/manifest.json",
+  "guide-evidence": {
+    "file": "runs\\derived-search-G3-32144\\guide-evidence.json",
+    "sha256": "6bbb6625bf62833149a7fb46f9469210455b39d741c78194c7e9b5356e6cf603",
+    "cad_sha256": "7941240155eb90baf6381121f008bd95ed7f07cd00c65db0a257b12e6d576391",
+    "plan": "G3 basis",
+    "solutions": {
+      "twelve": {
+        "start_mm": 1.0572552905579311e-06,
+        "margin_mm": 5.0,
+        "to_plane_mm": 0.0,
+        "length_mm": 5.0,
+        "end_mm": 5.000000857895954,
+        "mode": "crossing_plus_margin"
+      },
+      "six": {
+        "start_mm": -3.5866586012966694e-05,
+        "margin_mm": 5.0,
+        "to_plane_mm": 0.0,
+        "length_mm": 5.0,
+        "end_mm": 5.000000009274148,
+        "mode": "crossing_plus_margin"
+      }
+    },
+    "readback_crossing_mm": {
+      "twelve": 5.000000857895954,
+      "six": 5.000000009274148
+    }
+  },
+  "tilt-final": {
+    "file": "runs\\derived-search-G3-32144\\tilt-final.json",
+    "sha256": "0c411e2d126000569ee5e1f0efae4d09654807944ebd164e8f90995ca2489473",
+    "cad_sha256": "edf471c60b00965f396652e918698ae8fb4e71d5ccef1798d005c60d7bfb8f33",
+    "plan": {
+      "origin_mm": [
+        12.350987274732928,
+        1.9999999975276033,
+        5.119391699693968
+      ],
+      "outward": [
+        0.0,
+        0.9999875002343701,
+        0.004999937501171851
+      ],
+      "margin_mm": 5.0
+    },
+    "solutions": {
+      "twelve": {
+        "start_mm": -1.0866117707119791,
+        "margin_mm": 5.0,
+        "to_plane_mm": 1.086630265077255,
+        "length_mm": 6.086630265077255,
+        "end_mm": 4.999817068843723,
+        "mode": "crossing_plus_margin"
+      },
+      "six": {
+        "start_mm": -2.8973430875271005,
+        "margin_mm": 5.0,
+        "to_plane_mm": 2.8973119418640803,
+        "length_mm": 7.89731194186408,
+        "end_mm": 5.000098340508891,
+        "mode": "crossing_plus_margin"
+      }
+    },
+    "readback_crossing_mm": {
+      "twelve": 4.999817068843723,
+      "six": 5.000098340508891
+    }
+  }
+}

@@ -122,7 +122,10 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='native_datum':
             native_datum.validate(parameters)
         elif step['operation']=='rim_guides':
-            rim_guides.validate(parameters)
+            from copy import deepcopy
+            parameters = deepcopy(parameters)
+            crossing_plan = parameters.pop('crossing_plan',None)
+            rim_guides.validate(parameters,solve_crossing=crossing_plan is not None)
         elif step['operation']=='section_offset':
             section_offset.validate(parameters)
         elif step['operation']=='section_profile':
@@ -151,7 +154,7 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='native_datum':
                 measured=native_datum.create(doc,parameters)
             elif step['operation']=='rim_guides':
-                measured=rim_guides.create(doc,parameters)
+                measured=rim_guides.create(doc,parameters,crossing_plan=crossing_plan)
             elif step['operation']=='section_offset':
                 measured=section_offset.create(doc,parameters,path.with_suffix('.native'))
             elif step['operation']=='section_profile':
@@ -186,6 +189,13 @@ def execute(folder, step, parameters, inputs, path):
                 if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
                     from .design_parameters import crossing_measurements
                     readback.update(crossing_measurements(source['measurements'],readback['guides'],parameters))
+                if crossing_plan:
+                    solutions=measured['extension_solutions']
+                    for name, solution in solutions.items():
+                        signed=readback[name+'_crossing_mm']
+                        if abs(signed-solution.get('end_mm',solution['start_mm']))>.001:
+                            raise ValueError(name+' 裁剪后跨面端点与外推求解不一致')
+                    readback['extension_solutions']=solutions
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
         elif step['operation']=='rim_end_sections':
             with acquire_document(app, 'Open', path) as reopened:

@@ -116,7 +116,11 @@ def validate_embedded(state, changes):
     values=flow.resolve(step['parameters'],state['parameters'])
     trials={**state.get('embedded_trials',{}),**changes}
     apply_embedded(step,values,trials)
-    if step['operation']=='rim_guides':
+    if 'guide_margin_mm' in changes:
+        value = changes['guide_margin_mm']
+        if type(value) not in (int,float) or not math.isfinite(value) or value <= 1e-5:
+            raise ValueError('沿曲线的试验余量须为大于数值容差的有限正数')
+    elif step['operation']=='rim_guides':
         # 同一条曲线两个比例需一起校验。未指定的上限不应用样件值限制本次下限。
         if 'nine_cut_1' in changes:
             if not 0 < changes['nine_cut_1'] < 1:
@@ -131,12 +135,26 @@ def validate_embedded(state, changes):
         raise ValueError('未登记的试验项')
 
 
+def _use_margin(state, step):
+    if (step['operation']!='rim_guides' or not state['flow'].get('design_policy',{}).get('new_input')
+            or state['parameter_sources'].get('guide_extension_mm') in ('explicit_trial','revision')):
+        return False
+    basis=state.get('outputs',{}).get(step['inputs'].get('source'),{}).get('measurements',{})
+    return 'origin_mm' in basis and 'y' in basis
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
         return None
     for key,_ in flow._binding_paths(step['parameters']):
         if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision'):
+            continue
+        if key == 'guide_extension_mm' and _use_margin(state, step):
+            if 'guide_margin_mm' not in state.get('embedded_trials',{}):
+                return {'step':step['id'],'parameter':'guide_margin_mm','embedded':True,
+                        'label':'12 点和 6 点越过对称面后的沿曲线余量','unit':'mm',
+                        'reason':'工艺余量尚未指定，请给出本次试验值。两侧到达对称面的长度由各自几何求解。'}
             continue
         if key == 'reference_offset_mm' and _search_edges(state, step):
             continue
@@ -243,6 +261,21 @@ def origin_span(symmetry, distance, edges):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    if _use_margin(state,step):
+        from .datum import unit
+        basis = inputs['source']['measurements']
+        edges = values['guides']['nine']['edges']
+        normal = unit(basis['y'])
+        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=normal),edges)
+        margin = state['embedded_trials']['guide_margin_mm']
+        values['crossing_plan'] = dict(origin_mm=basis['origin_mm'],outward=[-side*v for v in normal],
+                                       margin_mm=margin)
+        for name in ('twelve','six'):
+            values['guides'][name]['extension']['length_mm'] = None
+        decision['bindings'].pop('guide_extension_mm')
+        decision['bindings']['guide_margin_mm'] = dict(value=margin,unit='mm',origin='explicit_trial',
+            targets=['/crossing_plan/margin_mm'],label='引导线越界弧长余量')
+        decision['basis_sha256'] = inputs['source']['sha256']
     edges = _search_edges(state, step)
     if edges:
         symmetry = inputs['source']
