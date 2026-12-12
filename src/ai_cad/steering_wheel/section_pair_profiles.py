@@ -124,30 +124,33 @@ def measure(document, clock):
         if constraint.Mode != 1:
             raise ValueError('Reference distance must remain measured, not driving')
         result['reference_distance_mm'] = constraint.Dimension.Value
-    if clock == '12' and result['profile_geometry_valid']:
-        result['q04_profile_measurement'] = measure_wrap_clearance(document, sketch, spec)
+    if result['profile_geometry_valid']:
+        key = {'12': 'q04_profile_measurement', '6': 'q05_profile_measurement'}[clock]
+        result[key] = measure_wrap_clearance(document, sketch, spec, clock)
     return result
 
 
-def measure_wrap_clearance(document, sketch, spec):
+def measure_wrap_clearance(document, sketch, spec, clock):
     """测量最终轮廓各边到五条A面截线的距离；无向距离不直接判定包覆合格。"""
     records = []
     edges = [line for line in spec['lines'] if not line['construction']]
     for index in range(1, 6):
-        row = {'source': 'Section12Source'+str(index), 'edges': []}
+        row = {'source': f'Section{clock}Source{index}', 'edges': []}
         try:
             part = document.Part
             source = part.HybridBodies.Item('B30_SectionSources').HybridShapes.Item(row['source'])
             reference = part.CreateReferenceFromObject(source)
             spa = document.GetWorkbench('SPAWorkbench')
             for line in edges:
-                edge = {'name': 'Profile12_'+line['name']}
+                edge = {'name': f'Profile{clock}_'+line['name']}
                 try:
                     feature = sketch.GeometricElements.Item(edge['name'])
                     if feature.Construction:
                         raise ValueError('Final profile edge became construction geometry')
                     measured = spa.GetMeasurable(part.CreateReferenceFromObject(feature))
-                    distance = float(measured.GetMinimumDistance(reference))
+                    distance = measured.GetMinimumDistance(reference)
+                    if type(distance) not in (int, float):
+                        raise ValueError('Missing numeric final-profile distance')
                     if not math.isfinite(distance) or distance < 0:
                         raise ValueError('Invalid final-profile distance')
                     edge.update(status='measured', minimum_distance_mm=distance)
@@ -163,7 +166,7 @@ def measure_wrap_clearance(document, sketch, spec):
     complete = all(row['status'] == 'measured' for row in records)
     return {'status': 'measured' if complete else 'not_executed', 'curves': records,
             'minimum_distance_mm': min(row['minimum_distance_mm'] for row in records) if complete else None,
-            'source_cells': 'H42,L42,V42,W42',
+            'clock': clock, 'source_cells': {'12': 'H42,L42,V42,W42', '6': 'H44,L44,W44'}[clock],
             'scope': 'unsigned minimum distance between final closed profile and five supplied section curves; '
                      'not inward containment, layer thickness or whole-rim clearance',
             'criterion_status': 'not_defined_for_final_profile_distance'}

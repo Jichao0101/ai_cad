@@ -86,16 +86,34 @@ def engineering_report(state):
             result['measurement_evidence'] = evidence
             result['measurement_status'] = 'not_executed' if not evidence else (
                 'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
-        if identity == 'Q04':
+        if identity == 'Q05':
+            result['offset_evidence'] = []
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != 'section_pair_offsets' or step.get('parameters', {}).get('clock') != '6':
+                    continue
+                output = state.get('outputs', {}).get(step['output'])
+                if not output:
+                    continue
+                curves = output.get('measurements', {}).get('curves', [])
+                by_source = {row.get('source'): row.get('readback_offset_mm') for row in curves}
+                ordered = [by_source.get(f'Section6Source{i}') for i in range(1, 6)]
+                valid = len(curves) == 5 and all(type(x) in (int, float) and math.isfinite(x) and x != 0
+                                                 for x in ordered)
+                result['offset_evidence'].append({
+                    'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
+                    'status': 'measured' if valid else 'not_executed',
+                    'signed_offsets_mm': ordered if valid else None})
+        if identity in ('Q04', 'Q05'):
             result['final_profile_evidence'] = []
             for step in state['flow'].get('steps', []):
                 if step['operation'] != 'section_pair_profiles':
                     continue
                 output = state.get('outputs', {}).get(step['output'], {})
-                measured_profile = output.get('measurements', {}).get('q04_profile_measurement')
+                measured_profile = output.get('measurements', {}).get(identity.lower() + '_profile_measurement')
                 if measured_profile is not None:
                     result['final_profile_evidence'].append({'step': step['id'], 'file': output['file'],
                         'sha256': output['sha256'], 'measurement': measured_profile})
+        if identity == 'Q04':
             result['rule_results'] = []
             measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
             actuals = measured.get('signed_offsets_mm', [])

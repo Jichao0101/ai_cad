@@ -189,7 +189,8 @@ def report_text(reports):
             for evidence in item.get('final_profile_evidence', []):
                 measured = evidence['measurement']
                 value = measured.get('minimum_distance_mm')
-                lines.append('  最终12点轮廓到A面截线最小距离：' + ('未测全' if value is None else str(value)+' mm'))
+                clock = {'Q04': '12', 'Q05': '6'}[item['id']]
+                lines.append(f'  最终{clock}点轮廓到A面截线最小距离：' + ('未测全' if value is None else str(value)+' mm'))
                 lines.append('    无向距离实测；包覆判定口径未定义，不代表DS通过。')
         if report.get('scope_gaps'):
             for gap in report['scope_gaps']:

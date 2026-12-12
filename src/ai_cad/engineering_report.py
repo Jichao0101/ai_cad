@@ -24,6 +24,11 @@ def summary_lines(report):
             detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
             lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")
     for group in report['results']:
+        for evidence in group.get('offset_evidence', []):
+            values = evidence['signed_offsets_mm']
+            detail = '、'.join(f'{v:+.6g}' for v in values) + ' mm' if values else '未测全'
+            lines.append(f'Q05 6点截线 1 至 5 的原生偏置读回为 {detail}。'
+                         '符号对应构造引用，知识树引用与偏置方向待核对，包覆待判定。')
         for evidence in group.get('planar_evidence', []):
             obs = evidence['observation']
             if obs['status'] != 'measured':
@@ -69,7 +74,8 @@ def render_html(engineering, evidence_file):
             rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
         for evidence in result.get('final_profile_evidence', []):
             measured = evidence['measurement']
-            detail = ['Q04.final_profile_distance', '最终12点轮廓到A面截线',
+            clock = {'Q04': '12', 'Q05': '6'}[result['id']]
+            detail = [result['id']+'.final_profile_distance', f'最终{clock}点轮廓到A面截线',
                       '已测量，未判定' if measured['status'] == 'measured' else '未测全',
                       '无向最小距离；判定口径未定义', measured.get('minimum_distance_mm'),
                       '不代表向内包覆、分层厚度或整轮余量', '完整测量与失败原因见JSON报告']
