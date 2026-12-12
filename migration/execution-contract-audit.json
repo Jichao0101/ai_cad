@@ -590,7 +590,13 @@
       "id": "rim_segments",
       "operation": "reference_rim",
       "inputs": {
-        "source": "section6_profile_part"
+        "source": "section6_profile_part",
+        "profile9": "section9_profile_part",
+        "profile12": "section12_profile_part",
+        "frame9": "section9_offset_part",
+        "frame12": "section12_offsets_part",
+        "frame6": "section6_offsets_part",
+        "guides": "rim_guides_part"
       },
       "output": "rim_segments_part",
       "checks": [
@@ -610,7 +616,7 @@
         "C21",
         "C23"
       ],
-      "review": "流程声明与公共执行分支已核对；不是该步骤全部内部原子验收",
+      "review": "创建实体前核对本运行三个截面的顶点、宽度、定位轴系及裁剪线长度和方向。真实换件重开与扫掠效果待验。",
       "local_review_next": "逐原子核对C03/C04/C08/C09/C11/C19；先登记后实现"
     },
     {
@@ -4404,7 +4410,7 @@
   ],
   "basic_steps_source": {
     "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
-    "sha256": "69433dc374f4774f52c843462f98ae8bf6900ff839cd980f84cf1e8dfa5bad65",
+    "sha256": "eab69d512258a2e4141fcdf28552f0f9de4c3fa4460e945092adb168b68860ca",
     "scope": "按现行流程校对工序输入、输出、检查、规则与确认。原审查提交保留为历史基线。"
   }
 }

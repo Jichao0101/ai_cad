@@ -260,7 +260,8 @@ class CadPersistenceTests(unittest.TestCase):
                     doc.Save.assert_called_once()
                     doc.SaveAs.assert_not_called()
                     doc.Close.assert_called_once()
-                    create.assert_called_once_with(doc)
+                    create.assert_called_once_with(doc,{'source':{'file':source.name,
+                        'sha256':hashlib.sha256(source.read_bytes()).hexdigest()}})
                     self.assertEqual(source.read_bytes(), b'upstream')
 
     def test_save_returning_without_writing_is_a_technical_error(self):

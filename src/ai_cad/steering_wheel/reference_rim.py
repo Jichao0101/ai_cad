@@ -4,21 +4,49 @@
 """
 import math
 
-from . import sections, section_profile, section_pair_profiles
+from . import cad_frame, rim_guides, sections, section_profile, section_pair_profiles
+from .inputs import resolve_object
 
 
 BODY = 'B40_Rim'
 SEGMENTS = (('12', 'twelve'), ('9', 'nine'), ('6', 'six'))
 
 
-def create(document):
+def verify_inputs(clock, expected, current, frame, guide_length, guide_samples):
+    """用上游有序顶点、定位轴系和有向引导端点识别同名但解支不同的截面。"""
+    role = dict(SEGMENTS)[clock]
+    initial = expected['source' if clock == '6' else 'profile'+clock]['measurements']
+    axis = expected['frame'+clock]['measurements']['axis_data' if clock == '9' else 'frame']
+    guide = expected['guides']['measurements']['guides'][role]
+    if (len(axis) != 9 or len(frame) != 9 or
+            not all(math.isclose(a,b,abs_tol=1e-7,rel_tol=0) and math.isfinite(a)
+                    for a,b in zip(axis,frame))):
+        raise ValueError(clock+' 点轮圈截面定位轴系与偏置工序不一致')
+    old, new = initial['vertices_mm'], current['vertices_mm']
+    if len(old) != 10 or len(new) != 10 or any(len(point) != 2 for point in old+new):
+        raise ValueError(clock+' 点截面缺少完整的十个平面顶点')
+    deltas = [math.dist(a,b) for a,b in zip(old,new)]
+    if (initial.get('profile_geometry_valid') != 1 or not all(d <= 1e-5 for d in deltas)
+            or not math.isclose(initial['width_mm'],current['width_mm'],rel_tol=0,abs_tol=1e-7)):
+        raise ValueError(clock+' 点轮圈截面顶点或宽度与本次轮廓工序不一致')
+    samples = guide['samples_mm']
+    if (not math.isfinite(guide_length) or guide_length <= 0 or
+            not math.isclose(guide_length,guide['trimmed_length_mm'],rel_tol=0,abs_tol=.001)
+            or len(guide_samples)!=9 or len(samples)!=9
+            or rim_guides._orientation(guide_samples,[samples[:3],samples[6:]]) != 1):
+        raise ValueError(clock+' 点轮圈引导线长度或方向与本次裁剪结果不一致')
+    return {'width_mm':current['width_mm'], 'max_vertex_delta_mm':max(deltas),
+            'guide_length_mm':guide_length, 'guide_endpoints_mm':[guide_samples[:3], guide_samples[6:]]}
+
+
+def create(document, inputs):
     """使用已验证闭合轮廓创建三段实心Rib，拒绝在已有结果上重复创建。"""
     part = document.Part
     if any(part.Bodies.Item(i).Name == BODY for i in range(1, part.Bodies.Count+1)):
         raise ValueError('Rim body already exists; inspect prior result before replay')
     # 在产生实体前检查全部输入，避免将自交或失效截面送入实体内核。
     profiles = {}
-    guides = part.HybridBodies.Item('B30_RimGuides').HybridShapes
+    measurements = {}
     for clock, role in SEGMENTS:
         if clock == '9':
             measured = section_profile.measure(document)
@@ -28,17 +56,27 @@ def create(document):
             raise ValueError('Invalid rim section '+clock+': '+
                              measured.get('profile_geometry_reason', 'geometry validity not established'))
         sketch_name = 'Section9Offset' if clock == '9' else 'Section'+clock+'Offsets'
-        profile = part.HybridBodies.Item('B30_Section'+clock).HybridSketches.Item(sketch_name)
-        guide = guides.Item(role+'_Trimmed')
+        profile = resolve_object(part, [{'collection':'HybridBodies','name':'B30_Section'+clock},
+                                        {'collection':'HybridSketches','name':sketch_name}])
+        guide = resolve_object(part, [{'collection':'HybridBodies','name':'B30_RimGuides'},
+                                      {'collection':'HybridShapes','name':role+'_Trimmed'}])
         if not part.IsUpToDate(guide):
             raise ValueError('Rim guide is not up to date: '+role)
         profiles[clock] = (profile, guide)
+        measurements[clock] = measured
+    verified = {}
+    spa = document.GetWorkbench('SPAWorkbench')
+    for clock, (profile, guide) in profiles.items():
+        curve = spa.GetMeasurable(part.CreateReferenceFromObject(guide))
+        verified[clock] = verify_inputs(clock, inputs, measurements[clock], cad_frame.read(profile),
+                                        float(curve.Length), rim_guides._values(curve, 'GetPointsOnCurve', 9))
     body = part.Bodies.Add()
     body.Name = BODY
     for clock, _ in SEGMENTS:
         profile, guide = profiles[clock]
         sections.sweep(document, body, profile, guide, 'Rim'+clock)
-    return measure(document)
+    return {**measure(document), 'input_readback':verified,
+            'input_sha256':{key:record['sha256'] for key,record in inputs.items()}}
 
 
 def measure(document):

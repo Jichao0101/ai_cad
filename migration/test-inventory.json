@@ -92,7 +92,7 @@
         "test_save_returning_without_writing_is_a_technical_error",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "1cae770b64e3c49447087d12f0752c3438340f0efe2f4075ff97e2ea9335ba92"
+      "source_sha256": "8f8e189912903705f869dafd7594f7c0549eb286d7d948d85e8dec77ee630067"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -506,11 +506,14 @@
         "test_geometry_failure_retains_upstream_and_resumes_same_run",
         "test_missing_or_nonfinite_coordinates_remain_technical_errors",
         "test_nine_oclock_measure_reports_closed_self_intersecting_profile",
+        "test_rim_rechecks_each_section_and_guide_before_first_sweep",
+        "test_rim_workflows_require_all_same_run_records_before_cad",
         "test_solid_consumers_reject_invalid_or_unproven_profiles_before_mutation",
         "test_source_measured_distance_is_not_driving",
+        "test_width_must_match_request_before_saving_profile",
         "test_width_rerun_keeps_six_upstream_steps"
       ],
-      "source_sha256": "5a7c093b52c045485c90fb10665bf88557c446bdb27dcad0d896918be31448b9"
+      "source_sha256": "76086f865fee84e15a3bcd9e47c80ed6b91a8b785e913a6215e63d6efa3db90b"
     },
     {
       "path": "tests/test_service_instance.py",

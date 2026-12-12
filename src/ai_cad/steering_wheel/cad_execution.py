@@ -162,12 +162,17 @@ def execute(folder, step, parameters, inputs, path):
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves)
             elif step['operation']=='section_pair_profiles':
                 measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
+            elif step['operation']=='reference_rim':
+                measured=reference_rim.create(doc,inputs)
             elif step['operation'] in _RIM_OPERATIONS:
                 measured=_RIM_OPERATIONS[step['operation']].create(doc)
                 if step['operation']=='rim_end_sections':
                     measured={'end_count':len(measured),'end_sections':measured}
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
+            if step['operation'] in ('section_profile','section_pair_profiles') and not math.isclose(
+                    measured['width_mm'], parameters['width_mm'], rel_tol=0, abs_tol=1e-7):
+                raise ValueError('截面宽度读回与本次请求不符：'+step['id'])
             save_document(doc, path, previous_sha256=before_save_sha256)
         if step['operation']=='rim_guides':
             with acquire_document(app, 'Open', path) as reopened:

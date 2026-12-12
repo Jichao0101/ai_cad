@@ -1095,7 +1095,13 @@
       "id": "rim_segments",
       "operation": "reference_rim",
       "inputs": {
-        "source": "section6_profile_part"
+        "source": "section6_profile_part",
+        "profile9": "section9_profile_part",
+        "profile12": "section12_profile_part",
+        "frame9": "section9_offset_part",
+        "frame12": "section12_offsets_part",
+        "frame6": "section6_offsets_part",
+        "guides": "rim_guides_part"
       },
       "output": "rim_segments_part",
       "parameters": {},

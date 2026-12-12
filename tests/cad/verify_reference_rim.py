@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 
 from ai_cad import cad_session
-from ai_cad.steering_wheel import reference_rim, section_pair_profiles
+from ai_cad.steering_wheel import reference_rim, section_pair_profiles, runtime
 
 
 def compare_readback(actual, expected):
@@ -28,6 +28,9 @@ def main():
     record = state['outputs']['section6_profile_part']
     source = (args.task_directory/'runtime'/state['run_id']/record['file']).resolve()
     assert hashlib.sha256(source.read_bytes()).hexdigest() == record['sha256']
+    definition = runtime.read(Path(reference_rim.__file__).parent/'workflows/reference_rim_guides_flow.json')
+    step = next(s for s in definition['steps'] if s['operation']=='reference_rim')
+    inputs = runtime._stage_inputs(source.parent, state, step)
     folder = args.output.resolve()
     folder.mkdir(parents=True, exist_ok=False)
     target = folder/'RimSegments13.CATPart'
@@ -43,7 +46,7 @@ def main():
     report = {'source': str(source), 'source_sha256': record['sha256'], 'passed': False}
     doc = app.Documents.Open(str(target))
     try:
-        report['initial'] = reference_rim.create(doc)
+        report['initial'] = reference_rim.create(doc, inputs)
         doc.Save()
         doc.Close()
         doc = app.Documents.Open(str(target))

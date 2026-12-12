@@ -26,15 +26,94 @@ class SectionProfileTests(unittest.TestCase):
                         with patch.object(section_profile, 'measure', return_value=failed if clock=='9' else valid), \
                              patch.object(reference_rim.section_pair_profiles, 'measure',
                                           side_effect=lambda document, current: failed if current==clock else valid), \
+                             patch.object(reference_rim, 'resolve_object'), \
                              patch.object(reference_rim, 'measure'), \
                              patch.object(reference_rim.sections, 'sweep') as sweep, \
                              patch.object(rim_end_sections, '_end_face'):
                             with self.assertRaisesRegex(ValueError, 'Invalid rim section '+clock):
-                                module.create(doc)
+                                if module is reference_rim:
+                                    module.create(doc, {})
+                                else:
+                                    module.create(doc)
                         doc.Part.Bodies.Add.assert_not_called()
                         doc.Part.HybridBodies.Add.assert_not_called()
                         doc.Part.HybridShapeFactory.AddNewExtract.assert_not_called()
                         sweep.assert_not_called()
+
+    def test_rim_rechecks_each_section_and_guide_before_first_sweep(self):
+        from ai_cad.steering_wheel import reference_rim as rim
+        profile = dict(profile_geometry_valid=1, width_mm=13., vertices_mm=[[i, i*i] for i in range(10)])
+        axis = [0.,0.,0.,1.,0.,0.,0.,1.,0.]
+        samples = [0.,1.,2.,0.,1.,1.,0.,1.,0.]
+        def record(data):
+            return {'measurements':copy.deepcopy(data),'sha256':'current'}
+        inputs = {key:record(profile) for key in ('source','profile9','profile12')}
+        inputs.update(frame9=record(dict(axis_data=axis)),frame12=record(dict(frame=axis)),
+                      frame6=record(dict(frame=axis)),guides=record({'guides':{
+                          role:dict(samples_mm=samples,trimmed_length_mm=2.) for _,role in rim.SEGMENTS}}))
+        for case in ('ok','width','vertex','frame','direction','length'):
+            doc = Mock()
+            doc.Part.Bodies.Count = 0
+            doc.GetWorkbench.return_value.GetMeasurable.return_value.Length = 2.
+            expected = copy.deepcopy(inputs)
+            if case=='width': expected['profile9']['measurements']['width_mm'] = 14.
+            if case=='vertex': expected['source']['measurements']['vertices_mm'][9][0] += .01
+            if case=='frame': expected['frame12']['measurements']['frame'][0] = 1.
+            if case=='direction': expected['guides']['measurements']['guides']['six']['samples_mm'] = samples[6:]+samples[3:6]+samples[:3]
+            if case=='length': expected['guides']['measurements']['guides']['nine']['trimmed_length_mm'] = 3.
+            with self.subTest(case=case), patch.object(rim, 'resolve_object'), patch.object(
+                    section_profile,'measure',return_value=profile), patch.object(
+                    rim.section_pair_profiles,'measure',return_value=profile), patch.object(
+                    rim,'measure',return_value={}), patch.object(rim.sections,'sweep') as sweep, patch.object(
+                    rim.cad_frame,'read',return_value=axis), patch.object(rim.rim_guides,'_values',return_value=samples):
+                if case=='ok':
+                    result = rim.create(doc,expected)
+                    self.assertEqual(set(result['input_readback']),{'9','12','6'})
+                    self.assertEqual(set(result['input_sha256']),set(inputs))
+                    self.assertEqual(sweep.call_count,3)
+                else:
+                    with self.assertRaises(ValueError):
+                        rim.create(doc,expected)
+                    doc.Part.Bodies.Add.assert_not_called()
+                    sweep.assert_not_called()
+
+    def test_width_must_match_request_before_saving_profile(self):
+        from ai_cad.steering_wheel import cad_execution as cad
+        from contextlib import nullcontext
+        with tempfile.TemporaryDirectory() as directory, patch.object(cad.cad_session,'connect'), patch.object(
+                cad,'acquire_document',return_value=nullcontext(Mock())), patch.object(cad,'save_document') as save:
+            folder = Path(directory)
+            source = folder/'basis.CATPart'
+            source.write_bytes(b'profile')
+            inputs = {'source':{'file':source.name,'sha256':runtime.digest(source)}}
+            for clock in ('9','12','6'):
+                operation = 'section_profile' if clock=='9' else 'section_pair_profiles'
+                params = {'width_mm':14., **({'surface_path':[]} if clock=='9' else {'clock':clock})}
+                with self.subTest(clock=clock), patch.object(getattr(cad,operation),
+                        'build' if clock=='9' else 'create',return_value={'width_mm':13.}):
+                    with self.assertRaisesRegex(ValueError,'宽度'):
+                        cad.execute(folder,{'operation':operation,'id':clock},params,inputs,folder/clock)
+                    save.assert_not_called()
+
+    def test_rim_workflows_require_all_same_run_records_before_cad(self):
+        for name in ('reference_rim_guides','reference_rim_baffle','reference_generated_armature'):
+            definition = runtime.read(Path(section_profile.__file__).parent/'workflows'/(name+'_flow.json'))
+            step = next(s for s in flow.ordered_steps(definition) if s['operation']=='reference_rim')
+            self.assertEqual(set(step['inputs'].values()),{'section6_profile_part','section9_profile_part',
+                'section12_profile_part','section9_offset_part','section12_offsets_part','section6_offsets_part','rim_guides_part'})
+            with tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                state = {'outputs':{}}
+                for key in step['inputs'].values():
+                    path = folder/key
+                    path.write_text(key)
+                    state['outputs'][key] = {'file':key,'sha256':runtime.digest(path)}
+                self.assertEqual(len(runtime._stage_inputs(folder,state,step)),7)
+                for key in step['inputs'].values():
+                    (folder/key).write_text('changed')
+                    with self.assertRaisesRegex(ValueError,'版本不符'):
+                        runtime._stage_inputs(folder,state,step)
+                    (folder/key).write_text(key)
 
     def test_nine_oclock_measure_reports_closed_self_intersecting_profile(self):
         # 十条边首尾连接、宽度读回相符，仍存在非相邻边交叉且鞋带面积非零。
