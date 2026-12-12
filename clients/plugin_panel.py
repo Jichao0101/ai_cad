@@ -217,7 +217,7 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
 
 def report_text(reports):
     """面向用户呈现检查结论；不要求理解JSON或内部请求协议。"""
-    from ai_cad.engineering_report import summary_lines
+    from ai_cad.engineering_report import summary_lines, observation_lines
     labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现', 'partial':'部分覆盖，待判定',
               'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
     lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
@@ -237,8 +237,12 @@ def report_text(reports):
                     and not any(o.get('step') == 'switch_clearance' for r in reports for o in r.get('observations', []))):
                 measured = report['output']['measurements']
                 lines.append('辐条组合与开关包络审阅')
-                lines.append('骨架到开关包络的最小距离：' + str(measured['minimum_distance_mm']) + ' mm')
-                lines.append('待判定。该距离没有业务阈值，零距离无法区分接触和穿透。')
+                from ai_cad.steering_wheel.clearance import switch_observation
+                observation = switch_observation(measured)
+                if observation:
+                    lines.extend(observation_lines([observation]))
+                else:
+                    lines.append('开关包络距离无有效读数，待判定。')
         if 'passed' in report:
             lines.append('检查结论：' + ('通过' if report['passed'] else '未通过'))
         for item in report.get('results', report.get('checks', [])):

@@ -76,6 +76,49 @@ class BindingTests(unittest.TestCase):
             sources = copy.deepcopy(self.sources); sources['column'][field] = value
             with self.subTest(field=field,value=value), self.assertRaises(ValueError): snapshot(sources, self.bindings, self.roles)
 
+    def test_direct_run_preflights_separate_switch_and_shared_column_before_first_step(self):
+        from unittest.mock import Mock,patch
+        from ai_cad.input_bindings import compile_workflow
+        from ai_cad.steering_wheel import runtime, inputs, design_inputs, native_symmetry
+        workflow=Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json'
+        definition=runtime.read(workflow)
+        points={'左侧特征点1':[0,-5,10], '左侧特征点3':[0,5,10],
+                '左侧特征点2':[0,-6,-10], '左侧特征点4':[0,6,-10],
+                '管柱轴线':[-10,0,0, 0,0,0, 10,0,0]}
+        bindings={role:{'source':'column' if role in ('管柱轴线','开关包络') else 'appearance',
+                        'object_path':[{'collection':'HybridShapes','name':role}]}
+                  for role in definition['input_roles']}
+        compiled,_=compile_workflow(definition,self.sources,bindings)
+        self.assertEqual(compiled['input_roles']['开关包络'],
+                         dict(asset='customer_input_1',binding='开关包络',family='surface'))
+        for bad in ('开关包络','对称基准',None):
+            with self.subTest(bad=bad):
+                def measure(doc,role):
+                    family='point' if role==bad else definition['input_roles'][role]['family']
+                    return dict(family=family,positions_mm=points.get(role,[0,0,0]))
+                app=Mock()
+                docs=[Mock(),Mock()]
+                app.Documents.NewFrom.side_effect=docs
+                axis=[0,1,0] if bad=='对称基准' else [1,0,0]
+                with patch.object(inputs.cad_session,'connect',return_value=app), patch.object(
+                        inputs,'resolve_object',side_effect=lambda part,path:path[-1]['name']), patch.object(
+                        design_inputs,'_measure',side_effect=measure), patch.object(
+                        native_symmetry,'column_direction',return_value=axis), patch.object(
+                        runtime,'drive',side_effect=lambda folder,state:state) as drive:
+                    folder,state=runtime.start(compiled,{},self.temp.name)
+                for doc in docs:
+                    doc.Close.assert_called_once()
+                if bad:
+                    drive.assert_not_called()
+                    self.assertEqual(state['status'],'needs_input')
+                    self.assertEqual(state['input_issues'][0]['binding'],bad)
+                    self.assertEqual(state['outputs'],{})
+                else:
+                    drive.assert_called_once()
+                    measured=runtime.read(folder/'state.json')['outputs']['customer_input_1']['measurements']
+                    self.assertEqual(measured['开关包络']['family'],'surface')
+                    self.assertEqual(measured['管柱轴线']['direction'],axis)
+
     def test_unused_source_rejected(self):
         self.sources['unused'] = self.sources['appearance']
         with self.assertRaisesRegex(ValueError, 'explicit role'): snapshot(self.sources, self.bindings, self.roles)

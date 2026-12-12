@@ -59,37 +59,13 @@ def surface_edges(document, object_path):
     return result
 
 
-def _column_direction(document, feature):
-    from .steering_wheel.native_symmetry import column_direction
-    reference = document.Part.CreateReferenceFromObject(feature)
-    measurable = document.GetWorkbench('SPAWorkbench').GetMeasurable(reference)
-    try:
-        return column_direction(measurable)
-    except Exception as error:
-        raise ValueError('无法读取管柱直线方向，请核对管柱轴线。') from error
-
-
-def check_symmetry_preview(spec, positions, direction):
-    """使用登记流程的配对和正向，在列出引导边前检查跨文件基准。"""
-    from .steering_wheel import native_symmetry, symmetry_points
-    pairs = [[positions[name] for name in pair] for pair in spec['point_pairs']]
-    try:
-        geometry = symmetry_points.solve(pairs, spec['positive_normal'])
-    except ValueError as error:
-        raise ValueError('请核对四个特征点的配对和设计坐标方向。' + str(error)) from error
-    try:
-        native_symmetry.check_column_geometry(positions[spec['column_binding']], direction, geometry)
-    except ValueError as error:
-        raise ValueError('管柱轴线与对称基准不一致，请核对文件坐标和管柱选择。' + str(error)) from error
-
-
 def inspect(app, files, surface=None, preview=None):
     """复用已保存的同路径文档，仅关闭本次打开的文档，不修改或保存源件。"""
     if surface is not None and surface['source'] not in {'source_' + str(i) for i in range(len(files))}:
         raise ValueError('曲面来源不在输入文件中')
     sources, candidates, issues = {}, [], []
     symmetry = preview.get('symmetry') if preview else None
-    positions, direction = {}, None
+    geometry = {}
     order = list(enumerate(files))
     if preview:
         # 先核对其他文件，最后才在 A 面文件中枚举大量边，保留原始 source 编号。
@@ -126,13 +102,10 @@ def inspect(app, files, surface=None, preview=None):
                     if binding['object_path'] not in [entry['object_path'] for entry in entries]:
                         raise ValueError(f'{path.name} 中无法唯一定位“{role}”，请重新选择对象。')
                     feature = design_inputs.resolve_object(document.Part, binding['object_path'])
-                    measured = design_inputs.measure_role(document, feature, role, preview['required_roles'][role])
-                    if symmetry and role == symmetry['column_binding']:
-                        direction = _column_direction(document, feature)
-                    if symmetry and measured['family'] in ('point', 'curve'):
-                        positions[role] = measured['positions_mm']
+                    geometry[role] = design_inputs.inspect_role(
+                        document, feature, role, preview['required_roles'][role], symmetry)
                 if selected and symmetry:
-                    check_symmetry_preview(symmetry, positions, direction)
+                    design_inputs.check_symmetry_inputs(symmetry, geometry)
             if selected:
                 if surface['object_path'] not in [entry['object_path'] for entry in entries]:
                     raise ValueError('曲面对象路径不在当前输入候选中')

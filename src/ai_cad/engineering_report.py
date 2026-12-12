@@ -86,9 +86,19 @@ def summary_lines(report):
                              f"设计输入 {readback['expected_bottom_reserve_mm']:.6g} mm。")
             lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
                          f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
-    for item in report.get('observations', []):
+    lines.extend(observation_lines(report.get('observations', [])))
+    return lines
+
+
+def observation_lines(observations):
+    lines = []
+    for item in observations:
         value = f"{item['actual_mm2']:.9g} mm²" if 'actual_mm2' in item else f"{item['actual_mm']} mm"
         lines.append(f"{item['name']} {value}，待判定。{item['reason']}")
+        if 'first_point_mm' in item and 'second_point_mm' in item:
+            for name, key in [('骨架','first_point_mm'),('开关包络','second_point_mm')]:
+                xyz = ', '.join(f'{v:.9g}' for v in item[key])
+                lines.append(f'{name}最近点（设计全局 XYZ，mm） ({xyz})')
     return lines
 
 

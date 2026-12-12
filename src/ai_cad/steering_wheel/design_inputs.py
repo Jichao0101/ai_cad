@@ -68,6 +68,48 @@ def measure_role(source, feature, name, expected):
     return measured
 
 
+def _column_direction(document, feature):
+    from .native_symmetry import column_direction
+    reference = document.Part.CreateReferenceFromObject(feature)
+    measurable = document.GetWorkbench('SPAWorkbench').GetMeasurable(reference)
+    try:
+        return column_direction(measurable)
+    except Exception as error:
+        raise ValueError('无法读取管柱直线方向，请核对管柱轴线。') from error
+
+
+def check_symmetry_inputs(spec, geometry_by_role):
+    """使用登记流程的配对和正向，在预览和执行入口核对跨文件基准。"""
+    from . import native_symmetry, symmetry_points
+    positions = {k:v['positions_mm'] for k,v in geometry_by_role.items() if v['family'] in ('point','curve')}
+    direction = geometry_by_role[spec['column_binding']]['direction']
+    pairs = [[positions[name] for name in pair] for pair in spec['point_pairs']]
+    try:
+        geometry = symmetry_points.solve(pairs, spec['positive_normal'])
+    except ValueError as error:
+        raise ValueError('请核对四个特征点的配对和设计坐标方向。' + str(error)) from error
+    try:
+        native_symmetry.check_column_geometry(positions[spec['column_binding']], direction, geometry)
+    except ValueError as error:
+        raise ValueError('管柱轴线与对称基准不一致，请核对文件坐标和管柱选择。' + str(error)) from error
+
+
+def inspect_role(document, feature, name, family, symmetry):
+    measured = measure_role(document, feature, name, family)
+    if symmetry and name == symmetry['column_binding']:
+        try:
+            measured['direction'] = _column_direction(document, feature)
+        except ValueError as error:
+            raise InputSelectionError(name, str(error)) from error
+    return measured
+
+
+def symmetry_spec(definition):
+    steps = definition['steps']
+    if [s['operation'] for s in steps[:2]] == ['design_inputs', 'native_symmetry']:
+        return {k:steps[1]['parameters'][k] for k in ('point_pairs','column_binding','positive_normal')}
+
+
 def create(sources, target, objects, expected_families):
     """只接受空Part；所有源对象唯一定位并检查类型后，才开始导入。"""
     if not isinstance(objects, dict) or not objects or any(not isinstance(k, str) or not k.strip() for k in objects):

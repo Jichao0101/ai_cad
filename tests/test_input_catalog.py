@@ -99,10 +99,15 @@ class CatalogTests(unittest.TestCase):
         spec = dict(point_pairs=[['a','b'],['c','d']], column_binding='axis',positive_normal=[0,1,0])
         points = dict(a=[10,30,60],b=[10,50,60],c=[10,30,20],d=[10,50,20],
                       axis=[0,40,40, 10,40,40, 20,40,40])
-        input_catalog.check_symmetry_preview(spec, points, [-1,0,0])
+        from ai_cad.steering_wheel import design_inputs
+        def check(coords):
+            geometry = {k:dict(family='point',positions_mm=v) for k,v in coords.items()}
+            geometry['axis'].update(family='curve',direction=[-1,0,0])
+            design_inputs.check_symmetry_inputs(spec,geometry)
+        check(points)
         rotated = {k:[v[0],-v[2],v[1]] for k,v in points.items()}
         with self.assertRaisesRegex(ValueError,'设计坐标方向'):
-            input_catalog.check_symmetry_preview(spec, rotated, [1,0,0])
+            check(rotated)
 
     def test_full_preview_checks_seven_selected_objects_before_showing_edges(self):
         from clients.plugin_panel import role_choices
@@ -148,7 +153,7 @@ class CatalogTests(unittest.TestCase):
                       '客户管柱':[-10,0,0, 0,0,0, 10,0,0]}
             def read_geometry(doc, obj):
                 return {'family':obj.family, 'positions_mm':coords.get(obj.Name)}
-            with patch.object(input_catalog,'_column_direction',return_value=[1,0,0]) as axis, \
+            with patch.object(design_inputs,'_column_direction',return_value=[1,0,0]) as axis, \
                  patch.object(design_inputs, '_measure', side_effect=read_geometry) as measure, \
                  patch.object(input_catalog, 'surface_edges', return_value=[{'candidate_id': '1'}]) as edges:
                 self.assertEqual(app.input_catalog(req)['surface_edges']['candidates'][0]['candidate_id'], '1')

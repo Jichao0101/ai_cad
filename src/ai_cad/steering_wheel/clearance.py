@@ -5,6 +5,31 @@ from .cad_documents import acquire_document
 from .inputs import resolve_object
 
 
+def closest_pair(distance, first, second):
+    if (type(distance) not in (int, float) or not math.isfinite(distance) or distance < 0
+            or any(not isinstance(p, (list,tuple)) or len(p) != 3 for p in (first,second))
+            or any(type(v) not in (int,float) or not math.isfinite(v) for p in (first,second) for v in p)):
+        raise ValueError('CATIA returned invalid clearance measurements')
+    if abs(math.dist(first,second)-distance)>1e-5:
+        raise ValueError('Closest points disagree with minimum distance')
+    return {'first_point_mm':list(first),'second_point_mm':list(second)}
+
+
+def switch_observation(measured):
+    distance = measured.get('minimum_distance_mm')
+    if type(distance) not in (int,float) or not math.isfinite(distance) or distance < 0:
+        return None
+    reason = '缺少业务阈值。'
+    if distance == 0:
+        reason += '零距离无法区分接触和穿透。'
+    result = {'name':'骨架到开关包络的最小距离','actual_mm':distance,'status':'pending','reason':reason}
+    try:
+        result.update(closest_pair(distance,measured.get('first_point_mm'),measured.get('second_point_mm')))
+    except ValueError:
+        result['reason'] += '最近点坐标缺失或与距离不符，需复核。'
+    return result
+
+
 def measure(app,first_path,second_path,object_paths=(None,None)):
     import pythoncom,win32com.client
     documents=[]
@@ -29,9 +54,6 @@ def measure(app,first_path,second_path,object_paths=(None,None)):
         points=win32com.client.VARIANT(pythoncom.VT_BYREF|pythoncom.VT_ARRAY|pythoncom.VT_VARIANT,[0.0]*9)
         measurable._oleobj_.Invoke(measurable._oleobj_.GetIDsOfNames('GetMinimumDistancePoints'),0,1,0,references[1]._oleobj_,points)
         coordinates=list(points.value)[:6]
-        if not math.isfinite(distance) or distance<0 or any(not math.isfinite(v) for v in coordinates):
-            raise ValueError('CATIA returned invalid clearance measurements')
-        separation=math.sqrt(sum((a-b)**2 for a,b in zip(coordinates[:3],coordinates[3:])))
-        if abs(separation-distance)>1e-5:raise ValueError('Closest points disagree with minimum distance')
-        return {'minimum_distance_mm':distance,'first_point_mm':coordinates[:3],'second_point_mm':coordinates[3:],
+        pair = closest_pair(distance,coordinates[:3],coordinates[3:])
+        return {'minimum_distance_mm':distance,**pair,
                 'first_object':objects[0],'second_object':objects[1]}

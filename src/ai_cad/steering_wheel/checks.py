@@ -196,11 +196,10 @@ def engineering_report(state):
         if step.get('id') != 'switch_clearance':
             continue
         record = state.get('outputs',{}).get(step['output'],{})
-        distance = record.get('measurements',{}).get('minimum_distance_mm')
-        if type(distance) in (int,float) and math.isfinite(distance) and distance >= 0:
-            observations.append({'step':step['id'], 'name':'骨架到开关包络的最小距离',
-                                 'actual_mm':distance, 'status':'pending', 'sha256':record['sha256'],
-                                 'reason':'缺少业务阈值，零距离无法区分接触和穿透。'})
+        from .clearance import switch_observation
+        observation = switch_observation(record.get('measurements',{}))
+        if observation:
+            observations.append({'step':step['id'],'sha256':record['sha256'],**observation})
     from ai_cad.input_bindings import selection_evidence
     return {**selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',

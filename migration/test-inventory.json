@@ -125,9 +125,10 @@
       "scope": "完整结果Body不能被最后一个镜像半体替代。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_default_reference_is_whole_body_not_last_feature"
+        "test_default_reference_is_whole_body_not_last_feature",
+        "test_incomplete_or_inconsistent_closest_points_are_not_reported"
       ],
-      "source_sha256": "d81bf9206eafe2faef2ab6ceac2f81a80ef48db94942927b7b30b96d856c2374"
+      "source_sha256": "0e9df8eb171b9a81228f8b16099da06fcaec831814d095bf8fcfa0480e88f61b"
     },
     {
       "path": "tests/test_client_entrypoint.py",
@@ -601,7 +602,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "679656cc379f4ca6acc525c165ad5fb26de67eada00cd11e2033ca3f75ccea1f"
+      "source_sha256": "d10dc3ab11753bbe9c3e9c5a69be474422ca7356869af23d1008c907c40753f5"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -876,13 +877,14 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "17b25a59186ee137addda4f74b40411d3f15c737781566065b86a591d093152d",
+      "source_sha256": "fc1bf2f55a7c6a7a80e4756f7aa43fa9bf233a59e4e103a19b3d0f4877d083a5",
       "test_functions": [
         "test_application_persists_customer_definition_and_uses_a_surface_directory",
         "test_changed_file_cannot_refresh_frozen_version",
         "test_compilation_rewires_import_and_later_envelope_without_mutating_template",
         "test_current_input_guide_selection_changes_only_edges_and_is_frozen",
         "test_customer_multifile_snapshot_is_independent_of_registered_sample",
+        "test_direct_run_preflights_separate_switch_and_shared_column_before_first_step",
         "test_duplicate_source_paths_relative_path_and_local_coordinates_rejected",
         "test_invalid_and_reversed_duplicate_guide_selections_rejected",
         "test_invalid_spoke_edges_and_endpoint_roles_rejected",
@@ -910,7 +912,7 @@
         "test_surface_snapshot_rejects_changed_file_and_preserves_user_document",
         "test_unsaved_user_document_is_rejected_without_closing"
       ],
-      "source_sha256": "4ef96a645154d57bc9046ccc9e42634b4b648389f411037733708ef0f1e74cf9"
+      "source_sha256": "52669fe109bbc37c963d7217f0af763e06c169f8f5fb36d3589f0f9ffaa210c9"
     },
     {
       "path": "tests/test_design_panel.py",

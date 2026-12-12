@@ -174,10 +174,8 @@ class Application:
                 raise ValueError('需要完整的设计输入绑定')
             preview = snapshot(supplied['sources'], supplied['bindings'],
                                {name: spec['family'] for name, spec in roles.items()})
-            steps = self.workflows[request['workflow']]['steps']
-            if [s['operation'] for s in steps[:2]] == ['design_inputs', 'native_symmetry']:
-                symmetry = steps[1]['parameters']
-                preview['symmetry'] = {k: symmetry[k] for k in ('point_pairs','column_binding','positive_normal')}
+            from .steering_wheel.design_inputs import symmetry_spec
+            preview['symmetry'] = symmetry_spec(self.workflows[request['workflow']])
             actual = {k: v['path'].casefold() for k, v in preview['sources'].items()}
             if actual != {f'source_{i}': path.casefold() for i, path in enumerate(paths)}:
                 raise ValueError('设计输入文件与对象目录不一致')

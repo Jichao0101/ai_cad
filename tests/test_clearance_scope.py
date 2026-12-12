@@ -6,6 +6,11 @@ from ai_cad.steering_wheel import clearance
 
 
 class ClearanceScopeTests(unittest.TestCase):
+    def test_incomplete_or_inconsistent_closest_points_are_not_reported(self):
+        for point in ([],[0,0],[True,0,0],[0,0,float('nan')],[1,0,0]):
+            with self.subTest(point=point),self.assertRaises(ValueError):
+                clearance.closest_pair(0,[0,0,0],point)
+
     def test_default_reference_is_whole_body_not_last_feature(self):
         docs=[MagicMock(),MagicMock()]
         for i,doc in enumerate(docs):

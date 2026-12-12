@@ -212,7 +212,9 @@ def compile_workflow(definition, sources, bindings, guide_selections=None, secti
         raise ValueError('Input IDs conflict with workflow outputs')
     assets = {ids[name]: {**source, 'objects': {}} for name, source in frozen['sources'].items()}
     for role, binding in frozen['bindings'].items():
-        assets[ids[binding['source']]]['objects'][role] = copy.deepcopy(binding['object_path'])
+        asset = ids[binding['source']]
+        assets[asset]['objects'][role] = copy.deepcopy(binding['object_path'])
+        result['input_roles'][role].update(asset=asset, binding=role)
     for step in result['steps']:
         previous = dict(step['inputs'])
         if step['operation'] == 'design_inputs':

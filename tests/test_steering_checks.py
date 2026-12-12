@@ -231,6 +231,20 @@ class CheckTests(unittest.TestCase):
                 self.assertIn(line, renderer)
             self.assertIn('接触和穿透',renderer)
             self.assertNotIn('None mm',renderer)
+        measurements=state['outputs']['distance']['measurements']
+        measurements.update(first_point_mm=[1,2,3],second_point_mm=[1,2,3])
+        report=checks.engineering_report(state)
+        stage={'step':{'id':'switch_clearance'},'output':state['outputs']['distance']}
+        for text in (report_text([report,stage]),report_text([stage]),render_html(report,'state.json')):
+            for label in ('骨架','开关包络'):
+                self.assertEqual(text.count(label+'最近点（设计全局 XYZ，mm） (1, 2, 3)'),1)
+            self.assertIn('接触和穿透',text)
+        measurements['second_point_mm']=[1,2,6]
+        bad=checks.engineering_report(state)['observations'][0]
+        self.assertNotIn('first_point_mm',bad)
+        self.assertIn('需复核',bad['reason'])
+        measurements['minimum_distance_mm']=3
+        self.assertNotIn('零距离',report_text([stage]))
         del state['outputs']['distance']
         self.assertEqual(checks.engineering_report(state)['observations'],[])
 

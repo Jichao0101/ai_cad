@@ -28,9 +28,13 @@ def resolve_object(part,path):
     return current
 
 
-def load(folder,manifest):
+def load(folder,manifest, *, roles=None, symmetry=None):
     """返回已核对的阶段资产及缺项；清单未满足时不进入建模。"""
+    from . import design_inputs
     records={};issues=[];candidates=[]
+    geometry = {}
+    bindings = {(spec['asset'],spec['binding']):(role,spec['family'])
+                for role,spec in (roles or {}).items()}
     for logical_id,spec in manifest.items():
         try:
             source=Path(spec['path'])
@@ -47,6 +51,10 @@ def load(folder,manifest):
         except (KeyError,ValueError,OSError,TypeError) as error:
             issues.append({'object_id':logical_id,'category':'input_manifest','message':str(error)})
     if issues:return {},issues
+    if roles:
+        declared = {(asset, key) for asset,spec in manifest.items() for key in spec['objects']}
+        if set(bindings) != declared or len(bindings) != len(roles):
+            raise ValueError('输入角色与运行文件绑定不一致')
     if not candidates:return {},[]
     app=cad_session.connect()
     for logical_id,spec,source in candidates:
@@ -58,11 +66,26 @@ def load(folder,manifest):
                 # 文件副本保留原SHA256；会话内用NewFrom创建独立身份，避开已打开原件的UUID。
                 doc=owned.enter_context(acquire_document(app, 'NewFrom', copied))
                 for name,path in spec['objects'].items():
-                    try:resolve_object(doc.Part,path)
+                    try:
+                        feature = resolve_object(doc.Part,path)
                     except Exception as error:
                         issues.append({'object_id':logical_id,'binding':name,'category':'input_object','message':str(error)})
-                records[logical_id]={'file':copied.name,'sha256':spec['sha256'],'measurements':{},'input_manifest':spec}
+                        continue
+                    if roles:
+                        role,family = bindings[logical_id,name]
+                        try:
+                            geometry[role] = design_inputs.inspect_role(doc,feature,role,family,symmetry)
+                        except InputSelectionError as error:
+                            issues.append({'object_id':logical_id,'binding':role,'category':'input_geometry','message':str(error)})
+                measured = {role:geometry[role] for (asset,_),(role,_) in bindings.items()
+                            if asset==logical_id and role in geometry}
+                records[logical_id]={'file':copied.name,'sha256':spec['sha256'],'measurements':measured,'input_manifest':spec}
             except Exception as error:
                 if hasattr(error,'cad_document'):raise
                 issues.append({'object_id':logical_id,'category':'input_open','message':str(error)})
+    if not issues and roles and symmetry:
+        try:
+            design_inputs.check_symmetry_inputs(symmetry, geometry)
+        except ValueError as error:
+            issues.append({'category':'input_geometry','binding':'对称基准','message':str(error)})
     return ({} if issues else records),issues

@@ -277,7 +277,10 @@ def load_inputs(folder,state):
         publish(folder,state)
     try:
         with observe_effects(record_input_document):
-            records,issues=input_assets.load(folder,state['flow'].get('external_objects',{}))
+            from .design_inputs import symmetry_spec
+            definition = state['flow']
+            records,issues=input_assets.load(folder, definition.get('external_objects',{}),
+                roles=definition.get('input_roles'), symmetry=symmetry_spec(definition))
     except Exception as error:
         state['status']='execution_error';state['error']=str(error)
         if hasattr(error,'cad_cleanup'):
