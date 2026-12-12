@@ -271,6 +271,9 @@ def ensure_service(registration):
         prepared = prepare(root, session, record['settings'], unprotect((data/'model-key.dpapi').read_bytes()), installing=False)
         # 不依赖调用启动器所在位置；始终启动登记安装内的EXE。
         arguments = [str(root/'ai-cad.exe'), *prepared['command'][prepared['command'].index('service'):]]
+        # 每次启动更换监听端口和凭据，同一安装仍能核对之前的任务回执。
+        scope = hashlib.sha256(json.dumps([record['host'], record['package_hash']]).encode()).hexdigest()
+        arguments.extend(['--task-root', str(data/'tasks'/scope)])
         with (session/'service.log').open('ab') as log:
             process = subprocess.Popen(arguments, env=prepared['environment'], stdout=log,
                 stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)

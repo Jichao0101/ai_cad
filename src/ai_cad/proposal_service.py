@@ -155,6 +155,14 @@ class ProposalService:
                     and proposal['parameters']!=record['authorized_change']):
                 record['proposal']={'decision':'stop','parameters':{},
                                     'reason':'模型建议与固定判据不一致，已停止。'}
+            if record['proposal']['decision']=='propose':
+                definition = self.application.workflows[record['request']['workflow']]
+                try:
+                    runtime.validated_values(definition, record['proposal']['parameters'],
+                                             state['parameters'] if state else None)
+                except ValueError as error:
+                    record['proposal']={'decision':'stop','parameters':{},
+                                        'reason':'参数预检未通过，请修改意见。'+str(error)}
             record['status'] = 'ready'
         except Exception as error:
             record.update(status='failed', error=type(error).__name__)  # 不保存网络异常中的潜在凭据。

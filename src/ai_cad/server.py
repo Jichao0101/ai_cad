@@ -1,6 +1,7 @@
 """回环HTTP入口；任务由Application接纳，HTTP线程不调用CATIA。"""
 import argparse
 import hmac
+import hashlib
 import json
 import secrets
 import os
@@ -137,6 +138,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--task-root", type=Path, help="Persistent receipts for this installation")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument('--model-config', type=Path, help='Optional JSON: endpoint, model, api_key_env, skill')
     parser.add_argument('--allow-cloud', action='store_true')
@@ -152,11 +154,15 @@ def main():
                            skill=(path.parent/config['skill']).read_text(encoding='utf-8'), allow_cloud=args.allow_cloud)
     with _service_instance():
         workflows = load_workflows(args.config)
-        application = Application(args.workspace, workflows, proposer=proposer)
+        application = Application(args.task_root or args.workspace, workflows, proposer=proposer)
         token = secrets.token_urlsafe(32)
         server = create_server(application, token, args.port)
         descriptor = args.workspace.resolve() / "connection.json"
-        save(descriptor, {"url": "http://127.0.0.1:" + str(server.server_port), "token": token})
+        connection = {"url": "http://127.0.0.1:" + str(server.server_port), "token": token}
+        if args.task_root:
+            connection['journal_scope'] = hashlib.sha256(str(application.root).encode()).hexdigest()
+        descriptor.parent.mkdir(parents=True, exist_ok=True)
+        save(descriptor, connection)
         print(json.dumps({"connection_file": str(descriptor)}, ensure_ascii=False), flush=True)
         try:
             server.serve_forever()

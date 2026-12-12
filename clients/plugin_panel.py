@@ -198,6 +198,23 @@ def report_text(reports):
     return '\n'.join(lines) if reports else '当前没有可读取的检查报告。'
 
 
+def journal_identity(binding, connection):
+    """只读同一安装、同一宿主生命周期及相同文档的记录。"""
+    scope = connection.get('journal_scope')
+    if scope:
+        import win32api
+        import win32process
+        handle = win32api.OpenProcess(0x1000, False, binding['pid'])
+        try:
+            birth = win32process.GetProcessTimes(handle)['CreationTime'].timestamp()
+        finally:
+            handle.Close()
+        key = [binding, scope, birth]
+    else:
+        key = [binding, connection['url']]
+    return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()[:20]
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk, filedialog
@@ -211,7 +228,7 @@ def main():
     binding = {'pid': args.pid}
     if args.document:
         binding['document'] = args.document
-    identity = hashlib.sha256(json.dumps([binding, connection['url']], sort_keys=True).encode()).hexdigest()[:20]
+    identity = journal_identity(binding, connection)
     client = TaskClient(connection, binding, args.journals / (identity + '.json'))
     window = tk.Tk(); window.title('AI CAD — 方向盘设计'); window.geometry('840x650'); window.minsize(720, 650)
     outer = ttk.Frame(window, padding=18); outer.pack(fill='both', expand=True)

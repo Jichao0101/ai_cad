@@ -378,13 +378,14 @@
         "test_customer_snapshot_forwarded_without_exposing_paths_to_model",
         "test_empty_rejection_and_changed_workflow_cannot_execute",
         "test_invalid_selected_input_is_rejected_before_model_request",
+        "test_invalid_width_stops_before_execution_submission",
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_reproposal_cannot_silently_change_input_context",
         "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "f2783f670ae0b1473043a9cbf8953ef93bfeac7b8b03eaaf8dcea11412119bb5"
+      "source_sha256": "feb622d249b731e84d8c80f7a634c669694458abc966d118692c02c792c753a6"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -806,17 +807,21 @@
       "category": "deployment_contract",
       "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
       "real_cad_acceptance": false,
-      "source_sha256": "5125960bb1233b29ca36bbe59135faf6e67220335b80807149df8087c37115a9",
+      "source_sha256": "ec38b9527e235a5b4a674cfe42519d343bf1fd8f8b7cc8da0dcfc10edc31a15c",
       "test_functions": [
-        "test_install_copies_manifest_only_and_protects_key",
-        "test_corrupt_or_escaping_package_is_rejected_before_copy",
-        "test_uninstall_preserves_user_results_and_modified_files",
-        "test_uninstall_then_reinstall_same_directory",
         "test_busy_maintenance_does_not_delete_files",
-        "test_reuses_authenticated_live_service_and_refuses_uncertain_result",
         "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
+        "test_corrupt_or_escaping_package_is_rejected_before_copy",
+        "test_install_copies_manifest_only_and_protects_key",
+        "test_journal_survives_port_change_but_not_new_process_or_installation",
+        "test_model_configuration_before_install_has_actionable_error",
         "test_model_configuration_preserves_key_and_refuses_host_change",
         "test_native_install_uses_persistent_registration_without_starting_service",
+        "test_plugin_launch_without_open_document_starts_panel",
+        "test_restart_keeps_task_root_and_rotates_connection",
+        "test_reuses_authenticated_live_service_and_refuses_uncertain_result",
+        "test_uninstall_preserves_user_results_and_modified_files",
+        "test_uninstall_then_reinstall_same_directory",
         "test_version_mismatch_refuses_reusing_live_service"
       ]
     },

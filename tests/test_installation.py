@@ -100,6 +100,35 @@ class InstallationTests(unittest.TestCase):
             connection = product.ensure_service(self.data/'installation.json')
             self.assertTrue(connection.exists()); self.assertEqual(launch.call_count, 1)
 
+    def test_restart_keeps_task_root_and_rotates_connection(self):
+        self.install()
+        commands=[]
+        def spawn(args, **kwargs):
+            commands.append(args)
+            product.write(Path(args[args.index('--workspace')+1])/'connection.json', {'url':'http://127.0.0.1:1','token':'test'})
+            return Mock(pid=123)
+        with patch('win32process.EnumProcesses', return_value=[]), patch.object(product,'call'), patch.object(product.subprocess,'Popen', side_effect=spawn):
+            first=product.ensure_service(self.data/'installation.json')
+            second=product.ensure_service(self.data/'installation.json')
+        self.assertNotEqual(first,second)
+        roots=[Path(cmd[cmd.index('--task-root')+1]) for cmd in commands]
+        self.assertEqual(roots[0],roots[1])
+        self.assertEqual(roots[0].parent,self.data/'tasks')
+
+    def test_journal_survives_port_change_but_not_new_process_or_installation(self):
+        import os
+        from clients.plugin_panel import journal_identity
+        binding={'pid':os.getpid()}
+        connection={'url':'http://127.0.0.1:1','journal_scope':'installed'}
+        initial=journal_identity(binding,connection)
+        self.assertEqual(initial,journal_identity(binding,dict(connection,url='http://127.0.0.1:2')))
+        self.assertNotEqual(initial,journal_identity(binding,dict(connection,journal_scope='other')))
+        with patch('win32process.GetProcessTimes') as get_times:
+            date=Mock()
+            date.timestamp.return_value=123.0
+            get_times.return_value={'CreationTime':date}
+            self.assertNotEqual(initial,journal_identity(binding,connection))
+
     def test_model_configuration_preserves_key_and_refuses_host_change(self):
         self.install(); updated = dict(self.settings, model='new-model')
         product.configure_model(self.data, updated, '')

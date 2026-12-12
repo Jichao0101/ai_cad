@@ -218,6 +218,16 @@ class ProposalTests(unittest.TestCase):
             self.app.proposals.review({'proposal_id':approved['id'],'decision':'accept','feedback':''})
         self.app.submit.assert_not_called()
 
+    def test_invalid_width_stops_before_execution_submission(self):
+        from ai_cad.steering_wheel import runtime
+        self.app.workflows['sample']=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.model.return_value={'decision':'propose','parameters':{'section12_width_mm':0},'reason':'invalid'}
+        self.app.submit=Mock()
+        record=self.ready(self.request())
+        self.assertEqual(record['proposal']['decision'],'stop')
+        self.assertIn('section12_profile', record['proposal']['reason'])
+        self.app.submit.assert_not_called()
+
     def test_submission_error_is_not_automatically_replayed(self):
         request=self.request();self.ready(request)
         self.app.submit=Mock(side_effect=TimeoutError)
