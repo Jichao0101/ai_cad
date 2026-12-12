@@ -1,0 +1,162 @@
+{
+  "scope": "B01/B02 simulated panel selection, historical surface pools and shared baseline section catalogue, mocked CAD, known click indices",
+  "real_cad": false,
+  "review": {
+    "commit": "66bc85f97120b0dee26fb84093cfa546b5ff1daa",
+    "dirty": false,
+    "registered": 460,
+    "run": 460,
+    "passed": 460,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "7286be733b63c8dc2a2a3f32ca0356cf05642f0c58423de44fe0c3f1b79bdc65",
+      "test-report.pdf": "1c929a720936e8641e2608028c118b20cb4e1489a84b59fe6e027fc7c90b59f4",
+      "tests.log": "2397d107ded7c5fc048198f92a06d20b65780e7e85121ab9f3c3f448f82e450a"
+    }
+  },
+  "results": [
+    {
+      "variant": "geometry-G3-298b32e6274b4e32947ab2edeb67420c",
+      "source_run": "steering-43931913939c4279a734f71b08566329",
+      "catalog_hash": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              180
+            ],
+            [
+              3,
+              97
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "guide_and_spoke_match": true,
+      "baseline_slots_match": true,
+      "variant_sample_mismatches": [],
+      "sections_xz_error_mm": 9.170280167975029e-10,
+      "sections_xyz_error_mm": 1.0227143020549868e-06,
+      "section_pool": "shared baseline only, not variant CAD"
+    },
+    {
+      "variant": "geometry-G4-c936abeea53a4c97a7a676fc2eee8a60",
+      "source_run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "catalog_hash": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              185
+            ],
+            [
+              3,
+              99
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "guide_and_spoke_match": true,
+      "baseline_slots_match": true,
+      "variant_sample_mismatches": [
+        "Section6Source1",
+        "Section6Source2",
+        "Section6Source4",
+        "Section6Source5"
+      ],
+      "sections_xz_error_mm": 1.3589344444864068e-05,
+      "sections_xyz_error_mm": 8.880775548564543e-05,
+      "section_pool": "shared baseline only, not variant CAD"
+    }
+  ],
+  "pending": [
+    "live per-variant catalogue",
+    "retained split on reopened G4",
+    "manual end-to-end selection",
+    "independent customer input"
+  ]
+}
