@@ -1,6 +1,7 @@
 """新骨架流程的输入闭环和局部失效契约；不以此代替CAD验收。"""
 import json
 import unittest
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -58,7 +59,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
                  patch.object(reference_spoke,'update_baffle_width') as change:
                 with self.assertRaisesRegex(ValueError,'second boundary ambiguous'):
                     cad_execution.execute(folder,self.steps[19],self.steps[19]['parameters'],
-                                          {'source':{'file':'input.CATPart'}},target)
+                                          {'source':{'file':'input.CATPart', 'sha256': hashlib.sha256((folder/'input.CATPart').read_bytes()).hexdigest()}},target)
                 change.assert_not_called()
             doc.Part.Bodies.Add.assert_not_called()
             doc.Close.assert_called_once()

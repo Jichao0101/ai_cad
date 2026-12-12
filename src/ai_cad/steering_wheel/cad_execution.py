@@ -36,6 +36,15 @@ def _body_metrics(doc, body):
               'up_to_date':int(part.IsUpToDate(body))}
 
 
+def _copy_part(folder, source, path):
+    """核对实际将要打开的工作副本，防止预检后源文件发生变化。"""
+    shutil.copyfile(folder/source['file'], path)
+    copied = hashlib.sha256(path.read_bytes()).digest()
+    if copied.hex() != source['sha256']:
+        raise ValueError(f"工作副本与登记版本不符（{source['file']}）")
+    return copied
+
+
 def execute(folder, step, parameters, inputs, path):
     """执行一个完整工序；失败向上抛出，由运行时记录失败状态。"""
     # 此契约要求所有文档经acquire_document取得、保存经save_document执行。
@@ -134,10 +143,8 @@ def execute(folder, step, parameters, inputs, path):
                 raise ValueError('Rim construction consumes upstream parameters only')
         else:
             native_datum.validate_reference_distance(parameters)
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
-        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
-        if step['operation']=='section_pair_offsets' and before_save_sha256.hex()!=source['sha256']:
-            raise ValueError('偏置输入副本与本次运行记录不符')
+        path=path.with_suffix('.CATPart')
+        before_save_sha256=_copy_part(folder, source, path)
         with acquire_document(app, 'Open', path) as doc:
             if step['operation']=='native_symmetry':
                 measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
@@ -222,8 +229,8 @@ def execute(folder, step, parameters, inputs, path):
             save_document(doc, path, save_as=True)
     elif step['operation'] in {'reference_baffle_profile','reference_baffle_solid','reference_baffle_assembly'}:
         if app is None:app=cad_session.connect()
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
+        path=path.with_suffix('.CATPart')
+        before_save_sha256=_copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             doc.Activate()
             part=doc.Part
@@ -264,8 +271,8 @@ def execute(folder, step, parameters, inputs, path):
         if step['operation']=='reference_spoke_locators':
             reference_spoke.validate_locator_parameters(parameters)
         if app is None:app=cad_session.connect()
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
-        before_save_sha256=hashlib.sha256(path.read_bytes()).digest()
+        path=path.with_suffix('.CATPart')
+        before_save_sha256=_copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             doc.Activate();part=doc.Part
             if step['operation']=='reference_spoke_locators':
@@ -332,13 +339,15 @@ def execute(folder, step, parameters, inputs, path):
         path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')
     elif step['operation']=='surface_spoke':
         if app is None:app=cad_session.connect()
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             measured=surface_spoke.create(doc,parameters)
             save_document(doc, path)
     elif step['operation']=='edge_fillet':
         if app is None:app=cad_session.connect()
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             measured=edge_fillet.create(doc,parameters)
             save_document(doc, path)
@@ -346,7 +355,8 @@ def execute(folder, step, parameters, inputs, path):
         if app is None:app=cad_session.connect()
         if 'basis' in inputs and 'target_frame' in parameters:raise ValueError('Choose basis or explicit target frame, not both')
         target=read(folder/inputs['basis']['file']) if 'basis' in inputs else parameters['target_frame']
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             measured=placement.create(doc,parameters['source_frame'],target,parameters.get('clocking_deg'))
             save_document(doc, path)
@@ -354,7 +364,8 @@ def execute(folder, step, parameters, inputs, path):
         if not isinstance(parameters.get('prepare_display',False),bool):
             raise ValueError('prepare_display must be a boolean')
         if app is None:app=cad_session.connect()
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/inputs['source']['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             measured=publications.create(doc,parameters['publications'])
             if parameters.get('prepare_display',False):
@@ -363,7 +374,8 @@ def execute(folder, step, parameters, inputs, path):
     elif step['operation']=='surface_guide':
         if app is None:app=cad_session.connect()
         source=inputs['source'];binding=source['input_manifest']['objects'][parameters['surface_binding']]
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, source, path)
         with acquire_document(app, 'Open', path) as doc:
             measured=surface_guide.create(doc,binding,read(folder/inputs['basis']['file']),parameters['plane_offset_mm'],parameters.get('start_hint_mm'))
             save_document(doc, path)
@@ -373,14 +385,15 @@ def execute(folder, step, parameters, inputs, path):
             raise ValueError('Choose exactly one guide binding or generated object path')
         source=inputs['source']
         binding=parameters['guide_path'] if 'guide_path' in parameters else source['input_manifest']['objects'][parameters['guide_binding']]
-        path=path.with_suffix('.CATPart');shutil.copyfile(folder/source['file'],path)
+        path=path.with_suffix('.CATPart')
+        _copy_part(folder, source, path)
         with acquire_document(app, 'Open', path) as doc:
             measured=native_guide.create(doc,binding,parameters.get('section_radius_mm'),parameters.get('start_fraction',0),parameters.get('end_fraction',1),parameters.get('rectangle'))
             save_document(doc, path)
     elif step['operation']=='mirror':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.CATPart')
-        shutil.copyfile(folder/inputs['source']['file'],path)
+        _copy_part(folder, inputs['source'], path)
         with acquire_document(app, 'Open', path) as doc:
             measured=mirror.create(doc,read(folder/inputs['basis']['file']))
             save_document(doc, path)

@@ -1,5 +1,6 @@
 """从已验证的新建轮圈接入辐板三步骤；仅用于显式真实CAD验证。"""
 import argparse
+import shutil
 import hashlib
 import json
 import uuid
@@ -24,9 +25,13 @@ def main():
     original_hash=hashlib.sha256(source.read_bytes()).hexdigest()
     report={'passed':False,'source':str(source),'source_sha256':original_hash,'steps':[]}
     try:
+        local = folder/'rim-input.CATPart'
+        shutil.copyfile(source, local)
+        source = local
+        expected = original_hash
         for step in steps:
             parameters=flow.resolve(step['parameters'],values)
-            output,measured=cad_execution.execute(folder,step,parameters,{'source':{'file':str(source)}},folder/(step['id']+'-'+uuid.uuid4().hex+'.CATPart'))
+            output,measured=cad_execution.execute(folder,step,parameters,{'source':{'file':source.name,'sha256':expected}},folder/(step['id']+'-'+uuid.uuid4().hex+'.CATPart'))
             assert all(item['passed'] for item in checks.evaluate(step, measured))
             doc=app.Documents.Open(str(output));part=doc.Part
             try:
@@ -54,6 +59,7 @@ def main():
             finally:
                 if step['id']!='baffle_assembly':doc.Close()
             source=output
+            expected=entry['sha256']
         assert hashlib.sha256(args.input.resolve().read_bytes()).hexdigest()==original_hash
         report['passed']=True
     except Exception as error:

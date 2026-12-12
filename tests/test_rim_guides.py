@@ -1,6 +1,7 @@
 import copy
 import json
 import unittest
+import hashlib
 import tempfile
 from unittest.mock import Mock, patch
 from pathlib import Path
@@ -95,7 +96,7 @@ class RimGuideTests(unittest.TestCase):
                 app.Documents.Open.side_effect=opened
                 after=copy.deepcopy(initial)
                 if wrong:after['guides']['nine']['samples_mm']=[0,0,2,0,0,5,0,0,8]
-                args=(root,{'operation':'rim_guides'},self.parameters,{'source':{'file':'basis.CATPart'}},path)
+                args=(root,{'operation':'rim_guides'},self.parameters,{'source':{'file':'basis.CATPart', 'sha256': hashlib.sha256((root/'basis.CATPart').read_bytes()).hexdigest()}},path)
                 with patch.object(cad_execution.cad_session,'connect',return_value=app), \
                      patch.object(rim_guides,'create',return_value=initial), \
                      patch.object(rim_guides,'measure',return_value=after) as read:

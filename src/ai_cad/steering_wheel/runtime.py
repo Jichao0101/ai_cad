@@ -160,6 +160,25 @@ def stage_gate(folder,state,step):
     return False
 
 
+def _stage_inputs(folder, state, step):
+    """在登记 CAD 调用前逐项核对上游。失败时保留已完成步骤和原始摘要。"""
+    root = folder.resolve()
+    inputs = {}
+    for role, name in step['inputs'].items():
+        record = state['outputs'][name]
+        path = (root / record['file']).resolve()
+        if path.parent != root:
+            raise ValueError(f"工序 {step['id']} 的输入 {role} 超出运行目录")
+        try:
+            actual = digest(path)
+        except OSError as error:
+            raise ValueError(f"工序 {step['id']} 无法读取输入 {role}（{path.name}）") from error
+        if actual != record['sha256']:
+            raise ValueError(f"工序 {step['id']} 的输入 {role} 与登记版本不符（{path.name}）")
+        inputs[role] = record
+    return inputs
+
+
 def drive(folder,state):
     """按依赖推进工序、验证出口并持久化运行状态；不操作COM对象。"""
     current_step=None
@@ -170,12 +189,13 @@ def drive(folder,state):
         publish(folder,state)
     try:
         for step in flow.ordered_steps(state['flow']):
+            execution=None
             current_step=step['id']
             if step['id'] in state['completed']:
                 if not stage_gate(folder,state,step):return state
                 continue
             parameters=flow.resolve(step['parameters'],state['parameters'])
-            inputs={role:state['outputs'][name] for role,name in step['inputs'].items()}
+            inputs=_stage_inputs(folder,state,step)
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
             # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
             # phase记录调用边界，不推定CAD是否修改或是否已经补偿。

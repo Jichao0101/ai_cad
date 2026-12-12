@@ -1,6 +1,7 @@
 """执行端文档归属及双重失败契约；COM替身不代表宿主验收。"""
 import tempfile
 import unittest
+import hashlib
 from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -232,7 +233,7 @@ class DocumentCleanupTests(unittest.TestCase):
                          patch.object(cad_execution.edge_fillet,'create',side_effect=ValueError('build failed')) as build:
                         with self.assertRaises(ValueError) as caught:
                             cad_execution.execute(folder,{'operation':'edge_fillet'}, {},
-                                                  {'source':{'file':source.name}}, target)
+                                                  {'source':{'file':source.name, 'sha256': hashlib.sha256((source).read_bytes()).hexdigest()}}, target)
                     if matching:
                         self.assertEqual(str(caught.exception),'build failed')
                         build.assert_called_once()

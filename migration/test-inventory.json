@@ -79,7 +79,9 @@
       "real_cad_acceptance": false,
       "test_functions": [
         "test_baffle_requires_persisted_body_before_measurement",
+        "test_changed_dependency_blocks_dispatch_until_original_restored",
         "test_changed_file_allows_existing_result_contract",
+        "test_copy_drift_blocks_open",
         "test_partial_save_exception_and_post_save_failure_both_require_reconciliation",
         "test_q06_measures_geometry_independently_of_requested_thickness",
         "test_save_as_requires_nonempty_file_and_observer_does_not_leak",
@@ -88,7 +90,7 @@
         "test_save_returning_without_writing_is_a_technical_error",
         "test_spoke_assembly_cannot_complete_with_unchanged_saved_file"
       ],
-      "source_sha256": "88c0bb7ed6d259008803544129f328a8aa529300f602f64a207cf1ce38775df9"
+      "source_sha256": "1cae770b64e3c49447087d12f0752c3438340f0efe2f4075ff97e2ea9335ba92"
     },
     {
       "path": "tests/test_cad_presentation.py",
@@ -236,7 +238,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "6bdaf9d2c87da1b66ba15356143842326e532bbcfc480b4ae21eef5491494d45"
+      "source_sha256": "12beb2f6a6d4bf9192d1919f46e52324eafb7be649ec91bc4f50a54543d7efa7"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -450,7 +452,7 @@
         "test_undeclared_or_invalid_geometry_policy_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "67abf50bb7d1dc07f431b29b7d1f336722d70804ab171d9662fdcca1e8c8f29e"
+      "source_sha256": "655b7679a9ce84009f032db17204218755c71f61392d94d41624878230daa488"
     },
     {
       "path": "tests/test_section_offset.py",
@@ -1100,27 +1102,27 @@
       "category": "workflow_contract",
       "scope": "执行端及下层模块的自有临时文档、引用/测量/复制/打开失败清理、主错误保留；COM替身，不代表NewFrom几何一致性实测",
       "test_functions": [
-        "test_stage_scope_rejects_external_inputs_and_existing_outputs_before_cad",
         "test_acquisition_intent_is_persisted_before_host_call_and_unknown_result_blocks_retry",
-        "test_document_observer_records_closed_after_normal_and_failed_body",
-        "test_failed_acquired_event_still_releases_owned_document",
-        "test_geometry_readers_use_owned_temporary_documents_on_reference_failure",
+        "test_all_owned_documents_are_attempted_and_original_error_preserved",
+        "test_cleanup_success_is_attached_to_primary_failure",
         "test_clearance_second_open_failure_releases_first_and_preserves_open_error",
+        "test_close_failure_after_success_is_not_swallowed",
         "test_combination_reads_snapshot_and_preserves_copy_failure",
         "test_coverage_releases_source_and_target_after_measurement_failure",
-        "test_solid_domains_releases_source_if_target_creation_fails",
+        "test_document_observer_records_closed_after_normal_and_failed_body",
+        "test_execution_branch_preserves_build_error_and_closes_only_matching_copy",
+        "test_failed_acquired_event_still_releases_owned_document",
+        "test_geometry_readers_use_owned_temporary_documents_on_reference_failure",
+        "test_interrupted_close_is_not_recorded_as_closed",
         "test_owned_document_closes_after_success",
         "test_primary_failure_survives_close_failure",
-        "test_cleanup_success_is_attached_to_primary_failure",
-        "test_close_failure_after_success_is_not_swallowed",
-        "test_wrong_document_is_neither_used_nor_closed",
-        "test_interrupted_close_is_not_recorded_as_closed",
-        "test_all_owned_documents_are_attempted_and_original_error_preserved",
         "test_runtime_persists_primary_and_cleanup_errors",
-        "test_execution_branch_preserves_build_error_and_closes_only_matching_copy"
+        "test_solid_domains_releases_source_if_target_creation_fails",
+        "test_stage_scope_rejects_external_inputs_and_existing_outputs_before_cad",
+        "test_wrong_document_is_neither_used_nor_closed"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "161450a5940cd9da1cb232ebc6fd635562fdb4ed3aa20eaa4f6c7149c176d89f"
+      "source_sha256": "53b5330e522fff44ee976d933a678645da03f4473070fc497c3c82a658a53d8b"
     },
     {
       "path": "tests/cad/verify_stage_recovery.py",

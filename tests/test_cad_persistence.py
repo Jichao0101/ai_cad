@@ -1,6 +1,7 @@
 """保存无效不得让内存测量成为已完成工序的证据。"""
 import tempfile
 import unittest
+import hashlib
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -9,6 +10,48 @@ from ai_cad.steering_wheel import reference_baffle
 
 
 class CadPersistenceTests(unittest.TestCase):
+    def test_changed_dependency_blocks_dispatch_until_original_restored(self):
+        definition = runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
+        gate = runtime.stage_gate
+        def execute(folder, step, parameters, inputs, path):
+            path.write_bytes(b'original')
+            return path, {'volume_mm3': 23000}
+        def alter(folder, state, step):
+            result = gate(folder, state, step)
+            if step['id']=='datum':
+                (folder/state['outputs']['basis']['file']).write_bytes(b'replaced')
+            return result
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                cad_execution, 'execute', side_effect=execute) as dispatch:
+            with patch.object(runtime,'stage_gate',side_effect=alter), patch.object(runtime.traceback,'print_exc'):
+                folder,state=runtime.start(definition,{},directory)
+            self.assertEqual(state['status'],'execution_error')
+            self.assertEqual(state['failed_step'],'baffle')
+            self.assertIn('basis',state['error'])
+            self.assertEqual(state['completed'],['datum'])
+            self.assertEqual([e['phase'] for e in state['executions']],['output_registered'])
+            self.assertIsNone(runtime.execution_recovery_report(folder,state)['available_command'])
+            with self.assertRaisesRegex(ValueError,'asset changed'):
+                runtime.retry(folder,state['revision'])
+            self.assertEqual(dispatch.call_count,1)
+            (folder/state['outputs']['basis']['file']).write_bytes(b'original')
+            self.assertEqual(runtime.execution_recovery_report(folder,state)['available_command'],'retry')
+            resumed=runtime.retry(folder,state['revision'])
+            self.assertEqual(resumed['status'],'completed')
+            self.assertEqual([c.args[1]['id'] for c in dispatch.call_args_list],['datum','baffle'])
+
+    def test_copy_drift_blocks_open(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            source = folder/'source.CATPart'
+            source.write_bytes(b'original')
+            inputs = {'source':{'file':source.name,'sha256':runtime.digest(source)}}
+            with patch.object(cad_execution.cad_session,'connect') as connect, patch.object(
+                    cad_execution.shutil,'copyfile',side_effect=lambda _,dst:dst.write_bytes(b'changed')):
+                with self.assertRaisesRegex(ValueError,'工作副本'):
+                    cad_execution.execute(folder,{'operation':'edge_fillet'}, {}, inputs, folder/'stage')
+                connect.return_value.Documents.Open.assert_not_called()
+
     def test_save_intent_precedes_host_call_and_disk_receipt_matches_output(self):
         definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
         definition['steps']=definition['steps'][:1]
@@ -183,7 +226,7 @@ class CadPersistenceTests(unittest.TestCase):
             for fail in (True, False):
                 events.clear()
                 args = (folder,dict(operation='reference_baffle_solid'),params,
-                        {'source':{'file':'source.CATPart'}},folder/f'solid-{fail}')
+                        {'source':{'file':'source.CATPart', 'sha256': hashlib.sha256((folder/'source.CATPart').read_bytes()).hexdigest()}},folder/f'solid-{fail}')
                 if fail:
                     with self.assertRaisesRegex(RuntimeError,'cannot reopen'):
                         cad_execution.execute(*args)
@@ -211,7 +254,7 @@ class CadPersistenceTests(unittest.TestCase):
             ) as create:
                 try:
                     result = cad_execution.execute(folder, {'operation': 'reference_rim'}, {},
-                                                   {'source': {'file': source.name}}, output)
+                                                   {'source': {'file': source.name, 'sha256': hashlib.sha256((source).read_bytes()).hexdigest()}}, output)
                     self.assertEqual(result, (output, {'volume_mm3': 42}))
                 finally:
                     doc.Save.assert_called_once()
@@ -246,5 +289,5 @@ class CadPersistenceTests(unittest.TestCase):
                     cad_execution.publications,'prepare_display'):
                 with self.assertRaisesRegex(RuntimeError,'did not persist new features'):
                     cad_execution.execute(folder,{'operation':'reference_spoke_assembly'}, {},
-                                          {'source':{'file':source.name}},output)
+                                          {'source':{'file':source.name, 'sha256': hashlib.sha256((source).read_bytes()).hexdigest()}},output)
             doc.Save.assert_called_once();doc.Close.assert_called_once();doc.SaveAs.assert_not_called()
