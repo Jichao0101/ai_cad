@@ -84,9 +84,13 @@ After canceling, reopen role selection in the same panel. Yes rechecks inputs an
 
 ### 开始任务 | Start a task
 
-输入就绪后，演示模式直接点“开始任务”。AI 模式先填写“设计要求 / 本阶段修改意见”，再点“开始任务”。例如“使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米，其他参数沿用默认。”请明确参数、数值和单位。
+输入就绪后，演示模式直接点“开始任务”。AI 模式先填写“设计要求 / 本阶段修改意见”，再点“开始任务”。例如“使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米。”请明确参数、数值和单位。
 
-When inputs are ready, click 开始任务 in demo mode. In AI mode enter your request first. Try this Chinese request. 使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米，其他参数沿用默认。 This requests the bound parts, an 8.4 mm web and otherwise default values. Specify the parameter, value and unit.
+When inputs are ready, click 开始任务 in demo mode. In AI mode enter your request first. Try this Chinese request. 使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米。 This requests an 8.4 mm web using the selected inputs. Specify the parameter, value and unit.
+
+使用新输入时，程序根据 9 点选边和对称面确定搜索距离。遇到缺少依据的值时，按面板提示填写本次试验值。引导线余量指越过对称面后沿曲线保留的长度。程序分别计算 12 点和 6 点的外推总长。分割比例按外推后的全长计，12 点和 6 点从跨面端起算，9 点从靠 12 点端起算并保留两个分割点之间的区段。
+
+For new inputs, the search distance comes from the selected 9 o’clock edges and symmetry plane. Enter trial values when prompted. The guide allowance is the arc length beyond the plane. The two extensions are solved separately. Measure the retained fraction from the crossing end at 12 and 6 o’clock. At 9 o’clock, measure both fractions from the end nearest 12 o’clock and keep the middle segment.
 
 ### 第 4 步和第 16 步 | Steps 4 and 16
 
@@ -110,9 +114,9 @@ Open engineering-checks.html in the run folder. Match the run ID and revision to
 
 ### 样件练习 | Try a controlled change
 
-在 AI 模式用受控样件另建测试任务。输入“首次辐板厚度必须为 9.0 毫米，其他参数沿用默认。”按第 4 页确认基准和轮圈。若该值被接受并执行，辐板实体检查应因样件固定目标为 8.4 mm 而停止。
+在 AI 模式用受控样件另建测试任务。输入“首次辐板厚度必须为 9.0 毫米。”按第 4 页确认基准和轮圈。若该值被接受并执行，辐板实体检查应因样件固定目标为 8.4 mm 而停止。
 
-Start a separate AI test with the controlled sample. Enter 首次辐板厚度必须为 9.0 毫米，其他参数沿用默认。 This requests a 9.0 mm web. Review the datum and rim as on page 4. If the request is accepted and built, the web check should stop at the fixed sample target of 8.4 mm.
+Start a separate AI test with the controlled sample. Enter 首次辐板厚度必须为 9.0 毫米。 This requests a 9.0 mm web. Review the datum and rim as on page 4. If the request is accepted and built, the web check should stop at the fixed sample target of 8.4 mm.
 
 ### 按意见重新执行 | Rerun with feedback
 
