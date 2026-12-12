@@ -164,6 +164,13 @@
       "evidence": "migration/v0227-delivery.json",
       "user_acceptance": "pending",
       "change": "确认前检查当前选边是否唯一，保留冲突选区供修正。G3/G4 历史候选池及注入多解只读对照"
+    },
+    {
+      "number": 23,
+      "version": "0.2.28",
+      "evidence": "migration/v0228-delivery.json",
+      "user_acceptance": "pending",
+      "change": "轮圈开放边链定向、外推固定端、裁剪端点和保存重开复核。新原生操作仅替身验证。"
     }
   ],
   "previous_cycles": [

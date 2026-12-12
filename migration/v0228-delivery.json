@@ -1,0 +1,124 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.28_20261212.zip",
+  "sha256": "fc832ba923068e34568a0b3414287d853892d32d9b4e55a6f5aa5b6fd62d54a6",
+  "source_commit": "67de390",
+  "files_verified": 1039,
+  "tests_passed": 415,
+  "build_exit_code": 0,
+  "build_log": "runs/v0228-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "轮圈开放边链定向、外推固定端、裁剪端点和保存重开复核。新原生操作仅替身验证。",
+  "historical_lengths_and_endpoints": [
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "file_sha256": "a34d1b32109558638d4bcbae2e668fbb019d82afc4858f3a6e182e54ad7b3ad2",
+      "guides": {
+        "twelve": {
+          "raw_endpoints_from_selection": [
+            [
+              109.30120282699993,
+              1.061721857611692e-06,
+              187.79410820599986
+            ],
+            [
+              109.30020444199991,
+              -157.7112397123949,
+              115.08537223099992
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 113.7266788402959
+        },
+        "nine": {
+          "raw_endpoints_from_selection": [
+            [
+              109.30013734823774,
+              -159.28229505318657,
+              113.92268774360616
+            ],
+            [
+              109.29691404004782,
+              -156.3473291257274,
+              -109.42127685003231
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 141.51674441253124
+        },
+        "six": {
+          "raw_endpoints_from_selection": [
+            [
+              109.297119902,
+              -154.85347778838008,
+              -110.3878865720001
+            ],
+            [
+              109.29595870499998,
+              -3.587587326947528e-05,
+              -174.349294438
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 109.46032507793231
+        }
+      }
+    },
+    {
+      "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "file_sha256": "043b9efd246bfb0381607299ce4a06e62e52d031b8a571ce6b56b47ad55093e7",
+      "guides": {
+        "twelve": {
+          "raw_endpoints_from_selection": [
+            [
+              109.30120282699995,
+              1.056439647051476e-06,
+              187.79410820599995
+            ],
+            [
+              109.30020444200001,
+              -156.92660667900006,
+              115.08537223099998
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 113.31137865191073
+        },
+        "nine": {
+          "raw_endpoints_from_selection": [
+            [
+              109.30013734823771,
+              -158.4898458240662,
+              113.92268774360612
+            ],
+            [
+              109.29691404004781,
+              -155.56948171714166,
+              -109.42127685003229
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 141.44570178553215
+        },
+        "six": {
+          "raw_endpoints_from_selection": [
+            [
+              109.29711990199995,
+              -154.08306247599995,
+              -110.38788657199993
+            ],
+            [
+              109.29595870500006,
+              -1.2399704762214795e-11,
+              -174.3492944380001
+            ]
+          ],
+          "constraints": 3,
+          "previous_trim_length": 109.045486177951
+        }
+      }
+    }
+  ],
+  "live_cad": false
+}
