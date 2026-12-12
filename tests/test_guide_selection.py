@@ -232,6 +232,51 @@ class GuideSelectionTests(unittest.TestCase):
         chosen = choose(self.root, curves, sections=True, guides=guides)
         self.assertEqual(list(chosen.values()),[curves[i] for i in expected])
 
+    def test_baffle_options_preserve_competing_paths_and_require_two_choices(self):
+        from clients.guide_selection import baffle_options
+        def edge(x,y,z,w):
+            return {'samples_mm':[x,y,0,(x+z)/2,(y+w)/2,0,z,w,0], 'length_mm':1}
+        edges = [edge(0,0,1,0),edge(1,0,2,0),edge(2,0,2,1),edge(3,0,2,0),
+                 edge(0,4,1,4),edge(1,4,2,4),edge(2,4,3,4)]
+        self.assertEqual(baffle_options(edges,0,0),[(3,1),(2,0)])
+        self.assertEqual(baffle_options(edges,0,1),[])
+        self.assertEqual(baffle_options(edges,4,0),[(6,0)])
+        ranked = outline_order(edges)
+        observed = []
+        def button(win,text):
+            return next(w for w in win.winfo_children() if w.winfo_class()=='TButton' and w.cget('text')==text)
+        def choose_pair(dialog):
+            prompt = next(w for w in dialog.winfo_children() if isinstance(w,tk.Toplevel))
+            try:
+                menus = [w for w in prompt.winfo_children() if w.winfo_class()=='TCombobox']
+                observed.append([m.current() for m in menus])
+                button(prompt,'填入预览').invoke()
+                for m in menus:
+                    m.current(0)
+                button(prompt,'填入预览').invoke()
+            finally:
+                if prompt.winfo_exists():
+                    prompt.destroy()
+        def apply():
+            dialog = next(w for w in self.widgets() if isinstance(w,tk.Toplevel))
+            try:
+                boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
+                combos = [w for w in self.widgets() if w.winfo_class()=='TCombobox' and '首端' in w.cget('values')]
+                for i,index in enumerate([0,4]):
+                    boxes[i].selection_set(ranked.index(edges[index]))
+                    combos[i].current(0)
+                self.root.after(30, choose_pair, dialog)
+                button(dialog,'查看辐板段候选').invoke()
+                button(dialog,'确认选区').invoke()
+            finally:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+        self.root.after(50, apply)
+        result = choose(self.root,edges,spoke_boundaries=True)
+        self.assertEqual(observed,[[-1,-1]])
+        self.assertEqual(result['baffle']['edges'],[edges[3],edges[6]])
+        self.assertEqual(result['baffle']['anchor_endpoints'],[{'edge':0,'endpoint':1},{'edge':1,'endpoint':0}])
+
     def test_section_cancel_does_not_return_default_roles(self):
         def cancel():
             buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}

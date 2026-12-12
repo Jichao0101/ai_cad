@@ -158,6 +158,47 @@ def section_roles(candidates, guides):
     return selected if len(set(selected.values())) == 10 else {}
 
 
+def baffle_options(candidates, middle, anchor):
+    """从中间段非约束端跨一条过渡边，按两段中较大的转角排序。"""
+    def incident(point):
+        for index, edge in enumerate(candidates):
+            for side, tip in enumerate(ends(edge)):
+                if math.dist(tip, point) <= TOLERANCE:
+                    yield index, side
+
+    def direction(a, b):
+        length = math.dist(a, b)
+        if length > TOLERANCE:
+            return tuple((y-x)/length for x,y in zip(a,b))
+
+    def alignment(a, b):
+        return sum(x*y for x,y in zip(a,b))
+
+    edge = candidates[middle]
+    tip = ends(edge)[1-anchor]
+    tangent = direction(edge['samples_mm'][3:6], tip)
+    if not tangent:
+        return []
+    options = {}
+    for link, side in incident(tip):
+        if link == middle:
+            continue
+        end = ends(candidates[link])[1-side]
+        bridge = direction(tip, end)
+        if not bridge:
+            continue
+        for index, endpoint in incident(end):
+            if index in (link, middle):
+                continue
+            onward = direction(end, candidates[index]['samples_mm'][3:6])
+            if not onward:
+                continue
+            score = min(alignment(tangent, bridge), alignment(bridge, onward))
+            key = (index, endpoint)
+            options[key] = max(options.get(key, -1), score)
+    return sorted(options, key=options.get, reverse=True)
+
+
 def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides=None):
     """以三个采样点的投影辅助辨认；取消不提交选区。"""
     import tkinter as tk
@@ -373,7 +414,71 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
         redraw()
         note.set('已填入左半轮圈投影建议，请核对三栏和预览，可手动调整后确认。')
 
-    if not spoke_boundaries and (not sections or guides):
+    def suggest_baffle():
+        pairs = []
+        for i in range(2):
+            key = f'middle_{i}'
+            indices = selectors[key].curselection()
+            anchor = endpoints[key].current()
+            if not indices or anchor < 0:
+                note.set('请先指定中间段两条边和各自的约束端点。')
+                return
+            pairs.append((indices[0], anchor))
+        if pairs[0][0] == pairs[1][0]:
+            note.set('中间段需要两条不同的边。')
+            return
+        if any(selectors[f'baffle_{i}'].curselection() or endpoints[f'baffle_{i}'].current() >= 0 for i in range(2)):
+            note.set('已保留现有辐板段选择，请直接在对应栏调整。')
+            return
+        options = [baffle_options(candidates, index, end) for index, end in pairs]
+        if not all(options):
+            note.set('当前边界未找到两组跨一条过渡边的候选，请手动选边。')
+            return
+        prompt = tk.Toplevel(dialog)
+        prompt.title('核对辐板段候选')
+        prompt.transient(dialog)
+        prompt.grab_set()
+        info = tk.StringVar(value='从中间段另一端跨一条过渡边，按采样方向变化从小到大排列。请选择两条边及其连接端。')
+        ttk.Label(prompt, textvariable=info, padding=12).pack()
+        menus = []
+        for i, group in enumerate(options):
+            values = []
+            for index, endpoint in group:
+                edge = candidates[index]
+                xyz = ', '.join(f'{v:.4f}' for v in ends(edge)[endpoint])
+                side = '首端' if endpoint == 0 else '末端'
+                values.append(f"边 {index+1}    {side} XYZ ({xyz})    长度 {edge['length_mm']:.4f} mm")
+            ttk.Label(prompt, text=labels[i+2]).pack(anchor='w', padx=12)
+            menu = ttk.Combobox(prompt, values=values, state='readonly', width=76)
+            menu.pack(padx=12, pady=6)
+            menus.append(menu)
+
+        def preview():
+            if any(menu.current() < 0 for menu in menus):
+                info.set('请逐栏选择，或取消后手动指定。')
+                return
+            chosen = [group[menu.current()] for group,menu in zip(options,menus)]
+            if chosen[0][0] == chosen[1][0]:
+                info.set('两条辐板段边不能相同。')
+                return
+            for i, (index, endpoint) in enumerate(chosen):
+                key = f'baffle_{i}'
+                selectors[key].selection_set(index)
+                selectors[key].see(index)
+                endpoints[key].current(endpoint)
+            prompt.destroy()
+            redraw()
+            note.set('请核对两条辐板段边和彩色端点。可手动调整后确认。')
+
+        ttk.Button(prompt, text='填入预览', command=preview).pack(side='right', padx=12, pady=10)
+        ttk.Button(prompt, text='取消', command=prompt.destroy).pack(side='right')
+        dialog.wait_window(prompt)
+        if dialog.winfo_exists():
+            dialog.grab_set()
+
+    if spoke_boundaries:
+        ttk.Button(dialog, text='查看辐板段候选', command=suggest_baffle).pack(side='left', padx=10, pady=10)
+    elif not sections or guides:
         ttk.Button(dialog, text='建议截交角色' if sections else '建议分组', command=suggest).pack(side='left', padx=10, pady=10)
 
     ttk.Button(dialog, text='确认选区', command=accept).pack(side='right', padx=10, pady=10)
