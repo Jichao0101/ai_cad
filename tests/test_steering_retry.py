@@ -217,6 +217,63 @@ class RetryTests(unittest.TestCase):
         self.assertNotEqual(documents[0].FullName,documents[1].FullName)
         for doc in documents:doc.Close.assert_called_once()
 
+    def test_windows_state_replace_lock_after_output_registration_does_not_replay(self):
+        import win32file
+        from ai_cad import publication
+
+        for release_on in (2, 5, None):
+            with self.subTest(release_on=release_on), tempfile.TemporaryDirectory() as root:
+                handle = None
+                blocked = []
+                replace = publication.os.replace
+
+                def contend(src, dst):
+                    nonlocal handle
+                    # 在第一步已返回、正登记产物时禁止删除旧 state.json。
+                    if Path(dst).name == 'state.json' and not blocked and runtime.read(src)['completed'] == ['datum']:
+                        handle = win32file.CreateFile(str(dst), win32file.GENERIC_READ, win32file.FILE_SHARE_READ,
+                                                      None, win32file.OPEN_EXISTING, 0, None)
+                    if handle is not None and len(blocked)+1 == release_on:
+                        handle.Close()
+                        handle = None
+                    try:
+                        return replace(src, dst)
+                    except PermissionError as error:
+                        blocked.append(error.winerror)
+                        raise
+
+                try:
+                    with patch.object(publication.os, 'replace', side_effect=contend), patch.object(
+                            runtime.cad_execution.datum,'solve',wraps=self.solve) as solve, patch.object(
+                            runtime.traceback,'print_exc'):
+                        if release_on is None:
+                            with self.assertRaises(PermissionError):
+                                runtime.start(self.definition,{},root)
+                            folder = next(Path(root).glob('steering-*'))
+                            state = runtime.read(folder/'state.json')
+                            self.assertEqual(state['status'],'running')
+                            self.assertEqual(state['executions'][-1]['phase'],'returned')
+                            report = runtime.execution_recovery_report(folder,state)
+                            self.assertTrue(report['reconciliation_required'])
+                            self.assertIsNone(report['available_command'])
+                            self.assertEqual(solve.call_count,1)
+                        else:
+                            folder,state = runtime.start(self.definition,{},root)
+                            if release_on == 5:
+                                self.assertEqual(state['status'],'execution_error')
+                                self.assertEqual(state['completed'],['datum'])
+                                original = state['outputs']['basis']
+                                state = runtime.retry(folder,state['revision'])
+                                self.assertEqual(state['outputs']['basis'],original)
+                            self.assertEqual(state['status'],'completed')
+                            self.assertEqual(solve.call_count,2)
+                            self.assertEqual(len(state['attempts']),1 if release_on==2 else 2)
+                        self.assertEqual(len(blocked),release_on-1 if release_on else 8)
+                        self.assertTrue(set(blocked) <= {5,32})
+                finally:
+                    if handle is not None:
+                        handle.Close()
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name)
