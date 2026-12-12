@@ -1,0 +1,64 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.18_20261212.zip",
+  "sha256": "beccc6fadab9d8a01b8cadb644dccc1972c2da189222e2d0e7c014be0b0b9522",
+  "source_commit": "9ecb2a2",
+  "files_verified": 1039,
+  "tests_passed": 391,
+  "build_exit_code": 0,
+  "build_log": "runs/v0218-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "Q05 原生偏置读回和最终轮廓无向距离分开呈现，引用与方向待明确",
+  "snapshots": [
+    {
+      "state": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-bae0cb352a48414cbffef57cd3ce295a\\steering-43931913939c4279a734f71b08566329\\state.json",
+      "state_sha256": "43c75f8041e24502a709ec1a9a10f3ae0d1ecbeb60b93a9a83a03d8baaabb133",
+      "readback": {
+        "step": "section6_offsets",
+        "file": "section6_offsets-47501c8b621a442e859b969b35f57b77.CATPart",
+        "sha256": "d2214623017e3f35b955417e579fbf19168966766a869f3f16e5da7941d9a191",
+        "status": "measured",
+        "signed_offsets_mm": [
+          -6.2,
+          6.2,
+          -6.2,
+          6.2,
+          -6.2
+        ]
+      },
+      "final_profile_available": false,
+      "ds": "not_evaluated",
+      "rules": {
+        "passed": 6,
+        "failed": 0,
+        "not_executed": 0
+      }
+    },
+    {
+      "state": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-dfd9b0c0b0d84b4d906522e5719a4cbd\\steering-ac0e1cf27a8a4971b5442b77c3225611\\state.json",
+      "state_sha256": "2ad7a8984ba8a4f4c07f89ec9610bda7d9e3198efaee505b3bcc9c2c47ae15d7",
+      "readback": {
+        "step": "section6_offsets",
+        "file": "section6_offsets-9d7e2e3e718447438de0bea9ebaa61ad.CATPart",
+        "sha256": "fc9b7125d8d0f5bb0c10f162e5eddb13e5a7761f6309ff6973ca0b2cb59fe4a9",
+        "status": "measured",
+        "signed_offsets_mm": [
+          -6.2,
+          6.2,
+          -6.2,
+          6.2,
+          -6.2
+        ]
+      },
+      "final_profile_available": false,
+      "ds": "not_evaluated",
+      "rules": {
+        "passed": 6,
+        "failed": 0,
+        "not_executed": 0
+      }
+    }
+  ],
+  "final_profile_test": "mock SPA only; pending standard V5"
+}
