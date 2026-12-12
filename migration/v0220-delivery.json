@@ -1,0 +1,40 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.20_20261212.zip",
+  "sha256": "e95c6f6339b6053e3eec46785803d91bf91eb409f5463a0027d2b84f812be252",
+  "source_commit": "1d166e8",
+  "files_verified": 1039,
+  "tests_passed": 396,
+  "build_exit_code": 0,
+  "build_log": "runs/v0220-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "新件在选边前核对七角色类型与源版本，同名候选优先展示，拒绝同一文件同一对象重复绑定",
+  "snapshot_crosscheck": [
+    {
+      "state": "runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-bae0cb352a48414cbffef57cd3ce295a\\steering-43931913939c4279a734f71b08566329\\state.json",
+      "sha256": "43c75f8041e24502a709ec1a9a10f3ae0d1ecbeb60b93a9a83a03d8baaabb133",
+      "sources_verified": 2,
+      "retained_selected_paths": 7,
+      "exact_name_matches": [
+        "开关包络"
+      ],
+      "historical_measured_families": 6,
+      "switch_path_verified": true,
+      "switch_family_verified": false
+    },
+    {
+      "state": "runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-dfd9b0c0b0d84b4d906522e5719a4cbd\\steering-ac0e1cf27a8a4971b5442b77c3225611\\state.json",
+      "sha256": "2ad7a8984ba8a4f4c07f89ec9610bda7d9e3198efaee505b3bcc9c2c47ae15d7",
+      "sources_verified": 2,
+      "retained_selected_paths": 7,
+      "exact_name_matches": [
+        "开关包络"
+      ],
+      "historical_measured_families": 6,
+      "switch_path_verified": true,
+      "switch_family_verified": false
+    }
+  ],
+  "scope_limit": "Only previously selected paths replayed. Full tree and switch geometry preflight pending standard V5. Two-file geometry checks tested with doubles."
+}

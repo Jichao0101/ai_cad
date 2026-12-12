@@ -108,6 +108,13 @@
       "evidence": "migration/v0219-delivery.json",
       "user_acceptance": "pending",
       "change": "R11 首次执行后同参和改参共用三次重试，技术失败拒绝直接改参，显示次数与停止原因"
+    },
+    {
+      "number": 15,
+      "version": "0.2.20",
+      "evidence": "migration/v0220-delivery.json",
+      "user_acceptance": "pending",
+      "change": "新件在选边前核对七角色类型与源版本，同名候选优先展示，拒绝同一文件同一对象重复绑定"
     }
   ],
   "previous_cycles": [
