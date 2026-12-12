@@ -1,0 +1,66 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.39_20261212.zip",
+  "sha256": "9e9124f1086e65bf7cabfa2d23b6b21cf940669ac4bf9ca93dfdaadebf50f6b3",
+  "source_commit": "c93b099",
+  "files_verified": 1049,
+  "tests_passed": 445,
+  "build_exit_code": 0,
+  "build_log": "runs/v0239-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B02 轮圈与辐条边界联合预检和选区失效处置",
+  "offline_edge_preflight": [
+    {
+      "run": "steering-4934eb88d00046be91f0355f551c3545",
+      "edge_sha256": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "state_sha256": "1111a8f0444f314d1cf68456990304e0f0cfcc06b293c3c8f10c5419e0f6132b",
+      "candidate_count": 1705,
+      "guide_edges": 9,
+      "boundary_edges": 4,
+      "simulated_rejections": 8
+    },
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "edge_sha256": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "state_sha256": "43c75f8041e24502a709ec1a9a10f3ae0d1ecbeb60b93a9a83a03d8baaabb133",
+      "candidate_count": 1705,
+      "guide_edges": 9,
+      "boundary_edges": 4,
+      "simulated_rejections": 8
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "edge_sha256": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "state_sha256": "4bb91e08bb790b6f29a1cd5830b76bd2b3ceb043db79be980722039e6d6c178c",
+      "candidate_count": 1705,
+      "guide_edges": 9,
+      "boundary_edges": 4,
+      "simulated_rejections": 8
+    },
+    {
+      "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "edge_sha256": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "state_sha256": "2ad7a8984ba8a4f4c07f89ec9610bda7d9e3198efaee505b3bcc9c2c47ae15d7",
+      "candidate_count": 1705,
+      "guide_edges": 9,
+      "boundary_edges": 4,
+      "simulated_rejections": 8
+    }
+  ],
+  "review": "runs\\review-20261212-145814-111380",
+  "review_manifest": {
+    "commit": "c93b09952149297ee244c888d93c08ab70c85ad6",
+    "dirty": false,
+    "registered": 445,
+    "run": 445,
+    "passed": 445,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "3ea7335db5771ad2a4d8072d0c7c1f8ee997c4422e0f839011280f278721af80",
+      "test-report.pdf": "9b4a67e25f756a1b398b317e89c37ef82ee7735d5466a4910f88ce9711050116",
+      "tests.log": "f087c3bfdd1f6a3ffc2b40d6ad9b1a3130359f2d9a5981e6111931665930b8d8"
+    }
+  },
+  "standard_v5": "pending"
+}
