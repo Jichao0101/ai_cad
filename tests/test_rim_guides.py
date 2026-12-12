@@ -74,6 +74,52 @@ class RimGuideTests(unittest.TestCase):
         self.assertEqual(flow.effective_candidate(state,values),values)
         self.assertEqual(state['attempts'],[{key:5},{key:5}])
 
+    def test_trim_plan_uses_geometry_not_recorded_directions(self):
+        from ai_cad.steering_wheel.design_parameters import guide_trim_plan
+        from ai_cad.steering_wheel.inputs import InputSelectionError
+        basis=dict(origin_mm=[0,0,0],y=[0,1,0])
+        guides=self.parameters['guides']
+        for name,spec in guides.items():
+            spec['edges'].reverse()
+            for edge in spec['edges']:
+                points=edge['samples_mm']
+                edge['samples_mm']=points[6:]+points[3:6]+points[:3]
+            if spec['extension']:
+                spec['extension']['boundary_end'] ^= 1
+            for cut in spec['cuts']:
+                cut['orientation'] *= -1
+                cut['reverse'] = not cut['reverse']
+        plan=guide_trim_plan(basis,guides)
+        self.assertEqual(plan['twelve']['retained_interval'],[0,.6])
+        self.assertEqual(plan['six']['retained_interval'],[.4,1])
+        self.assertEqual(plan['nine']['retained_interval'],[.2,.8])
+        self.assertEqual(guides['six']['extension']['boundary_end'],1)
+        self.assertEqual(guides['twelve']['extension']['boundary_end'],0)
+        self.assertEqual(guide_trim_plan(dict(basis,y=[0,-1,0]),guides),plan)
+        guides['nine']['cuts'][0]['ratio']=.9
+        with self.assertRaises(ValueError):
+            guide_trim_plan(basis,guides)
+        guides['nine']['cuts'][0]['ratio']=.3
+        guides['twelve']['edges']=[dict(samples_mm=[0,-1,3,0,-1,2,0,-1,1],length_mm=2.)]
+        with self.assertRaises(InputSelectionError):
+            guide_trim_plan(basis,guides)
+
+    def test_trim_report_distinguishes_retained_arc_from_chord(self):
+        from ai_cad.steering_wheel.design_parameters import current_records
+        from ai_cad.engineering_report import design_lines
+        step=dict(id='rim_guides',output='part')
+        guides={'six':dict(retained_interval=[.4,1],trimmed_length_mm=60,extended_length_mm=100),
+                'nine':dict(retained_interval=[.3,.8],trimmed_length_mm=40,extended_length_mm=80)}
+        out=dict(sha256='a'*64,measurements=dict(reopened_verified=True,guides=guides),
+                 design_decision=dict(trim_plan={'six':{'start_index':1},'nine':{'start_index':0}}))
+        state=dict(flow={'steps':[step]},outputs={'part':out})
+        lines=list(design_lines(current_records(state)))
+        self.assertIn('从跨面端起算',lines[0])
+        self.assertIn('0 至 60 mm',lines[0])
+        self.assertIn('24 至 64 mm',lines[1])
+        out['measurements']['reopened_verified']=False
+        self.assertFalse(list(design_lines(current_records(state))))
+
     def test_one_cut_can_split_both_clock_chains_before_extraction(self):
         from ai_cad.steering_wheel.inputs import InputSelectionError
         from tests.cad.verify_geometry_variants import final_guide_edges

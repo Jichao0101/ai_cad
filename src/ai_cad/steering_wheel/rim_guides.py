@@ -339,6 +339,9 @@ def verify_reopened(before, after):
         for key in ('raw_length_mm', 'extended_length_mm', 'trimmed_length_mm'):
             if not math.isclose(initial[key], current[key], rel_tol=0, abs_tol=.001):
                 raise ValueError(name+' 重开后引导线长度改变')
+        for key in ('cut_ratios','retained_interval'):
+            if initial.get(key) != current.get(key):
+                raise ValueError(name+' 重开后分段比例或保留区间改变')
         if current['inverted'] != initial['inverted'] or _orientation(
                 current['samples_mm'], [initial['samples_mm'][:3], initial['samples_mm'][6:]]) != 1:
             raise ValueError(name+' 重开后引导线方向改变')

@@ -51,6 +51,16 @@ def design_lines(records):
             else:
                 yield (f"{clock} 点到对称面弧长 {result['to_plane_mm']:.9g} mm，"
                        f"加余量后外推 {result['length_mm']:.9g} mm。")
+        for name, trim in row.get('trim_readback',{}).items():
+            clock = {'twelve':'12','nine':'9','six':'6'}[name]
+            start = row['trim_plan'][name]['start_index']
+            lo,hi = trim['retained_interval']
+            if start:
+                lo,hi = 1-hi,1-lo
+            length = trim['extended_length_mm']
+            end = '靠 12 点端' if name=='nine' else '跨面端'
+            yield (f"{clock} 点从{end}起算，全长 {length:.7g} mm，按比例换算保留弧长区间 "
+                   f"{lo*length:.7g} 至 {hi*length:.7g} mm，重开实测段长 {trim['trimmed_length_mm']:.7g} mm。")
         change = row.get('width_change')
         if change:
             yield (f"辐板草图实测宽度 {change['before_mm']:g} mm，辐条定位样件要求 "

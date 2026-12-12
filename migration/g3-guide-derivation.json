@@ -68,5 +68,185 @@
       "twelve": 4.999817068843723,
       "six": 5.000098340508891
     }
+  },
+  "trim_test": {
+    "scope": "0041–0047 Standard V5 G3 basis. Change only the first nine cut from 0.2 to 0.3. Isolated step 05, no seam approval.",
+    "before": {
+      "evidence": "runs\\derived-search-G3-32144\\guide-evidence.json",
+      "sha256": "6bbb6625bf62833149a7fb46f9469210455b39d741c78194c7e9b5356e6cf603",
+      "model_sha256": "7941240155eb90baf6381121f008bd95ed7f07cd00c65db0a257b12e6d576391",
+      "guides": {
+        "twelve": {
+          "extended_length_mm": 189.54446471313673,
+          "cut_ratios": [
+            0.6
+          ],
+          "retained_interval": [
+            0.0,
+            0.6
+          ],
+          "trimmed_length_mm": 113.7266788402959,
+          "trim_endpoints_mm": [
+            [
+              109.30120226585036,
+              5.000000862361845,
+              187.77648771676607
+            ],
+            [
+              109.30096325644604,
+              -105.68887745506866,
+              169.4958077455261
+            ]
+          ]
+        },
+        "nine": {
+          "extended_length_mm": 235.86104194616945,
+          "cut_ratios": [
+            0.2,
+            0.8
+          ],
+          "retained_interval": [
+            0.2,
+            0.8
+          ],
+          "trimmed_length_mm": 141.51674441253124,
+          "trim_endpoints_mm": [
+            [
+              109.29952526190036,
+              -179.45284442857775,
+              71.39458472544888
+            ],
+            [
+              109.297516917716,
+              -177.50533307609604,
+              -67.37584674353933
+            ]
+          ]
+        },
+        "six": {
+          "extended_length_mm": 182.43387513412424,
+          "cut_ratios": [
+            0.6
+          ],
+          "retained_interval": [
+            0.4,
+            1.0
+          ],
+          "trimmed_length_mm": 109.46032507793231,
+          "trim_endpoints_mm": [
+            [
+              109.29616689913398,
+              -102.73132273777038,
+              -160.36184437728195
+            ],
+            [
+              109.29595894985741,
+              4.999999999987547,
+              -174.3320300211762
+            ]
+          ]
+        }
+      }
+    },
+    "after": {
+      "evidence": "runs\\derived-search-G3-32144\\trim-nine-first.json",
+      "sha256": "6e5abcabb8db0c08d7e0065347816bb939d51b5a7718a4e89818ca90f753d104",
+      "model_sha256": "b867624a617823131fa21008397ca6a6d89a683569771a0f790d12a1645f452c",
+      "guides": {
+        "twelve": {
+          "extended_length_mm": 189.54446471313673,
+          "cut_ratios": [
+            0.6
+          ],
+          "retained_interval": [
+            0.0,
+            0.6
+          ],
+          "trimmed_length_mm": 113.7266788402959,
+          "trim_endpoints_mm": [
+            [
+              109.30120226585036,
+              5.000000862361845,
+              187.77648771676607
+            ],
+            [
+              109.30096325644604,
+              -105.68887745506866,
+              169.4958077455261
+            ]
+          ]
+        },
+        "nine": {
+          "extended_length_mm": 235.86104194616945,
+          "cut_ratios": [
+            0.3,
+            0.8
+          ],
+          "retained_interval": [
+            0.3,
+            0.8
+          ],
+          "trimmed_length_mm": 117.93054953594793,
+          "trim_endpoints_mm": [
+            [
+              109.29919892788928,
+              -185.75888606989767,
+              48.68033101605472
+            ],
+            [
+              109.297516917716,
+              -177.50533307609604,
+              -67.37584674353933
+            ]
+          ]
+        },
+        "six": {
+          "extended_length_mm": 182.43387513412424,
+          "cut_ratios": [
+            0.6
+          ],
+          "retained_interval": [
+            0.4,
+            1.0
+          ],
+          "trimmed_length_mm": 109.46032507793231,
+          "trim_endpoints_mm": [
+            [
+              109.29616689913398,
+              -102.73132273777038,
+              -160.36184437728195
+            ],
+            [
+              109.29595894985741,
+              4.999999999987547,
+              -174.3320300211762
+            ]
+          ]
+        }
+      }
+    },
+    "difference": {
+      "twelve": {
+        "endpoint_displacement_mm": [
+          0.0,
+          0.0
+        ],
+        "shortening_mm": 0.0
+      },
+      "nine": {
+        "endpoint_displacement_mm": [
+          23.573363842762895,
+          0.0
+        ],
+        "shortening_mm": 23.586194876583306
+      },
+      "six": {
+        "endpoint_displacement_mm": [
+          0.0,
+          0.0
+        ],
+        "shortening_mm": 0.0
+      }
+    }
   }
 }

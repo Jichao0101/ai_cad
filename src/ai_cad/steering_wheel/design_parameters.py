@@ -68,8 +68,11 @@ def embedded_fields(step):
     if operation == 'rim_guides':
         for name, label in [('twelve','12 点'),('nine','9 点'),('six','6 点')]:
             for i,cut in enumerate(step['parameters']['guides'][name]['cuts']):
-                end = '末端' if cut['reverse'] else '起端'
-                yield f'{name}_cut_{i+1}',f'{label}自{end}的第 {i+1} 个分段比例（0 到 1 之间）','ratio',('guides',name,'cuts',i,'ratio')
+                if name == 'nine':
+                    prompt = f'9 点从靠 12 点端起算的第 {i+1} 个分割比例（保留两点之间，第 1 个小于第 2 个）'
+                else:
+                    prompt = f'{label}从跨面端起算的保留比例（按外推后全长，0 到 1 之间）'
+                yield f'{name}_cut_{i+1}',prompt,'ratio',('guides',name,'cuts',i,'ratio')
     elif operation=='section_pair_offsets' and step['parameters']['clock']=='6':
         for i in range(5):
             yield f'section6_signed_{i+1}',f'6 点第 {i+1} 条曲线带符号偏置（C07 待定）','mm',('offsets_mm',i)
@@ -122,10 +125,13 @@ def validate_embedded(state, changes):
             raise ValueError('沿曲线的试验余量须为大于数值容差的有限正数')
     elif step['operation']=='rim_guides':
         # 同一条曲线两个比例需一起校验。未指定的上限不应用样件值限制本次下限。
+        basis=state.get('outputs',{}).get(step['inputs'].get('source'),{}).get('measurements',{})
         if 'nine_cut_1' in changes:
             if not 0 < changes['nine_cut_1'] < 1:
                 raise ValueError('分段比例应在 0 和 1 之间')
         else:
+            if 'origin_mm' in basis and 'y' in basis:
+                guide_trim_plan(basis,values['guides'])
             rim_guides.validate(values)
     elif step['operation']=='section_pair_offsets':
         section_pair_offsets.validate(values)
@@ -259,6 +265,41 @@ def origin_span(symmetry, distance, edges):
             'value_mm':[-radius,radius]}
 
 
+def guide_trim_plan(basis, guides):
+    """0041–0047。端点沿已定向的链排列，投影越靠外，越接近跨面侧。"""
+    from ai_cad.guide_chain import chain_geometry
+    from .inputs import InputSelectionError
+    from .rim_guides import _interval
+    signed, _, side = _nine_projection(
+        dict(point_mm=basis['origin_mm'],normal=basis['y']),guides['nine']['edges'])
+    plan = {}
+    for name in ('twelve','nine','six'):
+        spec = guides[name]
+        _, tips = chain_geometry(spec['edges'])
+        distances = [side*signed(p) for p in tips]
+        cuts = spec['cuts']
+        if not all(math.isfinite(d) for d in distances):
+            raise InputSelectionError(name,'无法确定引导端点与对称面的位置关系')
+        if name == 'nine':
+            if len(cuts)!=2 or spec['extension'] is not None:
+                raise ValueError('9 点保留两分割点之间的中段')
+            # clock_chains 将上端定为靠 12 点的一端，两位置共用同一弧长原点。
+            for cut,orientation in zip(cuts,(-1,1)):
+                cut.update(reverse=False,orientation=orientation)
+            start = 0
+        else:
+            if len(cuts)!=1 or spec['extension'] is None:
+                raise ValueError('跨面段需要一个分割点及延伸端')
+            if abs(distances[0]-distances[1]) <= .001 or max(distances)<=.001:
+                raise InputSelectionError(name,'无法区分跨面端与 9 点侧保留端，请复核选边')
+            start = int(distances[1] < distances[0])
+            spec['extension']['boundary_end'] = start
+            cuts[0].update(reverse=bool(start),orientation=-1 if start else 1)
+        plan[name] = dict(start_index=start, tip_distances_mm=distances,
+                          retained_interval=list(_interval(cuts)))
+    return plan
+
+
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
     if _use_margin(state,step):
@@ -287,6 +328,11 @@ def prepare(step, values, state, inputs):
         records=apply_embedded(step,values,state['embedded_trials'])
         if records:
             decision.setdefault('bindings',{}).update(records)
+    if step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input'):
+        basis = inputs.get('source',{}).get('measurements',{})
+        if 'origin_mm' in basis and 'y' in basis:
+            decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
+            decision['basis_sha256'] = inputs['source']['sha256']
     if step['operation']=='reference_baffle_assembly' and state['flow'].get('id')=='real-design-inputs-generated-armature':
         steps = {s['operation']:s for s in state['flow']['steps']}
         profile = state['outputs'][steps['reference_baffle_profile']['output']]
@@ -348,4 +394,11 @@ def current_records(state):
     for step in state['flow'].get('steps', []):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
-            yield {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'trim_plan' in row:
+                measured = record['measurements']
+                if measured.get('reopened_verified'):
+                    row['trim_readback'] = {name:{key:guide[key] for key in
+                        ('extended_length_mm','trimmed_length_mm','retained_interval')}
+                        for name,guide in measured['guides'].items()}
+            yield row
