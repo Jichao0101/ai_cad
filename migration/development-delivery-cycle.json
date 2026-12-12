@@ -1,6 +1,6 @@
 {
-  "authorization": "每次交付询问；无回复继续开发；本次恢复后累计五个新增开发包后暂停",
-  "count_limit": 5,
+  "authorization": "每次交付询问，无回复继续开发。用户已取消五包暂停限制。",
+  "count_limit": null,
   "count_policy": "仅计有实际开发变化且完成构建核验的新增交付；失败构建、重复归档和此前包不计数；无回复不等于验收通过",
   "scope_unchanged": [
     "environment-driven design/foam/CAE suspended",
