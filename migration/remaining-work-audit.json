@@ -68,11 +68,11 @@
         "batch": "2–4",
         "requirements": "R08、R11–R12",
         "subject": "参数与设计知识",
-        "status": "12 项参数图和部分工序提前校验已落地",
-        "gap": "技术取值边界、样件默认值、业务允许范围和冻结条件需分别表达。",
-        "action": "补业务冻结条件和批准范围，有定义后再开放自主调整。",
+        "status": "参数映射已区分技术范围、批准范围与冻结依据。登记默认值或任务初值可锁定，直接命令、模型提案、执行器均校验。",
+        "gap": "12 项样件参数均缺少业务批准范围及冻结依据，几何对象冻结及验收粒度待定义。",
+        "action": "取得业务定义后按来源、单位和适用版本登记，复核真实冻结对象及受影响工序；保留自主调参限制。",
         "exit": "每个参数都能追到消费者与检查或注明缺口。冻结、越界和无依据的自主修改被拒绝。",
-        "latest_evidence": "migration/v027-delivery.json",
+        "latest_evidence": "migration/v0224-delivery.json",
         "mapping": "migration/armature-parameter-effects.json"
       },
       {
@@ -226,7 +226,8 @@
       "migration/v0220-delivery.json",
       "migration/v0221-delivery.json",
       "migration/v0222-delivery.json",
-      "migration/v0223-delivery.json"
+      "migration/v0223-delivery.json",
+      "migration/v0224-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

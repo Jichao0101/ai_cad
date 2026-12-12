@@ -136,6 +136,13 @@
       "evidence": "migration/v0223-delivery.json",
       "user_acceptance": "pending",
       "change": "工程组按实际子规则判定统计，读取厚度前置校验与执行器一致，展示最近及缺测轮廓边"
+    },
+    {
+      "number": 19,
+      "version": "0.2.24",
+      "evidence": "migration/v0224-delivery.json",
+      "user_acceptance": "pending",
+      "change": "批准范围与技术边界取交集，登记默认值和任务初值冻结校验，模型与执行器共用限制"
     }
   ],
   "previous_cycles": [
