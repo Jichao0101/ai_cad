@@ -1,0 +1,30 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.52_20261212.zip",
+  "sha256": "aab2eec530bb321efbdbc03eb6d5158bcb241492837e25e7a2585ecd10ce999f",
+  "source_commit": "a85c1a0",
+  "files_verified": 1050,
+  "tests_passed": 477,
+  "build_exit_code": 0,
+  "build_log": "runs/v0252-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B02 实体创建前核对本次辐板草图六个顶点与求解状态，圆角拒绝重复或跨草图候选",
+  "review": "runs\\review-20261212-171402-099063",
+  "review_manifest": {
+    "commit": "00c91e798e97d9d3f4454627917f5e0358f04262",
+    "dirty": false,
+    "registered": 477,
+    "run": 477,
+    "passed": 477,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "f56cead48793cdf1a00e8f99f425e0a9f35edcc8ed91ab129cddf18b85837900",
+      "test-report.pdf": "8e43e3a435c8fe735f1faceb9bada03871966f8ddd35cfb1c47b0c771bd26bcf",
+      "tests.log": "36e6e2f290634cc3b84864e480ba10a7075d27dbac3be1158978b952e3e72775"
+    }
+  },
+  "real_cad": false,
+  "initial_review": "runs/review-20261212-171130-956021/tests.log",
+  "review_fix": "00c91e7 changed persistence test fixture and inventory only"
+}
