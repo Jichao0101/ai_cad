@@ -1164,6 +1164,21 @@
       "evidence": "migration/v0210-delivery.json",
       "test_functions": [],
       "source_sha256": "cd49261af3e68650f51bbea6dda9141ff7ca01198636f17861150a31e9101012"
+    },
+    {
+      "path": "tests/test_armature_evaluation.py",
+      "disposition": "retain",
+      "category": "unit",
+      "scope": "原始运行证据、分组分母、重跑代价和工程待判定；合成状态",
+      "real_cad_acceptance": false,
+      "evidence": null,
+      "test_functions": [
+        "test_cohorts_separate_frozen_inputs_and_exclude_waits_from_denominator",
+        "test_invalid_receipts_cannot_support_completion",
+        "test_later_attempt_does_not_make_first_time_work_a_repeat",
+        "test_partial_rules_failures_and_stale_reports"
+      ],
+      "source_sha256": "35d5629b0bd62dfdc8c8d8a163b2ad7550fc205f5adc76d2b3f80344130ad872"
     }
   ],
   "pending": [
