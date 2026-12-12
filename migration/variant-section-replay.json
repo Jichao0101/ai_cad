@@ -1,0 +1,268 @@
+{
+  "scope": "Offline empty Tk dialogs; historical A-surface and section candidate pools, fixed clicks on ambiguous choices. No live CAD or G5 input.",
+  "supersedes_scope_only": [
+    "migration/v0245-delivery.json",
+    "migration/empty-panel-validation.json"
+  ],
+  "correction": "Each variant has its own historical candidate catalogue. Baseline substitution still mismatches G4 6 oclock slots 1,2,4,5.",
+  "validation": "Use only the variant inputs and saved candidates to select. Compare to completed snapshots and measured directed samples afterwards.",
+  "synthetic_split": {
+    "scope": "synthetic catalogue only; no CATIA retained split",
+    "counts": [
+      4,
+      3,
+      4
+    ],
+    "missing_portions_rejected": 4
+  },
+  "first_attempt": "runs/review-20261212-164402-814347/tests.log: canvas not yet drawn at 80 ms; wait for actual candidates with timeout",
+  "review": {
+    "commit": "b5249cbdb0c113e5ef9bfdb84d2931086712fb4e",
+    "dirty": false,
+    "registered": 472,
+    "run": 472,
+    "passed": 472,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "a9973463a158b99895629058736758fccc8a2e53a26016d472ce9c0586e263ed",
+      "test-report.pdf": "a079f64843214c0a75203e7e2e9637c5f64193022320de1fa5b1d536eac096be",
+      "tests.log": "9badd77786c8d4e43974c88102bae141276b7c36b3af6742966684bd86e984c5"
+    }
+  },
+  "results": [
+    {
+      "variant": "geometry-G3-298b32e6274b4e32947ab2edeb67420c",
+      "source_catalogs": [
+        {
+          "path": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/check-2d9d605405044b83b844d2f4f079acc3/sections.json",
+          "sha256": "c28e8c50d1bd213b959784cbfe4766877ba61eeb762769575aa95ffd251c3e3a",
+          "phase": "rim_guides"
+        },
+        {
+          "path": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/check-f93604d671b04f3080216a3cc604bde1/sections.json",
+          "sha256": "c28e8c50d1bd213b959784cbfe4766877ba61eeb762769575aa95ffd251c3e3a",
+          "phase": "verified"
+        }
+      ],
+      "compared": [
+        {
+          "verification": {
+            "catalogue_sha256": "c28e8c50d1bd213b959784cbfe4766877ba61eeb762769575aa95ffd251c3e3a",
+            "candidate_count": 27,
+            "index_by_role": {
+              "Section12Source1": 12,
+              "Section12Source2": 9,
+              "Section12Source3": 10,
+              "Section12Source4": 11,
+              "Section12Source5": 7,
+              "Section6Source1": 6,
+              "Section6Source2": 5,
+              "Section6Source3": 4,
+              "Section6Source4": 3,
+              "Section6Source5": 1
+            },
+            "section_sources_sha256": "9fe9fedf959ccaab5ddb376b071c2a61f775547670d4c20c5fe7a15c3fb9ec39"
+          },
+          "run": "steering-43931913939c4279a734f71b08566329",
+          "state_sha256": "43c75f8041e24502a709ec1a9a10f3ae0d1ecbeb60b93a9a83a03d8baaabb133",
+          "source_part_sha256": "9fe9fedf959ccaab5ddb376b071c2a61f775547670d4c20c5fe7a15c3fb9ec39"
+        }
+      ],
+      "asset_hashes": {
+        "scaled": "24ad1502bb77662bb21e8c04fa4eddc5586dda1dee3a9de092c5a2d902a2c59c",
+        "switch": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "catalog_hash": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              180
+            ],
+            [
+              3,
+              97
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "exact_matches": {
+        "guide_edges": 9,
+        "spoke_edges": 4,
+        "section_curves": 10
+      },
+      "verified_direction_on_saved_measurements": true,
+      "shuffled_section_trials": 10
+    },
+    {
+      "variant": "geometry-G4-c936abeea53a4c97a7a676fc2eee8a60",
+      "source_catalogs": [
+        {
+          "path": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/check-3c86e4267916436c99935cf574485ee4/sections.json",
+          "sha256": "301f1092854304926f25a11beee96512731fbe53672f839650b88ed53014de04",
+          "phase": "import"
+        },
+        {
+          "path": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/check-ffd8b5037856468c96a4a242fc83bdaf/sections.json",
+          "sha256": "301f1092854304926f25a11beee96512731fbe53672f839650b88ed53014de04",
+          "phase": "verified"
+        }
+      ],
+      "compared": [
+        {
+          "verification": {
+            "catalogue_sha256": "301f1092854304926f25a11beee96512731fbe53672f839650b88ed53014de04",
+            "candidate_count": 27,
+            "index_by_role": {
+              "Section12Source1": 2,
+              "Section12Source2": 5,
+              "Section12Source3": 0,
+              "Section12Source4": 1,
+              "Section12Source5": 3,
+              "Section6Source1": 10,
+              "Section6Source2": 9,
+              "Section6Source3": 8,
+              "Section6Source4": 7,
+              "Section6Source5": 12
+            },
+            "section_sources_sha256": "7a7c865370a6d7f4ffe6bbe27277a8f12937ad905639f8f565354b002835d65b"
+          },
+          "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+          "state_sha256": "4bb91e08bb790b6f29a1cd5830b76bd2b3ceb043db79be980722039e6d6c178c",
+          "source_part_sha256": "7a7c865370a6d7f4ffe6bbe27277a8f12937ad905639f8f565354b002835d65b"
+        },
+        {
+          "verification": {
+            "catalogue_sha256": "301f1092854304926f25a11beee96512731fbe53672f839650b88ed53014de04",
+            "candidate_count": 27,
+            "index_by_role": {
+              "Section12Source1": 2,
+              "Section12Source2": 5,
+              "Section12Source3": 0,
+              "Section12Source4": 1,
+              "Section12Source5": 3,
+              "Section6Source1": 10,
+              "Section6Source2": 9,
+              "Section6Source3": 8,
+              "Section6Source4": 7,
+              "Section6Source5": 12
+            },
+            "section_sources_sha256": "448971b6132d0de1c056ed31bdc6b2456a61d3667db3daa287a35683f6277c1e"
+          },
+          "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+          "state_sha256": "2ad7a8984ba8a4f4c07f89ec9610bda7d9e3198efaee505b3bcc9c2c47ae15d7",
+          "source_part_sha256": "448971b6132d0de1c056ed31bdc6b2456a61d3667db3daa287a35683f6277c1e"
+        }
+      ],
+      "asset_hashes": {
+        "scaled": "eed1d2f2c113618fdd1e4470fe24350aeff35701cd3b954ce7ce6ba4e0d7008d",
+        "switch": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "catalog_hash": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              185
+            ],
+            [
+              3,
+              99
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "exact_matches": {
+        "guide_edges": 9,
+        "spoke_edges": 4,
+        "section_curves": 10
+      },
+      "verified_direction_on_saved_measurements": true,
+      "shuffled_section_trials": 10
+    }
+  ]
+}
