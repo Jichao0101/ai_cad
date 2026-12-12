@@ -5,9 +5,9 @@
 """
 import math
 
-from ai_cad.guide_chain import TOLERANCE
+from ai_cad.guide_chain import TOLERANCE, match_edge, matching_edges
 from .inputs import resolve_object
-from .rim_guides import _topology, _match_edge, _editable_edge_name, _values
+from .rim_guides import _topology, _editable_edge_name, _values
 
 CONTAINER = 'B30_SectionSources'
 CURVE_NAMES = tuple(f'Section{clock}Source{i}' for clock in ('12', '6') for i in range(1, 6))
@@ -25,18 +25,16 @@ def validate_curves(curves):
     """任务冻结与CAD执行共用曲线角色契约，不在校验时读取CAD。"""
     if not isinstance(curves, dict) or set(curves) != set(CURVE_NAMES):
         raise ValueError('Section source roles must cover five curves at each clock')
-    seen = set()
+    seen = []
     for edge in curves.values():
         if (not isinstance(edge, dict) or set(edge) != {'length_mm','samples_mm'}
                 or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
                 or any(type(v) not in (int,float) or not math.isfinite(v) for v in [edge['length_mm'],*edge['samples_mm']])
                 or edge['length_mm'] <= 0):
             raise ValueError('Invalid section curve selector')
-        points = edge['samples_mm']
-        identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9]+points[3:6]+points[:3])))
-        if identity in seen:
+        if matching_edges(edge, seen):
             raise ValueError('Different section roles cannot select the same curve')
-        seen.add(identity)
+        seen.append(edge)
 
 
 def intersect(document, surface_path, plane_path):
@@ -87,7 +85,7 @@ def create(document, parameters):
     support = part.HybridBodies.Item(CONTAINER)
     crossing = support.HybridShapes.Item('ASurfaceSymmetryIntersection')
     factory = part.HybridShapeFactory
-    bindings = {name: _match_edge(selector, candidates) for name, selector in parameters['curves'].items()}
+    bindings = {name: match_edge(selector, candidates) for name, selector in parameters['curves'].items()}
     if len(set(bindings.values())) != len(bindings):
         raise ValueError('Different section sources resolved to the same edge')
     verify_directed_curves(parameters['curves'], {k: candidates[i] for k,i in bindings.items()})

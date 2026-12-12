@@ -139,6 +139,30 @@ class GuideSelectionTests(unittest.TestCase):
         self.assertIsNone(choose(self.root, self.edges))
         self.assertEqual(observed, [(f'定位边 {n}', [(2,), (), ()]) for n in (1,2,3,1)] + [()])
 
+    def test_coincident_candidates_keep_dialog_and_other_roles_for_reselection(self):
+        from unittest.mock import patch
+        duplicate = {'length_mm':10.000001,'samples_mm':[0,10,0,0,5.000001,0,0,0,0]}
+        edges = self.edges + [duplicate,{'length_mm':14,'samples_mm':[4,0,0,4,5,0,4,10,0]}]
+        retained = []
+        def select():
+            boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]
+            buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+            for i,box in enumerate(boxes):
+                box.selection_set(i)
+            buttons['确认选区'].invoke()
+            if boxes[0].winfo_exists():
+                retained.extend(box.curselection() for box in boxes)
+                boxes[0].selection_clear(0,tk.END)
+                boxes[0].selection_set(4)
+                buttons['确认选区'].invoke()
+                if boxes[0].winfo_exists():
+                    buttons['取消'].invoke()
+        self.root.after(50, select)
+        with patch('clients.guide_selection.outline_order',return_value=edges):
+            result = choose(self.root, edges)
+        self.assertEqual(retained, [(0,),(1,),(2,)])
+        self.assertEqual(result['twelve'][0]['length_mm'],14)
+
     def test_real_tk_confirm_returns_geometry_not_display_ids(self):
         def accept():
             boxes = [w for w in self.widgets() if isinstance(w, tk.Listbox)]

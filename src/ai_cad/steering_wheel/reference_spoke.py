@@ -1,4 +1,5 @@
 """按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
+from ai_cad.guide_chain import same_samples, TOLERANCE
 from . import cad_frame
 from .inputs import resolve_object
 from .native_datum import _values
@@ -884,13 +885,8 @@ def create_middle_blank(doc, specification):
 
 def _bind_surface_edges(doc, surface, bindings):
     """按完整几何签名唯一绑定当前输入边，返回真实关联引用。"""
-    import math
-    selection = doc.Selection
-    selection.Clear()
-    selection.Add(surface)
-    selection.Search('Topology.CGMEdge,sel')
-    edges = [selection.Item2(i).Reference for i in range(1, selection.Count2 + 1)]
-    selection.Clear()
+    from .rim_guides import _topology
+    edges = _topology(doc, surface, 'CGMEdge')
     # 签名识别固定版本输入；构造仍引用实际边，不能以坐标线代替关联投影。
     # 同一顶点有多条邻边，因此核对首/中/末三点及长度，不采用最近边。
     if len(bindings) != 2:
@@ -900,15 +896,8 @@ def _bind_surface_edges(doc, surface, bindings):
     for edge in edges:
         measured = spa.GetMeasurable(edge)
         samples = _values(measured, 'GetPointsOnCurve', 9)
-        points = [samples[i:i+3] for i in (0,3,6)]
         for index, binding in enumerate(bindings):
-            expected = binding['samples_mm']
-            if len(expected) != 9:
-                raise ValueError('Edge binding requires three 3D samples')
-            targets = [expected[i:i+3] for i in (0,3,6)]
-            error = min(max(math.dist(a,b) for a,b in zip(points,order))
-                        for order in (targets,targets[::-1]))
-            if error <= 1e-5 and abs(measured.Length-binding['length_mm']) <= 1e-5:
+            if same_samples(samples, binding['samples_mm']) and abs(measured.Length-binding['length_mm']) <= TOLERANCE:
                 candidates[index].append(edge)
     if any(len(matches) != 1 for matches in candidates):
         raise ValueError('Source A-face edge binding is missing or ambiguous: '+str([len(m) for m in candidates]))

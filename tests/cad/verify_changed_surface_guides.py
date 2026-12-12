@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ai_cad import cad_session, input_catalog
 from ai_cad.server import _service_instance
+from ai_cad.guide_chain import match_edge
 from ai_cad.steering_wheel import design_inputs, flow, rim_guides
 from ai_cad.steering_wheel.runtime import digest
 
@@ -57,7 +58,7 @@ def main():
                 for edge in spec['edges']:
                     oracle = {'length_mm': edge['length_mm']*1.01,
                               'samples_mm': [value*1.01 for value in edge['samples_mm']]}
-                    match = measured[rim_guides._match_edge(oracle, measured)]
+                    match = measured[match_edge(oracle, measured)]
                     current.append({key: match[key] for key in ('length_mm','samples_mm')})
                 spec['edges'] = current
             report['parameters'] = copy.deepcopy(parameters)

@@ -2,7 +2,7 @@
 import copy
 import math
 
-from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, ordered_chain
+from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, ordered_chain
 
 
 def _hull(candidates, axes):
@@ -380,6 +380,14 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
         nonlocal result
         if any(not box.curselection() for box in selectors.values()):
             note.set('请为每栏选择所需的边。'); return
+        for label, key in zip(labels, keys):
+            for index in selectors[key].curselection():
+                matches = matching_edges(candidates[index], candidates)
+                if matches != [index]:
+                    numbers = '、'.join(str(i+1) for i in matches[:5])
+                    detail = f'边 {numbers} 共 {len(matches)} 项几何重合' if matches else '边的采样无效'
+                    note.set(f'{label}：{detail}，无法唯一绑定，请重新选边或检查输入。')
+                    return
         if sections:
             indices = [box.curselection()[0] for box in selectors.values()]
             if len(set(indices)) != 10:

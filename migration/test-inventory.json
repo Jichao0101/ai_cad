@@ -425,14 +425,15 @@
       "category": "workflow_contract",
       "scope": "真实轮圈引导绑定、分段方向和改参依赖；不替代CAD验收",
       "test_functions": [
-        "test_intervals_preserve_middle_and_reverse_end",
         "test_edge_match_rejects_ambiguity_and_untrimmed_extension",
-        "test_undeclared_or_invalid_geometry_policy_rejected",
+        "test_editable_reference_keeps_limits_and_excludes_search_suffix",
         "test_extension_rebuild_keeps_this_run_basis",
-        "test_editable_reference_keeps_limits_and_excludes_search_suffix"
+        "test_intervals_preserve_middle_and_reverse_end",
+        "test_outside_tolerance_competitor_and_nonfinite_measurement",
+        "test_undeclared_or_invalid_geometry_policy_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "bae693696047a349d20e98a5d797bcbc1719d6fb5ebd46798ed11e2f1be37274"
+      "source_sha256": "3d00ff62ecdf6cff216c2d614f4a6a271282f3f3da477deeb755f33e66e7874a"
     },
     {
       "path": "tests/test_section_offset.py",
@@ -849,7 +850,7 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "dc9159bd970ac6194baa0a2649f237eb2239542e3db80c6c7331594277f389be",
+      "source_sha256": "849b2f3c2a8126dbe49bdf2347d7c1f8df0b82fb2dc7387d2b013f5e5a335933",
       "test_functions": [
         "test_application_persists_customer_definition_and_uses_a_surface_directory",
         "test_changed_file_cannot_refresh_frozen_version",
@@ -862,6 +863,7 @@
         "test_missing_unknown_or_malformed_role_rejected",
         "test_review_is_frozen_and_reported_without_paths_across_revisions",
         "test_shared_source_can_supply_multiple_roles",
+        "test_snapshot_rejects_near_duplicate_before_chain_ordering",
         "test_unused_source_rejected"
       ]
     },
@@ -935,10 +937,11 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "cda7a9743c2957a0a71fb31b8d5c5b9ae4ece8e21386af924c902bcb4fa92b66",
+      "source_sha256": "e7c67ce86700bae6e60344032b2a80b904621ba14fd69ead79cb6ca9eae870d3",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",
+        "test_coincident_candidates_keep_dialog_and_other_roles_for_reselection",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
         "test_middle_options_use_current_guides_and_preserve_reversed_competitors",
         "test_outline_ranking_preserves_inner_edges_and_does_not_mutate_input",
@@ -961,7 +964,7 @@
       "test_functions": [],
       "real_cad_acceptance": true,
       "evidence": "migration/changed-surface-guides-acceptance.json",
-      "source_sha256": "4fe4cbdf24108ab05474fb24512d2b2ea129acf75b4d367fb1af593c2a423925"
+      "source_sha256": "e93012bae8f7dda9b5eea7bde6d7b2dd3c3d5b747fb1932e933bb68646175340"
     },
     {
       "path": "tests/test_section_sources.py",
@@ -1110,7 +1113,7 @@
       "test_functions": [],
       "real_cad_acceptance": false,
       "evidence": "migration/v026-delivery.json",
-      "source_sha256": "2554d4275e5f432f6bd1db10c32396219be53d4cbbc382005af7b612c2c78ebb"
+      "source_sha256": "09a2f4746d59e7cce54271b16c5eb1188b0b711d37e64194bc62db22fe977c79"
     },
     {
       "path": "tests/cad/verify_variant_flow.py",

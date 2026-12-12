@@ -1,8 +1,30 @@
 """轮圈引导选边的空间连续性。只排列显式选择的边，保留原始采样及方向。"""
 import math
 
-# 与 rim_guides._match_edge 的位置精度一致，单位 mm。
+# 面板、输入快照和实际拓扑绑定共用的位置与长度精度，单位 mm。
 TOLERANCE = 1e-5
+
+
+def same_samples(a, b):
+    """反向采样仍是同一条边。带符号的截交角色另行核对走向。"""
+    if len(a) != 9 or len(b) != 9:
+        return False
+    return any(all(math.dist(a[i:i+3], b[j:j+3]) <= TOLERANCE
+                   for i, j in zip((0, 3, 6), order))
+               for order in ((0, 3, 6), (6, 3, 0)))
+
+
+def matching_edges(selector, candidates):
+    return [i for i, edge in enumerate(candidates)
+            if abs(edge['length_mm'] - selector['length_mm']) <= TOLERANCE
+            and same_samples(selector['samples_mm'], edge['samples_mm'])]
+
+
+def match_edge(selector, candidates):
+    matches = matching_edges(selector, candidates)
+    if len(matches) != 1:
+        raise ValueError('Expected one actual A-surface edge; found ' + str(len(matches)))
+    return matches[0]
 
 
 def ends(edge):

@@ -2,6 +2,7 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from ai_cad.guide_chain import match_edge
 from ai_cad.steering_wheel import rim_guides,flow
 
 
@@ -22,10 +23,18 @@ class RimGuideTests(unittest.TestCase):
     def test_edge_match_rejects_ambiguity_and_untrimmed_extension(self):
         edge={'length_mm':10,'samples_mm':[0,0,0, 0,5,0, 0,10,0]}
         reverse={**edge,'samples_mm':[0,10,0, 0,5,0, 0,0,0]}
-        self.assertEqual(rim_guides._match_edge(edge,[reverse]),0)
+        self.assertEqual(match_edge(edge,[reverse]),0)
         for candidates in ([edge,reverse],[{**edge,'length_mm':15}]):
             with self.assertRaisesRegex(ValueError,'one actual A-surface edge'):
-                rim_guides._match_edge(edge,candidates)
+                match_edge(edge,candidates)
+
+    def test_outside_tolerance_competitor_and_nonfinite_measurement(self):
+        edge={'length_mm':10,'samples_mm':[0,0,0,0,5,0,0,10,0]}
+        competitor={**edge,'samples_mm':[0,10,0,0.00002,5,0,0,0,0]}
+        self.assertEqual(match_edge(edge,[competitor,edge]),1)
+        for broken in (dict(edge,length_mm=float('nan')),dict(edge,samples_mm=[float('nan')]*9)):
+            with self.assertRaisesRegex(ValueError,'found 0'):
+                match_edge(edge,[broken])
 
     def test_undeclared_or_invalid_geometry_policy_rejected(self):
         invalid=copy.deepcopy(self.parameters)

@@ -6,6 +6,7 @@
 import math
 import re
 
+from ai_cad.guide_chain import match_edge
 from .inputs import resolve_object
 from . import multi_extract
 
@@ -75,23 +76,6 @@ def validate(parameters):
         _interval(spec['cuts'])
 
 
-def _match_edge(selector, candidates):
-    """位置/长度双重匹配且必须唯一；不依赖旧BRep字符串或枚举顺序。"""
-    matches = []
-    a = selector['samples_mm']
-    for index, edge in enumerate(candidates):
-        if abs(edge['length_mm']-selector['length_mm']) > 1e-5:
-            continue
-        b = edge['samples_mm']
-        error = min(max(math.dist(a[i:i+3], b[i:i+3]) for i in (0,3,6)),
-                    max(math.dist(a[i:i+3], b[6-i:9-i]) for i in (0,3,6)))
-        if error <= 1e-5:
-            matches.append(index)
-    if len(matches) != 1:
-        raise ValueError('Expected one actual A-surface edge; found ' + str(len(matches)))
-    return matches[0]
-
-
 def _topology(doc, feature, kind):
     selection = doc.Selection
     selection.Clear()
@@ -156,7 +140,7 @@ def create(doc, parameters):
         measured = spa.GetMeasurable(reference)
         candidates.append({'reference': reference, 'length_mm': float(measured.Length),
                            'samples_mm': _values(measured, 'GetPointsOnCurve', 9)})
-    bindings = {name: [_match_edge(edge, candidates) for edge in spec['edges']]
+    bindings = {name: [match_edge(edge, candidates) for edge in spec['edges']]
                 for name, spec in parameters['guides'].items()}
     if any(len(set(indices)) != len(indices) for indices in bindings.values()):
         raise ValueError('Duplicate edge in a guide selection')

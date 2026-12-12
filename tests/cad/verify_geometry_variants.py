@@ -9,7 +9,8 @@ from uuid import uuid4
 from ai_cad import cad_session, input_catalog
 from ai_cad.input_bindings import compile_design_request
 from ai_cad.server import _service_instance
-from ai_cad.steering_wheel import rim_guides, runtime
+from ai_cad.guide_chain import match_edge
+from ai_cad.steering_wheel import runtime
 from ai_cad.steering_wheel.inputs import resolve_object
 
 
@@ -84,7 +85,7 @@ def audit(app, original, folder, variant, report):
     for group, selectors in inputs['guide_selections'].items():
         for i, selector in enumerate(selectors):
             try:
-                rim_guides._match_edge(selector, edges)
+                match_edge(selector, edges)
             except ValueError as problem:
                 report['unmatched'].append([group, i, str(problem)])
     if variant == 'G4':

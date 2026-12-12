@@ -163,6 +163,12 @@ class BindingTests(unittest.TestCase):
             with self.subTest(selection=bad), self.assertRaises(ValueError):
                 snapshot(self.sources, self.bindings, self.roles, bad)
 
+    def test_snapshot_rejects_near_duplicate_before_chain_ordering(self):
+        a = {'length_mm':10, 'samples_mm':[0,0,0,0,0,5,0,0,10]}
+        b = {'length_mm':10.000001, 'samples_mm':[0,0,10,0,0,5.000001,0,0,0]}
+        with self.assertRaisesRegex(ValueError,'Duplicate guide'):
+            snapshot(self.sources,self.bindings,self.roles,{'nine':[a,b],'six':[a],'twelve':[a]})
+
     def test_invalid_spoke_edges_and_endpoint_roles_rejected(self):
         choice = {'edges': [{'length_mm': 10, 'samples_mm': [i,0,0,i,5,0,i,10,0]} for i in (1,2)],
                   'anchor_endpoints': [{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}

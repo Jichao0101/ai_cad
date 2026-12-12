@@ -5,7 +5,7 @@ import math
 import json
 import re
 
-from .guide_chain import ordered_chain
+from .guide_chain import matching_edges, ordered_chain
 from pathlib import Path
 
 
@@ -247,15 +247,13 @@ def compile_workflow(definition, sources, bindings, guide_selections=None, secti
 
 
 def _validate_edges(edges):
-    seen = set()
+    seen = []
     for edge in edges:
         if (not isinstance(edge, dict) or set(edge) != {'length_mm', 'samples_mm'}
                 or not isinstance(edge['samples_mm'], list) or len(edge['samples_mm']) != 9
                 or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
                        for v in [edge['length_mm'], *edge['samples_mm']]) or edge['length_mm'] <= 0):
             raise ValueError('Invalid guide edge geometry')
-        points = edge['samples_mm']
-        identity = (edge['length_mm'], min(tuple(points), tuple(points[6:9] + points[3:6] + points[:3])))
-        if identity in seen:
+        if matching_edges(edge, seen):
             raise ValueError('Duplicate guide edge selection')
-        seen.add(identity)
+        seen.append(edge)
