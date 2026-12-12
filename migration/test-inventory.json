@@ -948,12 +948,13 @@
         "test_reconnect_reads_original_task_before_enabling_panel_without_post",
         "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
         "test_report_is_readable_and_preserves_unimplemented_status",
+        "test_resume_cancelled_selection_rechecks_pool_and_skips_confirmed_groups",
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
         "test_step_verdict_requires_boolean_and_preserves_missing_results",
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "bee9938e0694faced1e71a20f9738a87d13035959036c60d802d742bfb2e0a06"
+      "source_sha256": "bfe3ccb729a097e22143ed9bdb98687cccefc01e682adfa8706e3951ddea2dc9"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

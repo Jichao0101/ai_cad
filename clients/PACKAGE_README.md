@@ -76,9 +76,9 @@ In the XZ view, click 建议截交角色. The sample loops have six segments at 
 
 ### 缺边或多解时 | Resolve selection issues
 
-取消选区后可重新选择对象角色。若执行中提示某条边缺失或有多个匹配，按提示核对原文件版本和该组边。纠正输入后新建任务，保留原任务供核对。若显示文档释放失败，先按第 6 页处理。
+取消后在同一窗口点击“选择对象角色”。选“是”复核输入并继续，选“否”重新绑定。候选变化须重选。若执行中提示某条边缺失或有多个匹配，按提示核对原文件版本和该组边。纠正输入后新建任务，保留原任务供核对。若显示文档释放失败，先按第 6 页处理。
 
-If you cancel, reopen the role selection. For a missing or ambiguous match during construction, check the source version and the named edge group. Start a new task with corrected inputs and keep the old record for comparison. For document release errors, see page 6.
+After canceling, reopen role selection in the same panel. Yes rechecks inputs and resumes. No rebinds roles. Changed candidates require reselection. For a missing or ambiguous match during construction, check the source version and the named edge group. Start a new task with corrected inputs and keep the old record for comparison. For document release errors, see page 6.
 
 ## 开始与阶段审阅 | Start and review
 
