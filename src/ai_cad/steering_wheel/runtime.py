@@ -1,5 +1,5 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
-import hashlib,json,math,re,uuid,traceback
+import hashlib,json,re,uuid,traceback
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -49,6 +49,9 @@ def verify_versions(state):
         raise ValueError('Execution code version changed or checkpoint lacks a code signature')
     if state.get('flow_signature')!=hashlib.sha256(json.dumps(state['flow'],sort_keys=True).encode()).hexdigest():
         raise ValueError('Flow version changed or checkpoint lacks a flow signature')
+    for name, spec in state['flow']['parameters'].items():
+        if 'freeze' in spec:
+            flow.validate_parameter(name, spec, state['parameters'][name], state['attempts'][0])
 
 
 def publish(folder,state):
@@ -81,10 +84,7 @@ def values_for(specs,changes,previous=None):
     for name,spec in specs.items():
         value=changes.get(name,result.get(name,spec.get('default')))
         if value is None:raise ValueError('Missing parameter: '+name)
-        if (isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value)
-                or ('min' in spec and value < spec['min'])
-                or ('max' in spec and value > spec['max'])):
-            raise ValueError('Parameter outside declared range: '+name)
+        flow.validate_parameter(name, spec, value, previous)
         result[name]=float(value)
     return result
 

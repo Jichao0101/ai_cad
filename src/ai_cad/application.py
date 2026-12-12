@@ -34,6 +34,8 @@ class Application:
         self.workflows = copy.deepcopy(workflows)
         for definition in self.workflows.values():
             flow.ordered_steps(definition)
+            for name, spec in definition['parameters'].items():
+                flow.parameter_limits(name, spec)
         self.connector_factory = connector_factory or cad_session.bound_connector
         self.worker_context = worker_context
         self.guard = threading.Lock()
@@ -293,11 +295,12 @@ class Application:
         adjustable = {}
         if eligible:
             for name,spec in state['flow'].get('parameters',{}).items():
+                if 'freeze' in spec:
+                    continue
                 affected = flow.rebuild_plan(state['flow'],{name},[s['id'] for s in state['flow']['steps']])['invalidated']
                 if failed and failed not in affected:
                     continue
-                adjustable[name] = {**{key:value for key,value in spec.items()
-                                      if key in {'min','max','unit','business_range_status'}},
+                adjustable[name] = {**flow.parameter_context(spec),
                                     'current':state['parameters'][name], 'affected_steps':affected}
                 adjustable[name].setdefault('business_range_status','not_provided')
         actions = ['read_report','stop']

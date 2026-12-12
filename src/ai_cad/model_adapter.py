@@ -1,8 +1,9 @@
 """OpenAI兼容模型适配：只提出结构化设计参数，不持有CAD或运行状态。"""
 import json
-import math
 import urllib.request
 from urllib.parse import urlparse
+
+from .steering_wheel import flow
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -14,8 +15,7 @@ def workflow_context(workflow):
     """只发送参数合同和依赖；外部文件、绑定、凭据和完整几何不进入模型请求。"""
     return {
         'fixture_only': workflow['fixture_only'],
-        'parameters': {name: {key: value for key, value in spec.items()
-                             if key in {'default', 'min', 'max', 'unit', 'business_range_status'}}
+        'parameters': {name: {**flow.parameter_context(spec), **({'default':spec['default']} if 'default' in spec else {})}
                        for name, spec in workflow['parameters'].items()},
         'parameter_effects': workflow['parameter_effects'],
         'max_attempts': workflow['max_attempts'],
@@ -44,9 +44,7 @@ def validate_proposal(proposal, workflow, state=None):
         raise ValueError('Unknown proposed parameter')
     for name, value in changes.items():
         spec = specs[name]
-        if (isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value)
-                or ('min' in spec and value < spec['min']) or ('max' in spec and value > spec['max'])):
-            raise ValueError('Proposed parameter outside declared range: ' + name)
+        flow.validate_parameter(name, spec, value, state['parameters'] if state else None)
     if state:
         name = next(iter(changes))
         if not user_change:
@@ -70,9 +68,12 @@ def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=Non
         raise ValueError('Invalid model endpoint/model')
     if not local and (not allow_cloud or address.scheme != 'https'):
         raise ValueError('Public model endpoint requires HTTPS and explicit cloud authorization')
-    properties = {name: {'type': 'number', **({'minimum': spec['min']} if 'min' in spec else {}),
-                         **({'maximum': spec['max']} if 'max' in spec else {})}
-                  for name, spec in workflow['parameters'].items()}
+    properties = {}
+    for name, spec in workflow['parameters'].items():
+        limits = flow.parameter_limits(name, spec)
+        if 'freeze' in spec and (state or spec['freeze']['at'] == 'default'):
+            continue
+        properties[name] = {'type':'number', **{'minimum' if k == 'min' else 'maximum': v for k, v in limits.items()}}
     schema = {'type': 'object', 'properties': {
         'decision': {'type': 'string', 'enum': ['propose', 'stop']},
         'parameters': {'type': 'object', 'properties': properties, 'additionalProperties': False},

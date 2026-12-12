@@ -319,6 +319,27 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(final['confirmations']), 4)
         self.assertEqual(len(final['attempts']), 1)
 
+    def test_registered_freeze_is_enforced_on_direct_commands_and_model_context(self):
+        definition = self.application.workflows['basis']
+        definition['parameters'] = {'height':{'default':0,'freeze':{'at':'default','source':'test only'}}}
+        definition['steps'][0]['parameters']['bottom_point'][2] = {'parameter':'height'}
+        request = self.request()
+        request['parameters'] = {'height':1}
+        with self.assertRaisesRegex(ValueError,'冻结'):
+            self.application.submit(request)
+        self.assertFalse((self.application.root/request['request_id']).exists())
+        request['parameters'] = {}
+        self.application.submit(request)
+        self.assertEqual(self.wait(request['request_id'])['phase'],'returned')
+        state = self.application.model_context(request['request_id'])['state']
+        self.assertEqual(state['decision_context']['adjustable_parameters'],{})
+        self.assertNotIn('propose_single_parameter_change',state['decision_context']['allowed_actions'])
+        command = {'request_id':uuid.uuid4().hex, 'task_id':request['request_id'],'command':'resume',
+                   'expected_revision':state['revision'],'parameter_changes':{'height':1}}
+        with self.assertRaisesRegex(ValueError,'冻结'):
+            self.application.submit(command)
+        self.assertFalse((self.application.root/command['request_id']).exists())
+
     def test_confirmation_and_stale_revision(self):
         self.application.workflows["basis"]["steps"][0]["requires_confirmation"] = True
         request = self.request()

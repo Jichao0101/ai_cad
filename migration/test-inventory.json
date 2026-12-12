@@ -31,6 +31,7 @@
         "test_panel_reviews_four_gates_over_http_and_rechecks_files",
         "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
         "test_reconcile_command_retains_candidate_until_explicit_retry",
+        "test_registered_freeze_is_enforced_on_direct_commands_and_model_context",
         "test_restart_never_replays_unknown_operation",
         "test_selected_input_preserves_registered_identity_and_is_task_local",
         "test_selected_output_is_used_for_execution_and_all_readers",
@@ -39,7 +40,7 @@
         "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "82c684d67d2a9779b2ed733e4b43db1aef0730f55a0895fde764fdcad18b02b3"
+      "source_sha256": "69f8cb17aad4ef56341b0886b53a4b5836a975f0bf50c2935386c856b8eac6d0"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -382,12 +383,13 @@
         "test_invalid_selected_input_is_rejected_before_model_request",
         "test_invalid_width_stops_before_execution_submission",
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
+        "test_proposal_stops_on_frozen_default_or_unapproved_value",
         "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_reproposal_cannot_silently_change_input_context",
         "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "27ae0e9c54f49deaba153755a1761de7865bb435d2cb95c25fa8aae9a5ce18b5"
+      "source_sha256": "292529b9086ad93a29cc3e5576ea64da0d6a03a763e9af00149212955bfe6662"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -789,13 +791,15 @@
       "category": "workflow_contract",
       "scope": "代码、规则和输入版本隔离",
       "test_functions": [
-        "test_resume_rejects_changed_rules_budget_and_parameter_range",
+        "test_approved_interval_intersects_technical_bounds_and_requires_provenance",
         "test_code_change_and_unsigned_checkpoint_rejected",
+        "test_confirmation_rejects_changes_to_future_steps",
+        "test_freeze_at_start_survives_reload_and_does_not_invalidate_assets",
         "test_input_retry_validates_before_loading",
-        "test_confirmation_rejects_changes_to_future_steps"
+        "test_resume_rejects_changed_rules_budget_and_parameter_range"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "07d85efb1e8302a96e6e94405f73224c70f5f2eeecf3ad3364771a59e8f6735b"
+      "source_sha256": "015af4abd87f7572cfad89a99c63cec36c6f9fca9778ef0c5ca30878aa7ea824"
     },
     {
       "path": "tests/test_surface_offset.py",

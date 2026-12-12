@@ -7,7 +7,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from ai_cad.publication import replace_metadata
 from . import model_adapter, input_bindings
-from .steering_wheel import runtime
+from .steering_wheel import runtime, flow
 
 
 def recovery_target(definition, state):
@@ -25,6 +25,8 @@ def recovery_target(definition, state):
     binding = step['parameters'].get('thickness_mm')
     name = binding.get('parameter') if isinstance(binding,dict) else None
     if name != 'baffle_thickness_mm':
+        return None
+    if 'freeze' in definition['parameters'][name]:
         return None
     target = definition['parameters'][name]['default']
     rule = next(r for r in checks.rules_for(step) if r['id']==failed[0]['id'])
@@ -164,6 +166,8 @@ class ProposalService:
                     record['proposal']={'decision':'stop','parameters':{},
                                         'reason':'参数预检未通过，请修改意见。'+str(error)}
             record['status'] = 'ready'
+        except flow.ParameterPolicyError as error:
+            record.update(status='ready', proposal={'decision':'stop','parameters':{},'reason':str(error)})
         except Exception as error:
             record.update(status='failed', error=type(error).__name__)  # 不保存网络异常中的潜在凭据。
         finally:

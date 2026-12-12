@@ -79,6 +79,27 @@ class ProposalTests(unittest.TestCase):
             if record['status']!='generating':return record
             time.sleep(.01)
         self.fail('Proposal did not return')
+    def test_proposal_stops_on_frozen_default_or_unapproved_value(self):
+        from ai_cad.model_adapter import workflow_context
+        spec = self.app.workflows['sample']['parameters']['size']
+        spec.update(unit='mm',business_range_status='approved',
+                    business_range={'min':1,'max':3,'source':'private source'},
+                    freeze={'at':'default','source':'private source'})
+        context = workflow_context(self.app.capabilities()['sample'])
+        self.assertNotIn('private source',str(context))
+        self.assertEqual(context['parameters']['size']['freeze_at'],'default')
+        self.assertEqual(context['parameters']['size']['business_range'],{'min':1,'max':3})
+        self.app.submit=Mock()
+        for reason in ('冻结','交集'):
+            record = self.ready(self.request())
+            self.assertEqual(record['proposal']['decision'],'stop')
+            self.assertIn(reason,record['proposal']['reason'])
+            with self.assertRaisesRegex(ValueError,'Stop proposal'):
+                self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+            spec.pop('freeze',None)
+            self.model.return_value['parameters']['size']=4
+        self.app.submit.assert_not_called()
+
     def customer_request(self):
         from ai_cad.steering_wheel import runtime
         definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_basis_flow.json').read_text(encoding='utf-8'))
@@ -208,6 +229,11 @@ class ProposalTests(unittest.TestCase):
         self.app.submit=Mock(return_value={'task_id':task_id})
         def request():
             return dict(self.request(),task_id=task_id,expected_revision=7,rule_recovery=True)
+        spec = definition['parameters']['baffle_thickness_mm']
+        spec['freeze'] = {'at':'start','source':'test rule'}
+        self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
+        self.model.assert_not_called()
+        del spec['freeze']
         state['check']['results'].append(dict(failed,id='other'))
         self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
         state['check']['results'].pop()

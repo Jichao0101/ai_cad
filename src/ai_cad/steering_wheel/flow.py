@@ -1,5 +1,70 @@
 """方向盘流程依赖与参数绑定；不调用模型或CAD，不推断快照恢复已完成。"""
 from copy import deepcopy
+import math
+
+
+class ParameterPolicyError(ValueError):
+    """登记的业务边界或冻结约定不允许当前取值。"""
+
+
+def parameter_limits(name, spec):
+    """核对登记依据，返回技术范围与批准范围的交集。缺少批准范围时只沿用技术边界。"""
+    limits = {k: spec[k] for k in ('min', 'max') if k in spec}
+    status = spec.get('business_range_status', 'not_provided')
+    def finite(x):
+        return type(x) in (int, float) and math.isfinite(x)
+    def sourced(row, fields):
+        return (isinstance(row, dict) and set(row) == fields and
+                isinstance(row['source'], str) and row['source'].strip())
+    if not all(finite(v) for v in limits.values()):
+        raise ParameterPolicyError(f'{name} 技术范围无效')
+    if status == 'approved':
+        bounds = spec.get('business_range')
+        if (not sourced(bounds, {'min', 'max', 'source'}) or
+                not all(finite(bounds[k]) for k in ('min','max')) or
+                not isinstance(spec.get('unit'), str) or not spec['unit'].strip()):
+            raise ParameterPolicyError(f'{name} 批准范围需要数值上下限、参数单位和依据')
+        limits = {'min': max(bounds['min'], limits.get('min', -math.inf)),
+                  'max': min(bounds['max'], limits.get('max', math.inf))}
+    elif status != 'not_provided' or 'business_range' in spec:
+        raise ParameterPolicyError(f'{name} 业务范围与批准状态不一致')
+    if limits.get('min', -math.inf) > limits.get('max', math.inf):
+        raise ParameterPolicyError(f'{name} 取值范围冲突')
+    if (status == 'approved' or 'freeze' in spec) and 'default' in spec:
+        value = spec['default']
+        if not finite(value) or not limits.get('min', -math.inf) <= value <= limits.get('max', math.inf):
+            raise ParameterPolicyError(f'{name} 登记默认值与有效范围冲突')
+    if 'freeze' in spec:
+        rule = spec['freeze']
+        if (not sourced(rule, {'at','source'}) or rule['at'] not in ('default','start')
+                or (rule['at'] == 'default' and not finite(spec.get('default')))):
+            raise ParameterPolicyError(f'{name} 冻结条件或依据无效')
+    return limits
+
+
+def validate_parameter(name, spec, value, previous=None):
+    limits = parameter_limits(name, spec)
+    if type(value) not in (int,float) or not math.isfinite(value):
+        raise ValueError('Parameter outside declared range: '+name)
+    if not limits.get('min', -math.inf) <= value <= limits.get('max', math.inf):
+        if spec.get('business_range_status') == 'approved':
+            raise ParameterPolicyError(f"{name} 必须在技术和批准范围交集 {limits['min']} 至 {limits['max']} {spec['unit']} 内")
+        raise ValueError('Parameter outside declared range: '+name)
+    freeze = spec.get('freeze')
+    if freeze and (freeze['at'] == 'default' or previous is not None):
+        locked = spec['default'] if freeze['at'] == 'default' else previous[name]
+        if value != locked:
+            raise ParameterPolicyError(f'{name} 已冻结为 {locked}，请保留原值')
+
+
+def parameter_context(spec):
+    """仅公开可用于提案的数值和冻结时点，审批原文及本机路径留在服务端。"""
+    result = {k:spec[k] for k in ('min','max','unit','business_range_status') if k in spec}
+    if 'business_range' in spec:
+        result['business_range'] = {k:spec['business_range'][k] for k in ('min','max')}
+    if 'freeze' in spec:
+        result['freeze_at'] = spec['freeze']['at']
+    return result
 
 
 def attempt_budget(state):

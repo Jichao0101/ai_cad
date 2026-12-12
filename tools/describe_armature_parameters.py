@@ -36,7 +36,9 @@ def describe_parameters(definition):
             'consumers':consumers, 'derived_relation':formula, 'affected_steps':effect['affected_steps'],
             'review_again':[s['id'] for s in steps if s.get('requires_confirmation') and s['id'] in effect['affected_steps']],
             'consumer_technical_checks':technical, 'consumer_engineering_rules':engineering,
-            'approved_adjustment_direction':None, 'business_freeze_conditions':None,
+            'approved_adjustment_direction':None, 'business_freeze_conditions':spec.get('freeze'),
+            'business_range':spec.get('business_range'),
+            'effective_bounds':flow.parameter_limits(name, spec),
         }
     return output
 

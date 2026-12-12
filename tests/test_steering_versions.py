@@ -13,6 +13,36 @@ class VersionTests(unittest.TestCase):
         first['parameters']['bottom_point'][2]={'parameter':'height'}
         self.definition={'steps':[first],'parameters':{'height':{'default':0,'min':0,'max':10}},'max_attempts':3}
 
+    def test_freeze_at_start_survives_reload_and_does_not_invalidate_assets(self):
+        spec = self.definition['parameters']['height']
+        spec['freeze'] = {'at':'start', 'source':'fixture A'}
+        folder, state = runtime.start(self.definition, {'height':2}, self.root)
+        before = (folder/'state.json').read_bytes()
+        with patch.object(runtime.cad_execution,'execute') as execute:
+            with self.assertRaisesRegex(ValueError,'冻结'):
+                runtime.resume(folder, state['revision'], {'height':3})
+            execute.assert_not_called()
+        self.assertEqual((folder/'state.json').read_bytes(),before)
+        state['parameters']['height'] = 3
+        with self.assertRaisesRegex(ValueError,'冻结'):
+            runtime.verify_versions(state)
+
+    def test_approved_interval_intersects_technical_bounds_and_requires_provenance(self):
+        spec = self.definition['parameters']['height']
+        spec.update(unit='mm',business_range_status='approved',
+                    business_range={'min':-1,'max':5,'source':'fixture'})
+        for value in (0,5):
+            self.assertEqual(runtime.validated_values(self.definition,{'height':value})['height'],value)
+        for value in (-0.5,6):
+            with self.assertRaisesRegex(ValueError,'交集'):
+                runtime.start(self.definition,{'height':value},self.root)
+        for invalid in ({'min':0,'max':3,'source':''},{'min':11,'max':12,'source':'fixture'},
+                        {'min':True,'max':2,'source':'fixture'}, {'min':0,'max':float('inf'),'source':'fixture'}):
+            spec['business_range'] = invalid
+            with self.assertRaises(ValueError):
+                runtime.start(self.definition,{},self.root)
+        self.assertFalse(list(self.root.iterdir()))
+
     def test_resume_rejects_changed_rules_budget_and_parameter_range(self):
         for kind in ('checks','budget','range'):
             with self.subTest(kind=kind):
