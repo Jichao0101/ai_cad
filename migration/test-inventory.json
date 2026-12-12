@@ -707,7 +707,7 @@
         "test_changed_flow_cannot_reuse_checkpoint"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "4c8b437d79e59ed44c66dc4d47905cc91613b9826592c926494dfc31244900a2"
+      "source_sha256": "72b146d2ba102371ff663c60e2bb8b2913402f6a0870fa008f47ffda1aca9258"
     },
     {
       "path": "tests/test_steering_solid_domains.py",
@@ -864,10 +864,11 @@
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_confirmation_report_does_not_dump_internal_step_configuration",
         "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
+        "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
         "test_cancelled_or_stale_selection_never_submits_a_task"
       ],
-      "source_sha256": "d2bbd415c7498d107da59f91e8f841051ff132ac341c8204f4498784e0a1f80b"
+      "source_sha256": "6ead2eb9d1a7a9c3f8022748169a8494189ed7a6e16560eef7e4d94feab909fc"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

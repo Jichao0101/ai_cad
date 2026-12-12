@@ -104,7 +104,7 @@ python -X utf8 clients/cli.py --connection runs/service/connection.json capabili
 
 `submit request.json`提交命令；`receipt <request_id>`查询调用回执；`task <task_id>`读取真实运行状态；`reports <task_id>`读取校验过哈希的报告。start请求字段为request_id（32位十六进制唯一ID）、command=start、workflow（登记名称）、binding（pid及已保存文档绝对路径）、parameters。resume、confirm沿用expected_revision；确认还需报告fingerprint及confirmed_by。具体命令字段由application.submit校验。相同request_id不得承载不同内容。
 
-技术故障先通过reports查看执行结果核对。对于已经结束、修改范围限于独立阶段文件、自有文档已关闭且上游哈希一致的失败，可以提交`command=reconcile`，其余字段为`request_id`、`task_id`、`expected_revision`。服务保留失败文件和执行历史，将候选标记为不再使用；该命令不建模、不接纳候选为有效产物、不消耗重试次数。读取新revision后再提交`retry`，执行器从新的阶段副本重建。仍在执行、原生命令结果未知、文档获取或关闭未核实以及服务中断的任务继续保持阻塞，不能通过reconcile绕过。此入口复用调试CLI和本机HTTP契约，尚未作为插件界面的自动恢复按钮。
+技术故障先通过reports查看执行结果核对。对于已经结束、修改范围限于独立阶段文件、自有文档已关闭且上游哈希一致的失败，可以提交`command=reconcile`，其余字段为`request_id`、`task_id`、`expected_revision`。服务保留失败文件和执行历史，将候选标记为不再使用；该命令不建模、不接纳候选为有效产物、不消耗重试次数。读取新revision后再提交`retry`，执行器从新的阶段副本重建。仍在执行、原生命令结果未知、文档获取或关闭未核实以及服务中断的任务继续保持阻塞，不能通过reconcile绕过。插件按当前任务和报告版本，在“继续下一步”的位置显示“核对并保留失败文件”或“按原参数重试”。核对与重试分别由用户点击，关闭报告不会自动执行。
 
 returned仅表示调用已返回，建模是否完成以task中的state.status为准。服务重启把未返回调用标记interrupted_unknown，禁止自动恢复该任务；当前版本不提供强制取消或未知结果自动对账。服务契约回归使用隔离纯计算工序；真实辐板另已通过HTTP完成90°检查失败→9°同运行恢复→保存重开→用户确认，证据见migration/service-acceptance.json。这不代表完整骨架或DS验收。后台服务发现执行代码更新会拒绝新命令，必须重启加载新版本。
 

@@ -326,13 +326,60 @@ def execution_recovery_report(folder,state):
         explanation+='；已登记的上游/阶段资产' if record['registered_output'] else '；未登记候选，不代表构造完成'
         if record.get('matches_recorded_hash') is False:explanation+='；与记录哈希不一致'
         results.append({'name':'文件核对：'+record['file'],'status':'pending','reason':explanation})
-    return {'kind':'execution_recovery','run_id':state['run_id'],'revision':state['revision'],
+    command=None
+    if state['status']=='execution_error':
+        try:
+            verify_versions(state)
+            if len(state['attempts'])>=state['flow']['max_attempts']:
+                raise ValueError('重试次数已用完。')
+            if any(f['registered_output'] and f.get('matches_recorded_hash') is not True for f in files):
+                raise ValueError('已登记文件缺失或发生变化，请核对上游资产。')
+            if reason:
+                preview={**state,'executions':[dict(item) for item in state.get('executions',[])]}
+                _resolve_failed_outputs(preview,files,state['revision'])
+                command='reconcile'
+                results[0]['next_action']='核对并保留失败文件后，可另行选择重试。'
+            else:
+                command='retry'
+                results[0]['next_action']='排除技术故障后，可按原参数显式重试。'
+        except ValueError as error:
+            results[0]['next_action']='暂不能重试。'+str(error)
+    return {'kind':'execution_recovery','available_command':command,'run_id':state['run_id'],'revision':state['revision'],
             'step':state.get('failed_step'),'run_status':state['status'],
             'reconciliation_required':reason is not None,'results':results,'files':files,
             'executions':executions,
             'input_document_events':[event for event in state['events']
                                      if event.get('event') in {'input_document_effect','input_cleanup_failed'}],
             'scope':'只读状态与磁盘快照；不查询或修改CATIA，不证明文件可重开或几何通过，不解除重试限制。'}
+
+
+def _resolve_failed_outputs(state,files,expected_revision):
+    """对内存中的执行记录核对候选。预览使用副本，实际提交由持锁调用者负责。"""
+    candidates={item['file']:item for item in files}
+    resolved=[]
+    for execution in state.get('executions',[]):
+        if execution['phase']!='failed' or execution.get('resolution'):continue
+        # 仅放弃当前阶段独立文件；其他文档、未知调用仍由共用准入检查拒绝。
+        if execution.get('effect_scope')!='isolated_stage_v1':
+            raise ValueError('Reconciliation requires audited isolated stage scope')
+        if execution.get('saves') and not execution.get('documents'):
+            raise ValueError('Saved stage has no document lifecycle evidence')
+        stem=execution['output_stem']
+        allowed={stem+suffix for suffix in ('.CATPart','.json','.stp')}
+        names={item['file'] for item in execution.get('saves',[])}
+        if execution.get('file'):names.add(execution['file'])
+        names.update(name for name in allowed if name in candidates)
+        if names-allowed:raise ValueError('Failed stage references files outside its output scope')
+        records=[candidates[name] for name in sorted(names)]
+        if any(item['registered_output'] or item['status'] not in {'present','missing'} for item in records):
+            raise ValueError('Failed stage artifacts cannot be isolated')
+        execution['resolution']={'disposition':'isolated_outputs_abandoned',
+                                 'at_revision':expected_revision,'files':records}
+        resolved.append(execution['id'])
+    if not resolved:raise ValueError('No ended failed stage requires reconciliation')
+    # 尚未落盘；任一文档或原生命令结果未知时整个核对失败，原状态保持不变。
+    _reject_recorded_uncertainty(state)
+    return resolved
 
 
 def reconcile(folder,expected_revision):
@@ -348,30 +395,7 @@ def reconcile(folder,expected_revision):
             if not path.is_relative_to(folder) or digest(path)!=record['sha256']:
                 raise ValueError('Stage asset changed outside executor')
         report=execution_recovery_report(folder,state)
-        candidates={item['file']:item for item in report['files']}
-        resolved=[]
-        for execution in state.get('executions',[]):
-            if execution['phase']!='failed' or execution.get('resolution'):continue
-            # 仅放弃当前阶段独立文件；其他文档、未知调用仍由共用准入检查拒绝。
-            if execution.get('effect_scope')!='isolated_stage_v1':
-                raise ValueError('Reconciliation requires audited isolated stage scope')
-            if execution.get('saves') and not execution.get('documents'):
-                raise ValueError('Saved stage has no document lifecycle evidence')
-            stem=execution['output_stem']
-            allowed={stem+suffix for suffix in ('.CATPart','.json','.stp')}
-            names={item['file'] for item in execution.get('saves',[])}
-            if execution.get('file'):names.add(execution['file'])
-            names.update(name for name in allowed if name in candidates)
-            if names-allowed:raise ValueError('Failed stage references files outside its output scope')
-            records=[candidates[name] for name in sorted(names)]
-            if any(item['registered_output'] or item['status'] not in {'present','missing'} for item in records):
-                raise ValueError('Failed stage artifacts cannot be isolated')
-            execution['resolution']={'disposition':'isolated_outputs_abandoned',
-                                     'at_revision':expected_revision,'files':records}
-            resolved.append(execution['id'])
-        if not resolved:raise ValueError('No ended failed stage requires reconciliation')
-        # 尚未落盘；任一文档或原生命令结果未知时整个核对失败，原状态保持不变。
-        _reject_recorded_uncertainty(state)
+        resolved=_resolve_failed_outputs(state,report['files'],expected_revision)
         state['events'].append({'event':'failed_outputs_abandoned','executions':resolved,
                                 'previous_revision':expected_revision})
         publish(folder,state)

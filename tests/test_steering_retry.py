@@ -24,6 +24,8 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(candidate.read_bytes(),b'partial fixture')
         upstream=copy.deepcopy(state['outputs']);attempts=copy.deepcopy(state['attempts'])
         with self.assertRaisesRegex(ValueError,'document saving'):runtime.retry(folder,state['revision'])
+        self.assertEqual(runtime.execution_recovery_report(folder,state)['available_command'],'reconcile')
+        self.assertNotIn('resolution',execution)
         reconciled=runtime.reconcile(folder,state['revision'])
         self.assertEqual(reconciled['outputs'],upstream)
         self.assertEqual(reconciled['attempts'],attempts)
@@ -31,6 +33,7 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(reconciled['executions'][-1]['resolution']['files'][0]['actual_sha256'],runtime.digest(candidate))
         report=runtime.execution_recovery_report(folder,reconciled)
         self.assertFalse(report['reconciliation_required'])
+        self.assertEqual(report['available_command'],'retry')
         self.assertIn('显式重试',report['results'][0]['next_action'])
         with self.assertRaisesRegex(ValueError,'Stale'):runtime.reconcile(folder,state['revision'])
         def good_open(filename):
@@ -60,6 +63,7 @@ class RetryTests(unittest.TestCase):
                 else:(folder/state['outputs']['basis']['file']).write_bytes(b'changed upstream')
                 runtime.publish(folder,state)
                 before=(folder/'state.json').read_bytes()
+                self.assertIsNone(runtime.execution_recovery_report(folder,state)['available_command'])
                 with self.assertRaises(ValueError):runtime.reconcile(folder,state['revision'])
                 self.assertEqual((folder/'state.json').read_bytes(),before)
 

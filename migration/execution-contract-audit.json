@@ -3532,7 +3532,7 @@
       "validation": "六角逐个偏离及合法值、缺失/非有限读回、check_failed阻止下游测试通过；全量320 tests通过，标准V5新实现读回仍待验。"
     }
   ],
-  "next_review": "用户要求本轮完成后停止。59898已退出1，result.json记录middle_blank定位草图原生命令超时，0阶段完成，源文件未变；不再等待旧会话，也不可直接重放。恢复任务后先核对残留及已配置CATEnv，再开展LC1/LC2/LC3真实V5验证。reconcile入口已实现且368项替身回归通过；插件交互仅检查代码、未修改，仍待接入。交付3/5，本轮不打包。",
+  "next_review": "核验第四包。继续技术失败后插件核对及重试的真实V5验证。保留开关0 mm测量待判定。",
   "test_evidence_review": [
     {
       "path": "tests/test_design_inputs.py",
@@ -4272,6 +4272,83 @@
       "result": "runs/changed-spoke-locators-20261210-092927/result.json",
       "result_sha256": "9d35352c49bf4a37a153164df5af2f4bfe1a406c6dc99999000e983149541867",
       "real_cad_acceptance": false
+    },
+    {
+      "date": "2026-12-12",
+      "batch": "LC1–LC4",
+      "cad_source": "28469cf",
+      "task": "d3fddf2078a243e489198faf7a59e86e",
+      "run": "steering-aee2e477f5d44dbcaa00fd2c562d0c2d",
+      "revision": 270,
+      "steps": 23,
+      "retained": 16,
+      "inputs_unchanged": true,
+      "retained_unchanged": true,
+      "draft_angles": [
+        {
+          "feature": "辐条中间段拔模",
+          "requested_deg": 10.0,
+          "actual_deg": 10.0,
+          "matches": true
+        },
+        {
+          "feature": "辐条中间段拔模第二侧",
+          "requested_deg": 10.0,
+          "actual_deg": 10.0,
+          "matches": true
+        },
+        {
+          "feature": "辐条辐板段拔模",
+          "requested_deg": 10.0,
+          "actual_deg": 10.0,
+          "matches": true
+        },
+        {
+          "feature": "辐条辐板段拔模第二侧",
+          "requested_deg": 10.0,
+          "actual_deg": 10.0,
+          "matches": true
+        },
+        {
+          "feature": "辐条轮圈段拔模",
+          "requested_deg": 20.0,
+          "actual_deg": 20.0,
+          "matches": true
+        },
+        {
+          "feature": "辐条轮圈段拔模第二侧",
+          "requested_deg": 20.0,
+          "actual_deg": 20.0,
+          "matches": true
+        }
+      ],
+      "readback": {
+        "file": "D:\\ai_cad\\runs\\changed-input-rim-flow-20261209-234252\\AI_CAD_Output\\ai-cad-d3fddf2078a243e489198faf7a59e86e\\steering-aee2e477f5d44dbcaa00fd2c562d0c2d\\spoke_assembly-5dba42231d8e44a69edce4d5b8aa7b1f.CATPart",
+        "up_to_date": true,
+        "volume_mm3": 281148.3353916987,
+        "area_mm2": 112844.44673056582
+      },
+      "minimum_distance_mm": 0.0,
+      "ds_status": "not_evaluated",
+      "evidence": [
+        {
+          "path": "runs/model-changed-input-20261212-101445/result.json",
+          "sha256": "c5138c4ca874053d044ae15b42491569dfca06fd1e4ffb32d6328aaa78418d64"
+        },
+        {
+          "path": "runs/model-changed-input-20261212-101445/service/3bed40d05a154b18a0b1c39a0da25353/receipt.json",
+          "sha256": "ad41b5a7f4ca50410c5e4f3c94ac271ed6ec432ce25d404c39266b755fb6e2a0"
+        },
+        {
+          "path": "runs/model-changed-input-20261212-101445/service/ef1f31f164f04d9b8ca8bf5661148096/receipt.json",
+          "sha256": "7d3c84a666963007e8eff07553fbd9b1d27201d7e1b32ee3f30aa2641620845c"
+        },
+        {
+          "path": "runs/lc3-panel-regression.log",
+          "sha256": "9d5c685f6f094f1d26e4ca42bc64a3d8d948ede940d796cfcb58c968378c96ab"
+        }
+      ],
+      "scope": "标准V5独立CATEnv，受控缩放输入，Qwen 9.0触发Q06后8.4恢复。随后接入技术恢复面板，369项源码回归通过。技术故障核对重试仅有替身证据，独立客户件、完整DS和正式本地模型待验。"
     }
   ]
 }

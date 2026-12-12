@@ -117,7 +117,17 @@ class TaskClient:
                            fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by)
 
 
-def action_states(mode, snapshot, pending=False, busy=False, proposal=None):
+def recovery_action(state, reports):
+    if state.get('status') != 'execution_error':
+        return None
+    for report in reports:
+        if (report.get('kind') == 'execution_recovery' and report.get('run_id') == state['run_id']
+                and report.get('revision') == state['revision']):
+            action = report.get('available_command')
+            return action if action in {'reconcile', 'retry'} else None
+
+
+def action_states(mode, snapshot, pending=False, busy=False, proposal=None, reports=()):
     """界面动作由服务状态派生；不持有另一套建模状态。"""
     state = (snapshot or {}).get('state') or {}
     status = state.get('status')
@@ -125,7 +135,8 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None):
     blocked = busy or pending or proposal_status in {'generating', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}
     return {
         'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
-        'continue': not blocked and status == 'waiting_confirmation' and bool(state.get('pending_confirmation')),
+        'continue': not blocked and ((status == 'waiting_confirmation' and bool(state.get('pending_confirmation')))
+                                     or bool(recovery_action(state, reports))),
         'change': not blocked and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
     }
 
@@ -244,7 +255,9 @@ def main():
     report_button.pack(side='right')
 
     def update_controls():
-        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready, client.proposal_snapshot)
+        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready, client.proposal_snapshot, reports)
+        action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
+        task_buttons['continue'].config(text={'reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
@@ -400,9 +413,17 @@ def main():
                       'task_id': client.record['task_id'], 'expected_revision': state['revision']}
             launch(lambda: client.propose(**fields))
 
+    def advance():
+        state = client.snapshot['state']
+        action = recovery_action(state, reports)
+        if action:
+            launch(lambda: client.submit(action, expected_revision=state['revision']))
+        elif state['status'] == 'waiting_confirmation':
+            launch(lambda: client.confirm('plugin-user-stage-confirmation'))
+
     task_buttons = {}
     for name, title, action in [('start', '开始任务', start),
-                                ('continue', '继续下一步', lambda: launch(lambda: client.confirm('plugin-user-stage-confirmation'))),
+                                ('continue', '继续下一步', advance),
                                 ('change', '按意见重新执行', change)]:
         button = ttk.Button(buttons, text=title, command=action); button.pack(side='left', padx=(0, 12)); task_buttons[name] = button
 
@@ -414,6 +435,10 @@ def main():
         text = '本阶段已生成检查报告。任务已暂停，请阅读后选择继续下一步或按意见重新执行。'
         if state['status'] == 'check_failed': text = '本阶段检查未通过。任务已暂停，请阅读报告并提出修改意见。'
         if state['status'] == 'completed': text = '当前流程已完成。请阅读检查报告；未实现的DS检查不计作通过。'
+        if state['status'] == 'execution_error':
+            text = {'reconcile':'构建已停止。请阅读报告。核对后将保留失败文件，等待你另行选择重试。',
+                    'retry':'请先排除技术故障，再按原参数重试。执行器将保留已完成的上游阶段。'
+                    }.get(recovery_action(state, reports), '构建已停止，当前无法重试。请阅读报告核对原因。')
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
         ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
         ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)
@@ -543,7 +568,7 @@ def main():
                 if key not in noticed:
                     append(status.get() + '；已完成 ' + str(len(state.get('completed', []))) + ' 项工序。')
                     if value.get('runtime_root'): append('产物目录：' + value['runtime_root'])
-                if state['status'] in {'waiting_confirmation', 'check_failed', 'completed'}:
+                if state['status'] in {'waiting_confirmation', 'check_failed', 'completed', 'execution_error'}:
                     stage_popup(state)
                 elif state.get('error'): append(str(state['error']))
             else:

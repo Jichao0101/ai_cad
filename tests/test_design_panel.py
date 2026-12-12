@@ -83,6 +83,19 @@ class PanelInteractionTests(unittest.TestCase):
     def test_real_tk_three_actions_and_stage_popup_never_auto_confirms(self):
         self.exercise_panel()
 
+    def test_recovery_uses_only_matching_report_and_never_enables_parameter_changes(self):
+        state={'run_id':'current','revision':8,'status':'execution_error'}
+        report={'kind':'execution_recovery','run_id':'current','revision':8,'available_command':'reconcile'}
+        for mode in ('ai','demo'):
+            for action in ('retry','reconcile'):
+                current={**report,'available_command':action}
+                flags=panel.action_states(mode,{'state':state},reports=[current])
+                self.assertEqual(flags,{'start':False,'continue':True,'change':False})
+                self.assertEqual(panel.recovery_action(state,[current]),action)
+                self.assertFalse(panel.action_states(mode,{'state':state},pending=True,reports=[current])['continue'])
+            for invalid in ({'revision':7},{'run_id':'other'},{'available_command':'confirm'},{'available_command':None}):
+                self.assertFalse(any(panel.action_states(mode,{'state':state},reports=[{**report,**invalid}]).values()))
+
     def test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings(self):
         self.exercise_panel('complete')
 
