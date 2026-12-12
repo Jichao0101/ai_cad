@@ -1,6 +1,7 @@
 """导出可复核的开发阶段移交包；不授予工程发布状态。"""
 import hashlib,json,shutil
 from ai_cad.engineering_report import render_html
+from ai_cad.report_files import exports
 from pathlib import Path
 from . import runtime
 
@@ -71,7 +72,11 @@ def export(folder,expected_revision,asset_id,destination):
                 if runtime.digest(destination/record['file'])!=record['sha256']:raise ValueError('Basis changed during export')
                 files[record['file']]=record['sha256'];basis_files.append(record['file'])
         if engineering is not None:
-            html = render_html(engineering, 'handover.json')
+            downloads = exports(engineering, 'handover.json', 'engineering-checks')
+            for name, content in downloads.items():
+                (destination/name).write_bytes(content)
+                files[name] = runtime.digest(destination/name)
+            html = render_html(engineering, 'handover.json', downloads)
             report_path = destination/'engineering-checks.html'
             report_path.write_text(html, encoding='utf-8')
             files[report_path.name] = runtime.digest(report_path)

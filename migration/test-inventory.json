@@ -545,9 +545,10 @@
       "real_cad_acceptance": false,
       "test_functions": [
         "test_engineering_html_refreshes_at_failed_and_waiting_revisions",
+        "test_exported_documents_use_one_revision_and_keep_missing_values_blank",
         "test_stage_gate_groups_and_invalidated_outputs_refresh_without_copying_parts"
       ],
-      "source_sha256": "aa366d0885b10c6a38af396a49c7ca46a5fe8421386e9db6afb6a15e575c64c1"
+      "source_sha256": "dedb495c89b467896953752abe46cd5b1d4e6ef15feb89a76aa5a2ce0a3fa7e8"
     },
     {
       "path": "tests/test_steering_bridge.py",
@@ -678,13 +679,17 @@
       "category": "workflow_contract",
       "scope": "开发交付资产哈希、路径与完成状态；临时文件替身",
       "test_functions": [
-        "test_export_preserves_hashes_and_state_and_marks_development",
-        "test_clearance_handover_carries_inputs_and_measurement_for_replay",
         "test_changed_asset_and_stale_revision_rejected_before_directory_creation",
+        "test_clearance_handover_carries_inputs_and_measurement_for_replay",
+        "test_engineering_gaps_and_measurement_assets_survive_export",
+        "test_export_preserves_hashes_and_state_and_marks_development",
+        "test_html_report_escapes_design_text",
+        "test_registered_checks_cannot_silently_lose_report",
+        "test_stale_engineering_report_and_unbound_evidence_rejected",
         "test_unfinished_or_overlapping_destination_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "e1928b0e134aa7418a4c0cadfc157765e037a7e6bf4b8669d9618f5f552068ca"
+      "source_sha256": "df2451ec914ae3bcf9b71e3abc42e8b081d945623ac4cbdf532d488ce9a92317"
     },
     {
       "path": "tests/test_steering_inputs.py",

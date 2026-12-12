@@ -92,27 +92,27 @@ def summary_lines(report):
     return lines
 
 
-def render_html(engineering, evidence_file):
+COLUMNS = ('编号','检查项','状态','依据','实际值','原因','下一动作')
+
+
+def table_rows(engineering):
     # 报告只呈现运行快照；未实现/未执行没有通过率，不用颜色伪造验收。
-    rows = []
     labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现',
               'not_executed': '未执行', 'partial':'部分覆盖，待判定'}
     for result in engineering['results']:
         values = [result['id'], result['name'], labels.get(result['status'], result['status']),
                   result.get('criterion', ''), result.get('actual'),
                   result.get('reason', ''), result.get('next_action', '')]
-        cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in values)
         color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(result['status'], '#eeeeee')
-        rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+        yield color, values
         for rule in result.get('rule_results', []):
             detail = [rule['id'], rule['name'], labels.get(rule['status'], rule['status']),
                       str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm',
                       (str(rule['actual_mm'])+' mm' if rule.get('actual_mm') is not None else None),
                       ('偏差 '+str(rule['deviation_mm'])+' mm' if rule.get('deviation_mm') is not None else '尚无实测值')+'，数值容差 '+
                       str(rule['numerical_tolerance_mm'])+' mm', rule['scope']]
-            cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
             color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(rule['status'], '#eeeeee')
-            rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+            yield color, detail
         for evidence in result.get('final_profile_evidence', []):
             measured = evidence['measurement']
             clock = {'Q04': '12', 'Q05': '6'}[result['id']]
@@ -120,14 +120,25 @@ def render_html(engineering, evidence_file):
                       '已测量，未判定' if measured['status'] == 'measured' else '未测全',
                       '无向最小距离；判定口径未定义', measured.get('minimum_distance_mm'),
                       '不代表向内包覆、分层厚度或整轮余量', '完整测量与失败原因见JSON报告']
-            cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
-            rows.append('<tr style="background:#eeeeee">'+cells+'</tr>')
+            yield '#eeeeee', detail
+
+
+def rate_label(report):
+    rate = report.get('pass_rate')
+    return '未计算（检查尚未完整执行）' if rate is None else str(rate)
+
+
+def render_html(engineering, evidence_file, downloads=()):
+    rows = []
+    for color, values in table_rows(engineering):
+        cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in values)
+        rows.append('<tr style="background:'+color+'">'+cells+'</tr>')
+    links = '　'.join('<a href="'+escape(name)+'">'+escape(name)+'</a>' for name in downloads)
     gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
                   '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
                   for gap in engineering.get('scope_gaps', []))
     summary = ''.join('<p>'+escape(line)+'</p>' for line in summary_lines(engineering))
-    rate = engineering.get('pass_rate')
-    rate_text = '未计算（检查尚未完整执行）' if rate is None else str(rate)
+    rate_text = rate_label(engineering)
     html = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
             '<title>工程检查报告</title><style>body{font-family:sans-serif;margin:2em}'
             'table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:.5em;'
@@ -135,8 +146,7 @@ def render_html(engineering, evidence_file):
             escape(engineering['run_id'])+'；revision：'+str(engineering['revision'])+'；DS：'+
             escape(engineering['ds_status'])+'</p><p>范围：'+escape(engineering.get('scope', ''))+
             '</p>'+summary+'<p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
-            '<table><thead><tr><th>编号</th><th>检查项</th><th>状态</th><th>依据</th>'
-            '<th>实际值</th><th>原因</th><th>下一动作</th></tr></thead><tbody>'+''.join(rows)+
+            '<p>'+links+'</p><table><thead><tr><th>'+'</th><th>'.join(COLUMNS)+'</th></tr></thead><tbody>'+''.join(rows)+
             '</tbody></table><h2>范围缺项</h2><ul>'+gaps+'</ul>'
             '<p>完整来源、测量证据和文件哈希见 '+escape(evidence_file)+'。</p></body></html>')
     return html

@@ -2,6 +2,7 @@
 import json
 from ai_cad.publication import replace_metadata
 from .engineering_report import render_html
+from .report_files import exports
 from .steering_wheel import flow, runtime
 
 
@@ -19,9 +20,20 @@ def write_index(folder, state):
         report = state['engineering_report']
         if report['run_id'] != state['run_id'] or report['revision'] != state['revision']:
             raise ValueError('Engineering report does not match stage revision')
+        stem = f"engineering-checks-r{state['revision']}"
+        snapshot = stem+'.json'
+        documents = exports(report, snapshot, stem)
+        documents[snapshot] = json.dumps(report, ensure_ascii=False, indent=2).encode('utf-8')
+        downloads = {}
+        for name, content in documents.items():
+            path = folder/name
+            temporary = folder/(name+'.tmp')
+            temporary.write_bytes(content)
+            replace_metadata(temporary, path)
+            downloads[path.suffix[1:]] = {'file':'../../'+name, 'sha256':runtime.digest(path)}
         path = folder/'engineering-checks.html'
         temporary = folder/'engineering-checks.html.tmp'
-        temporary.write_text(render_html(report, 'state.json'), encoding='utf-8')
+        temporary.write_text(render_html(report, 'state.json', documents), encoding='utf-8')
         replace_metadata(temporary, path)
         engineering_html = {'file': '../../'+path.name, 'sha256': runtime.digest(path),
                             'scope': 'whole run at current revision; not this stage alone'}
@@ -59,6 +71,7 @@ def write_index(folder, state):
         if state.get('engineering_report') is not None:
             stage['engineering_report'] = state['engineering_report']
             stage['engineering_html'] = engineering_html
+            stage['engineering_downloads'] = downloads
         if recovery_record is not None:stage['execution_recovery']=recovery_record
         directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
         temporary=directory/'index.tmp'

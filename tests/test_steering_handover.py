@@ -65,6 +65,10 @@ class HandoverTests(unittest.TestCase):
         self.assertIn('待实现',html)
         self.assertIn('未计算（检查尚未完整执行）',html)
         self.assertNotIn('#d9ead3',html)
+        for suffix in ('pdf','xlsx'):
+            name = 'engineering-checks.'+suffix
+            self.assertEqual(runtime.digest(self.target/name),manifest['files'][name])
+            self.assertIn(name,html)
         self.assertEqual(runtime.digest(self.target/'engineering-checks.html'),
                          manifest['files']['engineering-checks.html'])
         self.assertEqual((self.folder/'state.json').read_bytes(),before)
