@@ -534,6 +534,31 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(entry['public_bindings'],[list(pair) for pair in flow._binding_paths(s['parameters'])])
             self.assertEqual(entry['embedded_numeric_paths'],sorted(set(numeric(s['parameters']))))
 
+    def test_parameter_review_accounts_for_each_detail_once_under_its_source(self):
+        folder = Path(__file__).resolve().parents[1] / 'migration'
+        index = json.loads((folder / 'design-derivation-index.json').read_text(encoding='utf8'))
+        expected = {d['row']: step for step, source in index['sources'].items()
+                    for d in source['details'] if d['kind'] != 'reference_or_container'}
+        review = (folder / 'parameter-review.md').read_text(encoding='utf8')
+        covered = set()
+        for line in review.splitlines():
+            if not line.startswith('| ') or not line[2].isdigit():
+                continue
+            cells = [s.strip() for s in line.split('|')[1:-1]]
+            self.assertEqual(len(cells), 4)
+            rows, steps, category, rationale = cells
+            self.assertTrue(category and rationale)
+            actual = set()
+            for interval in rows.split(','):
+                bounds = list(map(int, interval.split('–')))
+                self.assertLessEqual(bounds[0], bounds[-1])
+                for row in range(bounds[0], bounds[-1]+1):
+                    self.assertNotIn(row, covered)
+                    covered.add(row)
+                    actual.add(expected[row])
+            self.assertEqual(actual, set(steps.split(',')), line)
+        self.assertEqual(covered, set(expected))
+
     def test_design_decisions_are_bound_to_current_outputs_after_resume(self):
         import io
         import tempfile
