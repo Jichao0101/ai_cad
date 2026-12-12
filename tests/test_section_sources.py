@@ -59,7 +59,8 @@ class SectionSourcesTests(unittest.TestCase):
         defaults = {k:v['default'] for k,v in definition['parameters'].items()}
         with tempfile.TemporaryDirectory() as tmp, patch.object(cad.cad_session,'connect'), patch.object(
                 cad,'acquire_document',return_value=nullcontext(Mock())) as opened, patch.object(
-                cad,'save_document'), patch.object(cad.section_pair_offsets,'create',side_effect=lambda *a:{}) as create:
+                cad,'save_document'), patch.object(cad.section_pair_offsets,'create',side_effect=lambda *a:{}) as create, patch.object(
+                cad.section_pair_offsets,'read_reopened',side_effect=lambda *a:{'reopened_verified':True}) as reopened:
             folder = Path(tmp)
             def record(name, measurements):
                 (folder/name).write_bytes(name.encode())
@@ -77,12 +78,15 @@ class SectionSourcesTests(unittest.TestCase):
                 _,result = cad.execute(folder,step,parameters,inputs,folder/step['id'])
                 self.assertEqual(result['section_sources_sha256'],reference['sha256'])
                 self.assertEqual(create.call_args.args[-1],curves)
+                self.assertEqual(reopened.call_args.args[-2],curves)
+                self.assertTrue(result['reopened_verified'])
                 for key,item in inputs.items():
                     with self.subTest(clock=parameters['clock'],key=key):
                         changed = {**inputs,key:dict(item,sha256='wrong')}
                         with self.assertRaisesRegex(ValueError,'运行记录不符'):
                             cad.execute(folder,step,parameters,changed,folder/(step['id']+key))
-            self.assertEqual(opened.call_count,2)
+            self.assertEqual(opened.call_count,4)
+            self.assertEqual(reopened.call_count,2)
             self.assertEqual(create.call_count,2)
 
     def test_missing_explicit_selection_rejected_before_document_access(self):

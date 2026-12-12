@@ -487,12 +487,14 @@
       "test_functions": [
         "test_concave_profile_is_allowed",
         "test_derived_offsets_reach_native_commands_and_report",
+        "test_offset_execution_closes_saved_copy_before_native_read_and_releases_on_error",
+        "test_reopened_offsets_use_current_sketch_references_frame_and_signed_values",
         "test_section_width_reruns_profile_and_solid_consumers",
         "test_self_intersection_rejected_even_with_nonzero_shoelace_area",
         "test_source_contours_and_reference_dimension",
         "test_wrap_layer_change_derives_offsets_and_invalidates_consumers"
       ],
-      "source_sha256": "a07e8ae4b812f7566fd4e8dcdb63baa351c17d2ee0dddd75faa2339e5130b3cd"
+      "source_sha256": "d74d5111cccc15778fd5f136279f6c11529ad8696a905d48334d77ac5547739c"
     },
     {
       "path": "tests/test_section_profile.py",
@@ -1022,7 +1024,7 @@
       "category": "unit",
       "scope": "Explicit section curve contract and preserved registered sample selectors; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "0e5af13af23ba8876bf25f02303e41b511598f3e13206427d4df68f0fde11770",
+      "source_sha256": "9d6d6b218ca694cfcca5f6c47be9fd9fc53c534b38b694c18daa14978a5bbf01",
       "test_functions": [
         "test_changed_geometry_is_allowed_but_roles_and_finite_values_required",
         "test_directed_readback_rejects_reverse_shift_and_nonfinite_measurements",
@@ -1175,7 +1177,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "a2a57029df5017618848b868aa211a880c340148e98ee4cbc02f09a9985c4d7b"
+      "source_sha256": "9cc26bca224311e8ceaa8e18b402d79aa009cc14d8bfc7badea6cb00bf7f7add"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

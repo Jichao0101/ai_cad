@@ -59,6 +59,11 @@ def summary_lines(report):
             detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
             lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")
     for group in report['results']:
+        if group['id'] in ('Q04', 'Q05'):
+            offsets = group.get('measurement_evidence' if group['id']=='Q04' else 'offset_evidence', [])
+            for item in offsets:
+                if item.get('reopened_verified') is True:
+                    lines.append(f"{item['step']} 保存重开后已核对五条偏置的投影引用、带符号参数、长度及草图轴系。包覆仍待判定。")
         lines.extend(_clearance_lines(group))
         for evidence in group.get('offset_evidence', []):
             values = evidence['signed_offsets_mm']

@@ -36,12 +36,7 @@ def create(document, parameters, report_dir, expected_curves):
     part = document.Part
     clock = parameters['clock']
     axis = resolve_object(part, parameters['axis_path'])
-    sources = [resolve_object(part, [{'collection':'HybridBodies','name':'B30_SectionSources'},
-                                    {'collection':'HybridShapes','name':f'Section{clock}Source{i}'}]) for i in range(1,6)]
-    # 同名对象在另存并经过上游工序后仍可能反向。必须在首次创建草图之前核对。
-    expected = {f'Section{clock}Source{i}':expected_curves[f'Section{clock}Source{i}'] for i in range(1,6)}
-    actual = section_sources.measure_curves(document, dict(zip(expected, sources, strict=True)))
-    section_sources.verify_directed_curves(expected, actual)
+    sources, actual = _sources(document, clock, expected_curves)
     name = 'B30_Section'+clock
     if any(part.HybridBodies.Item(i).Name == name for i in range(1,part.HybridBodies.Count+1)):
         raise ValueError('Section container already exists; do not replay')
@@ -53,22 +48,57 @@ def create(document, parameters, report_dir, expected_curves):
         rows = native_bridge.create_internal_section_offset(document,Path(report_dir)/str(index),
             sketch=sketch.Name,source=source.Name,axis=axis.Name,offset_mm=value)
     part.UpdateObject(sketch)
-    offsets = [r for r in rows if r.get('record') == 'offset' and r['sketch']['alias'] == sketch.Name]
-    if len(offsets) != 5:
-        raise ValueError('Internal section did not produce exactly five offsets')
+    return _measure(document, sketch, rows, parameters, actual)
+
+
+def _sources(document, clock, expected_curves):
+    """同名提取曲线可能已反向，构造和重开均按当前运行的有向样本核对。"""
+    part = document.Part
+    sources = [resolve_object(part, [{'collection':'HybridBodies','name':'B30_SectionSources'},
+                                    {'collection':'HybridShapes','name':f'Section{clock}Source{i}'}]) for i in range(1,6)]
+    expected = {f'Section{clock}Source{i}':expected_curves[f'Section{clock}Source{i}'] for i in range(1,6)}
+    actual = section_sources.measure_curves(document, dict(zip(expected, sources, strict=True)))
+    section_sources.verify_directed_curves(expected, actual)
+    return sources, actual
+
+
+def _ordered_offsets(rows, clock, signed_offsets):
+    """原生报告包含其他草图，按投影引用恢复五条曲线的角色顺序。"""
+    offsets = [row for row in rows if row['record'] == 'offset'
+               and row['sketch']['alias'] == 'Section'+clock+'Offsets']
+    if len(offsets) != 5 or len({r['geometry']['alias'] for r in offsets}) != 5:
+        raise ValueError('Internal section requires five distinct offsets')
+    ordered = []
+    for index, value in enumerate(signed_offsets, 1):
+        projection = f'Section{clock}Source{index}_Projection'
+        matches = [r for r in offsets if r['reference']['alias'] == projection]
+        if len(matches) != 1:
+            raise ValueError('偏置投影引用缺失或重复：'+projection)
+        row = matches[0]
+        internal = row.get('internal_value')
+        if (row['geometry'].get('type') != '2DOffsetCurve' or 'external_operation_mode' in row
+                or row.get('corner_type') != 1 or type(internal) not in (float, int)
+                or not math.isfinite(internal) or abs(internal-value/1000) > 1e-12):
+            raise ValueError('偏置类型、方向或数值不符：'+projection)
+        ordered.append(row)
+    return ordered
+
+
+def _measure(document, sketch, rows, parameters, actual):
+    part = document.Part
+    clock = parameters['clock']
+    signed_offsets = validate(parameters)
+    offsets = _ordered_offsets(rows, clock, signed_offsets)
     spa = document.GetWorkbench('SPAWorkbench')
     curves = []
-    for source,value in zip(sources,signed_offsets):
-        matching = [r for r in offsets if r['reference']['alias'] == source.Name+'_Projection']
-        if (len(matching) != 1 or not math.isfinite(matching[0]['internal_value'])
-                or abs(matching[0]['internal_value']-value/1000) > 1e-12):
-            raise ValueError('Internal offset reference or value changed during construction')
-        curve = sketch.GeometricElements.Item(matching[0]['geometry']['alias'])
+    for index, (row, value) in enumerate(zip(offsets, signed_offsets, strict=True), 1):
+        alias = row['geometry']['alias']
+        curve = sketch.GeometricElements.Item(alias)
         length = float(spa.GetMeasurable(part.CreateReferenceFromObject(curve)).Length)
         if not math.isfinite(length) or length <= 0:
             raise ValueError('Invalid internal offset curve length')
-        curves.append({'source':source.Name,'offset_mm':value,
-                       'readback_offset_mm':matching[0]['internal_value']*1000,'length_mm':length})
+        curves.append({'source':f'Section{clock}Source{index}', 'geometry':alias, 'offset_mm':value,
+                       'readback_offset_mm':row['internal_value']*1000,'length_mm':length})
     if not part.IsUpToDate(sketch):
         raise ValueError('Internal section is not up to date')
     result = {'source_readback':actual, 'curves':curves,'offset_count':5,'frame':cad_frame.read(sketch),'up_to_date':1}
@@ -80,6 +110,27 @@ def create(document, parameters, report_dir, expected_curves):
             'signed_offsets_mm': signed_offsets, 'source_cells': 'H42,V42,W42',
             'business_applicability': 'not_confirmed'}
     return result
+
+
+def read_reopened(document, parameters, report_dir, expected_curves, before):
+    """只读已保存件。构造不一致时停止，避免向轮廓工序传递未验证的偏置。"""
+    clock = parameters['clock']
+    sketch = resolve_object(document.Part, [
+        {'collection':'HybridBodies', 'name':'B30_Section'+clock},
+        {'collection':'HybridSketches', 'name':'Section'+clock+'Offsets'}])
+    _, actual = _sources(document, clock, expected_curves)
+    rows = native_bridge.read_offsets(document, report_dir)
+    after = _measure(document, sketch, rows, parameters, actual)
+    if (len(after['frame']) != 9 or len(before['frame']) != 9
+            or any(not math.isfinite(a-b) or abs(a-b)>1e-7
+                   for a,b in zip(before['frame'], after['frame']))):
+        raise ValueError('重开后偏置草图轴系不一致')
+    for old, new in zip(before['curves'], after['curves'], strict=True):
+        if (old['source'] != new['source'] or old['geometry'] != new['geometry']
+                or abs(old['length_mm']-new['length_mm']) > section_sources.TOLERANCE):
+            raise ValueError('重开后偏置引用或长度不一致：'+new['source'])
+    after['reopened_verified'] = True
+    return after
 
 
 def measure_distances(document, sketch, offsets):

@@ -160,7 +160,6 @@ def execute(folder, step, parameters, inputs, path):
                 measured=section_sources.create(doc,parameters)
             elif step['operation']=='section_pair_offsets':
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves)
-                measured['section_sources_sha256'] = section_record['sha256']
             elif step['operation']=='section_pair_profiles':
                 measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
             elif step['operation'] in _RIM_OPERATIONS:
@@ -175,6 +174,11 @@ def execute(folder, step, parameters, inputs, path):
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
+        elif step['operation']=='section_pair_offsets':
+            with acquire_document(app, 'Open', path) as reopened:
+                measured = section_pair_offsets.read_reopened(
+                    reopened, parameters, path.with_suffix('.native')/'reopened', expected_curves, measured)
+                measured['section_sources_sha256'] = section_record['sha256']
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']

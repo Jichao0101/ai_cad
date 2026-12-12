@@ -103,6 +103,8 @@ def engineering_report(state):
                 if measurement is not None:
                     evidence.append({'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
                                      'measurement': measurement})
+                    if identity == 'Q04':
+                        evidence[-1]['reopened_verified'] = output['measurements'].get('reopened_verified') is True
             result['measurement_evidence'] = evidence
             result['measurement_status'] = 'not_executed' if not evidence else (
                 'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
@@ -122,6 +124,7 @@ def engineering_report(state):
                 result['offset_evidence'].append({
                     'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
                     'status': 'measured' if valid else 'not_executed',
+                    'reopened_verified': output['measurements'].get('reopened_verified') is True,
                     'signed_offsets_mm': ordered if valid else None})
         if identity in ('Q04', 'Q05'):
             result['final_profile_evidence'] = []

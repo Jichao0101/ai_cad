@@ -282,6 +282,17 @@ def run(args):
                     if step['id'] in retained:
                         key = step['output']
                         assert state['outputs'][key] == failed['outputs'][key]
+                offsets = {}
+                for clock in ('12','6'):
+                    record = state['outputs']['section'+clock+'_offsets_part']
+                    values = record['measurements']
+                    if (values.get('reopened_verified') is not True or values['offset_count'] != 5
+                            or values['section_sources_sha256'] != state['outputs']['section_sources_part']['sha256']
+                            or [row['source'] for row in values['curves']] !=
+                               [f'Section{clock}Source{i}' for i in range(1,6)]):
+                        raise ValueError('Missing reopened offset evidence for Section'+clock)
+                    offsets[clock] = {'file':record['file'],'sha256':record['sha256'],
+                                      'curves':values['curves'],'frame':values['frame']}
                 guide_step=next(step for step in state['flow']['steps'] if step['operation']=='rim_guides')
                 readback=state['outputs'][guide_step['output']]['measurements']
                 assert readback['reopened_verified'] and readback['up_to_date']
@@ -300,6 +311,7 @@ def run(args):
                 input_bindings.verify(state['flow']['input_snapshot'])
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
                                              'retained':retained,'revision':state['revision'],
+                                             'reopened_offsets':offsets,
                                              'rim_guide_readback':readback,'guide_control':evidence})
                 return
             else:
