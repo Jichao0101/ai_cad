@@ -1,11 +1,15 @@
 {
-  "workflow_sha256": "4d31fcd00857823600fa956c73855d207bd67bfd2bbcd81866502e599819963b",
+  "workflow_sha256": "c412bb20fed37916da324e34a0303adc77c890b302e20786e21945a7a5ba1b94",
   "scope": "同一工序的检查不一定能判定某一参数。空边界表示流程未声明数值上下限，原子操作仍有几何约束。空值表示尚无记录，不能据此自主调参。",
   "parameters": {
     "reference_offset_mm": {
       "default": 300.0,
       "unit": "mm",
       "source": "knowledge tree 0027 and source step2 offset 300mm; technical perturbations do not define product design range",
+      "trial_names": [
+        "基准偏置",
+        "基准偏置距离"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -58,6 +62,10 @@
       "default": 5.0,
       "unit": "mm",
       "source": "knowledge tree 0039/0040 and source step2; test perturbation is not a business design range",
+      "trial_names": [
+        "引导线外推长度",
+        "轮圈引导线外推长度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -108,6 +116,10 @@
       "default": -6.2,
       "unit": "mm",
       "source": "Native source step2 9 oclock intersection offset; migration/caa-host-command-acceptance.json",
+      "trial_names": [
+        "9点截面偏置",
+        "9点截交线偏置"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -156,6 +168,10 @@
       "default": 13.0,
       "unit": "mm",
       "source": "Source step2 9 oclock constraint 偏移.178; sample width, not approved design range",
+      "trial_names": [
+        "9点截面宽度",
+        "9点轮圈截面宽度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -204,6 +220,10 @@
       "default": 13.0,
       "unit": "mm",
       "source": "Source step2 12 oclock constraint 偏移.100; technical sample width",
+      "trial_names": [
+        "12点截面宽度",
+        "12点轮圈截面宽度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -249,6 +269,10 @@
       "default": 13.0,
       "unit": "mm",
       "source": "Source step2 6 oclock constraint 偏移.100; technical sample width",
+      "trial_names": [
+        "6点截面宽度",
+        "6点轮圈截面宽度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -292,6 +316,11 @@
       "default": 10,
       "unit": "deg",
       "source": "step3 辐板拔模 Angle2=10deg; manual values for flow validation only",
+      "trial_names": [
+        "辐板第二侧拔模角",
+        "第二侧拔模角",
+        "第二侧拔模角度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -332,6 +361,11 @@
       "default": 0.8,
       "unit": "ratio",
       "source": "step4 样条线.1 首端张力=0.8；手动试验不代表业务范围",
+      "trial_names": [
+        "第一条样条线首端张力",
+        "首条样条起点张力",
+        "样条线1首端张力"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -364,6 +398,10 @@
       "default": 8.4,
       "unit": "mm",
       "source": "reference sample thickness; neutral offset = bottom reserve + thickness/2",
+      "trial_names": [
+        "辐板厚度",
+        "辐板厚"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -415,6 +453,10 @@
       "default": 1.2,
       "unit": "mm",
       "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "trial_names": [
+        "12点皮革厚度",
+        "12点皮层厚度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -468,6 +510,9 @@
       "default": 2.0,
       "unit": "mm",
       "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "trial_names": [
+        "12点垫层厚度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {
@@ -521,6 +566,10 @@
       "default": 3.0,
       "unit": "mm",
       "source": "Knowledge tree V42 sample layer; total and signed offsets derived from H42/W42, not approved product range",
+      "trial_names": [
+        "12点发泡厚度",
+        "12点发泡层厚度"
+      ],
       "declared_technical_bounds": {},
       "business_range_status": "not_provided",
       "consumers": {

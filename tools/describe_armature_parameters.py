@@ -31,6 +31,7 @@ def describe_parameters(definition):
             formula = '12 点总厚 = 皮革 + 垫层 + 发泡，五条带符号偏置为前四负、末条正。见 section_pair_offsets.validate'
         output[name] = {
             'default':spec['default'], 'unit':spec['unit'], 'source':spec['source'],
+            'trial_names':spec.get('trial_names', []),
             'declared_technical_bounds':{k:spec[k] for k in ('min','max') if k in spec},
             'business_range_status':spec.get('business_range_status','not_provided'),
             'consumers':consumers, 'derived_relation':formula, 'affected_steps':effect['affected_steps'],

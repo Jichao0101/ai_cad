@@ -12,6 +12,7 @@ if __package__:
 else:
     from cli import call
 from ai_cad import model_adapter
+from ai_cad.parameter_intent import trial_basis, ParameterPolicyError
 
 
 def _save(path, value):
@@ -89,6 +90,10 @@ def run_session(connection, workflow_name, binding, requirement, skill, session_
             if len(journal['decisions']) >= workflow['max_attempts']:
                 return {'task_id': task_id, 'status': 'model_decision_budget_exhausted'}
             proposal = model_adapter.validate_proposal(propose(workflow, state), workflow, state)
+            try:
+                trial_basis(workflow, proposal, requirement, initial=state is None)
+            except ParameterPolicyError as error:
+                proposal = {'decision':'stop','parameters':{},'reason':str(error)}
             journal['decisions'].append({'revision': state['revision'] if state else None, 'proposal': proposal})
             _save(path, journal)
             if proposal['decision'] == 'stop':

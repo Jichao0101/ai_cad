@@ -95,6 +95,15 @@ class ModelServiceTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
         self.skill = 'Return a fixture parameter proposal only.'
 
+    def test_cli_cannot_execute_unrequested_trial(self):
+        self.app.workflows['sample']['parameters']['baffle_thickness_mm']={
+            'default':8.4,'unit':'mm','business_range_status':'not_provided'}
+        with patch.object(self.app,'submit') as submit:
+            result=run_session(self.connection,'sample',{},'自行加厚',self.skill,self.root/'trial.json',
+                    lambda workflow,state:{'decision':'propose','parameters':{'baffle_thickness_mm':9},'reason':'trial'})
+            self.assertEqual(result['status'],'model_stopped')
+            submit.assert_not_called()
+
     def test_model_transport_service_recovery_and_authorized_confirmation(self):
         captured = []
         class Handler(BaseHTTPRequestHandler):

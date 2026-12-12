@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from ai_cad.publication import replace_metadata
 from . import model_adapter, input_bindings
 from .application import StaleRevision
+from .parameter_intent import trial_basis
 from .steering_wheel import runtime, flow
 
 
@@ -69,6 +70,14 @@ def recovery_target(definition, state):
             or {**state['parameters'],name:target} in state['attempts']):
         return None
     return {name:target}
+
+
+def _trial_basis(record, definition):
+    if record['purpose']=='rule_recovery':
+        return {}  # 此路径另行重算唯一的固定判据及当前版本。
+    history = record['review_history']
+    instruction = history[-1]['feedback'] if history else record['request']['requirement']
+    return trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
 
 
 class ProposalService:
@@ -208,6 +217,8 @@ class ProposalService:
                 except ValueError as error:
                     record['proposal']={'decision':'stop','parameters':{},
                                         'reason':'参数预检未通过，请修改意见。'+str(error)}
+                else:
+                    record['trial_basis'] = _trial_basis(record, definition)
             record['status'] = 'ready'
         except flow.ParameterPolicyError as error:
             record.update(status='ready', proposal={'decision':'stop','parameters':{},'reason':str(error)})
@@ -240,6 +251,8 @@ class ProposalService:
             if record['code_signature'] != runtime.execution_signature() or record['workflow_signature'] != signature:
                 raise ValueError('Code or workflow changed after proposal')
             if record['proposal']['decision'] != 'propose': raise ValueError('Stop proposal cannot execute')
+            if _trial_basis(record, definition) != record.get('trial_basis', {}):
+                raise ValueError('Trial authorization changed after proposal')
             if record['purpose']=='rule_recovery':
                 context = self.application.model_context(source['task_id'])['state']
                 if context['revision']!=record['state_revision']:

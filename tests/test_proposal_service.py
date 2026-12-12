@@ -309,6 +309,64 @@ class ProposalTests(unittest.TestCase):
         pending=structure_conflicts(definition,'生成HUB和6点辐条',[{'feedback':'取消HUB'}])
         self.assertEqual([gap['feature'] for gap in pending],['six_oclock_spoke'])
 
+    def test_trial_requires_user_value_on_current_parameter_not_model_reason(self):
+        from ai_cad.steering_wheel import runtime
+        self.app.workflows['sample']=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.app.submit=Mock()
+        for text,changes in [('把辐板厚度调大一点',{'baffle_thickness_mm':9}),
+                             ('轮圈9点位置',{'baffle_thickness_mm':9}),
+                             ('辐板厚度为9毫米',{'section9_width_mm':9}),
+                             ('辐板厚度为9毫米',{}),
+                             ('辐板厚度为9毫米',{'baffle_thickness_mm':9,'guide_extension_mm':6}),
+                             ('不要把辐板厚度改为9毫米',{'baffle_thickness_mm':9}),
+                             ('辐板厚度为9毫米，辐板厚度为10毫米',{'baffle_thickness_mm':9}),
+                             ('辐板厚度为9厘米',{'baffle_thickness_mm':9}),
+                             ('辐板厚度为9至10毫米',{'baffle_thickness_mm':9}),
+                             ('辐板厚度增加9毫米',{'baffle_thickness_mm':9})]:
+            with self.subTest(text=text,changes=changes):
+                self.model.return_value={'decision':'propose','parameters':changes,'reason':'辐板厚度为9毫米'}
+                record=self.ready({**self.request(),'requirement':text})
+                self.assertEqual(record['proposal']['decision'],'stop')
+                self.assertIn('试验值',record['proposal']['reason'])
+                with self.assertRaisesRegex(ValueError,'Stop proposal'):
+                    self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+        self.app.submit.assert_not_called()
+
+    def test_explicit_trial_can_be_revised_without_reusing_rejected_number(self):
+        from ai_cad.steering_wheel import runtime
+        self.app.workflows['sample']=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.model.return_value={'decision':'propose','parameters':{'baffle_thickness_mm':9},'reason':'trial'}
+        request={**self.request(),'requirement':'使用已绑定的输入构建骨架，首次辐板厚度必须为9.0毫米，其他参数沿用默认。'}
+        record=self.ready(request)
+        self.assertEqual(record['trial_basis']['baffle_thickness_mm']['value'],9)
+        for feedback,decision in [('加厚一点','stop'),('辐板厚度为 9.0 mm','propose')]:
+            self.app.proposals.review({'proposal_id':record['id'],'decision':'reject','feedback':feedback})
+            request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':record['id']}
+            record=self.ready(request)
+            self.assertEqual(record['proposal']['decision'],decision)
+        self.app.submit=Mock(return_value={'phase':'accepted','task_id':record['id']})
+        self.app.proposals.review({'proposal_id':record['id'],'decision':'accept','feedback':''})
+        self.assertEqual(self.app.submit.call_args.args[0]['parameters'],{'baffle_thickness_mm':9})
+
+    def test_trial_labels_cover_registered_flows_and_reset_requires_instruction(self):
+        from ai_cad.parameter_intent import trial_basis, ParameterPolicyError
+        from ai_cad.steering_wheel import runtime, flow
+        from ai_cad.model_adapter import workflow_context
+        units={'mm':'毫米','deg':'度','ratio':''}
+        for path in (Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows').glob('reference*.json'):
+            workflow=runtime.read(path)
+            public=workflow_context(flow.describe(workflow))
+            for name,spec in workflow['parameters'].items():
+                label=public['parameters'][name]['trial_names'][0]
+                value=spec['default']
+                proposal={'decision':'propose','parameters':{name:value}}
+                self.assertEqual(trial_basis(workflow,proposal,'按默认值',initial=True),{})
+                with self.assertRaises(ParameterPolicyError):
+                    trial_basis(workflow,proposal,'根据模型建议修改',initial=False)
+                text=label+'改为'+str(value)+units[spec['unit']]
+                self.assertIn(name,trial_basis(workflow,proposal,text,initial=False))
+                self.assertIn(name,trial_basis(workflow,proposal,label+'恢复默认值',initial=False))
+
     def test_invalid_width_stops_before_execution_submission(self):
         from ai_cad.steering_wheel import runtime
         self.app.workflows['sample']=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')

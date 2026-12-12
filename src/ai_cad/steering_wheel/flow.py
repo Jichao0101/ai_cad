@@ -3,6 +3,23 @@ from copy import deepcopy
 import math
 
 
+# 四条登记流程共用的试验参数名称，由 describe 发布给模型和参数清单。
+TRIAL_NAMES = {
+    'reference_offset_mm': ('基准偏置', '基准偏置距离'),
+    'guide_extension_mm': ('引导线外推长度', '轮圈引导线外推长度'),
+    'section9_offset_mm': ('9点截面偏置', '9点截交线偏置'),
+    'section9_width_mm': ('9点截面宽度', '9点轮圈截面宽度'),
+    'section12_width_mm': ('12点截面宽度', '12点轮圈截面宽度'),
+    'section6_width_mm': ('6点截面宽度', '6点轮圈截面宽度'),
+    'draft_second_angle_deg': ('辐板第二侧拔模角', '第二侧拔模角', '第二侧拔模角度'),
+    'first_spline_start_tension': ('第一条样条线首端张力', '首条样条起点张力', '样条线1首端张力'),
+    'baffle_thickness_mm': ('辐板厚度', '辐板厚'),
+    'section12_leather_mm': ('12点皮革厚度', '12点皮层厚度'),
+    'section12_mat_mm': ('12点垫层厚度',),
+    'section12_foam_mm': ('12点发泡厚度', '12点发泡层厚度'),
+}
+
+
 class ParameterPolicyError(ValueError):
     """登记的业务边界或冻结约定不允许当前取值。"""
 
@@ -60,6 +77,8 @@ def validate_parameter(name, spec, value, previous=None):
 def parameter_context(spec):
     """仅公开可用于提案的数值和冻结时点，审批原文及本机路径留在服务端。"""
     result = {k:spec[k] for k in ('min','max','unit','business_range_status') if k in spec}
+    if 'trial_names' in spec:
+        result['trial_names'] = list(spec['trial_names'])
     if 'business_range' in spec:
         result['business_range'] = {k:spec['business_range'][k] for k in ('min','max')}
     if 'freeze' in spec:
@@ -301,7 +320,11 @@ def describe(definition):
         plan=rebuild_plan(definition,{name},completed)
         effects[name]={'direct_steps':[s['id'] for s in steps if name in s['parameter_bindings']],
                        'affected_steps':plan['invalidated'],'unaffected_steps':plan['retained']}
-    return {'fixture_only':definition.get('fixture_only',False),'spoke_layouts':layouts,'parameters':deepcopy(definition['parameters']),
+    parameters = deepcopy(definition['parameters'])
+    for name, spec in parameters.items():
+        if name in TRIAL_NAMES:
+            spec['trial_names'] = list(TRIAL_NAMES[name])
+    return {'fixture_only':definition.get('fixture_only',False),'spoke_layouts':layouts,'parameters':parameters,
             'scope_gaps':[{key:gap[key] for key in ('feature','subject','status','requirement') if key in gap}
                           for gap in definition.get('scope_gaps',[])],
             'max_attempts':definition['max_attempts'],'steps':steps,'parameter_effects':effects}

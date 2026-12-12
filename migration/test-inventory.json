@@ -250,16 +250,17 @@
       "category": "service_contract",
       "scope": "模型协议经真实回环HTTP到服务、恢复和授权确认；CAD替身",
       "test_functions": [
+        "test_cli_cannot_execute_unrequested_trial",
+        "test_cloud_requires_authorization_before_network",
+        "test_model_transport_service_recovery_and_authorized_confirmation",
+        "test_proposal_rejects_unknown_multi_change_and_wrong_dependency",
+        "test_timeout_then_resume_queries_same_request",
         "test_user_change_after_completion_invalidates_confirmation_and_keeps_upstream",
         "test_user_change_requires_service_context_and_never_hides_technical_error",
-        "test_model_transport_service_recovery_and_authorized_confirmation",
-        "test_waiting_confirmation_does_not_forge_authorization",
-        "test_timeout_then_resume_queries_same_request",
-        "test_proposal_rejects_unknown_multi_change_and_wrong_dependency",
-        "test_cloud_requires_authorization_before_network"
+        "test_waiting_confirmation_does_not_forge_authorization"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "6fbffd6ce1cefc4f6d8d2c39c233d7f1ecbcc281ed9fdedf2bd8af4836090e14"
+      "source_sha256": "73e6bccc26aad7502d1b0a425396f8cf8330ffc966567a5c0e0c5e342c71ab00"
     },
     {
       "path": "tests/test_multi_extract.py",
@@ -383,6 +384,7 @@
         "test_customer_input_cannot_mix_sample_override",
         "test_customer_snapshot_forwarded_without_exposing_paths_to_model",
         "test_empty_rejection_and_changed_workflow_cannot_execute",
+        "test_explicit_trial_can_be_revised_without_reusing_rejected_number",
         "test_invalid_selected_input_is_rejected_before_model_request",
         "test_invalid_width_stops_before_execution_submission",
         "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
@@ -392,9 +394,11 @@
         "test_rim_section_is_not_a_lower_spoke_and_scope_has_no_paths",
         "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_structure_request_cannot_be_silently_converted_to_dimensions",
-        "test_submission_error_is_not_automatically_replayed"
+        "test_submission_error_is_not_automatically_replayed",
+        "test_trial_labels_cover_registered_flows_and_reset_requires_instruction",
+        "test_trial_requires_user_value_on_current_parameter_not_model_reason"
       ],
-      "source_sha256": "ed83d68f8d5ca6f128c19083282bb9d14141045735704f0170827d09b5597948"
+      "source_sha256": "819f1513845dcb8f00d8e6e295db67b334f516b1dd08262567e5f9924ef52ae4"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
