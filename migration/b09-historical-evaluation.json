@@ -1,0 +1,465 @@
+{
+  "scope": "按执行版本、流程快照、冻结值及阶段出口分组。技术完成率分母仅计完成、技术错误、检查失败。重复调用按同运行同一步骤的额外调用记录计数。选区记录缺失为未知。历史样本不做候选排名。",
+  "cohorts": {
+    "25b7b4e8e8a8055e05b720d8acbe3df6908264e37756906a22abd67a28fecd22": {
+      "statuses": {
+        "execution_error": 1
+      },
+      "pending": 0,
+      "technical_completion": 0.0,
+      "engineering": {
+        "pending": 1
+      }
+    },
+    "24f116946579ea577c2c0a90b51a346f7d79df185a51ba7cc8dc7941ad200112": {
+      "statuses": {
+        "completed": 1
+      },
+      "pending": 0,
+      "technical_completion": 1.0,
+      "engineering": {
+        "pending": 1
+      }
+    },
+    "aebdd4c46da53681652fe676ea3e33c24d970887b1e2eb8acdb342078e408f37": {
+      "statuses": {
+        "completed": 1
+      },
+      "pending": 0,
+      "technical_completion": 1.0,
+      "engineering": {
+        "pending": 1
+      }
+    },
+    "a894189db34220079b336a0df8d8b551a0ec1bce80e888879d0258533844276a": {
+      "statuses": {
+        "completed": 1
+      },
+      "pending": 0,
+      "technical_completion": 1.0,
+      "engineering": {
+        "pending": 1
+      }
+    }
+  },
+  "runs": [
+    {
+      "run_id": "steering-4934eb88d00046be91f0355f551c3545",
+      "revision": 124,
+      "state_sha256": "1111a8f0444f314d1cf68456990304e0f0cfcc06b293c3c8f10c5419e0f6132b",
+      "cohort": "25b7b4e8e8a8055e05b720d8acbe3df6908264e37756906a22abd67a28fecd22",
+      "execution_signature": "4f7c0cd620927b472ebca9b5e5c9dfff9f6aed53bf4c33bb1466e7efdadabcf2",
+      "flow_signature": "557e729f16e4a2d2aa30e684c021f16234d5dad11640b0921ca9c20835058f54",
+      "input_sha256": {
+        "customer_input_0": "24ad1502bb77662bb21e8c04fa4eddc5586dda1dee3a9de092c5a2d902a2c59c",
+        "customer_input_1": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "frozen": {},
+      "required_gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "confirmed": [
+        "origin"
+      ],
+      "status": "execution_error",
+      "failed_step": "section6_offsets",
+      "selection_review": null,
+      "attempts": 1,
+      "changed_parameters": [],
+      "recorded_calls": 11,
+      "later_attempt_calls": 0,
+      "repeated_calls": 0,
+      "repeated_steps": {},
+      "engineering": {
+        "assessment": "pending",
+        "groups": {
+          "Q01": "not_implemented",
+          "Q02": "not_implemented",
+          "Q03": "not_implemented",
+          "Q04": "not_implemented",
+          "Q05": "not_implemented",
+          "Q06": "not_implemented",
+          "Q07": "not_implemented",
+          "Q08": "not_implemented"
+        },
+        "rules": [
+          {
+            "id": "Q04.offset_1",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_2",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_3",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_4",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_5",
+            "status": "passed",
+            "target_mm": 6.2,
+            "actual_mm": 6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q06.baffle_thickness",
+            "status": "not_executed",
+            "target_mm": 8.4,
+            "actual_mm": null,
+            "deviation_mm": null,
+            "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+          }
+        ]
+      },
+      "input_state": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/AI_CAD_Output/ai-cad-680d15dd487f41db920ef81dbcb4f2d9/steering-4934eb88d00046be91f0355f551c3545/state.json",
+      "failure_context": "WinError 5 state.json; last step output registered"
+    },
+    {
+      "run_id": "steering-43931913939c4279a734f71b08566329",
+      "revision": 272,
+      "state_sha256": "43c75f8041e24502a709ec1a9a10f3ae0d1ecbeb60b93a9a83a03d8baaabb133",
+      "cohort": "24f116946579ea577c2c0a90b51a346f7d79df185a51ba7cc8dc7941ad200112",
+      "execution_signature": "47d47d45fa73afc2a4f4fcbb231644fbe8ce8881cc4f133d1ce1909d193ec8a8",
+      "flow_signature": "557e729f16e4a2d2aa30e684c021f16234d5dad11640b0921ca9c20835058f54",
+      "input_sha256": {
+        "customer_input_0": "24ad1502bb77662bb21e8c04fa4eddc5586dda1dee3a9de092c5a2d902a2c59c",
+        "customer_input_1": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "frozen": {},
+      "required_gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "confirmed": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "status": "completed",
+      "failed_step": null,
+      "selection_review": null,
+      "attempts": 2,
+      "changed_parameters": [
+        [
+          "baffle_thickness_mm"
+        ]
+      ],
+      "recorded_calls": 25,
+      "later_attempt_calls": 7,
+      "repeated_calls": 2,
+      "repeated_steps": {
+        "baffle_profile": 1,
+        "baffle_solid": 1
+      },
+      "engineering": {
+        "assessment": "pending",
+        "groups": {
+          "Q01": "not_implemented",
+          "Q02": "not_implemented",
+          "Q03": "not_implemented",
+          "Q04": "not_implemented",
+          "Q05": "not_implemented",
+          "Q06": "not_implemented",
+          "Q07": "not_implemented",
+          "Q08": "not_implemented"
+        },
+        "rules": [
+          {
+            "id": "Q04.offset_1",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_2",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_3",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_4",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_5",
+            "status": "passed",
+            "target_mm": 6.2,
+            "actual_mm": 6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q06.baffle_thickness",
+            "status": "passed",
+            "target_mm": 8.4,
+            "actual_mm": 8.400000000000002,
+            "deviation_mm": 1.7763568394002505e-15,
+            "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+          }
+        ]
+      },
+      "input_state": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/AI_CAD_Output/ai-cad-bae0cb352a48414cbffef57cd3ce295a/steering-43931913939c4279a734f71b08566329/state.json"
+    },
+    {
+      "run_id": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "revision": 272,
+      "state_sha256": "4bb91e08bb790b6f29a1cd5830b76bd2b3ceb043db79be980722039e6d6c178c",
+      "cohort": "aebdd4c46da53681652fe676ea3e33c24d970887b1e2eb8acdb342078e408f37",
+      "execution_signature": "18966006ecc4884e74b5fe3e776330b0d1036b7ea41375678491ebbb40098f4a",
+      "flow_signature": "0eff11083be91e3bfe23f15c1a819418cfe4a6672867be043f8bba54aac0f98e",
+      "input_sha256": {
+        "customer_input_0": "eed1d2f2c113618fdd1e4470fe24350aeff35701cd3b954ce7ce6ba4e0d7008d",
+        "customer_input_1": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "frozen": {},
+      "required_gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "confirmed": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "status": "completed",
+      "failed_step": null,
+      "selection_review": null,
+      "attempts": 2,
+      "changed_parameters": [
+        [
+          "baffle_thickness_mm"
+        ]
+      ],
+      "recorded_calls": 25,
+      "later_attempt_calls": 7,
+      "repeated_calls": 2,
+      "repeated_steps": {
+        "baffle_profile": 1,
+        "baffle_solid": 1
+      },
+      "engineering": {
+        "assessment": "pending",
+        "groups": {
+          "Q01": "not_implemented",
+          "Q02": "not_implemented",
+          "Q03": "not_implemented",
+          "Q04": "not_implemented",
+          "Q05": "not_implemented",
+          "Q06": "not_implemented",
+          "Q07": "not_implemented",
+          "Q08": "not_implemented"
+        },
+        "rules": [
+          {
+            "id": "Q04.offset_1",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_2",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_3",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_4",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_5",
+            "status": "passed",
+            "target_mm": 6.2,
+            "actual_mm": 6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q06.baffle_thickness",
+            "status": "passed",
+            "target_mm": 8.4,
+            "actual_mm": 8.399999999999999,
+            "deviation_mm": -1.7763568394002505e-15,
+            "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+          }
+        ]
+      },
+      "input_state": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/AI_CAD_Output/ai-cad-7aa842c58fc341e294955b9134fd9edb/steering-b22ecb5f09d3463f8d42ffc217fb865d/state.json"
+    },
+    {
+      "run_id": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "revision": 250,
+      "state_sha256": "2ad7a8984ba8a4f4c07f89ec9610bda7d9e3198efaee505b3bcc9c2c47ae15d7",
+      "cohort": "a894189db34220079b336a0df8d8b551a0ec1bce80e888879d0258533844276a",
+      "execution_signature": "56e217b7a944457dcc10c2fc23c325495bfbd14c18f8438cdc8b0ed4e719929b",
+      "flow_signature": "0eff11083be91e3bfe23f15c1a819418cfe4a6672867be043f8bba54aac0f98e",
+      "input_sha256": {
+        "customer_input_0": "eed1d2f2c113618fdd1e4470fe24350aeff35701cd3b954ce7ce6ba4e0d7008d",
+        "customer_input_1": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417"
+      },
+      "frozen": {},
+      "required_gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "confirmed": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "status": "completed",
+      "failed_step": null,
+      "selection_review": null,
+      "attempts": 1,
+      "changed_parameters": [],
+      "recorded_calls": 23,
+      "later_attempt_calls": 0,
+      "repeated_calls": 0,
+      "repeated_steps": {},
+      "engineering": {
+        "assessment": "pending",
+        "groups": {
+          "Q01": "not_implemented",
+          "Q02": "not_implemented",
+          "Q03": "not_implemented",
+          "Q04": "partial",
+          "Q05": "not_implemented",
+          "Q06": "partial",
+          "Q07": "not_implemented",
+          "Q08": "not_implemented"
+        },
+        "rules": [
+          {
+            "id": "Q04.offset_1",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_2",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_3",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_4",
+            "status": "passed",
+            "target_mm": -6.2,
+            "actual_mm": -6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q04.offset_5",
+            "status": "passed",
+            "target_mm": 6.2,
+            "actual_mm": 6.2,
+            "deviation_mm": 0.0,
+            "scope": "native signed offset parameter; not final profile clearance"
+          },
+          {
+            "id": "Q06.baffle_thickness",
+            "status": "passed",
+            "target_mm": 8.4,
+            "actual_mm": 8.399999999999999,
+            "deviation_mm": -1.7763568394002505e-15,
+            "scope": "parallel cap separation only; not foam thickness or regional minimum wall"
+          }
+        ]
+      },
+      "input_state": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/AI_CAD_Output/ai-cad-dfd9b0c0b0d84b4d906522e5719a4cbd/steering-ac0e1cf27a8a4971b5442b77c3225611/state.json"
+    }
+  ],
+  "review": {
+    "folder": "runs/review-20261212-144153-025763",
+    "commit": "238615cf243f66dca2a994c1a595ff96ca385950",
+    "dirty": false,
+    "registered": 439,
+    "run": 439,
+    "passed": 439,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "cfaff06cdae52d69fc4161c1cb22d0850531a0ad19d90dea31b97bf625079cbe",
+      "test-report.pdf": "b92081a5c8c2279bc6662751a6ea9df827b7021cb0fcbc01bc5356a643996b02",
+      "tests.log": "8e477778880b80b367bb901f3225b58adb65feade81203fe37b224b2ae314766"
+    }
+  }
+}
