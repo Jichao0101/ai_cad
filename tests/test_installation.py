@@ -47,7 +47,58 @@ class InstallationTests(unittest.TestCase):
         idle = patch.object(product, '_require_idle'); idle.start(); self.addCleanup(idle.stop)
 
     def install(self):
-        return product.install(self.source, self.target, self.data, self.settings, 'test-secret')
+        return product.install(self.source, self.target, self.data, self.settings,
+                               'test-secret' if self.settings['mode']=='cloud' else '')
+
+    def test_local_install_and_start_do_not_read_or_forward_cloud_secrets(self):
+        self.install()
+        self.assertFalse((self.data/'model-key.dpapi').exists())
+        (self.data/'model-key.dpapi').write_bytes(b'not a credential')
+        def spawn(args, **kwargs):
+            for key in ('AI_CAD_MODEL_API_KEY', 'QWEN_API_KEY', 'DASHSCOPE_API_KEY'):
+                self.assertNotIn(key,kwargs['env'])
+            self.assertNotIn('--allow-cloud',args)
+            workspace = Path(args[args.index('--workspace')+1])
+            product.write(workspace/'connection.json',{'url':'http://127.0.0.1:1','token':'fixture'})
+            return Mock(pid=123)
+        with patch.dict('os.environ',{'AI_CAD_MODEL_API_KEY':'inherited','QWEN_API_KEY':'external',
+                                      'DASHSCOPE_API_KEY':'other'}), patch('win32crypt.CryptUnprotectData',
+                side_effect=AssertionError), patch('win32process.EnumProcesses',return_value=[]), patch.object(
+                product,'call'), patch.object(product.subprocess,'Popen',side_effect=spawn):
+            self.assertTrue(product.ensure_service(self.data/'installation.json').exists())
+        self.assertEqual((self.data/'model-key.dpapi').read_bytes(),b'not a credential')
+
+    def test_switch_and_reinstall_bind_secret_to_cloud_base_url(self):
+        self.install()
+        cloud = dict(self.settings,mode='cloud',endpoint='https://example.invalid/v1')
+        product.configure_model(self.data,cloud,'fixture-key')
+        product.configure_model(self.data,self.settings,'')
+        self.assertEqual(product.model_key(self.data,self.settings),'')
+        for different in ('https://example.invalid/v2','https://other.invalid/v1','https://example.invalid:444/v1'):
+            with self.assertRaisesRegex(ValueError,'API Key'):
+                product.configure_model(self.data,dict(cloud,endpoint=different),'')
+            self.assertEqual(product.read(self.data/'installation.json')['settings'],self.settings)
+        product.uninstall(self.data)
+        with self.assertRaisesRegex(ValueError,'API Key'):
+            product.install(self.source,self.target,self.data,dict(cloud,endpoint=different),'')
+        self.assertFalse(self.target.exists())
+        product.install(self.source,self.target,self.data,dict(cloud,endpoint=cloud['endpoint']+'/'),'')
+        self.assertEqual(product.model_key(self.data,cloud),'fixture-key')
+        product.uninstall(self.data,clear_settings=True)
+        self.assertFalse((self.data/'model-key.dpapi').exists())
+
+    def test_legacy_unbound_key_requires_reentry_for_cloud_only(self):
+        import win32crypt
+        self.data.mkdir()
+        original = win32crypt.CryptProtectData(b'old','AI CAD model key',None,None,None,0)
+        (self.data/'model-key.dpapi').write_bytes(original)
+        cloud = dict(self.settings,mode='cloud',endpoint='https://example.invalid/v1')
+        with self.assertRaisesRegex(ValueError,'API Key'):
+            product.install(self.source,self.target,self.data,cloud,'')
+        self.install()
+        self.assertEqual((self.data/'model-key.dpapi').read_bytes(),original)
+        product.configure_model(self.data,cloud,'new')
+        self.assertEqual(product.model_key(self.data,cloud),'new')
 
     def test_model_configuration_before_install_has_actionable_error(self):
         with self.assertRaisesRegex(ValueError,'尚未安装'):
@@ -55,11 +106,12 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.data.exists())
 
     def test_install_copies_manifest_only_and_protects_key(self):
+        self.settings.update(mode='cloud',endpoint='https://example.invalid/v1')
         (self.source/'unlisted-secret.env').write_text('do not deploy')
         record = self.install()
         self.assertFalse(record['plugin_configured'])
         self.assertFalse((self.target/'unlisted-secret.env').exists())
-        self.assertEqual(product.unprotect((self.data/'model-key.dpapi').read_bytes()), 'test-secret')
+        self.assertEqual(product.model_key(self.data,self.settings), 'test-secret')
         self.assertNotIn('test-secret', (self.data/'installation.json').read_text(encoding='utf-8'))
         self.assertNotIn(b'test-secret', (self.data/'model-key.dpapi').read_bytes())
 
@@ -107,6 +159,7 @@ class InstallationTests(unittest.TestCase):
             spawn.assert_not_called()
 
     def test_cold_start_uses_installed_exe_and_no_secret_in_arguments(self):
+        self.settings.update(mode='cloud',endpoint='https://example.invalid/v1')
         self.install()
         process = Mock(pid=123); process.poll.return_value = None
         def spawn(args, **kwargs):
@@ -150,10 +203,11 @@ class InstallationTests(unittest.TestCase):
             self.assertNotEqual(initial,journal_identity(binding,connection))
 
     def test_model_configuration_preserves_key_and_refuses_host_change(self):
+        self.settings.update(mode='cloud',endpoint='https://example.invalid/v1')
         self.install(); updated = dict(self.settings, model='new-model')
         product.configure_model(self.data, updated, '')
         self.assertEqual(product.read(self.data/'installation.json')['settings']['model'], 'new-model')
-        self.assertEqual(product.unprotect((self.data/'model-key.dpapi').read_bytes()), 'test-secret')
+        self.assertEqual(product.model_key(self.data,self.settings), 'test-secret')
         with self.assertRaisesRegex(ValueError, 'CATIA'):
             product.configure_model(self.data, dict(updated, catia='other'), '')
 

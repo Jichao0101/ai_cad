@@ -106,10 +106,12 @@ class ModelServiceTests(unittest.TestCase):
 
     def test_model_transport_service_recovery_and_authorized_confirmation(self):
         captured = []
+        credentials = []
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args): pass
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                credentials.append(self.headers.get('Authorization'))
                 captured.append(body)
                 state = json.loads(body['messages'][1]['content'])['state']
                 proposal = {'decision': 'propose', 'parameters': {'size': 2 if state else 1}, 'reason': 'fixture'}
@@ -126,13 +128,14 @@ class ModelServiceTests(unittest.TestCase):
         self.addCleanup(model_server.shutdown)
         def propose(workflow, state):
             return model_adapter.propose(endpoint='http://127.0.0.1:' + str(model_server.server_port), model='fixture',
-                api_key='', skill=self.skill, requirement='Initial 1; after failure use 2', workflow=workflow, state=state)
+                api_key='should-never-leave', skill=self.skill, requirement='Initial 1; after failure use 2', workflow=workflow, state=state)
         path = self.root / 'client.json'
         result = run_session(self.connection, 'sample', {'document': 'private-binding'}, 'fixture', self.skill,
             path, propose, auto_confirm_technical=True, timeout=3, poll_interval=.01)
         self.assertEqual(result['state']['status'], 'completed')
         self.assertEqual(self.executed, ['upstream', 'sample', 'sample'])
         self.assertEqual(len(captured), 2)
+        self.assertEqual(credentials,[None,None])
         self.assertNotIn('private-binding', str(captured))
         self.assertNotIn(self.connection['token'], str(captured))
         failure = json.loads(captured[1]['messages'][1]['content'])['state']['check']['results'][0]

@@ -52,14 +52,31 @@ def _owned(root, relative):
     return path
 
 
-def protect(key):
-    import win32crypt
-    return win32crypt.CryptProtectData(key.encode('utf-8'), 'AI CAD model key', None, None, None, 0)
+def _key_scope(settings):
+    # 与模型请求拼接路径的处理一致。端口、路径或主机改变均需重新录入。
+    return hashlib.sha256(settings['endpoint'].rstrip('/').encode('utf-8')).digest()
 
 
-def unprotect(data):
+def model_key(data, settings):
+    if settings['mode'] == 'local':
+        return ''
+    import win32crypt, pywintypes
+    try:
+        blob = (data/'model-key.dpapi').read_bytes()
+        return win32crypt.CryptUnprotectData(blob, _key_scope(settings), None, None, 0)[1].decode('utf-8')
+    except (FileNotFoundError, pywintypes.error, UnicodeError):
+        raise ValueError('当前公网地址没有可用的已绑定密钥，请重新填写 API Key。') from None
+
+
+def _store_key(data, settings, key):
+    if settings['mode'] == 'local' or not key.strip():
+        return
     import win32crypt
-    return win32crypt.CryptUnprotectData(data, None, None, None, 0)[1].decode('utf-8')
+    blob = win32crypt.CryptProtectData(key.strip().encode('utf-8'), 'AI CAD model key',
+                                      _key_scope(settings), None, None, 0)
+    temporary = data/'model-key.dpapi.tmp'
+    temporary.write_bytes(blob)
+    temporary.replace(data/'model-key.dpapi')
 
 
 def _require_idle(data):
@@ -124,6 +141,8 @@ def install(source, destination, data, settings, key):
         _require_idle(data)
         if (data/'installation.json').exists() or destination.exists():
             raise ValueError('已有安装或目录，请先卸载，或选择新的空目录')
+        if not key.strip():
+            model_key(data, settings)
         manifest = read(source/'package-manifest.json')
         records = dict(manifest['files'])
         if 'ai-cad.exe' not in records:
@@ -158,8 +177,7 @@ def install(source, destination, data, settings, key):
                 if result.returncode:
                     raise ValueError('插件环境配置失败，查看 '+str(validation/'configure.log'))
                 _shortcut(data, prepared['catia'], host)
-            if key or not (data/'model-key.dpapi').exists():
-                (data/'model-key.dpapi').write_bytes(protect(key))
+            _store_key(data, settings, key)
             registration = {'schema_version': 1, 'root': str(destination), 'files': records,
                 'settings': settings, 'host': str(host), 'plugin_configured': prepared['native'],
                 'package_hash': records['package-manifest.json']}
@@ -229,8 +247,9 @@ def configure_model(data, settings, key):
         else:
             from setup import prepare
         prepare(Path(record['root']), data/'sessions'/uuid.uuid4().hex, settings, '', installing=False)
-        # 空白表示保留原Key；清除凭据通过卸载选项执行。
-        if key: (data/'model-key.dpapi').write_bytes(protect(key))
+        if not key.strip():
+            model_key(data, settings)
+        _store_key(data, settings, key)
         record['settings'] = settings
         write(data/'installation.json', record)
         return '模型配置已保存；下一次点击插件时生效。'
@@ -274,7 +293,7 @@ def ensure_service(registration):
         else:
             from setup import prepare
         session = data/'sessions'/uuid.uuid4().hex
-        prepared = prepare(root, session, record['settings'], unprotect((data/'model-key.dpapi').read_bytes()), installing=False)
+        prepared = prepare(root, session, record['settings'], model_key(data, record['settings']), installing=False)
         # 不依赖调用启动器所在位置；始终启动登记安装内的EXE。
         arguments = [str(root/'ai-cad.exe'), *prepared['command'][prepared['command'].index('service'):]]
         # 每次启动更换监听端口和凭据，同一安装仍能核对之前的任务回执。

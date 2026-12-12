@@ -148,9 +148,9 @@ Close locked reports and click 重新导出报告. For display errors, check nam
 
 ### 更换模型 | Update model settings
 
-从解压目录打开 ai-cad.exe。任务结束后点“正常停止服务”，修改地址或名称后点“保存模型配置”。密钥留空会保留已保存的凭据。关闭面板或维护窗口后后台服务仍可运行。
+从解压目录打开 ai-cad.exe。任务结束后点“正常停止服务”，修改地址或名称后点“保存模型配置”。本地模式不读取公网密钥。公网地址相同可留空复用，首次升级旧凭据或更换地址需重新填写。关闭面板或维护窗口后后台服务仍可运行。
 
-Open ai-cad.exe from the extracted package. Once the task finishes, click 正常停止服务, edit the model details and click 保存模型配置. Leaving the key blank retains stored credentials. Closing a panel or the maintenance window can leave the service running.
+Open ai-cad.exe from the extracted package. Once the task finishes, click 正常停止服务, edit the model details and click 保存模型配置. Local mode skips cloud keys. Leave the key blank only for the same URL. Reenter it after changing the URL or upgrading an unbound key. Closing a panel or the maintenance window can leave the service running.
 
 ### 卸载或升级 | Remove or upgrade
 

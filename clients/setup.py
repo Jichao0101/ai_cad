@@ -62,6 +62,8 @@ def prepare(root, session, settings, key, *, installing=True):
     local = address.hostname in {'localhost', '127.0.0.1', '::1'}
     if address.scheme not in {'http','https'} or (not local and (settings['mode'] != 'cloud' or address.scheme != 'https')):
         raise ValueError('本地模式只使用回环地址；公网模式须明确选择并使用HTTPS')
+    if local and settings['mode']=='cloud':
+        raise ValueError('回环地址请选择本地模型。开发公网模型请填写对应的 HTTPS 地址。')
     if not settings['model'].strip(): raise ValueError('请填写Model名称')
     config = root/('config/workflows.json' if (root/'package-manifest.json').exists() or getattr(sys,'frozen',False) else 'clients/workflows.json')
     if not config.is_file(): raise ValueError('发行包工作流配置缺失')
@@ -84,7 +86,11 @@ def prepare(root, session, settings, key, *, installing=True):
     model_config={'endpoint':settings['endpoint'],'model':settings['model'],
                   'api_key_env':'AI_CAD_MODEL_API_KEY','skill':str(skill)}
     (session/'model.json').write_text(json.dumps(model_config,ensure_ascii=False,indent=2),encoding='utf-8')
-    environment=os.environ.copy(); environment['AI_CAD_MODEL_API_KEY']=key
+    environment=os.environ.copy()
+    for name in ('AI_CAD_MODEL_API_KEY','QWEN_API_KEY','DASHSCOPE_API_KEY'):
+        environment.pop(name, None)
+    if settings['mode']=='cloud' and key:
+        environment['AI_CAD_MODEL_API_KEY']=key
     args=command(root,'service','--config',config,'--workspace',session/'service','--model-config',session/'model.json')
     if settings['mode']=='cloud':args.append('--allow-cloud')
     return {'command':args,'environment':environment,'session':session,'catia':catia,'runtime':runtime,'native':native}
@@ -114,17 +120,25 @@ def main():
         row = ttk.Frame(parent or window); row.pack(fill='x', padx=15, pady=4)
         ttk.Label(row, text=label, width=23).pack(side='left')
         value = tk.StringVar(value=defaults.get(name, initial)); values[name] = value
-        ttk.Entry(row, textvariable=value, show='*' if secret else '').pack(side='left', fill='x', expand=True)
+        entry = ttk.Entry(row, textvariable=value, show='*' if secret else '')
+        entry.pack(side='left', fill='x', expand=True)
         if directory or file:
             def choose():
                 selected = filedialog.askdirectory(parent=window, mustexist=False) if directory else filedialog.askopenfilename(parent=window)
                 if selected: value.set(selected)
             ttk.Button(row, text='选择', command=choose).pack(side='left')
+        return entry
     field('标准CATIA安装目录', 'catia', directory=True)
     field('模型Base URL', 'endpoint', 'http://127.0.0.1:11434/v1')
     field('Model名称', 'model')
-    field('API Key（用户加密保存）', 'key', secret=True)
+    key_field = field('API Key（仅开发公网）', 'key', secret=True)
     mode = tk.StringVar(value=defaults.get('mode', 'local'))
+    def refresh_key(*_):
+        if mode.get()=='local':
+            values['key'].set('')
+        key_field.configure(state='normal' if mode.get()=='cloud' else 'disabled')
+    mode.trace_add('write', refresh_key)
+    refresh_key()
     row = ttk.Frame(window); row.pack(fill='x', padx=15, pady=5)
     ttk.Radiobutton(row, text='本地模型', variable=mode, value='local').pack(side='left')
     ttk.Radiobutton(row, text='开发公网模型', variable=mode, value='cloud').pack(side='left')

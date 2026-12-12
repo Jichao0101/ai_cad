@@ -280,7 +280,7 @@
         "test_waiting_confirmation_does_not_forge_authorization"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "73e6bccc26aad7502d1b0a425396f8cf8330ffc966567a5c0e0c5e342c71ab00"
+      "source_sha256": "cf798c616c28de3b162d7f61b9038397474a09353ee29e95a426d66590501cd7"
     },
     {
       "path": "tests/test_multi_extract.py",
@@ -535,6 +535,7 @@
       "scope": "启动配置契约；不启动CATIA、模型服务或实际GUI。",
       "real_cad_acceptance": false,
       "test_functions": [
+        "test_cloud_mode_cannot_forward_key_to_local_default",
         "test_frozen_command_never_uses_source_python_script",
         "test_no_arguments_selects_setup_without_changing_business_entry",
         "test_partial_native_runtime_cannot_report_installation",
@@ -542,7 +543,7 @@
         "test_public_endpoint_requires_cloud_mode_and_https",
         "test_secret_only_enters_child_environment"
       ],
-      "source_sha256": "00187e68b2f679e17ad32d8cfa03130b413d829f10a2b3bff20a8dc019c65ca1"
+      "source_sha256": "70b193361a7219e551bf4266a1989d20ac9b66a3cba33006afe0859453d761f0"
     },
     {
       "path": "tests/test_spoke_edge_binding.py",
@@ -870,13 +871,15 @@
       "category": "deployment_contract",
       "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
       "real_cad_acceptance": false,
-      "source_sha256": "14ccf3b5e9977096a7cf054d4ab902c2b71a7a3a5e4c3a1df5b8e71ece278335",
+      "source_sha256": "7e3ddaadfe43e694a1855de07fd97931ed59fe236f7e2247ecc3e8575d71185c",
       "test_functions": [
         "test_busy_maintenance_does_not_delete_files",
         "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
         "test_corrupt_or_escaping_package_is_rejected_before_copy",
         "test_install_copies_manifest_only_and_protects_key",
         "test_journal_survives_port_change_but_not_new_process_or_installation",
+        "test_legacy_unbound_key_requires_reentry_for_cloud_only",
+        "test_local_install_and_start_do_not_read_or_forward_cloud_secrets",
         "test_model_configuration_before_install_has_actionable_error",
         "test_model_configuration_preserves_key_and_refuses_host_change",
         "test_native_install_uses_persistent_registration_without_starting_service",
@@ -884,6 +887,7 @@
         "test_plugin_launch_without_open_document_starts_panel",
         "test_restart_keeps_task_root_and_rotates_connection",
         "test_reuses_authenticated_live_service_and_refuses_uncertain_result",
+        "test_switch_and_reinstall_bind_secret_to_cloud_base_url",
         "test_uninstall_preserves_user_results_and_modified_files",
         "test_uninstall_then_reinstall_same_directory",
         "test_version_mismatch_refuses_reusing_live_service"

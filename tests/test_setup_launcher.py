@@ -37,6 +37,7 @@ class SetupTests(unittest.TestCase):
         with patch.object(sys,'argv',['ai-cad']),patch('clients.setup.main',return_value=7) as run:
             self.assertEqual(entrypoint.main(),7);run.assert_called_once()
     def test_secret_only_enters_child_environment(self):
+        self.settings.update(mode='cloud',endpoint='https://example.invalid/v1')
         secret='unique-test-secret-not-for-disk'
         prepared=setup.prepare(self.root,self.root/'运行目录',self.settings,secret)
         self.assertEqual(prepared['environment']['AI_CAD_MODEL_API_KEY'],secret)
@@ -45,6 +46,10 @@ class SetupTests(unittest.TestCase):
             if path.is_file():self.assertNotIn(secret,path.read_text(encoding='utf-8'))
         self.assertFalse(prepared['native'])
         self.assertEqual(prepared['catia'],self.root/'catia/win_b64')
+    def test_cloud_mode_cannot_forward_key_to_local_default(self):
+        with self.assertRaisesRegex(ValueError,'本地模型'):
+            setup.prepare(self.root,self.root/'run',dict(self.settings,mode='cloud'),'key')
+
     def test_public_endpoint_requires_cloud_mode_and_https(self):
         self.settings['endpoint']='https://model.example/v1'
         with self.assertRaises(ValueError):setup.prepare(self.root,self.root/'run',self.settings,'key')

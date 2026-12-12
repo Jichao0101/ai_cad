@@ -86,9 +86,11 @@ def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=Non
                {'role': 'user', 'content': json.dumps(context, ensure_ascii=False)}],
                'tools': [{'type': 'function', 'function': {'name': 'propose_parameters', 'parameters': schema}}],
                'tool_choice': {'type': 'function', 'function': {'name': 'propose_parameters'}}}
+    headers = {'Content-Type': 'application/json'}
+    if not local and api_key:
+        headers['Authorization'] = 'Bearer ' + api_key
     request = urllib.request.Request(endpoint.rstrip('/') + '/chat/completions',
-        data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
-        headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key})
+        data=json.dumps(payload, ensure_ascii=False).encode('utf-8'), headers=headers)
     handlers = [_NoRedirect()]
     if local:
         handlers.append(urllib.request.ProxyHandler({}))
