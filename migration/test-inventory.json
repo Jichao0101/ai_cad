@@ -1093,6 +1093,16 @@
       "evidence": null,
       "test_functions": [],
       "source_sha256": "242cfb07ac5bb6b1b68a0800d2fed9c3d81c3939d2465ed602f6826f389a01db"
+    },
+    {
+      "path": "tests/cad/verify_frozen_reconnect.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "Frozen EXE and real V5, credential rotation and task persistence at origin, four technical stages and final model digest.",
+      "real_cad_acceptance": false,
+      "evidence": "migration/v0210-delivery.json",
+      "test_functions": [],
+      "source_sha256": "cd49261af3e68650f51bbea6dda9141ff7ca01198636f17861150a31e9101012"
     }
   ],
   "pending": [

@@ -38,6 +38,13 @@
       "evidence": "migration/v029-delivery.json",
       "user_acceptance": "pending",
       "change": "经用户选择按固定判据恢复，复核单参数、版本和历史尝试"
+    },
+    {
+      "number": 5,
+      "version": "0.2.10",
+      "evidence": "migration/v0210-delivery.json",
+      "user_acceptance": "pending",
+      "change": "同一安装重启保留任务回执并隔离宿主生命周期；模型提案执行前复用工序参数校验"
     }
   ],
   "previous_cycles": [

@@ -4,8 +4,10 @@
     "baseline": "bd8749c",
     "cycle": "migration/development-delivery-cycle.json",
     "first": [
+      "B10",
       "B01",
-      "B03"
+      "B02",
+      "B04"
     ],
     "batches": [
       "变体首错表和阶段映射",
@@ -119,10 +121,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "开发包已核验，用户验收待回",
-        "gap": "旧版宿主证据、当前源码验证和新版安装包点击证据分属不同范围。",
-        "action": "在干净用户目录验安装、专用入口、无文档多选、阶段确认、重连、显式重试和卸载保留业务文件。",
-        "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。"
+        "status": "同一包冻结服务重启重连及标准 V5 23 步读回通过",
+        "gap": "用原标准 V5 的既有插件，未执行新版实际安装、按钮点击与卸载。",
+        "action": "先验收 v0.2.10 专用入口、空文档多选和四阶段确认，核对卸载保留文件，另验独立样件。",
+        "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
+        "latest_evidence": "migration/v0210-delivery.json"
       },
       {
         "id": "B11",
@@ -184,7 +187,7 @@
       [
         "Q06",
         "厚度与中性面",
-        "固定 8.4 mm 厚度检查已跑通。验证预留厚度加半厚的派生位置、双向拉伸和实测结果。发泡厚度随资料恢复。"
+        "固定 8.4 mm、预留加半厚、中性面及双向半厚已在样件读回。未评价区域最小壁厚及发泡。"
       ],
       [
         "Q07",
@@ -204,9 +207,19 @@
       "migration/execution-contract-audit.json",
       "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
       "src/ai_cad/steering_wheel/checks.py",
-      "src/ai_cad/input_bindings.py"
+      "src/ai_cad/input_bindings.py",
+      "migration/v026-delivery.json",
+      "migration/v027-delivery.json",
+      "migration/v028-delivery.json",
+      "migration/v029-delivery.json",
+      "migration/v0210-delivery.json"
     ],
-    "limits": "受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。"
+    "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
+    "baseline_first": [
+      "B01",
+      "B03"
+    ],
+    "cycle_status": "5/5 paused by user instruction; awaiting user acceptance; no further releases until resumed"
   },
   "scope": "R1执行清单盘点：全部152条逐项有归类和动作，验收结论不提升；仍含明确的证据不足工作项。",
   "catalog_sha256": "313f344af85ef6025ff9884579c394e09674a08e1f72d3ee0f4db92b839abae4",

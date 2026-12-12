@@ -1,5 +1,11 @@
 ## 2026-12-12 当前续接
 
+v0.2.6–v0.2.10 已达到本周期 5/5，按要求暂停，五个开发包的用户验收均待回复。恢复后先核对 [工作清单](migration/remaining-work-audit.json) 的 current_plan 和 [交付周期](migration/development-delivery-cycle.json)。禁止直接重跑已完成的 CAD 调用。
+
+受控 G3/G4 和 Q06 复位均完成同任务构建，详见 v027、v029 记录。v028 分开统计子规则和工程组，DS 仍未评价。v0.2.10 从独立中文路径启动冻结服务，基准门正常停服，换凭据后读取原任务 dfd9b0c0b0d84b4d906522e5719a4cbd，核对状态一致后完成 23 步。证据见 [第五包](migration/v0210-delivery.json)。使用已开的标准 V5 和已加载的原生插件。尚需真实安装、点击和卸载验收，再验证独立输入、保留分段的终态及缺失规则。环境件驱动、发泡和 CAE 继续暂挂。
+
+## 2026-12-12 本周期起点（历史）
+
 唯一工作排序见 [remaining-work-audit.json](migration/remaining-work-audit.json) 的 current_plan。先做 B01 局部形变及拆并边首错对照，并行核对 B03 轮圈确认与末项检查。每件从空选区开始，与已绑定选区对照，登记首错、输入版本及下游影响。受控缩放已完成 23 步和指定单参恢复，真实保存后模拟回执故障已验证。旧调用 59898 已结束。
 
 [执行契约](migration/execution-contract-audit.json) 保留验证明细。[交付周期](migration/development-delivery-cycle.json) 以 v0.2.5 重新计数，包数与用户验收独立。以下均为历史记录，其中的下一步、会话和计数只适用于记录当时。
