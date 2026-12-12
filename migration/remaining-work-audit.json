@@ -144,9 +144,9 @@
         "batch": "并行至5",
         "requirements": "R01、R09、R13–R15",
         "subject": "正式交付",
-        "status": "待客户环境和责任确认。三种报告格式已离线验证，正式模板和客户阅读环境待验。",
+        "status": "待客户环境和责任确认。三种报告格式已离线验证，正式模板和客户阅读环境待验。 S18–19 的 23 项已逐条登记于 delivery_review，自动用例表与测试报告已导出。",
         "gap": "纯本地模型、目标 CATIA、并发、授权统计、双语资料、报告格式与训练资产责任待验或待定。",
-        "action": "提前核对交付责任及环境，逐项登记适用性、提供方、版本、验证方法和验收人。",
+        "action": "逐条确认适用性、提供方、验收人和签认版本，另行验证客户环境和功能覆盖。",
         "exit": "正式环境有独立证据，合同项逐条签认。开发模型、单机单会话证据保留原范围。",
         "latest_evidence": "migration/v0232-delivery.json"
       },
@@ -560,7 +560,23 @@
           ],
           "verification": "与阶段结果逐项核对，另按 R09 验证 Excel、截图与模板。"
         }
-      ]
+      ],
+      "development_test": {
+        "commit": "a804c980f3a25d3cae914b0f9bed62a9ff178283",
+        "dirty": false,
+        "registered": 425,
+        "run": 425,
+        "passed": 425,
+        "cad_scripts_not_run": 56,
+        "files": {
+          "cases.xlsx": "b6048eef6dd2e68ca01fb4ec8f4d7a42a4059e19c7995ae322b2c7500c912028",
+          "test-report.pdf": "f8b13dbe68a0375c62d41ed8f62f92fb7c0047a52b0a27d74650eac0b1992e4d",
+          "tests.log": "9ddc16662d0796c0df04c6a948648be40f9f6346e586a0491f892e4f7166ea9f"
+        },
+        "folder": "runs/review-20261212-140853-312392",
+        "initial_failure": "runs/review-20261212-140806-414833/tests.log",
+        "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。"
+      }
     }
   },
   "scope": "R1执行清单盘点：全部152条逐项有归类和动作，验收结论不提升；仍含明确的证据不足工作项。",
