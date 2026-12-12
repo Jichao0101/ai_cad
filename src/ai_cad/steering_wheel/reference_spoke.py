@@ -646,6 +646,19 @@ def create_baffle_cut(doc, specification):
     return body
 
 
+def generated_baffle_body(doc):
+    selection = doc.Selection
+    selection.Clear()
+    try:
+        selection.Search('Name=辐板,all')
+        matches = [selection.Item2(i).Value for i in range(1,selection.Count2+1)
+                   if selection.Item2(i).Value._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Body']
+    finally:
+        selection.Clear()
+    if len(matches)!=1:raise ValueError('Expected one generated baffle Body')
+    return matches[0]
+
+
 def update_baffle_width(doc, width_mm=60.0, *, approved=None):
     """落实源step4辐板宽度、圆角选边及拔模选面变更。"""
     import re
@@ -666,16 +679,7 @@ def update_baffle_width(doc, width_mm=60.0, *, approved=None):
         if (not math.isclose(width_constraints[0].Dimension.Value,approved['before_mm'],abs_tol=1e-6,rel_tol=0)
                 or width_mm != approved['after_mm']):
             raise ValueError('当前辐板宽度或目标值与确认报告不符')
-    selection = doc.Selection
-    selection.Clear()
-    try:
-        selection.Search('Name=辐板,all')
-        matches = [selection.Item2(i).Value for i in range(1,selection.Count2+1)
-                   if selection.Item2(i).Value._oleobj_.GetTypeInfo().GetDocumentation(-1)[0]=='Body']
-    finally:
-        selection.Clear()
-    if len(matches)!=1:raise ValueError('Expected one generated baffle Body')
-    body = matches[0]
+    body = generated_baffle_body(doc)
     fillet = body.Shapes.Item('辐板边缘倒圆角')
     edges = [fillet.ObjectsToFillet.Item(i)
              for i in range(1, fillet.ObjectsToFillet.Count + 1)]

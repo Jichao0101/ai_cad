@@ -215,6 +215,9 @@ def prepare(step, values, state, inputs):
         if abs(before-after)>1e-6:
             if not step.get('requires_confirmation'):
                 raise ValueError('辐板宽度变化需要阶段确认')
+            profile_spec=flow.resolve(steps['reference_baffle_profile']['parameters'],state['parameters'])
+            decision['baffle_recheck']={key:profile_spec[key] for key in
+                                        ('upstream_bindings','thickness_mm','bottom_reserved_thickness_mm')}
             decision['width_change'] = {'before_mm':before,'after_mm':after,
                                         'source':'0053 / 样件辐条定位工序','profile_sha256':profile['sha256']}
     if step['operation']=='native_datum' and state['flow'].get('design_policy'):

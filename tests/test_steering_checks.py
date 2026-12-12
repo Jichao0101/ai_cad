@@ -24,6 +24,35 @@ class CheckTests(unittest.TestCase):
         state['outputs']={}
         self.assertEqual(checks.engineering_report(state)['results'][0]['measurement_evidence'],[])
 
+    def test_width_change_switches_the_baffle_evidence_and_never_falls_back(self):
+        state={'flow':{'engineering_checks':['Q06','Q03'],'steps':[
+            dict(id='solid',operation='reference_baffle_solid',output='before'),
+            dict(id='locators',operation='reference_spoke_locators',inputs={'source':'assembly'},output='after')]},
+            'run_id':'fixture','revision':1,'outputs':{
+               'before':dict(file='before',sha256='before',measurements={
+                   'q06_measurement':dict(status='measured',cap_separation_mm=8.4,technical_consistency=True),
+                   'q03_planar_observation':dict(status='measured')}),
+               'assembly':dict(design_decision={'width_change':{'after_mm':60}}),
+               'after':dict(file='after',sha256='after',measurements={})}}
+        def results():
+            return checks.engineering_report(state)['results']
+        q06,q03=results()
+        self.assertEqual(q06['status'],'not_executed')
+        self.assertEqual(q03['planar_evidence'],[])
+        state['outputs']['after']['measurements']['q06_measurement']=dict(
+            status='measured',cap_separation_mm=9.0,technical_consistency=True)
+        q06=results()[0]
+        self.assertEqual(q06['status'],'failed')
+        self.assertEqual(q06['measurement_evidence'][0]['sha256'],'after')
+        step=state['flow']['steps'][1]
+        readback=dict(state['outputs']['after']['measurements'],reopened_baffle_width_mm=60)
+        self.assertFalse(checks.evaluate(step,readback)[0]['passed'])
+        readback['q06_measurement']['technical_consistency']=False
+        with self.assertRaises(ValueError):
+            checks.evaluate(step,readback)
+        del state['outputs']['after']
+        self.assertEqual(results()[0]['measurement_evidence'][0]['sha256'],'before')
+
     def test_q06_partial_geometry_evidence_is_invalidated_with_output(self):
         state={'flow':{'engineering_checks':['Q06'],'steps':[{'id':'solid','operation':'reference_baffle_solid','output':'baffle'}]},
                'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'actual-file-hash',
@@ -201,7 +230,12 @@ class CheckTests(unittest.TestCase):
         for text in (render_html(report, 'state.json'), report_text([report])):
             self.assertIn('87.48 mm²', text)
             self.assertIn('87.49 mm²', text)
-            self.assertIn('区域最小值尚未测定', text)
+            self.assertIn('仅供轮圈工序复核', text)
+            self.assertIn('C07 第 2 项待回复', text)
+            self.assertIn('3/9 点区域辐条截面积', text)
+        self.assertEqual({o['group'] for o in report['observations']},{'rim_process'})
+        state['flow']['engineering_checks']=['Q03']
+        self.assertEqual(checks.engineering_report(state)['observations'],report['observations'])
         del state['outputs']['e']
         for invalid in (None, False, -1, 0, float('nan'), float('inf')):
             profile['area_mm2'] = invalid

@@ -47,7 +47,7 @@ def _section_observations(step, record):
     if step.get('operation') == 'section_profile' and step['id'] == 'section9_profile':
         if type(measured.get('profile_geometry_valid')) is not int or measured['profile_geometry_valid'] != 1:
             return
-        sections = [('9 点草图闭合轮廓', measured)]
+        sections = [('9 点轮圈草图闭合轮廓', measured)]
     elif step.get('operation') == 'rim_end_sections':
         ends = measured.get('end_sections', {})
         sections = [('9 点轮圈起始端面', ends.get('Rim9_start', {})),
@@ -58,9 +58,9 @@ def _section_observations(step, record):
         area = section.get('area_mm2')
         if (type(area) in (int, float) and math.isfinite(area) and area > 0
                 and section.get('up_to_date') in (1, True)):
-            yield {'step': step['id'], 'group': 'Q02', 'name': name + '面积',
+            yield {'step': step['id'], 'group': 'rim_process', 'name': name + '面积',
                    'actual_mm2': area, 'file': record['file'], 'sha256': record['sha256'],
-                   'status': 'pending', 'reason': '指定截面仅供核对，3/9 点区域最小值尚未测定。'}
+                   'status': 'observed', 'reason': '仅供轮圈工序复核，Q02 辐条截面积另行检查。'}
 
 
 def engineering_report(state):
@@ -74,6 +74,11 @@ def engineering_report(state):
     if not isinstance(identities, list) or len(set(identities)) != len(identities) or set(identities)-set(entries):
         raise ValueError('Unknown or duplicate engineering check')
     results = []
+    # 定位体阶段会在副本中改宽并重建拔模。早期结果保留在阶段报告中。
+    changed = [s for s in state['flow'].get('steps',[]) if s.get('operation')=='reference_spoke_locators'
+               and s['output'] in state.get('outputs',{})
+               and 'width_change' in state['outputs'].get(s.get('inputs',{}).get('source'),{}).get('design_decision',{})]
+    baffle_operation = 'reference_spoke_locators' if changed else 'reference_baffle_solid'
     for identity in identities:
         item = entries[identity]
         # 当前尚无已批准的业务测量/判据组合；不能从技术checks推定结果。
@@ -83,7 +88,7 @@ def engineering_report(state):
         if identity == 'Q03':
             result['planar_evidence'] = []
             for step in state['flow'].get('steps', []):
-                if step.get('operation') != 'reference_baffle_solid':
+                if step.get('operation') != baffle_operation:
                     continue
                 output = state.get('outputs', {}).get(step['output'], {})
                 observation = output.get('measurements', {}).get('q03_planar_observation')
@@ -94,7 +99,7 @@ def engineering_report(state):
             evidence = []
             operation, measurement_key = {
                 'Q04': ('section_pair_offsets', 'q04_measurement'),
-                'Q06': ('reference_baffle_solid', 'q06_measurement')}[identity]
+                'Q06': (baffle_operation, 'q06_measurement')}[identity]
             for step in state['flow'].get('steps', []):
                 if step['operation'] != operation: continue
                 output = state.get('outputs', {}).get(step['output'])
@@ -185,6 +190,12 @@ def engineering_report(state):
                 else:
                     result['next_action'] = result.get('measurement_issue',
                         '请核对本次测量记录是否唯一、数值是否有效，修复后重新测量。')
+        if changed and identity in ('Q03','Q06'):
+            result['evaluation_stage']='post_width_change'
+            if identity=='Q06':
+                result['rule_results'][0]['name']='改宽后辐板端面厚度'
+                if result['status']=='not_executed':
+                    result['next_action']='改宽后需在定位体副本重测辐板端面，原阶段读数仅供回查。'
         results.append(result)
     rules = [rule for group in results for rule in group.get('rule_results', [])]
     rule_counts = {status:sum(rule['status']==status for rule in rules)
@@ -193,7 +204,7 @@ def engineering_report(state):
                     for status in ('passed','failed','partial','not_executed','not_implemented')}
     observations = []
     for step in state['flow'].get('steps', []):
-        if 'Q02' in identities:
+        if step.get('operation') in ('section_profile','rim_end_sections'):
             record = state.get('outputs', {}).get(step['output'], {})
             observations.extend(_section_observations(step, record))
         if step.get('id') != 'switch_clearance':
@@ -262,13 +273,17 @@ def profile_diagnosis(step, measured):
 def evaluate(step,measured):
     """缺项或非有限测量属于技术异常，不可作为设计改参依据。"""
     results=[]
-    for rule in rules_for(step):
+    rules=rules_for(step)
+    if (step.get('operation')=='reference_spoke_locators' and 'reopened_baffle_width_mm' in measured
+            and measured.get('q06_measurement',{}).get('status')=='measured'):
+        rules.append(dict(_Q06_RULE))
+    for rule in rules:
         if rule['id'] in {r['id'] for r in _Q04_RULES}:
             index=next(i for i,r in enumerate(_Q04_RULES) if r['id']==rule['id'])
             actual=_signed_offset(measured.get('q04_measurement', {}), index)
         elif rule['id'] == _Q06_RULE['id']:
             evidence=measured.get('q06_measurement', {})
-            actual=_cap_separation(evidence, step.get('operation')=='reference_baffle_solid')
+            actual=_cap_separation(evidence, step.get('operation') in ('reference_baffle_solid','reference_spoke_locators'))
         else:
             actual=measured.get(rule['measurement'])
         if isinstance(actual,bool) or not isinstance(actual,(int,float)) or not math.isfinite(actual):

@@ -141,7 +141,8 @@ def observation_lines(observations):
     lines = []
     for item in observations:
         value = f"{item['actual_mm2']:.9g} mm²" if 'actual_mm2' in item else f"{item['actual_mm']} mm"
-        lines.append(f"{item['name']} {value}，待判定。{item['reason']}")
+        status = '。' if item.get('group')=='rim_process' else '，待判定。'
+        lines.append(f"{item['name']} {value}{status}{item['reason']}")
         if 'first_point_mm' in item and 'second_point_mm' in item:
             for name, key in [('骨架','first_point_mm'),('开关包络','second_point_mm')]:
                 xyz = ', '.join(f'{v:.9g}' for v in item[key])

@@ -363,6 +363,17 @@ def execute(folder, step, parameters, inputs, path):
                 if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
                     raise ValueError('辐板宽度重开读回与本次确认不一致')
                 measured['reopened_baffle_width_mm']=width
+                specification=inputs['source']['design_decision']['baffle_recheck']
+                try:
+                    body=reference_spoke.generated_baffle_body(reopened)
+                    observations=reference_baffle.measure_planes(reopened,body,specification)
+                    observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
+                    observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
+                    measured.update(observations)
+                except Exception as error:
+                    measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
+                        'reason':'改宽后端面测量未完成：'+type(error).__name__}
+                    measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')
