@@ -147,7 +147,22 @@ def expand_spoke_layouts(definition):
             if key in step:generated[-1][key]=deepcopy(step[key])
         expanded.extend(generated)
     result['steps']=expanded
+    _share_boundary_checks(expanded)
     return result
+
+
+def _share_boundary_checks(steps):
+    """在轮圈选边时预检同一 A 面上的辐条边。只传冻结几何，不传文档引用。"""
+    guides = [step for step in steps if step['operation']=='rim_guides']
+    locators = [step for step in steps if step['operation']=='reference_spoke_locators']
+    if len(guides) != 1 or len(locators) != 1:
+        return
+    guide = guides[0]['parameters']
+    locator = locators[0]['parameters']
+    boundaries = {'middle':locator['middle']['boundary'], 'baffle':locator['baffle']['boundary_sources']}
+    if any(spec['surface_path'] != guide['surface_path'] for spec in boundaries.values()):
+        raise ValueError('轮圈与辐条预检需要同一张 A 面')
+    guide['boundary_checks'] = {key:deepcopy(spec['source_edge_bindings']) for key,spec in boundaries.items()}
 
 
 

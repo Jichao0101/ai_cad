@@ -94,7 +94,9 @@ class RimGuideTests(unittest.TestCase):
                         return second
                     return first
                 app.Documents.Open.side_effect=opened
+                initial['edge_preflight']={'candidate_count':1,'guide_counts':{'nine':1},'boundary_counts':{}}
                 after=copy.deepcopy(initial)
+                del after['edge_preflight']
                 if wrong:after['guides']['nine']['samples_mm']=[0,0,2,0,0,5,0,0,8]
                 args=(root,{'operation':'rim_guides'},self.parameters,{'source':{'file':'basis.CATPart', 'sha256': hashlib.sha256((root/'basis.CATPart').read_bytes()).hexdigest()}},path)
                 with patch.object(cad_execution.cad_session,'connect',return_value=app), \
@@ -106,6 +108,7 @@ class RimGuideTests(unittest.TestCase):
                     else:
                         _,out=cad_execution.execute(*args)
                         self.assertTrue(out['reopened_verified'])
+                        self.assertEqual(out['edge_preflight'],initial['edge_preflight'])
                     read.assert_called_once_with(second,self.parameters)
                 first.Close.assert_called_once()
                 second.Close.assert_called_once()

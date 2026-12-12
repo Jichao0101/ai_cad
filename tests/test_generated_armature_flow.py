@@ -9,6 +9,55 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_guide_step_checks_both_later_boundaries_before_creating_container(self):
+        import copy
+        from ai_cad.steering_wheel import rim_guides,inputs
+        plan = flow.expand_spoke_layouts(self.definition)
+        self.assertNotIn('boundary_checks',self.steps[4]['parameters'])
+        values = {k:v['default'] for k,v in plan['parameters'].items()}
+        parameters = flow.resolve(plan['steps'][4]['parameters'],values)
+        candidates = [e for spec in parameters['guides'].values() for e in spec['edges']]
+        for group in ('middle','baffle'):
+            candidates.extend(parameters['boundary_checks'][group])
+        matched = rim_guides.bind_surface_selections(parameters, candidates[::-1])
+        self.assertEqual(sum(map(len,matched.values())),9)
+        doc = Mock()
+        doc.Part.HybridBodies.Count = 0
+        doc.GetWorkbench.return_value.GetMeasurable.side_effect = lambda ref:ref
+        for pool,detail in [(candidates[:-1],'没有匹配'),(candidates+[candidates[-1]],'2 条匹配')]:
+            references=[SimpleNamespace(Length=e['length_mm'],samples=e['samples_mm']) for e in pool]
+            with patch.object(rim_guides,'resolve_object'),patch.object(
+                    rim_guides,'_topology',return_value=references) as scan,patch.object(
+                    rim_guides,'_values',side_effect=lambda ref,*_:ref.samples):
+                with self.assertRaisesRegex(inputs.InputSelectionError,'辐板段切除第 2 条边.*'+detail):
+                    rim_guides.create(doc,parameters)
+                scan.assert_called_once()
+            doc.Part.HybridBodies.Add.assert_not_called()
+        other = copy.deepcopy(self.definition)
+        other['steps'][19]['parameters']['middle']['boundary']['surface_path'] = []
+        with self.assertRaisesRegex(ValueError,'同一张 A 面'):
+            flow.expand_spoke_layouts(other)
+
+    def test_missing_or_reversed_intersection_requires_selection_before_extract(self):
+        import copy
+        from ai_cad.steering_wheel import section_sources,inputs
+        params=self.steps[7]['parameters']
+        curves=params['curves']
+        for mode in ('missing','ambiguous','reversed'):
+            doc=Mock()
+            pool=copy.deepcopy(list(curves.values()))
+            if mode=='missing':
+                pool.pop()
+            elif mode=='ambiguous':
+                pool.append(pool[-1])
+            else:
+                points=pool[-1]['samples_mm']
+                pool[-1]['samples_mm']=points[6:]+points[3:6]+points[:3]
+            with patch.object(section_sources,'intersect',return_value=pool):
+                with self.assertRaisesRegex(inputs.InputSelectionError,list(curves)[-1]):
+                    section_sources.create(doc,params)
+            doc.Part.HybridShapeFactory.AddNewExtract.assert_not_called()
+
     def test_lifecycle_inventory_tracks_all_registered_steps_and_gates(self):
         root = Path(__file__).resolve().parents[1]
         audit = json.loads((root/'migration/execution-contract-audit.json').read_text(encoding='utf8'))

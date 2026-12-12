@@ -225,6 +225,7 @@
         "test_each_locator_draft_angle_is_read_and_checked",
         "test_g4_control_distinguishes_final_split_and_rejoined_surface",
         "test_g4_control_rejects_catalogue_change_before_cad",
+        "test_guide_step_checks_both_later_boundaries_before_creating_container",
         "test_lifecycle_inventory_tracks_all_registered_steps_and_gates",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
         "test_locator_group_preflight_rejects_last_operation_config_before_connecting",
@@ -232,6 +233,7 @@
         "test_locator_late_input_failure_precedes_width_change_and_closes_copy",
         "test_locator_specs_have_no_legacy_support_fallback",
         "test_missing_or_nonfinite_locator_angle_remains_technical_error",
+        "test_missing_or_reversed_intersection_requires_selection_before_extract",
         "test_parameter_preflight_before_cad_and_invalidation",
         "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_spoke_assembly_preflight_and_preserved_operation_order",
@@ -239,7 +241,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "12beb2f6a6d4bf9192d1919f46e52324eafb7be649ec91bc4f50a54543d7efa7"
+      "source_sha256": "e987ac931a336a75ed7af907733859328d845fe1217f63c406ff369043dad65d"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -453,7 +455,7 @@
         "test_undeclared_or_invalid_geometry_policy_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "655b7679a9ce84009f032db17204218755c71f61392d94d41624878230daa488"
+      "source_sha256": "1d8877bfcca17be66649e36ad3cebd05ad3b7a6f44122dbe2a3c7b36ead11e6a"
     },
     {
       "path": "tests/test_section_offset.py",
@@ -740,6 +742,7 @@
         "test_input_selection_failure_is_correctable_without_completed_geometry",
         "test_input_selection_retry_cannot_bypass_cleanup_failure",
         "test_interrupted_execution_cannot_be_bypassed_by_parameter_resume",
+        "test_late_edge_mismatch_preserves_upstream_and_disallows_same_selection_replay",
         "test_metadata_sharing_conflict_retries_only_replace",
         "test_reconcile_preserves_failed_candidate_and_retries_with_new_stage",
         "test_reconcile_rejects_unknown_effects_and_changed_upstream_without_publishing",
@@ -760,7 +763,7 @@
         "test_windows_write_denial_requires_reconciliation_before_fresh_copy"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "513389df3779d2acca39e28793e25dda633af61bdd04dcceeb96f19ba58b0148"
+      "source_sha256": "f250d161fcebfd7f9fb6b084a2b80cfa8e046df914acc144d27146db0fd609d1"
     },
     {
       "path": "tests/test_steering_solid_domains.py",

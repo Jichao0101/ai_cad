@@ -5,6 +5,26 @@ from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_late_edge_mismatch_preserves_upstream_and_disallows_same_selection_replay(self):
+        def execute(folder,step,parameters,inputs,path):
+            if step['id']=='datum':
+                path.write_bytes(b'original')
+                return path,{}
+            error = runtime.input_assets.InputSelectionError('辐板段切除第 2 条边','没有匹配边')
+            error.cad_cleanup=[{'document':'test','status':'closed'}]
+            error.cad_document={'id':'test','phase':'closed'}
+            raise error
+        with patch.object(runtime.cad_execution,'execute',side_effect=execute) as dispatch:
+            folder,state=runtime.start(self.definition,{},self.root)
+            self.assertEqual(state['status'],'needs_input')
+            self.assertEqual(state['input_issues'][0]['binding'],'辐板段切除第 2 条边')
+            self.assertEqual(state['completed'],['datum'])
+            self.assertEqual((folder/state['outputs']['basis']['file']).read_bytes(),b'original')
+            for retry in (runtime.retry_inputs,runtime.retry):
+                with self.assertRaises(ValueError):
+                    retry(folder,state['revision'])
+            self.assertEqual(dispatch.call_count,2)
+
     def test_metadata_sharing_conflict_retries_only_replace(self):
         from ai_cad import publication
         denied = PermissionError('sharing conflict')
@@ -376,8 +396,11 @@ class RetryTests(unittest.TestCase):
         with patch.object(runtime.cad_execution,'execute',side_effect=error):
             folder,state=runtime.start(self.definition,{},self.root)
         before=(folder/'state.json').read_bytes()
+        self.assertEqual(state['status'],'execution_error')
         with patch.object(runtime,'load_inputs') as load:
             with self.assertRaisesRegex(ValueError,'reconciliation'):
+                runtime.retry(folder,state['revision'])
+            with self.assertRaisesRegex(ValueError,'initial inputs'):
                 runtime.retry_inputs(folder,state['revision'])
             load.assert_not_called()
         self.assertEqual((folder/'state.json').read_bytes(),before)

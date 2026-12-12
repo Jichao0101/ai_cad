@@ -7,10 +7,20 @@ from ai_cad import cad_session
 
 
 class InputSelectionError(ValueError):
-    """已定位对象不满足输入角色；仅在开始复制几何前抛出。"""
+    """输入对象或选区不再满足角色要求，阶段副本尚未保存。"""
     def __init__(self, role, message):
         super().__init__(message)
         self.role = role
+
+
+def selected_edge(role, selector, candidates):
+    """只在读取到有效候选池后区分零匹配与多解，保留需纠正的具体角色。"""
+    from ai_cad.guide_chain import matching_edges
+    indices = matching_edges(selector,candidates)
+    if len(indices) != 1:
+        detail = f'有 {len(indices)} 条匹配边' if indices else '没有匹配边'
+        raise InputSelectionError(role, f'{role}在当前几何中{detail}，请核对输入版本并重新选边。')
+    return indices[0]
 
 
 def resolve_object(part,path):

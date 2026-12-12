@@ -6,8 +6,8 @@
 import math
 import re
 
-from ai_cad.guide_chain import chain_geometry, match_edge
-from .inputs import resolve_object
+from ai_cad.guide_chain import chain_geometry
+from .inputs import resolve_object, selected_edge, InputSelectionError
 from . import multi_extract
 
 
@@ -48,7 +48,12 @@ def _interval(cuts):
 
 
 def validate(parameters):
-    if set(parameters) != {'surface_path', 'guides'} or not isinstance(parameters['guides'], dict) or not parameters['guides']:
+    if 'boundary_checks' in parameters:
+        groups = parameters['boundary_checks']
+        if not isinstance(groups,dict) or set(groups) != {'middle','baffle'} or any(
+                not isinstance(edges,list) or len(edges)!=2 for edges in groups.values()):
+            raise ValueError('辐条预检需要中间段和辐板段各两条源边')
+    if set(parameters)-{'boundary_checks'} != {'surface_path', 'guides'} or not isinstance(parameters['guides'], dict) or not parameters['guides']:
         raise ValueError('Rim guides require surface_path and named guide definitions')
     for name, spec in parameters['guides'].items():
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) or set(spec) != {'edges', 'constraint', 'extension', 'cuts'}:
@@ -159,6 +164,26 @@ def _extend(doc, support, name, curve, settings):
     return feature
 
 
+def bind_surface_selections(parameters, candidates):
+    """复用一次拓扑枚举，创建容器前核对引导链和后续切除边界。"""
+    if not candidates or any(not math.isfinite(edge['length_mm']) or edge['length_mm'] <= 0
+                             or len(edge['samples_mm'])!=9 or not all(map(math.isfinite,edge['samples_mm']))
+                             for edge in candidates):
+        raise ValueError('无法完整读取 A 面边集合，请核对几何测量结果')
+    labels = {'twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
+              'middle':'辐条中间段切除', 'baffle':'辐板段切除'}
+    def bind(name, edges):
+        role = labels.get(name,name)
+        indices = [selected_edge(f'{role}第 {i} 条边',edge,candidates) for i,edge in enumerate(edges,1)]
+        if len(set(indices)) != len(indices):
+            raise InputSelectionError(role,role+'的多条选边指向同一条实际边，请重新选边。')
+        return indices
+    bindings = {name:bind(name,spec['edges']) for name,spec in parameters['guides'].items()}
+    for name,edges in parameters.get('boundary_checks',{}).items():
+        bind(name,edges)
+    return bindings
+
+
 def create(doc, parameters):
     """生成三类原生操作；选边失败发生在创建容器之前，禁止模糊选择首个候选。"""
     validate(parameters)
@@ -172,10 +197,7 @@ def create(doc, parameters):
         measured = spa.GetMeasurable(reference)
         candidates.append({'reference': reference, 'length_mm': float(measured.Length),
                            'samples_mm': _values(measured, 'GetPointsOnCurve', 9)})
-    bindings = {name: [match_edge(edge, candidates) for edge in spec['edges']]
-                for name, spec in parameters['guides'].items()}
-    if any(len(set(indices)) != len(indices) for indices in bindings.values()):
-        raise ValueError('Duplicate edge in a guide selection')
+    bindings = bind_surface_selections(parameters,candidates)
     support = part.HybridBodies.Add()
     support.Name = CONTAINER
     part.InWorkObject = support
@@ -203,7 +225,13 @@ def create(doc, parameters):
         support.AppendHybridShape(feature)
         part.UpdateObject(feature)
     part.Update()
-    return measure(doc, parameters)
+    measured = measure(doc, parameters)
+    measured['edge_preflight'] = {
+        'candidate_count':len(candidates),
+        'guide_counts':{name:len(indices) for name,indices in bindings.items()},
+        'boundary_counts':{name:len(edges) for name,edges in parameters.get('boundary_checks',{}).items()},
+    }
+    return measured
 
 
 def verify_reopened(before, after):

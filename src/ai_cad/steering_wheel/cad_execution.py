@@ -174,7 +174,7 @@ def execute(folder, step, parameters, inputs, path):
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
-                measured = {**readback, 'reopened_verified': True}
+                measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()
         source=inputs['source'];bindings=source['input_manifest']['objects']

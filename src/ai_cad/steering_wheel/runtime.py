@@ -217,28 +217,26 @@ def drive(folder,state):
         state['status']='completed'
         publish(folder,state)
         return state
-    except input_assets.InputSelectionError as error:
-        if execution is not None and execution['phase'] in {'in_flight','returned'}:
-            execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
-            if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
-            if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
-            if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
-            if hasattr(error,'cad_native_command'):execution['native_command']=error.cad_native_command
-        # 只表示复制前的输入角色不匹配；原运行绑定不改写，客户端可纠正后新建任务。
-        state['status']='needs_input';state['failed_step']=current_step
-        state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
-        state['events'].append({'event':'input_geometry_rejected','step':current_step,'binding':error.role})
-        publish(folder,state)
-        return state
     except Exception as error:
-        # 调用栈留在本机服务日志，运行状态仍使用既有技术错误契约。
-        traceback.print_exc()
         if execution is not None and execution['phase'] in {'in_flight','returned'}:
             execution.update(failed_phase=execution['phase'],phase='failed',error=str(error))
             if hasattr(error,'cad_cleanup'):execution['cleanup']=error.cad_cleanup
             if hasattr(error,'cad_save'):execution['save_failure']=error.cad_save
             if hasattr(error,'cad_document'):execution['document_failure']=error.cad_document
             if hasattr(error,'cad_native_command'):execution['native_command']=error.cad_native_command
+        # 只在阶段副本未保存且文档已释放时提示重选，未知效果优先进入技术核对。
+        if (isinstance(error,input_assets.InputSelectionError)
+                and not any(r['status']!='closed' for r in getattr(error,'cad_cleanup',[]))
+                and getattr(error,'cad_document',{}).get('phase','closed')=='closed'
+                and not getattr(error,'cad_native_command',None)
+                and not getattr(error,'cad_save',None)
+                and execution is not None and not execution.get('saves')):
+            state['status']='needs_input';state['failed_step']=current_step
+            state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
+            state['events'].append({'event':'input_geometry_rejected','step':current_step,'binding':error.role})
+            publish(folder,state)
+            return state
+        traceback.print_exc()
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
         publish(folder,state)

@@ -5,8 +5,8 @@
 """
 import math
 
-from ai_cad.guide_chain import TOLERANCE, match_edge, matching_edges
-from .inputs import resolve_object
+from ai_cad.guide_chain import TOLERANCE, matching_edges
+from .inputs import resolve_object, selected_edge, InputSelectionError
 from .rim_guides import _topology, _editable_edge_name, _values
 
 CONTAINER = 'B30_SectionSources'
@@ -85,10 +85,13 @@ def create(document, parameters):
     support = part.HybridBodies.Item(CONTAINER)
     crossing = support.HybridShapes.Item('ASurfaceSymmetryIntersection')
     factory = part.HybridShapeFactory
-    bindings = {name: match_edge(selector, candidates) for name, selector in parameters['curves'].items()}
+    bindings = {name: selected_edge(name, selector, candidates) for name, selector in parameters['curves'].items()}
     if len(set(bindings.values())) != len(bindings):
-        raise ValueError('Different section sources resolved to the same edge')
-    verify_directed_curves(parameters['curves'], {k: candidates[i] for k,i in bindings.items()})
+        raise InputSelectionError('截交曲线','多个截交角色对应同一条边，请重新选择。')
+    try:
+        verify_directed_curves(parameters['curves'], {k: candidates[i] for k,i in bindings.items()})
+    except ValueError as error:
+        raise InputSelectionError('截交曲线',str(error)) from error
     for name, index in bindings.items():
         ref = part.CreateReferenceFromBRepName(_editable_edge_name(candidates[index]['reference'].DisplayName), crossing)
         curve = factory.AddNewExtract(ref)
