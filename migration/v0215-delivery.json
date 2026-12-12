@@ -1,0 +1,68 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.15_20261212.zip",
+  "sha256": "460c59a345d874a1252b896824336379728a90c2dd74207c1fee796f4dd45ea9",
+  "source_commit": "eb0f735",
+  "files_verified": 1039,
+  "tests_passed": 387,
+  "build_exit_code": 0,
+  "build_log": "runs/v0215-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "基于已确认引导端点建议截交角色，检查提取方向，按中间段选择列出辐板段边和连接端",
+  "section_controls": {
+    "catalog": "runs/section-catalog-20261210-002413/result.json",
+    "candidate_count": 27,
+    "all_roles_match": true,
+    "permutation_checked": true,
+    "verified_observations": [
+      {
+        "run": "steering-29e611d78caf4ef79ea27de91693cf78",
+        "count": 10,
+        "max_sample_error_mm": 3.050621352763415e-13
+      },
+      {
+        "run": "steering-43931913939c4279a734f71b08566329",
+        "count": 10,
+        "max_sample_error_mm": 0.0
+      },
+      {
+        "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+        "count": 10,
+        "max_sample_error_mm": 7.125383348285503e-14
+      },
+      {
+        "run": "steering-52a76cf47c1f4aa0a3abc8e497615577",
+        "count": 10,
+        "max_sample_error_mm": 0.0
+      }
+    ]
+  },
+  "boundary_controls": [
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "middle_edge": 1,
+      "candidates": 6,
+      "control_rank": 1
+    },
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "middle_edge": 2,
+      "candidates": 7,
+      "control_rank": 1
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "middle_edge": 1,
+      "candidates": 6,
+      "control_rank": 1
+    },
+    {
+      "run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "middle_edge": 2,
+      "candidates": 7,
+      "control_rank": 1
+    }
+  ],
+  "scope_limit": "Offline recorded candidates and source-level tests. The middle edges and endpoints remain explicit. No new V5 run or customer validation."
+}

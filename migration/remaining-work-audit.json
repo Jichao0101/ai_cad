@@ -34,11 +34,11 @@
         "batch": "2",
         "requirements": "R02–R05、R08",
         "subject": "关联构造与选区",
-        "status": "G3/G4 从空引导选区生成三组建议。每件 8 条唯一候选，1 处双解经对照模拟选择后九条一致。",
-        "gap": "独立件与人工选择待验。辐条切除边、端点及十条截交曲线仍需手动绑定。",
-        "action": "对照当前截交候选和切除边界，先核对可辨认性，保留多解人工确认。",
+        "status": "轮圈引导分组、截交角色建议、辐板段候选及方向检查已有离线对照。",
+        "gap": "中间段两条源边及约束端点仍由用户指定。独立输入、实际人工选择和新版整链待验。",
+        "action": "在标准 V5 验证从空选区到阶段报告的实际链路，记录中间段手选依据及多解决定。",
         "exit": "声明支持的 G3/G4 变体均完成同任务构建、重开和局部改参。歧义时请求选择并保存，失效旧引用不能静默沿用。",
-        "latest_evidence": "migration/v0214-delivery.json"
+        "latest_evidence": "migration/v0215-delivery.json"
       },
       {
         "id": "B03",
@@ -216,7 +216,8 @@
       "migration/v0211-host-acceptance.json",
       "migration/v0212-delivery.json",
       "migration/v0213-delivery.json",
-      "migration/v0214-delivery.json"
+      "migration/v0214-delivery.json",
+      "migration/v0215-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

@@ -73,6 +73,13 @@
       "evidence": "migration/v0214-delivery.json",
       "user_acceptance": "pending",
       "change": "从当前 A 面的候选边提出左半轮圈引导分组，同端点多解需要用户选择，保留手动选边"
+    },
+    {
+      "number": 10,
+      "version": "0.2.15",
+      "evidence": "migration/v0215-delivery.json",
+      "user_acceptance": "pending",
+      "change": "基于已确认引导端点建议截交角色，检查提取方向，按中间段选择列出辐板段边和连接端"
     }
   ],
   "previous_cycles": [
