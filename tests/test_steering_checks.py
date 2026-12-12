@@ -75,7 +75,8 @@ class CheckTests(unittest.TestCase):
         definition=runtime.read(Path(__file__).parent/'fixtures/steering_baffle_flow.json')
         step=definition['steps'][1];step.pop('checks');step['engineering_rules']=['Q06.baffle_thickness']
         definition['steps'].append({'id':'downstream','operation':'datum','inputs':{'source':'baffle_part'},
-                                    'output':'final','parameters':{}})
+                                    'output':'final','parameters':{'size':{'parameter':'later'}}})
+        definition['parameters']['later']={'default':1}
         calls=[]
         def execute(folder,step,parameters,inputs,path):
             calls.append(step['id']);path=path.with_suffix('.json');path.write_text('{}')
@@ -88,6 +89,11 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(state['check']['id'],'Q06.baffle_thickness')
             basis=copy.deepcopy(state['outputs']['basis'])
             failed_report=state['check_reports']['baffle']['file']
+            before=(folder/'state.json').read_bytes()
+            with self.assertRaisesRegex(ValueError,'检查失败'):
+                runtime.resume(folder,state['revision'],{'later':2})
+            self.assertEqual((folder/'state.json').read_bytes(),before)
+            self.assertEqual(calls,['datum','baffle'])
             state=runtime.resume(folder,state['revision'],{'thickness_mm':8.4})
             self.assertEqual(state['status'],'completed')
             self.assertEqual(calls,['datum','baffle','baffle','downstream'])

@@ -7,6 +7,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from ai_cad.publication import replace_metadata
 from . import model_adapter, input_bindings
+from .application import StaleRevision
 from .steering_wheel import runtime, flow
 
 
@@ -199,8 +200,11 @@ class ProposalService:
             if record['proposal']['decision'] != 'propose': raise ValueError('Stop proposal cannot execute')
             if record['purpose']=='rule_recovery':
                 context = self.application.model_context(source['task_id'])['state']
-                if (context['revision']!=record['state_revision']
-                        or record['proposal']['parameters']!=recovery_target(definition, context)):
+                if context['revision']!=record['state_revision']:
+                    record.update(status='stale_revision', review=copy.deepcopy(request))
+                    self._save(record)
+                    raise StaleRevision('Stale revision')
+                if record['proposal']['parameters']!=recovery_target(definition, context):
                     raise ValueError('Stale or unsupported rule recovery')
             if 'input_snapshot' in record:
                 input_bindings.verify(record['input_snapshot'])
@@ -220,6 +224,10 @@ class ProposalService:
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:
                 receipt = self.application.submit(command)
+            except StaleRevision:
+                record.update(status='stale_revision')
+                self._save(record)
+                raise
             except Exception as error:
                 record.update(status='execution_submission_unknown', error=type(error).__name__)
                 self._save(record)

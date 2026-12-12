@@ -59,6 +59,19 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(result['state']['status'],'completed')
         restored=TaskClient(connection,{},client.journal)
         self.assertEqual(restored.refresh_proposal()['proposal']['status'],'accepted')
+        self.model.return_value={'decision':'propose','parameters':{'size':2},'reason':'new'}
+        task_id=client.record['task_id']
+        client.propose(workflow='sample',requirement='size=2',task_id=task_id,
+                       expected_revision=result['state']['revision'])
+        proposal=wait_proposal()
+        self.assertEqual(proposal['proposal']['decision'],'propose')
+        from ai_cad.application import StaleRevision
+        self.app.submit=Mock(side_effect=StaleRevision('Stale revision'))
+        self.assertEqual(client.review_proposal('accept','')['proposal']['status'],'stale_revision')
+        self.assertEqual(client.refresh()['state']['parameters']['size'],3)
+        self.assertFalse((self.app.root/proposal['id']/'receipt.json').exists())
+        self.assertEqual(TaskClient(connection,{},client.journal).refresh_proposal()['proposal']['status'],'stale_revision')
+        self.app.submit.assert_called_once()
 
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
@@ -250,6 +263,7 @@ class ProposalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Stale'):
             self.app.proposals.review({'proposal_id':approved['id'],'decision':'accept','feedback':''})
         self.app.submit.assert_not_called()
+        self.assertEqual(self.app.proposals.inspect(approved['id'])['status'],'stale_revision')
 
     def test_invalid_width_stops_before_execution_submission(self):
         from ai_cad.steering_wheel import runtime

@@ -72,7 +72,11 @@ class TaskClient:
         review = {'proposal_id': self.proposal_snapshot['id'], 'decision': decision, 'feedback': feedback}
         self.proposal_record['review_request'] = review
         self._save_proposal()
-        call(self.connection, 'POST', '/proposal-reviews', review)
+        try:
+            call(self.connection, 'POST', '/proposal-reviews', review)
+        except HTTPError as error:
+            if error.code != 409 or json.load(error).get('code') != 'stale_revision':
+                raise
         return self.refresh_proposal()
 
     def repropose(self):
@@ -657,6 +661,12 @@ def main():
                     launch(lambda: client.review_proposal('accept', '用户通过开始任务/按意见重新执行授权本次参数决策；不代签阶段确认'))
                 else:
                     status.set('恢复到尚未执行的设计建议；请填写意见并按意见重新执行。')
+            elif state == 'stale_revision':
+                authorized_proposal = None
+                reports = []
+                append('任务已更新，旧提案未执行。请核对最新报告后重新决定。')
+                status.set('正在读取最新阶段…')
+                window.after(500, poll)
             elif state == 'accepted':
                 authorized_proposal = None; status.set('正在构建…'); window.after(500, poll)
             else:

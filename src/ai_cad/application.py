@@ -440,7 +440,7 @@ class Application:
                 if state["revision"] != request["expected_revision"]:
                     raise StaleRevision("Stale revision")
                 if command == "resume":
-                    runtime.validated_values(state["flow"], request["parameter_changes"], state["parameters"])
+                    runtime.plan_resume(state, request["parameter_changes"])
             directory.mkdir(exist_ok=False)
             if command == "start":
                 # 每个任务独立新建产物根，禁止覆盖用户已有目录。

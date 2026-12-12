@@ -465,23 +465,31 @@ def retry(folder,expected_revision):
         return drive(folder,state)
 
 
+def plan_resume(state, changes):
+    """提交前和持有运行锁时分别检查，失败阶段必须随本次改参重算。"""
+    if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
+    verify_versions(state)
+    _reject_recorded_uncertainty(state)
+    if state['status'] not in {'completed','waiting_confirmation','check_failed'}:
+        raise ValueError('Parameter change requires completed, waiting_confirmation or check_failed')
+    if len(changes)!=1:raise ValueError('Change one design parameter per call')
+    if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
+    values=validated_values(state['flow'],changes,state['parameters'])
+    if values in state['attempts']:raise ValueError('Parameter candidate already attempted')
+    plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
+    if state['status']=='check_failed' and state.get('check',{}).get('step') not in plan['invalidated']:
+        raise ValueError('改参必须影响当前检查失败的步骤，请查看阶段报告后重新选择参数。')
+    return values, plan
+
+
 def resume(folder,expected_revision,changes):
     folder=Path(folder).resolve()
     with lock(folder):
         state=read(folder/'state.json')
         if state['revision']!=expected_revision:raise ValueError('Stale revision')
-        if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
-        verify_versions(state)
-        _reject_recorded_uncertainty(state)
-        if state['status'] not in {'completed','waiting_confirmation','check_failed'}:
-            raise ValueError('Parameter change requires completed, waiting_confirmation or check_failed')
-        if len(changes)!=1:raise ValueError('Change one design parameter per call')
-        if len(state['attempts'])>=state['flow']['max_attempts']:raise ValueError('Attempt budget exhausted')
-        values=validated_values(state['flow'],changes,state['parameters'])
-        if values in state['attempts']:raise ValueError('Parameter candidate already attempted')
+        values,plan=plan_resume(state,changes)
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')
-        plan=flow.rebuild_plan(state['flow'],set(changes),state['completed'])
         for step_id in plan['invalidated']:
             state.get('check_reports',{}).pop(step_id,None)
             previous=state.get('confirmations',{}).pop(step_id,None)

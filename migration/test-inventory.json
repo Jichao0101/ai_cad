@@ -21,6 +21,7 @@
         "test_changed_code_requires_service_restart",
         "test_confirmation_and_stale_revision",
         "test_default_output_is_adjacent_to_explicit_primary_input",
+        "test_duplicate_resume_is_rejected_before_worker_and_receipt",
         "test_engineering_gaps_reach_client_reports_and_stage_index",
         "test_existing_output_subfolder_is_never_overwritten",
         "test_failed_inner_session_restores_outer_task_binding",
@@ -40,7 +41,7 @@
         "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "69f8cb17aad4ef56341b0886b53a4b5836a975f0bf50c2935386c856b8eac6d0"
+      "source_sha256": "9cf60187d8f37a71cf5555cdb1af098b9b306ff443d5e621a199944b016bdcbd"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -389,7 +390,7 @@
         "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "292529b9086ad93a29cc3e5576ea64da0d6a03a763e9af00149212955bfe6662"
+      "source_sha256": "7ca179a5866ef49aa5068aac7bf11710ea877da76b4f517106e808acf97c63ba"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -576,7 +577,7 @@
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "66d209d932ecdbf1ba055f7765c08f4b7a62a6c2a01b7f878ef62574f7d9e128"
+      "source_sha256": "679656cc379f4ca6acc525c165ad5fb26de67eada00cd11e2033ca3f75ccea1f"
     },
     {
       "path": "tests/test_steering_confirmation.py",

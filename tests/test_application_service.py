@@ -340,6 +340,23 @@ class ServiceTests(unittest.TestCase):
             self.application.submit(command)
         self.assertFalse((self.application.root/command['request_id']).exists())
 
+    def test_duplicate_resume_is_rejected_before_worker_and_receipt(self):
+        definition=self.application.workflows['basis']
+        definition['parameters']={'height':{'default':0}}
+        definition['steps'][0]['parameters']['bottom_point'][2]={'parameter':'height'}
+        request=self.request()
+        self.application.submit(request)
+        self.assertEqual(self.wait(request['request_id'])['phase'],'returned')
+        state=self.application.inspect(request['request_id'])['state']
+        command={'command':'resume','task_id':request['request_id'],'request_id':uuid.uuid4().hex,
+                 'expected_revision':state['revision'],'parameter_changes':{'height':0}}
+        with patch.object(self.application.pool,'submit') as schedule:
+            with self.assertRaisesRegex(ValueError,'already attempted'):
+                self.application.submit(command)
+            schedule.assert_not_called()
+        self.assertFalse((self.application.root/command['request_id']).exists())
+        self.assertEqual(state,self.application.inspect(request['request_id'])['state'])
+
     def test_confirmation_and_stale_revision(self):
         self.application.workflows["basis"]["steps"][0]["requires_confirmation"] = True
         request = self.request()
