@@ -163,6 +163,11 @@ class BindingTests(unittest.TestCase):
             'anchor_endpoints':[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}
             for name in ('middle','baffle')}
         request['design_inputs']['spoke_selections'] = copy.deepcopy(spokes)
+        request['design_inputs']['guide_selections'] = {
+            name: [{'length_mm':10+i,'samples_mm':[i,0,0,i,5,0,i,10,0]}]
+            for i,name in enumerate(('twelve','nine','six'))}
+        request['design_inputs']['section_selections'] = copy.deepcopy(next(
+            s for s in definition['steps'] if s['operation']=='section_sources')['parameters']['curves'])
         with patch.object(app.pool,'submit') as worker:
             result=app.submit(request)
         worker.assert_called_once()

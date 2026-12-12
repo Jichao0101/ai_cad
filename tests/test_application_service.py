@@ -279,7 +279,9 @@ class ServiceTests(unittest.TestCase):
         self.application.submit(command)
         self.wait(command["request_id"])
         self.assertEqual(self.application.inspect(request["request_id"])["state"]["status"], "completed")
-        self.assertEqual(len(self.application.reports(request["request_id"])), 0)
+        reports = self.application.reports(request["request_id"])
+        self.assertEqual([r['step']['id'] for r in reports], ['datum'])
+        self.assertEqual(reports[0]['run_id'],state['run_id'])
 
     def test_restart_never_replays_unknown_operation(self):
         self.application.close()

@@ -127,6 +127,15 @@ class ProposalTests(unittest.TestCase):
             'anchor_endpoints':[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}
             for name in ('middle','baffle')}
         request['design_inputs']['spoke_selections'] = copy.deepcopy(spokes)
+        for key in ('guide_selections','section_selections','spoke_selections'):
+            incomplete=copy.deepcopy(request)
+            del incomplete['design_inputs'][key]
+            with self.assertRaisesRegex(ValueError,'选区'):
+                self.app.proposals.create(incomplete)
+            with self.assertRaisesRegex(ValueError,'选区'):
+                self.app.submit(dict(command='start',request_id=uuid.uuid4().hex,parameters={},
+                                     workflow='sample',binding={},design_inputs=incomplete['design_inputs']))
+            self.model.assert_not_called()
         record = self.ready(request)
         self.assertEqual(record['status'], 'ready')
         request['design_inputs']['guide_selections']['nine'] = []

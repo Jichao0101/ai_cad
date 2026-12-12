@@ -79,9 +79,7 @@ class ProposalService:
                         or not {'sources', 'bindings'} <= set(supplied)
                         or set(supplied) - {'sources', 'bindings', 'guide_selections', 'section_selections', 'spoke_selections'}):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
-                prepared, _ = input_bindings.compile_workflow(self.application.workflows[request['workflow']],
-                                                              supplied['sources'], supplied['bindings'], supplied.get('guide_selections'),
-                                                              supplied.get('section_selections'), supplied.get('spoke_selections'))
+                prepared, _ = input_bindings.compile_design_request(self.application.workflows[request['workflow']], supplied)
                 input_snapshot = prepared['input_snapshot']
             else:
                 self.application._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))

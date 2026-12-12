@@ -112,6 +112,18 @@ def verify(frozen):
         raise ValueError('Input snapshot changed during resolution')
 
 
+def compile_design_request(definition, supplied):
+    """正式任务和提案必须带齐本流程的选区。候选枚举阶段仍可仅使用角色。"""
+    required = {'rim_guides': ('guide_selections', '轮圈引导边'),
+                'section_sources': ('section_selections', '截交曲线'),
+                'reference_spoke_locators': ('spoke_selections', '辐条边界和端点')}
+    missing = [label for op, (key, label) in required.items()
+               if any(step['operation'] == op for step in definition['steps']) and not supplied.get(key)]
+    if missing:
+        raise ValueError('请确认当前设计输入的选区：' + '、'.join(missing))
+    return compile_workflow(definition, **supplied)
+
+
 def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None, spoke_selections=None):
     """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
     roles = definition.get('input_roles', {})

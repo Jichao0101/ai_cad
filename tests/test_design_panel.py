@@ -68,6 +68,11 @@ class PanelInteractionTests(unittest.TestCase):
         self.assertFalse(any(panel.action_states('ai', snapshot, pending=True).values()))
 
     def test_report_is_readable_and_preserves_unimplemented_status(self):
+        final = panel.report_text([{'step': {'id': 'switch_clearance'},
+                                    'output': {'measurements': {'minimum_distance_mm': 0.0}}}])
+        self.assertIn('0.0 mm', final)
+        self.assertIn('待判定', final)
+        self.assertIn('接触和穿透', final)
         text = panel.report_text([{'ds_status': 'not_evaluated', 'results': [
             {'name': '区域拔模', 'status': 'not_implemented', 'reason': '区域未明确'},
             {'name': '厚度', 'passed': False, 'actual': 9, 'value': 8.4}]}])

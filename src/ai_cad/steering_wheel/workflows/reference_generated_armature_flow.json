@@ -1178,6 +1178,7 @@
     },
     {
       "id": "rim_finish",
+      "requires_confirmation": true,
       "operation": "rim_finish",
       "inputs": {
         "source": "rim_bridges_part"
@@ -3738,11 +3739,11 @@
           "source": "CATIA native update state; execution consistency, not business DS",
           "version": "1"
         }
-      ],
-      "requires_confirmation": true
+      ]
     },
     {
       "id": "switch_clearance",
+      "requires_confirmation": true,
       "operation": "clearance",
       "inputs": {
         "first": "step4_part",

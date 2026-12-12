@@ -307,6 +307,10 @@ class Application:
         pending = state.get("pending_confirmation")
         if pending:
             records.append({"file": pending["report"], "sha256": pending["fingerprint"]})
+        elif state['status']=='completed' and state.get('completed'):
+            final = state.get('confirmations', {}).get(state['completed'][-1])
+            if final:
+                records.append({"file": final["report"], "sha256": final["fingerprint"]})
         result = []
         for record in records:
             path = (folder / record["file"]).resolve()
@@ -342,14 +346,13 @@ class Application:
             runtime.values_for(self.workflows[request["workflow"]]["parameters"], request["parameters"])
             primary = request.get('primary_input')
             if 'design_inputs' in request:
-                from .input_bindings import compile_workflow
+                from .input_bindings import compile_design_request
                 supplied = request['design_inputs']
                 if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
                         or not {'sources', 'bindings'} <= set(supplied)
                         or set(supplied) - {'sources', 'bindings', 'guide_selections', 'section_selections', 'spoke_selections'}):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
-                definition, primary = compile_workflow(self.workflows[request['workflow']], supplied['sources'], supplied['bindings'],
-                                                       supplied.get('guide_selections'), supplied.get('section_selections'), supplied.get('spoke_selections'))
+                definition, primary = compile_design_request(self.workflows[request['workflow']], supplied)
             else:
                 definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
             runtime_root = directory / 'runtime'

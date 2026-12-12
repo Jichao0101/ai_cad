@@ -162,6 +162,11 @@ def report_text(reports):
         if report.get('step'):
             step = report['step']
             lines.append('工序：' + str(step.get('id', '') if isinstance(step, dict) else step))
+            if isinstance(step, dict) and step.get('id') == 'switch_clearance':
+                measured = report['output']['measurements']
+                lines.append('辐条组合与开关包络审阅')
+                lines.append('骨架到开关包络的最小距离：' + str(measured['minimum_distance_mm']) + ' mm')
+                lines.append('待判定。该距离没有业务阈值，零距离无法区分接触和穿透。')
         if 'passed' in report:
             lines.append('检查结论：' + ('通过' if report['passed'] else '未通过'))
         for item in report.get('results', report.get('checks', [])):
@@ -567,7 +572,9 @@ def main():
                 titles = {'waiting_confirmation': '阶段完成，等待确认', 'check_failed': '检查未通过，等待修改',
                           'completed': '流程完成', 'execution_error': '技术错误，已停止', 'needs_input': '输入校验未通过'}
                 stage = 1
-                target = state.get('pending_confirmation', {}).get('step') or state.get('check', {}).get('step')
+                target = (state.get('pending_confirmation', {}).get('step') or state.get('failed_step')
+                          or (state['completed'][-1] if state['status']=='completed' and state.get('completed')
+                              else state.get('check', {}).get('step')))
                 for step in state.get('flow', {}).get('steps', []):
                     if step['id'] == target: break
                     if step.get('requires_confirmation') and step['id'] in state.get('completed', []): stage += 1

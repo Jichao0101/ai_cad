@@ -224,7 +224,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(set(self.definition['external_objects']),{'design_source','switch_environment'})
         for index in range(19,22):
             self.assertEqual(self.steps[index]['inputs']['source'],self.steps[index-1]['output'])
-        self.assertEqual([s['id'] for s in self.steps if s.get('requires_confirmation')],['origin','baffle_assembly','spoke_assembly'])
+        self.assertEqual([s['id'] for s in self.steps if s.get('requires_confirmation')],['origin','rim_finish','baffle_assembly','switch_clearance'])
 
     def test_tension_change_retains_twenty_upstream_steps(self):
         plan=flow.rebuild_plan(self.definition,{'first_spline_start_tension'},[s['id'] for s in self.steps])
