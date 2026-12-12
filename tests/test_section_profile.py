@@ -11,6 +11,28 @@ from ai_cad.steering_wheel import flow, section_profile, checks, runtime
 
 
 class SectionProfileTests(unittest.TestCase):
+    def test_end_sections_compare_identity_even_for_equal_areas(self):
+        from ai_cad.steering_wheel import rim_end_sections as ends
+        before = {f'Rim{clock}_{end}': dict(area_mm2=87.48, perimeter_mm=56.86,
+                  face_reference=clock+end, closure_error_mm=0., up_to_date=True)
+                  for clock, _, end in ends.ENDS}
+        after = copy.deepcopy(before)
+        after['Rim9_start']['area_mm2'] += 1e-8
+        ends.verify_reopened(before, after)
+        after['Rim9_start'], after['Rim9_end'] = after['Rim9_end'], after['Rim9_start']
+        with self.assertRaises(ValueError):
+            ends.verify_reopened(before, after)
+        for key, value in [('up_to_date', False), ('area_mm2', 88), ('perimeter_mm', math.nan),
+                           ('closure_error_mm', 2e-6), ('face_reference', '9start')]:
+            with self.subTest(key=key):
+                after = copy.deepcopy(before)
+                after['Rim6_start'][key] = value
+                with self.assertRaises(ValueError):
+                    ends.verify_reopened(before, after)
+        after.pop('Rim6_start')
+        with self.assertRaises(ValueError):
+            ends.verify_reopened(before, after)
+
     def test_solid_consumers_reject_invalid_or_unproven_profiles_before_mutation(self):
         from ai_cad.steering_wheel import reference_rim, rim_end_sections
         valid = {'profile_geometry_valid': 1, 'area_mm2': 100.0}

@@ -90,6 +90,27 @@ def create(document):
     return measure(document)
 
 
+def verify_reopened(before, after):
+    """按同一文件的端面绑定核对重开结果。等面积的两端仍须分别验证。"""
+    names = {f'Rim{clock}_{end}' for clock, _, end in ENDS}
+    for records in (before, after):
+        if set(records) != names:
+            raise ValueError('轮圈桥接端面不完整')
+        seen = set()
+        for name, row in records.items():
+            ref = row.get('face_reference')
+            if (not isinstance(ref, str) or not ref.strip() or ref in seen
+                    or row.get('up_to_date') is not True or ref != before[name]['face_reference']):
+                raise ValueError('轮圈端面引用重复、失效或变化：'+name)
+            seen.add(ref)
+            for key in ('area_mm2', 'perimeter_mm', 'closure_error_mm'):
+                value = row.get(key)
+                if (type(value) not in (int, float) or not math.isfinite(value)
+                        or (not 0 <= value <= 1e-6 if key == 'closure_error_mm' else value <= 0)
+                        or abs(value - before[name][key]) >= 1e-6):
+                    raise ValueError('轮圈端面测量无效或重开不一致：'+name+'/'+key)
+
+
 def measure(document):
     part = document.Part
     shapes = part.HybridBodies.Item(CONTAINER).HybridShapes

@@ -166,8 +166,6 @@ def execute(folder, step, parameters, inputs, path):
                 measured=reference_rim.create(doc,inputs)
             elif step['operation'] in _RIM_OPERATIONS:
                 measured=_RIM_OPERATIONS[step['operation']].create(doc)
-                if step['operation']=='rim_end_sections':
-                    measured={'end_count':len(measured),'end_sections':measured}
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
             if step['operation'] in ('section_profile','section_pair_profiles') and not math.isclose(
@@ -179,6 +177,12 @@ def execute(folder, step, parameters, inputs, path):
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
+        elif step['operation']=='rim_end_sections':
+            with acquire_document(app, 'Open', path) as reopened:
+                readback = rim_end_sections.measure(reopened)
+                rim_end_sections.verify_reopened(measured, readback)
+                measured = {'end_count': len(readback), 'end_sections': readback,
+                            'reopened_verified': True}
         elif step['operation']=='section_pair_offsets':
             with acquire_document(app, 'Open', path) as reopened:
                 measured = section_pair_offsets.read_reopened(
