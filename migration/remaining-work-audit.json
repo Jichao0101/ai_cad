@@ -89,11 +89,11 @@
         "batch": "1–5",
         "requirements": "R08、R11",
         "subject": "执行可靠性",
-        "status": "状态替换拒绝已复现，有限重试后新任务通过",
-        "gap": "保存后模拟故障可恢复。真实写入失败、布尔降级和中断后未知效果仍有缺口。",
-        "action": "真实写入失败和布尔降级仍需核对。技术重试和业务尝试分开。",
+        "status": "首次执行后最多重试 3 次。同参技术重试与改参重跑分别计数、共用上限。Windows 文件共享冲突下的执行器恢复已离线验证。",
+        "gap": "已验证真实文件共享拒绝与模拟 CAD 保存。真实 V5 写入失败、布尔降级及未知效果仍需核对。",
+        "action": "在隔离的标准 V5 任务验证保存被拒时的文档状态与候选处置，核对布尔失败可选降级路径。",
         "exit": "注入部分失败后不覆盖上游、不重复建模。预算与停止原因可追溯，未核实结果保持阻塞。",
-        "latest_evidence": "migration/v027-delivery.json"
+        "latest_evidence": "migration/v0219-delivery.json"
       },
       {
         "id": "B08",
@@ -220,7 +220,8 @@
       "migration/v0215-delivery.json",
       "migration/v0216-delivery.json",
       "migration/v0217-delivery.json",
-      "migration/v0218-delivery.json"
+      "migration/v0218-delivery.json",
+      "migration/v0219-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

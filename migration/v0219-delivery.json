@@ -1,0 +1,31 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.19_20261212.zip",
+  "sha256": "ade883d41272a120de2b6e0e05b9c9c8df9610448a95bf9d0daa264c7b9388a6",
+  "source_commit": "0670335",
+  "files_verified": 1039,
+  "tests_passed": 395,
+  "build_exit_code": 0,
+  "build_log": "runs/v0219-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "R11 首次执行后同参和改参共用三次重试，技术失败拒绝直接改参，显示次数与停止原因",
+  "packaged_attempt_limits": {
+    "_internal/ai_cad/steering_wheel/workflows/reference_basis_flow.json": 4,
+    "_internal/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json": 4,
+    "_internal/ai_cad/steering_wheel/workflows/reference_rim_baffle_flow.json": 4,
+    "_internal/ai_cad/steering_wheel/workflows/reference_rim_guides_flow.json": 4,
+    "config/workflows/reference_basis_flow.json": 4,
+    "config/workflows/reference_generated_armature_flow.json": 4,
+    "config/workflows/reference_rim_baffle_flow.json": 4,
+    "config/workflows/reference_rim_guides_flow.json": 4
+  },
+  "windows_share_violation": {
+    "code": 32,
+    "log": "runs/v0219-lock.log",
+    "real_windows_handle": true,
+    "cad_document": "mock",
+    "candidate_and_upstream_unchanged": true
+  },
+  "standard_v5_save_failure": "pending"
+}

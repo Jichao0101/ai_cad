@@ -101,6 +101,13 @@
       "evidence": "migration/v0218-delivery.json",
       "user_acceptance": "pending",
       "change": "Q05 原生偏置读回和最终轮廓无向距离分开呈现，引用与方向待明确"
+    },
+    {
+      "number": 14,
+      "version": "0.2.19",
+      "evidence": "migration/v0219-delivery.json",
+      "user_acceptance": "pending",
+      "change": "R11 首次执行后同参和改参共用三次重试，技术失败拒绝直接改参，显示次数与停止原因"
     }
   ],
   "previous_cycles": [
