@@ -67,6 +67,47 @@ def missing_trial(state, step):
     return None
 
 
+def origin_span(symmetry, distance, edges):
+    """用 9 点选区确定半空间。以种子为中心的对称线限不依赖 CATIA 法向符号。"""
+    from .datum import dot, unit, vector
+    from .inputs import InputSelectionError
+    p = vector(symmetry['point_mm'])
+    n = unit(symmetry['normal'])
+    def signed(point):
+        return dot([x-y for x,y in zip(vector(point),p)],n)
+    samples = [signed(e['samples_mm'][i:i+3]) for e in edges for i in (0,3,6)]
+    tol = 1e-5
+    if not samples or min(samples) <= tol and max(samples) >= -tol:
+        raise InputSelectionError('nine','9 点引导边未唯一确定对称面的一侧，请复核选区。')
+    side = 1 if min(samples)>0 else -1
+    seed, projection = distance['surface_point_mm'], distance['plane_point_mm']
+    radius = side*signed(seed)
+    offset = side*signed(projection)
+    gap = distance['minimum_distance_mm']
+    if (not all(math.isfinite(v) for v in [radius,offset,gap,distance['offset_mm'],*samples])
+            or radius <= tol or gap <= tol or offset <= radius
+            or max(side*v for v in samples)>radius+tol
+            or abs(offset-distance['offset_mm'])>tol or abs(offset-radius-gap)>tol
+            or abs(math.dist(seed,projection)-gap)>tol):
+        raise InputSelectionError('nine','最近点、搜索辅助面或最短距离与 9 点选区不一致，请复核方向和基准偏置。')
+    return {'target':'line_limits_mm','rule':'symmetric_span_to_plane','source':'0027–0030',
+            'operands_mm':{'signed_seed':side*radius,'signed_offset':side*offset,'gap':gap},
+            'value_mm':[-radius,radius]}
+
+
+def prepare(step, values, state, inputs):
+    decision = trace(step,values,state)
+    if step['operation']=='native_datum' and state['flow'].get('design_policy'):
+        steps = {s['operation']:s for s in state['flow']['steps']}
+        symmetry = state['outputs'][steps['native_symmetry']['output']]
+        distance = inputs['source']
+        edges = steps['rim_guides']['parameters']['guides']['nine']['edges']
+        rule = origin_span(symmetry['measurements'],distance['measurements'],edges)
+        decision['derived'] = dict(rule,symmetry_sha256=symmetry['sha256'],distance_sha256=distance['sha256'])
+        values = dict(values,line_limits_mm=rule['value_mm'])
+    return values,decision
+
+
 def trace(step, values, state):
     """保存本次决定的数值与来源。显式提交与默认值相等时仍须区分。"""
     bindings = {}

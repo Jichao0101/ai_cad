@@ -333,16 +333,18 @@
       "category": "unit",
       "scope": "显式方向、交点唯一性及距离构造参数契约；不验证CAD",
       "test_functions": [
-        "test_missing_or_extra_construction_policy_is_rejected",
-        "test_line_limits_and_axis_orientation_are_validated",
-        "test_multiple_distinct_intersections_are_not_silently_reduced",
+        "test_datum_saved_readback_must_preserve_origin_and_search",
         "test_duplicate_topological_vertices_are_one_geometric_point",
-        "test_reference_distance_requires_explicit_side_and_positive_offset",
+        "test_line_limits_and_axis_orientation_are_validated",
+        "test_missing_or_extra_construction_policy_is_rejected",
+        "test_multiple_distinct_intersections_are_not_silently_reduced",
         "test_multiple_extrema_select_only_unique_global_minimum",
+        "test_nine_side_determines_search_and_projected_span_not_gap",
+        "test_reference_distance_requires_explicit_side_and_positive_offset",
         "test_tied_minima_and_wrong_extremum_side_are_rejected"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "92d3edd92e649fd488cb38d4fe66dbb79ee902d1a6fdccf5122792c04faa9511"
+      "source_sha256": "69d6451997dd4718ba58a91af43109d569d3565fc68bd051ad63f98d95384286"
     },
     {
       "path": "tests/test_native_sketch_report.py",

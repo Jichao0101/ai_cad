@@ -49,7 +49,11 @@ def design_lines(records):
             continue
         inputs = rule['operands_mm']
         value = rule['value_mm']
-        if rule['target'] == 'neutral_offset_mm':
+        if rule['target'] == 'line_limits_mm':
+            yield (f"9 点侧最近点至对称面 {abs(inputs['signed_seed']):.9g} mm，"
+                   f"法线范围 [{value[0]:.9g}, {value[1]:.9g}] mm。"
+                   f"最近点至辅助面 {inputs['gap']:.9g} mm，仅用于复核。")
+        elif rule['target'] == 'neutral_offset_mm':
             yield (f"辐板中性面设计偏置 {inputs['bottom_reserved_thickness_mm']:g}（样件预留）"
                    f" + {inputs['thickness_mm']:g} / 2 = {value:.9g} mm")
         elif rule['target'] == 'half_thickness_mm':

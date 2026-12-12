@@ -172,7 +172,14 @@ def execute(folder, step, parameters, inputs, path):
                     measured['width_mm'], parameters['width_mm'], rel_tol=0, abs_tol=1e-7):
                 raise ValueError('截面宽度读回与本次请求不符：'+step['id'])
             save_document(doc, path, previous_sha256=before_save_sha256)
-        if step['operation']=='rim_guides':
+        if step['operation'] in ('native_reference_distance','native_datum'):
+            reader = (native_datum.measure_reference_distance if step['operation']=='native_reference_distance'
+                      else native_datum.measure)
+            with acquire_document(app, 'Open', path) as reopened:
+                readback = reader(reopened,parameters)
+                native_datum.verify_reopened(step['operation'],measured,readback,parameters)
+                measured = {**readback,'reopened_verified':True}
+        elif step['operation']=='rim_guides':
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)

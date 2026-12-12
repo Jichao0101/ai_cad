@@ -202,7 +202,7 @@ def drive(folder,state):
                 state['events'].append({'event':'parameter_required',**missing})
                 publish(folder,state)
                 return state
-            decision=design_parameters.trace(step,parameters,state)
+            parameters,decision=design_parameters.prepare(step,parameters,state,inputs)
             path=folder/(step['id']+'-'+uuid.uuid4().hex)
             # 先落盘调用身份；进程中断时仍能定位未返回的工序与候选文件。
             # phase记录调用边界，不推定CAD是否修改或是否已经补偿。
@@ -239,7 +239,7 @@ def drive(folder,state):
                 and getattr(error,'cad_document',{}).get('phase','closed')=='closed'
                 and not getattr(error,'cad_native_command',None)
                 and not getattr(error,'cad_save',None)
-                and execution is not None and not execution.get('saves')):
+                and (execution is None or not execution.get('saves'))):
             state['status']='needs_input';state['failed_step']=current_step
             state['input_issues']=[{'category':'input_geometry','binding':error.role,'message':str(error)}]
             state['events'].append({'event':'input_geometry_rejected','step':current_step,'binding':error.role})

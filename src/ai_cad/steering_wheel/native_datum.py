@@ -165,13 +165,37 @@ def measure(doc, parameters):
         raise ValueError('Associative axis disagrees with origin or right-handed orthogonal frame')
     if dot(y, positive_y) <= 0 or dot(z, positive_z) <= 0:
         raise ValueError('Associative axis direction does not match explicit orientation')
-    return {'origin_mm': origin, 'x': x, 'y': y, 'z': z,
+    line = support.HybridShapes.Item('SeedNormal')
+    limits = [float(line.BeginOffset.Value),float(line.EndOffset.Value)]
+    if not all(math.isfinite(v) for v in limits):
+        raise ValueError('Invalid native seed normal limits')
+    return {'line_limits_mm':limits, 'origin_mm': origin, 'x': x, 'y': y, 'z': z,
             'origin_error_mm': origin_error, 'orthogonality_error': orthogonality,
             'up_to_date': int(part.IsUpToDate(axis)),
             'origin_reference': axis.OriginPoint.DisplayName,
             'y_reference': axis.YAxisDirection.DisplayName, 'z_reference': axis.ZAxisDirection.DisplayName,
             'origin_type': axis.OriginType, 'x_type': axis.XAxisType,
             'y_type': axis.YAxisType, 'z_type': axis.ZAxisType}
+
+
+def verify_reopened(operation, before, after, parameters):
+    """复核同一特征在保存重开前后的实测结果。"""
+    if operation == 'native_reference_distance':
+        points = ('surface_point_mm','plane_point_mm')
+        scalars = ('offset_mm','minimum_distance_mm','line_length_mm')
+        if abs(after['offset_mm']-parameters['offset_mm']) > 1e-6:
+            raise ValueError('重开后辅助面偏置与请求不一致')
+    elif operation == 'native_datum':
+        points = ('origin_mm','x','y','z')
+        scalars = ()
+        if math.dist(after['line_limits_mm'],parameters['line_limits_mm']) > 1e-6:
+            raise ValueError('重开后法线范围与请求不一致')
+    else:
+        raise ValueError('Unknown datum operation')
+    errors = [math.dist(vector(before[k]),vector(after[k])) for k in points]
+    errors.extend(abs(before[k]-after[k]) for k in scalars)
+    if after['up_to_date'] != 1 or any(not math.isfinite(e) or e>1e-6 for e in errors):
+        raise ValueError('基准保存重开前后的实测结果不一致')
 
 
 def validate_reference_distance(parameters):

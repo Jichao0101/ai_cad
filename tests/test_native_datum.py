@@ -13,6 +13,39 @@ class NativeDatumTests(unittest.TestCase):
         self.parameters.update(line_limits_mm=[-50, 50], allow_non_coplanar=False,
                                positive_y=[0, 1, 0], positive_z=[0, 0, 1])
 
+    def test_nine_side_determines_search_and_projected_span_not_gap(self):
+        from ai_cad.steering_wheel.design_parameters import origin_span
+        from ai_cad.steering_wheel.inputs import InputSelectionError
+        symmetry=dict(point_mm=[3,10,8],normal=[0,1,0])
+        distance=dict(surface_point_mm=[10,-50,4],plane_point_mm=[10,-90,4],
+                      minimum_distance_mm=40,offset_mm=100)
+        edges=[dict(samples_mm=[3,-20,1,2,-30,4,2,-50,1])]
+        for sign in (1,-1):
+            symmetry['normal']=[0,sign,0]
+            for offset in (100,140):
+                d=dict(distance,offset_mm=offset,plane_point_mm=[10,10-offset,4],minimum_distance_mm=offset-60)
+                self.assertEqual(origin_span(symmetry,d,edges)['value_mm'],[-60,60])
+        moved=dict(distance,surface_point_mm=[10,-55,4],minimum_distance_mm=35)
+        self.assertEqual(origin_span(symmetry,moved,edges)['value_mm'],[-65,65])
+        for invalid in ([],[dict(samples_mm=[3,40,1,2,30,4,2,20,1])],
+                        [dict(samples_mm=[3,-20,1,2,30,4,2,-50,1])]):
+            with self.assertRaises(InputSelectionError):
+                origin_span(symmetry,distance,invalid)
+        with self.assertRaises(InputSelectionError):
+            origin_span(symmetry,dict(distance,minimum_distance_mm=45),edges)
+
+    def test_datum_saved_readback_must_preserve_origin_and_search(self):
+        before=dict(origin_mm=[0,0,0],x=[1,0,0],y=[0,1,0],z=[0,0,1],up_to_date=1,line_limits_mm=[-50,50])
+        native_datum.verify_reopened('native_datum',before,before,self.parameters)
+        for changed in (dict(line_limits_mm=[-49,50]),dict(origin_mm=[0,1,0]),dict(up_to_date=0)):
+            with self.assertRaises(ValueError):
+                native_datum.verify_reopened('native_datum',before,dict(before,**changed),self.parameters)
+        distance=dict(surface_point_mm=[0,10,0],plane_point_mm=[0,50,0],offset_mm=50,
+                      minimum_distance_mm=40,line_length_mm=40,up_to_date=1)
+        with self.assertRaises(ValueError):
+            native_datum.verify_reopened('native_reference_distance',distance,
+                                         dict(distance,line_length_mm=39),{'offset_mm':50})
+
     def test_missing_or_extra_construction_policy_is_rejected(self):
         missing = copy.deepcopy(self.parameters)
         del missing['allow_non_coplanar']
