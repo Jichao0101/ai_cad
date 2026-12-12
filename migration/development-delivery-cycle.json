@@ -45,6 +45,13 @@
       "evidence": "migration/v0210-delivery.json",
       "user_acceptance": "pending",
       "change": "同一安装重启保留任务回执并隔离宿主生命周期；模型提案执行前复用工序参数校验"
+    },
+    {
+      "number": 6,
+      "version": "0.2.11",
+      "evidence": "migration/v0211-delivery.json",
+      "user_acceptance": "pending",
+      "change": "修复冻结面板读取宿主创建时间时缺少 win32timezone，打包自检执行面板身份计算，异常退出显示日志路径"
     }
   ],
   "previous_cycles": [
