@@ -79,6 +79,48 @@ class PanelInteractionTests(unittest.TestCase):
         for value in ('未评价', '区域拔模：待实现', '区域未明确', '厚度：未通过', '实测：9', '要求：8.4'):
             self.assertIn(value, text)
 
+    def test_group_counts_never_become_a_boolean_verdict(self):
+        from ai_cad.steering_wheel.checks import engineering_report
+        report = engineering_report({'run_id': 'test', 'revision': 1, 'outputs': {},
+                                     'flow': {'engineering_checks': ['Q04', 'Q06'], 'steps': []}})
+        for count in (0, 1):
+            with self.subTest(count=count):
+                text = panel.report_text([{**report, 'passed': count, 'not_executed': 2-count}])
+                self.assertIn(f'工程组 2 项，通过 {count}', text)
+                self.assertIn('工程检查：未评价', text)
+                self.assertIn('数值容差 1e-06 mm', text)
+                self.assertNotIn('检查结论：', text)
+                self.assertNotIn('工序检查：', text)
+
+    def test_ds_verdict_matches_panel_and_readable_exports(self):
+        from io import BytesIO
+        from openpyxl import load_workbook
+        from pypdf import PdfReader
+        from ai_cad.engineering_report import render_html
+        from ai_cad.report_files import pdf, workbook
+        from ai_cad.steering_wheel.checks import engineering_report
+        report = engineering_report({'run_id': 'test', 'revision': 1, 'outputs': {},
+                                     'flow': {'engineering_checks': ['Q06'], 'steps': []}})
+        book = load_workbook(BytesIO(workbook(report, 'data.json')), read_only=True)
+        try:
+            cells = ' '.join(str(v) for sheet in book for row in sheet.values for v in row)
+        finally:
+            book.close()
+        pages = PdfReader(BytesIO(pdf(report, 'data.json'))).pages
+        for text in (panel.report_text([report]), render_html(report, 'data.json'),
+                     cells, ''.join(page.extract_text() for page in pages)):
+            self.assertIn('未评价', text)
+            self.assertIn('未执行', text)
+            self.assertNotIn('not_evaluated', text)
+        self.assertEqual(report['ds_status'], 'not_evaluated')
+
+    def test_step_verdict_requires_boolean_and_preserves_missing_results(self):
+        text = panel.report_text([{'step':'a', 'passed':True}, {'step':'b', 'passed':False},
+                                  {'step':'c', 'results':[{'name':'测量缺失'}]}])
+        self.assertEqual(text.count('工序检查：通过'), 1)
+        self.assertEqual(text.count('工序检查：未通过'), 1)
+        self.assertIn('测量缺失：未评价', text)
+
     def test_confirmation_report_does_not_dump_internal_step_configuration(self):
         text = panel.report_text([{'step': {'id': 'stage', 'parameters': {'private_name': 1}},
                                   'checks': [{'id': 'length', 'actual': 10, 'passed': True}]}])

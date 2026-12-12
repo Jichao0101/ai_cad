@@ -3,11 +3,11 @@ from html import escape
 from io import BytesIO
 from textwrap import wrap
 
-from .engineering_report import COLUMNS, rate_label, summary_lines, table_rows
+from .engineering_report import COLUMNS, rate_label, status_label, summary_lines, table_rows
 
 
 def _notes(report, evidence):
-    yield f"运行 {report['run_id']}    revision {report['revision']}    DS {report['ds_status']}"
+    yield f"运行 {report['run_id']}    revision {report['revision']}    DS {status_label(report['ds_status'])}"
     yield "通过率 " + rate_label(report) + "    开发阶段报告，供工程复核。"
     yield report.get('scope', '')
     yield from summary_lines(report)

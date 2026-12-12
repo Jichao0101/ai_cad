@@ -105,18 +105,24 @@ def observation_lines(observations):
 COLUMNS = ('编号','检查项','状态','依据','实际值','原因','下一动作')
 
 
+STATUS_LABELS = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现', 'partial':'部分覆盖，待判定',
+              'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
+
+
+def status_label(status):
+    return STATUS_LABELS.get(status, str(status) if status else '未评价')
+
+
 def table_rows(engineering):
     # 报告只呈现运行快照；未实现/未执行没有通过率，不用颜色伪造验收。
-    labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现',
-              'not_executed': '未执行', 'partial':'部分覆盖，待判定'}
     for result in engineering['results']:
-        values = [result['id'], result['name'], labels.get(result['status'], result['status']),
+        values = [result['id'], result['name'], status_label(result['status']),
                   result.get('criterion', ''), result.get('actual'),
                   result.get('reason', ''), result.get('next_action', '')]
         color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(result['status'], '#eeeeee')
         yield color, values
         for rule in result.get('rule_results', []):
-            detail = [rule['id'], rule['name'], labels.get(rule['status'], rule['status']),
+            detail = [rule['id'], rule['name'], status_label(rule['status']),
                       str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm',
                       (str(rule['actual_mm'])+' mm' if rule.get('actual_mm') is not None else None),
                       ('偏差 '+str(rule['deviation_mm'])+' mm' if rule.get('deviation_mm') is not None else '尚无实测值')+'，数值容差 '+
@@ -154,7 +160,7 @@ def render_html(engineering, evidence_file, downloads=()):
             'table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:.5em;'
             'text-align:left;vertical-align:top}</style><body><h1>工程检查报告</h1><p>运行：'+
             escape(engineering['run_id'])+'；revision：'+str(engineering['revision'])+'；DS：'+
-            escape(engineering['ds_status'])+'</p><p>范围：'+escape(engineering.get('scope', ''))+
+            escape(status_label(engineering['ds_status']))+'</p><p>范围：'+escape(engineering.get('scope', ''))+
             '</p>'+summary+'<p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
             '<p>'+links+'</p><table><thead><tr><th>'+'</th><th>'.join(COLUMNS)+'</th></tr></thead><tbody>'+''.join(rows)+
             '</tbody></table><h2>范围缺项</h2><ul>'+gaps+'</ul>'

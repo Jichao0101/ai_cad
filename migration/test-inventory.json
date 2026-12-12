@@ -928,7 +928,9 @@
       "test_functions": [
         "test_cancelled_or_stale_selection_never_submits_a_task",
         "test_confirmation_report_does_not_dump_internal_step_configuration",
+        "test_ds_verdict_matches_panel_and_readable_exports",
         "test_duplicate_roles_are_ambiguous_but_same_file_is_deduplicated",
+        "test_group_counts_never_become_a_boolean_verdict",
         "test_input_failure_allows_new_task_but_not_continue_or_parameter_change",
         "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
@@ -937,10 +939,11 @@
         "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
+        "test_step_verdict_requires_boolean_and_preserves_missing_results",
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "6c83ed9f2620d1417907d02aa02cd739feefbc52cc82983b3217976d1f602a8d"
+      "source_sha256": "b47c30bdbb768307bf531161b1730182ad004b96e566e9afbe17ab47584dd555"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
