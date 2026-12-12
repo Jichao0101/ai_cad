@@ -179,13 +179,15 @@
       "test_functions": [
         "test_deployment_rewrites_internal_paths_without_changing_rules",
         "test_failed_frozen_check_never_publishes_output",
+        "test_missing_translation_stops_publication",
         "test_native_runtime_requires_complete_explicit_project_artifacts",
+        "test_offline_manual_matches_all_paired_sections",
         "test_publish_does_not_expose_zip_when_directory_is_locked",
         "test_registered_workflow_runtime_resources_are_included",
         "test_rollback_failure_preserves_original_error_and_artifact_locations",
         "test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again"
       ],
-      "source_sha256": "cc30e6981f56865af4d811de109bc7fc2f6a5fc6f78f17386e048c0786c49ff6"
+      "source_sha256": "42ef481a2de56f53b434e179a3f2a35dba4e69b61aac28b60027ebf4dd83aa29"
     },
     {
       "path": "tests/test_execution_signature.py",

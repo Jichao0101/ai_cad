@@ -12,6 +12,7 @@ def package_files(root):
         'clients/cli.py','clients/plugin_panel.py','clients/guide_selection.py','clients/caa/configure.py',
         'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py','clients/installation.py',
         'clients/workflows.json','tools/check_steering_install.py',
+        'clients/PACKAGE_README.md','tools/user_manual.py',
         'skills/steering-wheel-design/SKILL.md']]
     selected += [root/'src/ai_cad/steering_wheel'/name for name in (
         'section9_profile.json', 'section_pair_profiles.json',
@@ -127,6 +128,11 @@ def main():
         destination=target/relative;destination.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source,destination)
     shutil.copyfile(root/'clients/PACKAGE_README.md',target/'README.md')
+    if __package__ or __name__ != "__main__":
+        from tools.user_manual import write_manual
+    else:
+        from user_manual import write_manual
+    write_manual(target/'README.md', target/'AI_CAD_User_Guide.pdf', output.name)
     deploy_workflows(root,target)
     skill=target/'skills/steering-wheel-design/SKILL.md'
     skill.parent.mkdir(parents=True,exist_ok=True)

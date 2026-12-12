@@ -1,55 +1,159 @@
-# AI CAD 安装与日常使用
+# AI CAD 方向盘骨架用户手册 | Steering wheel armature user guide
 
-解压完整发行包后运行ai-cad.exe，进入安装维护窗口。安装程序部署完整运行环境，客户无需另装Python；标准CATIA V5和许可由用户环境提供。
+[打开离线手册 / Open PDF](AI_CAD_User_Guide.pdf)
 
-## 安装一次
+## 安装与启动 | Install and launch
 
-关闭CATIA，选择包含 win_b64 的标准 V5 安装目录。本地模型填写服务 URL 和模型名，开发公网模式还需填写 API Key。产品安装目录默认采用用户目录，可在“高级选项”修改。默认继承所选标准V5的CATEnv和设置目录；高级选项仅用于覆盖或处理无法唯一匹配的环境。当前CATIA路径尚需手动选择。点击“安装产品”，程序按发行清单校验并复制程序、资源、Skill和工作流，生成独立CATEnv，保留原CATIA环境和许可设置。
+### 准备标准 V5 | Prepare standard V5
 
-程序默认安装到LOCALAPPDATA/Programs/AI-CAD，安装登记、日志及用户配置位于LOCALAPPDATA/AI-CAD。Key通过Windows当前用户DPAPI加密保存，不进入命令行或普通JSON。安装不启动模型调用或CAD建模。
+完整解压带插件的安装包，运行 check.bat 完成离线自检，保留解压目录供后续维护。保存工作并退出 CATIA。运行 ai-cad.exe，选择标准 V5 的安装根目录或 win_b64 目录，确认其中有 win_b64/code/bin/CATSTART.exe。电脑需已安装并许可标准 V5，程序自带 Python 运行环境。
 
-包内没有CAA时只安装服务产品，并明确显示“插件未安装”；不能使用旧协议DLL代替。插件仍需配套编译、加载、界面注册及实际点击四项验收。
+Extract the whole plug-in package and run check.bat offline. Keep the folder for maintenance. Save your work and exit CATIA. Run ai-cad.exe and select the standard V5 installation root or its win_b64 folder. Check for code/bin/CATSTART.exe inside win_b64. You need a licensed standard V5 installation. Python is bundled.
 
-## 日常绘制
+### 设置模型 | Connect a model
 
-1. 使用LOCALAPPDATA/AI-CAD/CATIA - AI CAD.lnk启动配置过的标准V5。安装窗口也提供“启动已配置CATIA”，但无需每天打开维护窗口。
-2. CATIA启动后直接点击方向盘插件，无需先打开或保存文档。启动器读取持久安装登记，复用已认证服务或启动服务，然后进入任务面板。运行状态未知时明确报错，不重复启动或重放建模。
-3. 选择“流程演示（临时）”或“AI驱动设计”，点击“添加文件（多选）”选择A面、管柱、开关包络等设计输入。文件列表显示用途；不同文件可通过“选择对象角色”读取构造树，为A面、管柱轴线等选择具体对象。同一文件可提供多个角色，需确认毫米单位和共同设计坐标系；无需填写内部资产名或参数JSON。
+本地模型只需模型服务的回环地址和 Model 名称。先启动本机模型服务，按实际配置填写，例如 http://127.0.0.1:11434/v1。仅在获准外发设计要求时选择“开发公网模型”，填写 HTTPS 地址、名称和 API Key。密钥由当前 Windows 用户加密保存。
 
-   新输入请依次核对以下选区。点击投影线段可定位列表，重复点击切换重叠候选。核对各栏后点“确认选区”。取消后可重新选择对象角色。
+Start the local model service. For 本地模型, enter its loopback Base URL and model name. Use http://127.0.0.1:11434/v1 only if it matches the service. Select 开发公网模型 only for approved external processing. Enter an HTTPS URL, model name and API key. Windows protects the saved key for your account.
 
-   - **轮圈引导线**。三栏为空时点“建议分组”，程序按当前 A 面的 YZ 投影和空间端点生成左半轮圈建议。遇到同端点的多条边，核对中间采样点和长度后选择。无法分组时请手动选边。
-   - **辐条切除边界**。指定中间段两条边和约束端点后，点“查看辐板段候选”。列表按跨一条过渡边后的采样方向变化排序。逐栏选择并核对端点，其他结构请手动选边。
-   - **截交曲线**。窗口默认显示 XZ 投影。各栏为空时点“建议截交角色”，程序用已确认的引导端点定位截面。建议功能适用于与样件一致的 12 点六段、6 点七段闭环及对应走向。每组各需确认五条曲线。
+### 安装产品 | Install the product
 
-4. 演示按样件默认参数执行；AI模式填写设计要求并点击“开始任务”，程序解析并校验参数后执行。需要澄清时暂停并说明，不能自动修改检查条件。
-5. 阶段结束弹出检查报告提示。阅读或关闭弹窗均不继续构建，回到任务后点击“继续下一步”才确认当前阶段。检查失败时不能继续；AI模式可填写意见并点击“按意见重新执行”，执行器计算回退并重建。
-6. 产物默认保存在A面文件旁AI_CAD_Output下的独立任务目录；只有需要覆盖时才展开“高级设置”选择输出目录。
+点击“安装产品”保存配置并部署到当前用户目录。首次安装时 CATEnv 和设置目录留空，程序会继承标准 V5 环境。若提示无法唯一匹配，在高级选项中选择能正常启动标准 V5 的环境文件和设置目录。等待插件配置成功后点击“启动已配置CATIA”。
 
-## 阅读检查报告
+Click 安装产品 to save the settings and install for your account. Leave CATEnv and the settings directory blank for automatic detection. If detection is ambiguous, select the environment file and settings used by standard V5 in the advanced options. Once configured, click 启动已配置CATIA.
 
-选区记录显示各组来源和候选数量。序号表示填入建议时的选择，调整后的最终几何以任务快照为准。输入与选区摘要可用于对照同一任务不同阶段的记录。
+### 日常入口 | Start a design session
 
-技术检查覆盖截面闭合、自交、退化、辐板草图及构造读回。几何检查失败时按报告修改设计要求。遇到写入或更新错误时先核对文件和任务状态，避免重复建模。
+下次在资源管理器打开 %LOCALAPPDATA%/AI-CAD，双击 CATIA - AI CAD.lnk。保留一个标准 V5 窗口，在空白界面点击方向盘图标。插件会连接或启动本机服务。原 CATIA 快捷方式仍使用原环境。
 
-工程报告将子规则和完整 DS 分开统计。12 点带符号偏置和样件辐板端面间距有固定检查条件。9 点草图和两个轮圈端面面积仅供参考，3/9 点区域最小值仍需确定扫描范围。开关距离为零时仍需区分接触与穿透。
+For daily use, open %LOCALAPPDATA%/AI-CAD in File Explorer and run CATIA - AI CAD.lnk. Keep one standard V5 instance open. Click the steering wheel icon with no document open. The plug-in connects to or starts the local service. Your original shortcut keeps its original environment.
 
-辐板构建后，检查报告列出平面侧壁相对中性面法向的倾角绝对值范围和未测非平面数量。该范围用于几何复核。区域拔模 Q03 仍需明确脱模方向、排除区域并测量实际曲面，不能用这组倾角判定 3° 要求。
+## 准备设计输入 | Prepare design inputs
 
-受控样件已有标准 V5 的 23 步构建与局部改参记录。实际交付仍需在目标环境核对新件选区、各阶段确认和保存重开。不同拓扑、完整 DS、环境件驱动设计、发泡和 CAE 加料尚未完成验收。
+### 选择工作模式 | Choose the workflow
 
-## 配置和卸载
+第一次查看样件流程可选“流程演示（临时）”，按默认参数执行。要用文字指定尺寸或根据报告改参，开始前选择“AI驱动设计”。本开发版覆盖样件侧辐条骨架。其他平台、发泡、CAE 加料和完整 DS 仍待验证。
 
-维护窗口可保存新的模型配置；先用“正常停止服务”，忙碌时服务拒绝退出，不强杀CAD。空白Key保留已保存凭据。关闭维护窗口或任务面板不停止后台服务。更换CATIA环境或升级程序，当前采用关闭宿主、停止服务、卸载后重新安装。
+Choose 流程演示（临时） for a demonstration with sample defaults. Choose AI驱动设计 before starting if you want to specify dimensions or request changes in text. This development build covers the sample side-spoke armature. Other layouts, foam, CAE additions and full DS acceptance remain open.
 
-卸载请从原发行包运行ai-cad.exe。程序按清单删除未修改产品文件及插件启动入口；修改过的文件和未知文件保留并报告，业务模型、报告和历史运行记录保留。可勾选清除模型配置及Key，原CATIA环境始终保留。
+### 添加一个或多个零件 | Select one or more parts
 
-## 开发与验收
+保存输入零件后点“添加文件（多选）”。A 面可以位于包含其他构造的 CATPart 中。每个文件至少提供一个角色，同一文件可提供多个角色。先确认所有零件均使用毫米和同一设计全局坐标系，叠放时位置与方向一致。
 
-无CAA时可用安装后的相同启动契约验证临时客户端，实际PID必须来自标准V5：
+Save your input parts and click 添加文件（多选）. The A-surface can belong to a CATPart with other geometry. Each file must supply at least one role and can supply several. Use millimetres and a common global design frame. Check that the parts align when overlaid.
 
-```powershell
-./ai-cad.exe launch --installation "$env:LOCALAPPDATA/AI-CAD/installation.json" --pid 12345
-```
+### 核对七个对象 | Bind seven objects
 
-build.cmd独立负责依赖、冻结、清单、自检与归档；--with-native增加匹配CAA构建。构建不安装产品、不启动CATIA、不调用模型。check.bat用于离线自检。源码修改尚需重新冻结后才会进入新交付包，旧包不会自动更新。
+若文件尚未识别，点“选择对象角色”。从构造树选择 A 面、管柱轴线、开关包络曲面和四个特征点。点 1 与 3、点 2 与 4 分别配对，两对点应确定同一对称面，管柱直线位于面内。按实际几何选择，尤其注意区分包络曲面和实体。
+
+For unrecognised files, click 选择对象角色. Bind A面 (A-surface), 管柱轴线 (column axis), 开关包络 (envelope surface) and four feature points. Pair points 1 and 3, then 2 and 4. Both pairs must define the same symmetry plane containing the straight column axis. Select the envelope surface itself.
+
+### 确定输出位置 | Locate the output
+
+默认在 A 面零件旁的 AI_CAD_Output 内为每个任务新建目录。需要改位置时，在“高级设置”中选择已有且可写的输出目录。开始后保持输入与阶段文件原样，另存副本用于手工试改。
+
+Each task gets its own folder under AI_CAD_Output next to the A-surface file. To override it, choose an existing writable directory under 高级设置. Keep the source and stage files unchanged once work starts. Use separate copies for manual experiments.
+
+## 核对新件选区 | Review the geometry
+
+### 轮圈引导线 | Rim guides
+
+新件先核对左半轮圈。三栏为空时点“建议分组”，检查 YZ 投影中 12、9、6 点的实际位置和每段连续性。整体翻转 180° 后仍可能满足对称条件。点击线段定位候选，再次点击切换重叠候选。同端点的边可对照中间采样点和长度。
+
+For new parts, click 建议分组 with all three lists empty. Check the left rim at 12, 9 and 6 o'clock in the YZ view and verify continuity. A 180° flip can still satisfy symmetry. Click a line to locate its entry and click again to cycle overlaps. Compare midpoints and lengths for edges with common ends.
+
+### 辐条切除边界 | Spoke cut boundaries
+
+点“查看中间段候选”，选择两条不同的边，为每条边指定一个约束端点。两个端点应分开。再点“查看辐板段候选”，同样核对两条边和端点。建议与实际几何不符时手动选边，逐栏确认后点“确认选区”。
+
+Click 查看中间段候选. Select two different edges and one constraint endpoint on each. Use distinct endpoints. Click 查看辐板段候选 and repeat for the web. Select manually when a suggestion does not fit the part. Check each entry and click 确认选区.
+
+### 截交曲线 | Section curves
+
+在 XZ 投影中点“建议截交角色”。样件的 12 点闭环有六段，6 点闭环有七段。每组确认五条曲线，合计十条不同的曲线。走向会影响偏置正负号，核对投影位置与顺序后再确认。
+
+In the XZ view, click 建议截交角色. The sample loops have six segments at 12 o'clock and seven at 6 o'clock. Confirm five curves per loop, ten distinct curves in total. Check position and order because curve direction affects the sign of the offset.
+
+### 缺边或多解时 | Resolve selection issues
+
+取消选区后可重新选择对象角色。若执行中提示某条边缺失或有多个匹配，按提示核对原文件版本和该组边。纠正输入后新建任务，保留原任务供核对。若显示文档释放失败，先按第 6 页处理。
+
+If you cancel, reopen the role selection. For a missing or ambiguous match during construction, check the source version and the named edge group. Start a new task with corrected inputs and keep the old record for comparison. For document release errors, see page 6.
+
+## 开始与阶段审阅 | Start and review
+
+### 开始任务 | Start a task
+
+输入就绪后，演示模式直接点“开始任务”。AI 模式先填写“设计要求 / 本阶段修改意见”，再点“开始任务”。例如“使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米，其他参数沿用默认。”请明确参数、数值和单位。
+
+When inputs are ready, click 开始任务 in demo mode. In AI mode enter your request first. Try this Chinese request. 使用已绑定的输入构建骨架，辐板厚度为 8.4 毫米，其他参数沿用默认。 This requests the bound parts, an 8.4 mm web and otherwise default values. Specify the parameter, value and unit.
+
+### 第 4 步和第 16 步 | Steps 4 and 16
+
+每个阶段完成后任务暂停。点“阅读报告”，对照 CATIA 中的当前模型。第 4 步检查基准原点、轴向和对称面。点击“继续下一步”后构建轮圈。第 16 步检查引导线、截面和轮圈连接，留意有向偏置和最终轮廓的差异。
+
+The task pauses at each review. Click 阅读报告 and compare the report with the current CATIA model. At step 4 check the origin, axes and symmetry plane. Click 继续下一步 to build the rim. At step 16 review guides, sections and rim joins. Distinguish signed offsets from final profile distances.
+
+### 第 19 步和第 23 步 | Steps 19 and 23
+
+第 19 步检查辐板厚度、中性面和组合结果。继续后构建辐条。第 23 步检查组合骨架与开关包络的最近点。确认当前报告后查看任务是否显示“流程完成”。阅读报告或关闭提示均保持暂停。
+
+At step 19 inspect web thickness, the neutral plane and the combined result. Continue to build the spokes. At step 23 check the closest points on the armature and switch envelope. Confirm the current report and check for 流程完成. Reading or dismissing the review prompt keeps the task paused.
+
+### 核对报告版本 | Match the revision
+
+在任务的运行目录打开 engineering-checks.html，按运行编号和版本核对 PDF、Excel 和 JSON。阶段索引指向原始产物。若任务在别处已更新，先读取最新报告，再决定是否继续。
+
+Open engineering-checks.html in the run folder. Match the run ID and revision to the PDF, Excel and JSON files. Stage indexes point to the original outputs. If another action has updated the task, read the latest report before deciding whether to proceed.
+
+## 改参与检查 | Change a parameter
+
+### 样件练习 | Try a controlled change
+
+在 AI 模式用受控样件另建测试任务。输入“首次辐板厚度必须为 9.0 毫米，其他参数沿用默认。”按第 4 页确认基准和轮圈。若该值被接受并执行，辐板实体检查应因样件固定目标为 8.4 mm 而停止。
+
+Start a separate AI test with the controlled sample. Enter 首次辐板厚度必须为 9.0 毫米，其他参数沿用默认。 This requests a 9.0 mm web. Review the datum and rim as on page 4. If the request is accepted and built, the web check should stop at the fixed sample target of 8.4 mm.
+
+### 按意见重新执行 | Rerun with feedback
+
+在同一任务中将意见改为“将辐板厚度改为 8.4 毫米”，点击“按意见重新执行”。一次只修改一个参数。执行器计算回退位置。此例应保留前 16 步，从辐板草图开始重建。再核对端面厚度和更新后的阶段报告。
+
+In the same task replace the text with 将辐板厚度改为 8.4 毫米 and click 按意见重新执行. Change one parameter at a time. The executor determines where to resume. This example should retain steps 1–16 and rebuild from the web sketch. Review the end-face separation and the updated report.
+
+### 判断哪些检查已完成 | Interpret the checks
+
+查看工程组、子规则和独立测量三类结果。12 点带符号偏置和辐板端面厚度有样件检查依据。9 点草图和轮圈端面面积只能辅助定位。区域最小截面仍待定义。平面侧壁倾角也只覆盖部分表面。
+
+Read engineering groups, individual rules and measurements separately. The sample has checks for signed offsets at 12 o'clock and web thickness. The sketch area at 9 o'clock and rim end areas are observations. The regional minimum section remains open. Planar wall angles cover only some surfaces.
+
+### 零距离如何处理 | Investigate zero distance
+
+在设计全局坐标中定位骨架和开关包络的最近点。距离为零时还需要工程师区分接触与穿透。报告中的“待判定”“部分覆盖”和“未评价”均保留为待核实项。技术流程完成后仍需单独进行 DS 验收。
+
+Locate both closest points in global design coordinates. A zero distance still requires engineering review for contact or penetration. Treat 待判定, 部分覆盖 and 未评价 as open findings. Technical completion leaves DS acceptance as a separate decision.
+
+## 故障与维护 | Recovery and maintenance
+
+### 插件或服务未出现 | Missing plug-in or service
+
+确认使用第 1 页的专用快捷方式，安装状态应显示插件已配置。仅服务包无法显示方向盘按钮。若连接中断，在原标准 V5 会话中重新打开插件，先核对任务编号、当前阶段和报告。状态未知时保留现场。
+
+Use the configured shortcut on page 1 and check that installation shows the plug-in is configured. A service-only package has no toolbar button. After a disconnect, reopen the plug-in in the same V5 session. Check the task, stage and report before taking action. Preserve the session if its state is uncertain.
+
+### 导出或构建失败 | Export or build failure
+
+报告被占用时关闭相应文件，点“重新导出报告”，模型保持不变。技术故障时先查报告和 CATIA 文档。若出现“核对并保留失败文件”，核对后再点此按钮。排除故障后，只有显示“按原参数重试”时才执行重试。用尽次数后保留报告。
+
+Close a locked report and click 重新导出报告 to export without rebuilding. For technical failures, inspect the report and open documents. If offered, use 核对并保留失败文件 after checking the files. Once resolved, use 按原参数重试 only when offered. Keep the report if the retry budget is exhausted.
+
+### 更换模型 | Update model settings
+
+从解压目录打开 ai-cad.exe。任务结束后点“正常停止服务”，修改地址或名称后点“保存模型配置”。密钥留空会保留已保存的凭据。关闭面板或维护窗口后后台服务仍可运行。
+
+Open ai-cad.exe from the extracted package. Once the task finishes, click 正常停止服务, edit the model details and click 保存模型配置. Leaving the key blank retains stored credentials. Closing a panel or the maintenance window can leave the service running.
+
+### 卸载或升级 | Remove or upgrade
+
+保存工作，关闭设计面板并退出 CATIA。从原解压目录运行 ai-cad.exe，正常停止服务后点“卸载产品”。按需勾选清除模型配置和密钥。业务模型和报告保留。检查提示中保留的文件，再用新包安装。
+
+Save your work, close the design panel and exit CATIA. Run ai-cad.exe from the original extracted package, stop the service and click 卸载产品. Optionally clear model settings and credentials. Models and reports are retained. Review any files left behind before installing an update.

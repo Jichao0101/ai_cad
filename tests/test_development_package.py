@@ -12,6 +12,31 @@ from unittest.mock import patch
 
 
 class PackageTests(unittest.TestCase):
+    def test_offline_manual_matches_all_paired_sections(self):
+        from tools.user_manual import sections, write_manual
+        from pypdf import PdfReader
+        source = Path(__file__).resolve().parents[1] / 'clients/PACKAGE_README.md'
+        text = source.read_text(encoding='utf-8')
+        self.assertIn('(AI_CAD_User_Guide.pdf)', text)
+        with tempfile.TemporaryDirectory() as directory:
+            pdf = Path(directory) / 'guide.pdf'
+            label = 'AI_CAD_v0.2.40_20261212'
+            write_manual(source, pdf, label)
+            pages = PdfReader(pdf).pages
+            self.assertEqual(len(pages), 6)
+            for page, (titles, rows) in zip(pages, sections(text)):
+                content = ''.join(page.extract_text().split())
+                self.assertIn(label, content)
+                for part in [*titles, *(s for row in rows for pair in row for s in pair)]:
+                    self.assertIn(''.join(part.split()), content)
+
+    def test_missing_translation_stops_publication(self):
+        from tools.user_manual import sections
+        source = Path(__file__).resolve().parents[1] / 'clients/PACKAGE_README.md'
+        with self.assertRaises(ValueError):
+            sections(source.read_text(encoding='utf-8').strip().rsplit('\n\n', 1)[0])
+
+
     def test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again(self):
         root=Path(__file__).resolve().parents[1]
         spec=importlib.util.spec_from_file_location('package_builder',root/'tools/build_steering_package.py')
@@ -117,6 +142,7 @@ class PackageTests(unittest.TestCase):
         builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(builder)
         selected = {p.resolve().relative_to(root).as_posix() for p in builder.package_files(root)}
+        self.assertTrue({'clients/PACKAGE_README.md', 'tools/user_manual.py'} <= selected)
         for name in ('section9_profile.json', 'section_pair_profiles.json',
                      'reference_rim_bridges.json'):
             self.assertIn('src/ai_cad/steering_wheel/'+name, selected)
