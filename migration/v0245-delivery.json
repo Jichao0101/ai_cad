@@ -1,0 +1,172 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.45_20261212.zip",
+  "sha256": "6618e6263634450c4f94e8d7e99ea010d481bb4c8bf061e75ad3534d5e124e23",
+  "source_commit": "69078d3",
+  "files_verified": 1050,
+  "tests_passed": 457,
+  "build_exit_code": 0,
+  "build_log": "runs/v0245-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B01/B02 辐条候选双投影与截交顶点定位",
+  "review": "runs\\review-20261212-153816-077264",
+  "review_manifest": {
+    "commit": "69078d3b49dc110dc80dbe3b24b491c4c11f370c",
+    "dirty": false,
+    "registered": 457,
+    "run": 457,
+    "passed": 457,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "9752211cf05d9c50d04bcbb1f4e9a1e0d7810ae57ad040c7cb0869b602c99d03",
+      "test-report.pdf": "ac1e87577f9b38e7337f2a2cc27b45f9262321e85b9122c51aee674285b4e2ca",
+      "tests.log": "efdd509aae4ab1ce34bc9e5f9b0dedf64c4d9e95116112227e991af40a5629d5"
+    }
+  },
+  "standard_v5": "pending",
+  "empty_ui_replay": [
+    {
+      "variant": "geometry-G3-298b32e6274b4e32947ab2edeb67420c",
+      "source_run": "steering-43931913939c4279a734f71b08566329",
+      "catalog_hash": "1dfd5a2d87da9c645defd0b16295d71cf691dbac3e9be15a1cd46ff8a053a0b6",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              180
+            ],
+            [
+              3,
+              97
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "guide_and_spoke_match": true,
+      "baseline_slots_match": true,
+      "variant_sample_mismatches": [],
+      "sections_xz_error_mm": 9.170280167975029e-10,
+      "sections_xyz_error_mm": 1.0227143020549868e-06,
+      "section_pool": "shared baseline only, not variant CAD",
+      "six_anchor_distance_mm": 3.587586082297466e-05
+    },
+    {
+      "variant": "geometry-G4-c936abeea53a4c97a7a676fc2eee8a60",
+      "source_run": "steering-b22ecb5f09d3463f8d42ffc217fb865d",
+      "catalog_hash": "92c001ec31c84cf870780331dff10ec733071d844c87f91372b51c1d2bedc841",
+      "review": {
+        "twelve": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        "nine": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "six": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": []
+        },
+        "middle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              5,
+              185
+            ],
+            [
+              3,
+              99
+            ]
+          ]
+        },
+        "baffle": {
+          "method": "accepted",
+          "pool": 1705,
+          "choices": [
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ]
+        },
+        "sections": {
+          "method": "accepted",
+          "pool": 27,
+          "choices": []
+        }
+      },
+      "guide_and_spoke_match": true,
+      "baseline_slots_match": true,
+      "variant_sample_mismatches": [
+        "Section6Source1",
+        "Section6Source2",
+        "Section6Source4",
+        "Section6Source5"
+      ],
+      "sections_xz_error_mm": 1.3589344444864068e-05,
+      "sections_xyz_error_mm": 8.880775548564543e-05,
+      "section_pool": "shared baseline only, not variant CAD",
+      "six_anchor_distance_mm": 3.569737393786948e-05
+    }
+  ],
+  "reference_sections_sha256": "3858cf2914584882f5c95f2d596c9226a71602a9199badface5cb7fb134eaac5",
+  "reference_sections": "runs\\section-catalog-20261210-002413\\result.json",
+  "selection_mode": "simulated known choices, no CAD or human acceptance"
+}
