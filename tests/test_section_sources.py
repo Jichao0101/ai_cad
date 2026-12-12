@@ -36,6 +36,24 @@ class SectionSourcesTests(unittest.TestCase):
         del changed['curves']['Section6Source5']
         with self.assertRaisesRegex(ValueError, 'five curves'): section_sources.validate(changed)
 
+    def test_directed_readback_rejects_reverse_shift_and_nonfinite_measurements(self):
+        curves = self.parameters['curves']
+        section_sources.verify_directed_curves(curves, copy.deepcopy(curves))
+        for change in ('reverse', 'middle', 'length', 'nan'):
+            actual = copy.deepcopy(curves)
+            edge = actual['Section6Source3']
+            points = edge['samples_mm']
+            if change == 'reverse':
+                edge['samples_mm'] = points[6:]+points[3:6]+points[:3]
+            elif change == 'middle':
+                points[4] += .1
+            elif change == 'length':
+                edge['length_mm'] += .1
+            else:
+                points[0] = float('nan')
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Section6Source3'):
+                section_sources.verify_directed_curves(curves, actual)
+
     def test_same_curve_cannot_fill_two_roles_even_with_reversed_samples(self):
         curves = copy.deepcopy(self.parameters['curves'])
         edge = copy.deepcopy(curves['Section12Source1'])

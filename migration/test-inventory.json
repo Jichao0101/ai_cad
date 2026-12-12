@@ -885,7 +885,7 @@
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "74e2b6ee9600afd1eb8e8b05db00deb51b0bf5b6f9bf0f472c423f0fe2519417"
+      "source_sha256": "4ead0ceb81017a1b4a9ce268d9d6560c54a12b79d1ab39da39d8aeb3104cd8f1"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -916,7 +916,7 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "c3f909d8b4928982dd6707bd393bdbf3e42e534f1b66940e9f7d703827344132",
+      "source_sha256": "d3148d26dad8b66d38a2747a6284a197c73a466b7dba6412a9c15d07eb4d0066",
       "test_functions": [
         "test_chain_is_spatial_not_display_order",
         "test_empty_confirmation_keeps_dialog_and_cancel_returns_no_selection",
@@ -925,6 +925,7 @@
         "test_real_tk_confirm_returns_geometry_not_display_ids",
         "test_section_cancel_does_not_return_default_roles",
         "test_section_roles_are_distinct_and_return_single_curve_geometry",
+        "test_section_suggestions_follow_anchors_and_reject_topology_changes",
         "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
         "test_spoke_confirmation_requires_endpoint_and_distinct_edges",
         "test_suggest_from_empty_preserves_ambiguity_until_explicit_choice"
@@ -946,11 +947,12 @@
       "category": "unit",
       "scope": "Explicit section curve contract and preserved registered sample selectors; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "5929c25d2cae567b3b3b369ab421396d5ef50022b8030a3f4f4b2e017a81590e",
+      "source_sha256": "6e11f10685dd72568c23289de32a4707fe9eecf0829ee579be0b92cab5c677b9",
       "test_functions": [
-        "test_registered_flows_preserve_sample_selectors_explicitly",
-        "test_missing_explicit_selection_rejected_before_document_access",
         "test_changed_geometry_is_allowed_but_roles_and_finite_values_required",
+        "test_directed_readback_rejects_reverse_shift_and_nonfinite_measurements",
+        "test_missing_explicit_selection_rejected_before_document_access",
+        "test_registered_flows_preserve_sample_selectors_explicitly",
         "test_same_curve_cannot_fill_two_roles_even_with_reversed_samples"
       ]
     },

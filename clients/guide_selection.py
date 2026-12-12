@@ -112,7 +112,53 @@ def guide_groups(candidates):
     return {key: c[2] for key,c in zip(('twelve','nine','six'), chains)}
 
 
-def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
+def section_roles(candidates, guides):
+    """仅建议已登记截面的角色顺序。两组按不同方向使用带符号偏置。"""
+    def incident(point):
+        return [(i, side) for i, curve in enumerate(candidates)
+                for side, tip in enumerate(ends(curve))
+                if math.dist(point, tip) <= TOLERANCE]
+
+    selected = {}
+    # 从轮圈外缘沿 +X 侧绕行；索引是环内位置，与 CATIA 枚举编号无关。
+    # 12 点跳过一条过渡边，6 点跳过两条，保留登记草图的投影顺序。
+    for clock, key, count, side, slots in (
+        ('12', 'twelve', 6, 0, (3, 0, 5, 4, 2)),
+        ('6', 'six', 7, 1, (0, 6, 5, 4, 2)),
+    ):
+        tips = [tip for edge in guides.get(key, []) for tip in ends(edge)]
+        anchors = [tip for tip in tips if incident(tip)]
+        if len(anchors) != 1:
+            return {}
+        anchor = anchors[0]
+        at_anchor = incident(anchor)
+        if len(at_anchor) != 2:
+            return {}
+        # 两侧必须夹住引导端点，避免由枚举顺序决定绕行方向。
+        deltas = [ends(candidates[i])[1-end][0]-anchor[0] for i, end in at_anchor]
+        if min(deltas) >= -TOLERANCE or max(deltas) <= TOLERANCE:
+            return {}
+        current = at_anchor[deltas.index(max(deltas))]
+        chain = []
+        for _ in range(count):
+            index, entry = current
+            if entry != side or index in chain:
+                return {}
+            chain.append(index)
+            exit_point = ends(candidates[index])[1-entry]
+            adjacent = incident(exit_point)
+            if len(adjacent) != 2:
+                return {}
+            adjacent.remove((index, 1-entry))
+            current = adjacent[0]
+        if current != (chain[0], side) or math.dist(exit_point, anchor) > TOLERANCE:
+            return {}
+        for number, slot in enumerate(slots, 1):
+            selected[f'Section{clock}Source{number}'] = chain[slot]
+    return selected if len(set(selected.values())) == 10 else {}
+
+
+def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides=None):
     """以三个采样点的投影辅助辨认；取消不提交选区。"""
     import tkinter as tk
     from tkinter import ttk
@@ -133,7 +179,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
         explanation = '候选来自当前A面与本次关联对称面的实际求交。'
     ttk.Label(dialog, text=instruction+explanation+'预览为三点采样折线。点击图中线段定位列表，重复点击切换重叠候选，再在对应栏选择。',
               wraplength=820, padding=10).pack(fill='x')
-    projection = tk.StringVar(value='YZ')
+    projection = tk.StringVar(value='XZ' if sections else 'YZ')
     views = ttk.Combobox(dialog, textvariable=projection, values=['YZ', 'XZ', 'XY'], state='readonly', width=8)
     views.pack(anchor='w', padx=10)
     canvas = tk.Canvas(dialog, width=820, height=240 if sections else 320, background='white')
@@ -270,7 +316,18 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
 
     def suggest():
         if any(box.curselection() for box in selectors.values()):
-            note.set('已保留手工选区。需要重新建议时请先清空三栏。')
+            note.set('已保留手工选区。需要重新建议时请先清空各栏。')
+            return
+        if sections:
+            proposed = section_roles(candidates, guides)
+            if not proposed:
+                note.set('截交闭环、方向或引导端点与已知结构不一致，请手动选择十条曲线。')
+                return
+            for key, index in proposed.items():
+                selectors[key].selection_set(index)
+                selectors[key].see(index)
+            redraw()
+            note.set('已按引导端点和截交闭环填入建议。请核对十个投影角色后确认。')
             return
         groups = guide_groups(candidates)
         if not groups:
@@ -316,8 +373,8 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False):
         redraw()
         note.set('已填入左半轮圈投影建议，请核对三栏和预览，可手动调整后确认。')
 
-    if not sections and not spoke_boundaries:
-        ttk.Button(dialog, text='建议分组', command=suggest).pack(side='left', padx=10, pady=10)
+    if not spoke_boundaries and (not sections or guides):
+        ttk.Button(dialog, text='建议截交角色' if sections else '建议分组', command=suggest).pack(side='left', padx=10, pady=10)
 
     ttk.Button(dialog, text='确认选区', command=accept).pack(side='right', padx=10, pady=10)
     ttk.Button(dialog, text='取消', command=dialog.destroy).pack(side='right', padx=10, pady=10)

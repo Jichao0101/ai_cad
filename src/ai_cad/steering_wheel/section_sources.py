@@ -5,6 +5,7 @@
 """
 import math
 
+from ai_cad.guide_chain import TOLERANCE
 from .inputs import resolve_object
 from .rim_guides import _topology, _match_edge, _editable_edge_name, _values
 
@@ -65,6 +66,19 @@ def intersect(document, surface_path, plane_path):
     return candidates
 
 
+def verify_directed_curves(expected, actual):
+    """带符号偏置依赖曲线走向，必须逐角色核对首、中、末三个采样点。"""
+    for name, selector in expected.items():
+        curve = actual[name]
+        samples = curve['samples_mm']
+        length = curve['length_mm']
+        if (not math.isfinite(length) or abs(length-selector['length_mm']) > TOLERANCE
+                or len(samples) != 9 or not all(math.isfinite(v) for v in samples)
+                or any(math.dist(samples[i:i+3], selector['samples_mm'][i:i+3]) > TOLERANCE
+                       for i in (0, 3, 6))):
+            raise ValueError(f'{name} 截交曲线位置或方向已改变，请重新核对截交角色')
+
+
 def create(document, parameters):
     """关联求交并唯一选边；拒绝重放，不复制来源Part的冻结样条。"""
     validate(parameters)
@@ -76,6 +90,7 @@ def create(document, parameters):
     bindings = {name: _match_edge(selector, candidates) for name, selector in parameters['curves'].items()}
     if len(set(bindings.values())) != len(bindings):
         raise ValueError('Different section sources resolved to the same edge')
+    verify_directed_curves(parameters['curves'], {k: candidates[i] for k,i in bindings.items()})
     for name, index in bindings.items():
         ref = part.CreateReferenceFromBRepName(_editable_edge_name(candidates[index]['reference'].DisplayName), crossing)
         curve = factory.AddNewExtract(ref)
@@ -86,7 +101,9 @@ def create(document, parameters):
         support.AppendHybridShape(curve)
         part.UpdateObject(curve)
     part.Update()
-    return measure(document)
+    result = measure(document)
+    verify_directed_curves(parameters['curves'], result['curves'])
+    return result
 
 
 def measure(document):

@@ -564,7 +564,7 @@ def main():
                 selection['ready'] = False
                 input_note.set('截交候选与当前输入不一致，请重新选择对象角色。')
                 update_controls(); window.after(100,receive); return
-            chosen = choose_guides(window,curves['candidates'],sections=True)
+            chosen = choose_guides(window, curves['candidates'], sections=True, guides=inputs['guide_selections'])
             selection['ready'] = chosen is not None
             if chosen is not None:
                 inputs['section_selections'] = chosen

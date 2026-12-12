@@ -199,6 +199,39 @@ class GuideSelectionTests(unittest.TestCase):
         result['Section12Source1']['samples_mm'][0]=99
         self.assertEqual(edges[0]['samples_mm'][0],0)
 
+    def test_section_suggestions_follow_anchors_and_reject_topology_changes(self):
+        from clients.guide_selection import section_roles
+        def edge(a,b):
+            return {'samples_mm': [*a, *((x+y)/2 for x,y in zip(a,b)), *b], 'length_mm': 1}
+        def loop(z, extra):
+            points = [(0,0,z), (2,0,z), (3,0,z+1), (2,0,z+2), (0,0,z+3),
+                      *extra, (-2,0,z+1)]
+            return [edge(a,b) for a,b in zip(points,points[1:]+points[:1])]
+        top = loop(10, [])
+        low = [edge(e['samples_mm'][6:], e['samples_mm'][:3]) for e in loop(-10,[(-1,0,-8)])]
+        curves = top + low
+        guides = {'twelve':[edge((0,0,10),(0,-1,10))], 'six':[edge((0,-1,-10),(0,0,-10))]}
+        expected = [3,0,5,4,2,6,12,11,10,8]
+        self.assertEqual(list(section_roles(curves,guides).values()),expected)
+        self.assertEqual(list(section_roles(curves[::-1],guides).values()),[12-i for i in expected])
+        reverse = edge((2,0,10),(0,0,10))
+        for bad in [curves[1:], [reverse]+curves[1:], curves+[top[0]], curves+[edge((0,0,-10),(3,0,9))]]:
+            self.assertEqual(section_roles(bad,guides),{})
+        self.assertEqual(section_roles(curves,dict(guides,six=guides['twelve'])),{})
+        self.assertEqual(section_roles(curves,{}),{})
+        def apply():
+            dialog = next(w for w in self.widgets() if isinstance(w,tk.Toplevel))
+            try:
+                buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+                buttons['建议截交角色'].invoke()
+                buttons['确认选区'].invoke()
+            finally:
+                if dialog.winfo_exists():
+                    dialog.destroy()
+        self.root.after(50,apply)
+        chosen = choose(self.root, curves, sections=True, guides=guides)
+        self.assertEqual(list(chosen.values()),[curves[i] for i in expected])
+
     def test_section_cancel_does_not_return_default_roles(self):
         def cancel():
             buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}

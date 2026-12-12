@@ -159,6 +159,8 @@ class PanelInteractionTests(unittest.TestCase):
                 entered[key].set()
                 if not released[key].wait(5): raise RuntimeError('UI did not release '+key)
             def choose(parent, curves, **options):
+                if options.get('sections'):
+                    self.assertEqual(options['guides'], guides)
                 key = 'sections' if options.get('sections') else 'spokes' if options.get('spoke_boundaries') else 'guides'
                 return None if outcome == 'cancel_'+key else copy.deepcopy({'guides': guides, 'spokes': spokes, 'sections': sections}[key])
             def transport(conn, method, route, payload=None, **options):
