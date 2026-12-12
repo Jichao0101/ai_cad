@@ -45,11 +45,12 @@
         "batch": "1",
         "requirements": "R09–R10、C01",
         "subject": "阶段报告与确认",
-        "status": "标准 V5 四阶段技术自动确认已测",
-        "gap": "安装包实际点击、关闭窗口保持暂停与迟到结果复核待验。",
-        "action": "核验基准、轮圈、辐板、辐条组合及开关测量四处出口。",
+        "status": "标准 V5 四阶段技术自动确认已测。G3/G4 八份历史确认报告指纹复核一致。HTTP 四阶段替身测试覆盖同版读取和过期确认。",
+        "gap": "新版安装包实际点击、关闭窗口保持暂停与迟到结果仍待宿主验证。",
+        "action": "在标准 V5 核对第 4、16、19、23 步确认窗口、报告版本与关闭行为。",
         "exit": "逐阶段验证人工确认、关闭窗口不推进、迟到结果更新报告及失效旧确认。技术自动确认单列。",
-        "evidence": "migration/v026-delivery.json"
+        "evidence": "migration/v026-delivery.json",
+        "latest_evidence": "migration/v0222-delivery.json"
       },
       {
         "id": "B04",
@@ -223,7 +224,8 @@
       "migration/v0218-delivery.json",
       "migration/v0219-delivery.json",
       "migration/v0220-delivery.json",
-      "migration/v0221-delivery.json"
+      "migration/v0221-delivery.json",
+      "migration/v0222-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

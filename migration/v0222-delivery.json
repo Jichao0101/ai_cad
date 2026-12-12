@@ -1,0 +1,66 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.22_20261212.zip",
+  "sha256": "f9b873a526340842af4c6ad5271c86095f0477b3a03386de8198ed73ec736622",
+  "source_commit": "eae0176",
+  "files_verified": 1039,
+  "tests_passed": 400,
+  "build_exit_code": 0,
+  "build_log": "runs/v0222-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "任务状态和报告同版审阅，过期确认拒绝并查询最新阶段，超时不重发",
+  "packaged_gates": {
+    "4": "origin",
+    "16": "rim_finish",
+    "19": "baffle_assembly",
+    "23": "switch_clearance"
+  },
+  "historical_confirmations": [
+    {
+      "run_id": "steering-43931913939c4279a734f71b08566329",
+      "revision": 272,
+      "reports": {
+        "origin": {
+          "sha256": "c3e73590c45ac25636217bf6cd03b8b96d1a9b9acf39294008bd087bd0b8ac38",
+          "recomputed_equal": true
+        },
+        "rim_finish": {
+          "sha256": "228da7cb0c6bb1b1cd20a186b74b61697e43ad2f2b2fec5e9b6304f71e6ef042",
+          "recomputed_equal": true
+        },
+        "baffle_assembly": {
+          "sha256": "d50c52f55060a9dec5098f83634550b28416f72312f7bf3a7cdd1630b909a95b",
+          "recomputed_equal": true
+        },
+        "switch_clearance": {
+          "sha256": "4af0a83b9d4e4254f5e70d90536a993a82cd303a4545d0131fc158929ed0dbdc",
+          "recomputed_equal": true
+        }
+      }
+    },
+    {
+      "run_id": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "revision": 250,
+      "reports": {
+        "origin": {
+          "sha256": "fe7845140bec72f933673f3bc8ab44bb7b9aa11252cc6931cff1b5a5cbfb8892",
+          "recomputed_equal": true
+        },
+        "rim_finish": {
+          "sha256": "80740905d606fb00c1153d144444af477c5426614ac40ba6d5364ba3912e58a0",
+          "recomputed_equal": true
+        },
+        "baffle_assembly": {
+          "sha256": "83927d721792401e2246d50e9378a415af702c901e77a5706516de8f36465bbf",
+          "recomputed_equal": true
+        },
+        "switch_clearance": {
+          "sha256": "267acac64597781919292336b735c52b13a8f64b97d9bfcfd2458d5060923e6e",
+          "recomputed_equal": true
+        }
+      }
+    }
+  ],
+  "live_panel": "pending; offline HTTP tests used synthetic stages"
+}

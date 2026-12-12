@@ -122,6 +122,13 @@
       "evidence": "migration/v0221-delivery.json",
       "user_acceptance": "pending",
       "change": "左半轮圈投影下中间段边与端点候选，用户确认后关联辐板段建议"
+    },
+    {
+      "number": 17,
+      "version": "0.2.22",
+      "evidence": "migration/v0222-delivery.json",
+      "user_acceptance": "pending",
+      "change": "任务状态和报告同版审阅，过期确认拒绝并查询最新阶段，超时不重发"
     }
   ],
   "previous_cycles": [
