@@ -303,10 +303,23 @@ def main():
             '--pid', str(args.pid), '--journals', str(args.installation.parent/'panel-journals')]
         if args.document:
             command.extend(['--document', args.document])
-        return subprocess.call(command, creationflags=subprocess.CREATE_NO_WINDOW)
+        log_path = connection.parent.parent / 'panel.log'
+        with log_path.open('ab') as log:
+            result = subprocess.call(command, creationflags=subprocess.CREATE_NO_WINDOW,
+                                     stdout=log, stderr=subprocess.STDOUT)
+        if result:
+            raise ValueError(f'设计面板退出异常（{result}），请查看 {log_path}')
+        return result
     except Exception as error:
         import tkinter as tk
         from tkinter import messagebox
-        window = tk.Tk(); window.withdraw()
-        messagebox.showerror('AI CAD启动失败', str(error), parent=window); window.destroy()
+        window = tk.Tk()
+        window.title('AI CAD启动失败')
+        window.attributes('-topmost', True)
+        window.geometry('1x1')
+        window.update()
+        try:
+            messagebox.showerror('AI CAD启动失败', str(error), parent=window)
+        finally:
+            window.destroy()
         return 1

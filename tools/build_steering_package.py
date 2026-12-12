@@ -119,6 +119,7 @@ def main():
              '--distpath',str(work/'dist'),'--workpath',str(work/'pyinstaller'),
              '--specpath',str(work),'--paths',str(root/'src'),'--paths',str(root/'clients'),
              '--collect-data','ai_cad','--hidden-import','win32com.client.dynamic',
+             '--hidden-import','win32timezone',
              str(root/'clients/entrypoint.py')]
     subprocess.run(command,cwd=root,check=True)
     shutil.copytree(work/'dist/ai-cad',target)

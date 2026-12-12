@@ -8,6 +8,13 @@ def main():
     import pythoncom
     import win32com.client
     import tkinter
+    import os
+    if __package__:
+        from .plugin_panel import journal_identity
+    else:
+        from plugin_panel import journal_identity
+    # 实际走 pywin32 时间转换，覆盖冻结包中动态导入的 win32timezone。
+    journal_identity({'pid': os.getpid()}, {'journal_scope': 'offline-check'})
     from ai_cad.steering_wheel.runtime import execution_signature
     names = ['section9_profile.json', 'section_pair_profiles.json',
              'reference_rim_bridges.json']
@@ -17,7 +24,7 @@ def main():
     print(json.dumps({'frozen': bool(getattr(sys, 'frozen', False)),
                       'execution_signature': execution_signature(),
                       'resources_checked': len(names) + 1,
-                      'cad_connected': False}, ensure_ascii=False))
+                      'panel_identity_checked': True, 'cad_connected': False}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
