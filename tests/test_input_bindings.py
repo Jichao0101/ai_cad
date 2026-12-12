@@ -25,6 +25,34 @@ class BindingTests(unittest.TestCase):
         self.assertEqual(frozen['bindings']['A面']['object_path'][0]['name'], 'A面')
         self.assertEqual(frozen['required_roles'], self.roles)
 
+    def test_review_is_frozen_and_reported_without_paths_across_revisions(self):
+        from ai_cad.steering_wheel.checks import engineering_report
+        from ai_cad.engineering_report import render_html
+        from clients.plugin_panel import report_text
+        guides = {name:[{'length_mm':1,'samples_mm':[i,0,0,i,.5,0,i,1,0]}]
+                  for i,name in enumerate(('twelve','nine','six'))}
+        review = {k:{'method':'manual','pool':10,'choices':[]} for k in guides}
+        review['twelve'].update(method='edited',choices=[[2,3]])
+        review['nine']['method']='accepted'
+        frozen = snapshot(self.sources,self.bindings,self.roles,guides,selection_review=review)
+        review['twelve']['choices'][0][0]=0
+        verify(frozen)
+        state = {'run_id':'test','revision':1,'flow':{'input_snapshot':frozen,'engineering_checks':['Q02']}}
+        first = engineering_report(state)
+        state['revision'] = 9
+        self.assertEqual(first['selection_sha256'],engineering_report(state)['selection_sha256'])
+        for rendered in (render_html(first,'report.json'), report_text([first])):
+            for value in ['建议后调整','手动选择','采纳建议','2/3',first['selection_sha256']]:
+                self.assertIn(value,rendered)
+            self.assertNotIn(self.sources['appearance']['path'],rendered)
+        first['selection_review']['nine']['method']='manual'
+        self.assertEqual(frozen['selection_review']['nine']['method'],'accepted')
+        frozen['guide_selections']['six'][0]['samples_mm'][0]+=1
+        self.assertNotEqual(first['selection_sha256'],engineering_report(state)['selection_sha256'])
+        for invalid in (review,{},dict(review,unknown={}),dict(review,twelve={'method':'manual','choices':[],'pool':True})):
+            with self.assertRaisesRegex(ValueError,'选区'):
+                snapshot(self.sources,self.bindings,self.roles,guides,selection_review=invalid)
+
     def test_shared_source_can_supply_multiple_roles(self):
         del self.sources['column']; self.bindings['管柱轴线']['source'] = 'appearance'
         self.assertEqual(len(snapshot(self.sources, self.bindings, self.roles)['sources']), 1)

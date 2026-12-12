@@ -532,15 +532,17 @@ def main():
                 selection['ready'] = False
                 input_note.set('输入已变化，请重新选择对象角色。')
                 update_controls(); window.after(100, receive); return
-            chosen = choose_guides(window, edges['candidates'])
+            review = {}
+            chosen = choose_guides(window, edges['candidates'], review=review)
             if chosen is not None:
                 inputs['guide_selections'] = chosen
-                boundaries = (choose_guides(window, edges['candidates'], spoke_boundaries=True)
+                boundaries = (choose_guides(window, edges['candidates'], spoke_boundaries=True, review=review)
                               if value['guide_catalog'].get('spoke_boundaries') else {})
                 if boundaries is None:
                     selection['ready'] = False
                     input_note.set('辐条切除选区未确认，请重新选择对象角色后继续。')
                 else:
+                    if review: inputs['selection_review'] = review
                     if boundaries: inputs['spoke_selections'] = boundaries
                     if value['guide_catalog'].get('section_roles'):
                         selection['ready'] = False
@@ -564,10 +566,13 @@ def main():
                 selection['ready'] = False
                 input_note.set('截交候选与当前输入不一致，请重新选择对象角色。')
                 update_controls(); window.after(100,receive); return
-            chosen = choose_guides(window, curves['candidates'], sections=True, guides=inputs['guide_selections'])
+            review = inputs.get('selection_review', {})
+            chosen = choose_guides(window, curves['candidates'], sections=True,
+                                   guides=inputs['guide_selections'], review=review)
             selection['ready'] = chosen is not None
             if chosen is not None:
                 inputs['section_selections'] = chosen
+                if review: inputs['selection_review'] = review
                 input_note.set('输入对象、A面选边及截交曲线已确认。')
                 status.set('设计输入已就绪，可以开始任务。')
             else:

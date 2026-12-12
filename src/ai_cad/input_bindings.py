@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import math
+import json
 import re
 
 from .guide_chain import ordered_chain
@@ -11,7 +12,48 @@ from pathlib import Path
 _COLLECTIONS = {'Bodies', 'Shapes', 'Sketches', 'HybridSketches', 'HybridBodies', 'HybridShapes', 'AxisSystems', 'Parameters'}
 
 
-def snapshot(sources, bindings, required_roles, guide_selections=None, section_selections=None, spoke_selections=None):
+SELECTION_FIELDS = ('guide_selections', 'section_selections', 'spoke_selections', 'selection_review')
+DESIGN_FIELDS = {'sources', 'bindings', *SELECTION_FIELDS}
+
+
+def _validate_review(review, snapshot):
+    """只接收有限的面板选择统计。实际几何始终由选区快照提供。"""
+    counts = {key: len(edges) for key, edges in snapshot.get('guide_selections', {}).items()}
+    if 'section_selections' in snapshot:
+        counts['sections'] = len(snapshot['section_selections'])
+    if 'spoke_selections' in snapshot:
+        counts.update(middle=2, baffle=2)
+    if not isinstance(review, dict) or not counts or set(review) != set(counts):
+        raise ValueError('选区记录必须与已确认的各组选区对应')
+    for group, row in review.items():
+        if (not isinstance(row, dict) or set(row) != {'method','pool','choices'}
+                or row['method'] not in ('manual','accepted','edited')
+                or type(row['pool']) is not int or row['pool'] < counts[group]
+                or not isinstance(row['choices'], list)
+                or (row['method'] == 'manual' and row['choices'])
+                or (group == 'middle' and row['method'] != 'manual')
+                or (group == 'sections' and row['choices'])
+                or (group == 'baffle' and row['method'] != 'manual' and len(row['choices']) != 2)):
+            raise ValueError('无效选区来源记录')
+        for choice in row['choices']:
+            if (not isinstance(choice, list) or len(choice) != 2
+                    or not all(type(v) is int for v in choice)
+                    or not 1 <= choice[0] <= choice[1] <= 2*row['pool']):
+                raise ValueError('无效选区候选序号')
+    if len({row['pool'] for group,row in review.items() if group != 'sections'}) > 1:
+        raise ValueError('A面选区的候选总数不一致')
+
+
+def selection_evidence(frozen):
+    if not frozen or 'selection_review' not in frozen:
+        return {}
+    # 不向报告暴露本机输入路径。文件内容、对象、选择和来源共同参与摘要。
+    payload = {**frozen, 'sources': {k:v['sha256'] for k,v in frozen['sources'].items()}}
+    digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    return {'selection_sha256': digest, 'selection_review': copy.deepcopy(frozen['selection_review'])}
+
+
+def snapshot(sources, bindings, required_roles, guide_selections=None, section_selections=None, spoke_selections=None, selection_review=None):
     """编译可序列化输入快照；required_roles由服务流程提供，不能来自模型或客户端。"""
     if not isinstance(required_roles, dict) or not required_roles or any(
             not isinstance(role, str) or not role.strip() or family not in {'point', 'curve', 'surface'}
@@ -99,6 +141,9 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
                            for a in anchors) or anchors[0] == anchors[1]):
                 raise ValueError('Spoke boundary requires two distinct endpoint selections')
         result['spoke_selections'] = copy.deepcopy(spoke_selections)
+    if selection_review is not None:
+        _validate_review(selection_review, result)
+        result['selection_review'] = copy.deepcopy(selection_review)
     return result
 
 
@@ -106,10 +151,10 @@ def verify(frozen):
     """接受提案/执行前复核已固定的快照；绝不以新哈希刷新旧提案。"""
     required = {'sources', 'bindings', 'required_roles'}
     if (not isinstance(frozen, dict) or not required <= set(frozen)
-            or set(frozen) - required - {'guide_selections','section_selections','spoke_selections'}):
+            or set(frozen) - required - set(SELECTION_FIELDS)):
         raise ValueError('Invalid input snapshot')
     checked = snapshot(frozen['sources'], frozen['bindings'], frozen['required_roles'],
-                       frozen.get('guide_selections'), frozen.get('section_selections'), frozen.get('spoke_selections'))
+                       **{k:frozen[k] for k in SELECTION_FIELDS if k in frozen})
     if checked != frozen:
         raise ValueError('Input snapshot changed during resolution')
 
@@ -126,12 +171,12 @@ def compile_design_request(definition, supplied):
     return compile_workflow(definition, **supplied)
 
 
-def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None, spoke_selections=None):
+def compile_workflow(definition, sources, bindings, guide_selections=None, section_selections=None, spoke_selections=None, selection_review=None):
     """将客户输入编译进任务副本；工序/规则保持登记值，原流程不修改。"""
     roles = definition.get('input_roles', {})
     if not roles:
         raise ValueError('Workflow has no declared input roles')
-    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections, section_selections, spoke_selections)
+    frozen = snapshot(sources, bindings, {name: spec['family'] for name, spec in roles.items()}, guide_selections, section_selections, spoke_selections, selection_review)
     original = definition.get('external_objects', {})
     lookup = {}
     for role, spec in roles.items():

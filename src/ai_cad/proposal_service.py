@@ -105,7 +105,7 @@ class ProposalService:
                 supplied = request['design_inputs']
                 if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
                         or not {'sources', 'bindings'} <= set(supplied)
-                        or set(supplied) - {'sources', 'bindings', 'guide_selections', 'section_selections', 'spoke_selections'}):
+                        or set(supplied) - input_bindings.DESIGN_FIELDS):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
                 prepared, _ = input_bindings.compile_design_request(self.application.workflows[request['workflow']], supplied)
                 input_snapshot = prepared['input_snapshot']
@@ -209,7 +209,7 @@ class ProposalService:
                 command.update({k: source[k] for k in ('input_paths', 'output_directory', 'primary_input') if k in source})
                 if 'input_snapshot' in record:
                     command['design_inputs'] = {k: copy.deepcopy(record['input_snapshot'][k]) for k in ('sources', 'bindings')}
-                    for key in ('guide_selections','section_selections','spoke_selections'):
+                    for key in input_bindings.SELECTION_FIELDS:
                         if key in record['input_snapshot']:
                             command['design_inputs'][key] = copy.deepcopy(record['input_snapshot'][key])
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)

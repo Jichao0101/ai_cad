@@ -11,6 +11,18 @@ def summary_lines(report):
         f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
         f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
         "子规则通过仅表示对应测量满足已登记判据。"]
+    if report.get('selection_review'):
+        labels = {'twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
+                  'middle':'辐条中间段', 'baffle':'辐板段', 'sections':'截交曲线'}
+        methods = {'manual':'手动选择', 'accepted':'采纳建议', 'edited':'建议后调整'}
+        lines.append('面板选区记录（输入与选区摘要 ' + report['selection_sha256'] + '）')
+        for key, label in labels.items():
+            if key not in report['selection_review']:
+                continue
+            row = report['selection_review'][key]
+            choices = '、'.join(f'{rank}/{total}' for rank,total in row['choices'])
+            detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
+            lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")
     for group in report['results']:
         readback = group.get('construction_readback', {})
         if 'neutral_to_base_mm' in readback and 'cap_offsets_from_neutral_mm' in readback:

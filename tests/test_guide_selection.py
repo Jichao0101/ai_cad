@@ -93,7 +93,10 @@ class GuideSelectionTests(unittest.TestCase):
                 if dialog.winfo_exists():
                     dialog.destroy()
         self.root.after(50,exercise)
-        result = choose(self.root,edges)
+        review = {}
+        result = choose(self.root,edges,review=review)
+        self.assertEqual(review['twelve']['method'],'accepted')
+        self.assertEqual(review['twelve']['choices'][0][1],2)
         self.assertEqual(observed,[True,[(),(),()],True])
         self.assertEqual(result,{'twelve':[edges[0],edges[2]],'nine':[edges[3]],'six':[edges[4]]})
 
@@ -229,7 +232,9 @@ class GuideSelectionTests(unittest.TestCase):
                 if dialog.winfo_exists():
                     dialog.destroy()
         self.root.after(50,apply)
-        chosen = choose(self.root, curves, sections=True, guides=guides)
+        review = {}
+        chosen = choose(self.root, curves, sections=True, guides=guides, review=review)
+        self.assertEqual(review,{'sections':{'method':'accepted','pool':13,'choices':[]}})
         self.assertEqual(list(chosen.values()),[curves[i] for i in expected])
 
     def test_baffle_options_preserve_competing_paths_and_require_two_choices(self):
@@ -267,15 +272,27 @@ class GuideSelectionTests(unittest.TestCase):
                     combos[i].current(0)
                 self.root.after(30, choose_pair, dialog)
                 button(dialog,'查看辐板段候选').invoke()
+                if edit:
+                    combos[0].current(1)
                 button(dialog,'确认选区').invoke()
             finally:
                 if dialog.winfo_exists():
                     dialog.destroy()
         self.root.after(50, apply)
-        result = choose(self.root,edges,spoke_boundaries=True)
+        edit = False
+        review = {}
+        result = choose(self.root,edges,spoke_boundaries=True,review=review)
+        self.assertEqual(review['middle']['method'],'manual')
+        self.assertEqual(review['baffle'],{'method':'accepted','choices':[[1,2],[1,1]],'pool':7})
         self.assertEqual(observed,[[-1,-1]])
         self.assertEqual(result['baffle']['edges'],[edges[3],edges[6]])
         self.assertEqual(result['baffle']['anchor_endpoints'],[{'edge':0,'endpoint':1},{'edge':1,'endpoint':0}])
+
+        edit = True
+        self.root.after(50, apply)
+        result = choose(self.root,edges,spoke_boundaries=True,review=review)
+        self.assertEqual(review['baffle']['method'],'edited')
+        self.assertEqual(result['middle']['anchor_endpoints'][0]['endpoint'],1)
 
     def test_section_cancel_does_not_return_default_roles(self):
         def cancel():
@@ -283,7 +300,9 @@ class GuideSelectionTests(unittest.TestCase):
             buttons['确认选区'].invoke()
             buttons['取消'].invoke()
         self.root.after(50,cancel)
-        self.assertIsNone(choose(self.root,self.edges,sections=True))
+        review = {}
+        self.assertIsNone(choose(self.root,self.edges,sections=True,review=review))
+        self.assertEqual(review,{})
 
 
 if __name__ == '__main__': unittest.main()

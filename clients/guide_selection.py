@@ -199,7 +199,7 @@ def baffle_options(candidates, middle, anchor):
     return sorted(options, key=options.get, reverse=True)
 
 
-def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides=None):
+def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides=None, review=None):
     """以三个采样点的投影辅助辨认；取消不提交选区。"""
     import tkinter as tk
     from tkinter import ttk
@@ -320,6 +320,32 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
     ttk.Label(dialog, textvariable=note).pack(fill='x', padx=10)
     result = None
 
+    suggestions = {}
+
+    def selected_state(group):
+        names = {'middle': keys[:2], 'baffle': keys[2:], 'sections': keys}.get(group, (group,))
+        return [(selectors[k].curselection(), endpoints[k].current() if k in endpoints else None)
+                for k in names]
+
+    def remember(group, decisions):
+        suggestions[group] = (selected_state(group), decisions)
+
+    def finish():
+        # 记录用户确认时的选择与建议的关系。取消、预览、定位均不提交。
+        if review is not None:
+            groups = ('middle', 'baffle') if spoke_boundaries else ('sections',) if sections else keys
+            for group in groups:
+                method, decisions = 'manual', []
+                if group in suggestions:
+                    proposed, decisions = suggestions[group]
+                    method = 'accepted' if proposed == selected_state(group) else 'edited'
+                    if group == 'baffle' and suggested_middle != selected_state('middle'):
+                        method = 'edited'
+                review[group] = {'method': method, 'pool': len(candidates), 'choices': decisions}
+        dialog.destroy()
+
+    suggested_middle = None
+
     def accept():
         nonlocal result
         if any(not box.curselection() for box in selectors.values()):
@@ -330,7 +356,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 note.set('十个截面角色需要十条不同的曲线。'); return
             result = {key:{field:copy.deepcopy(candidates[index][field]) for field in ('length_mm','samples_mm')}
                       for key,index in zip(keys,indices)}
-            dialog.destroy(); return
+            finish(); return
         if spoke_boundaries:
             if any(combo.current()<0 for combo in endpoints.values()):
                 note.set('请明确选择每条边的约束端点。'); return
@@ -342,7 +368,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                     {field:copy.deepcopy(candidates[selectors[group+'_'+str(i)].curselection()[0]][field])
                      for field in ('length_mm','samples_mm')} for i in range(2)],
                     'anchor_endpoints':[{'edge':i,'endpoint':endpoints[group+'_'+str(i)].current()} for i in range(2)]}
-            dialog.destroy(); return
+            finish(); return
         chosen = {}
         for key, label in zip(keys, labels):
             try:
@@ -353,7 +379,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
             chosen[key] = [{field: copy.deepcopy(edge[field]) for field in ('length_mm','samples_mm')}
                            for edge in chain]
         result = chosen
-        dialog.destroy()
+        finish()
 
     def suggest():
         if any(box.curselection() for box in selectors.values()):
@@ -368,6 +394,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 selectors[key].selection_set(index)
                 selectors[key].see(index)
             redraw()
+            remember('sections', [])
             note.set('已按引导端点和截交闭环填入建议。请核对十个投影角色后确认。')
             return
         groups = guide_groups(candidates)
@@ -375,6 +402,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
             note.set('无法从当前投影分出三条独立引导链，请手动选边。')
             return
         indices = {key: [] for key in keys}
+        choices = {key: [] for key in keys}
         for key, label in zip(keys, labels):
             for alternatives in groups[key]:
                 if len(alternatives) == 1:
@@ -407,10 +435,12 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                     note.set('已取消分组，选区保持为空。')
                     return
                 indices[key].append(confirmed[0])
+                choices[key].append([alternatives.index(confirmed[0])+1, len(alternatives)])
         for key, box in selectors.items():
             for index in indices[key]:
                 box.selection_set(index)
             box.see(indices[key][0])
+            remember(key, choices[key])
         redraw()
         note.set('已填入左半轮圈投影建议，请核对三栏和预览，可手动调整后确认。')
 
@@ -454,6 +484,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
             menus.append(menu)
 
         def preview():
+            nonlocal suggested_middle
             if any(menu.current() < 0 for menu in menus):
                 info.set('请逐栏选择，或取消后手动指定。')
                 return
@@ -466,6 +497,8 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 selectors[key].selection_set(index)
                 selectors[key].see(index)
                 endpoints[key].current(endpoint)
+            suggested_middle = selected_state('middle')
+            remember('baffle', [[menu.current()+1, len(group)] for menu,group in zip(menus,options)])
             prompt.destroy()
             redraw()
             note.set('请核对两条辐板段边和彩色端点。可手动调整后确认。')

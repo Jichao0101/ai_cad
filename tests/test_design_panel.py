@@ -162,6 +162,10 @@ class PanelInteractionTests(unittest.TestCase):
                 if options.get('sections'):
                     self.assertEqual(options['guides'], guides)
                 key = 'sections' if options.get('sections') else 'spokes' if options.get('spoke_boundaries') else 'guides'
+                if outcome != 'cancel_'+key:
+                    groups = {'guides': ('twelve','nine','six'), 'spokes': ('middle','baffle'), 'sections': ('sections',)}
+                    for group in groups[key]:
+                        options['review'][group] = {'method':'manual','pool':len(curves),'choices':[]}
                 return None if outcome == 'cancel_'+key else copy.deepcopy({'guides': guides, 'spokes': spokes, 'sections': sections}[key])
             def transport(conn, method, route, payload=None, **options):
                 if route == '/capabilities': return {'reference_generated_armature': {}}
@@ -249,6 +253,8 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertNotIn('input_paths', sent)
                     self.assertEqual(sent['design_inputs']['bindings']['A面']['source'], 'new')
                     if outcome:
+                        self.assertEqual(set(sent['design_inputs']['selection_review']),
+                                         {'twelve','nine','six','middle','baffle','sections'})
                         for name, expected in [('guide_selections', guides), ('spoke_selections', spokes), ('section_selections', sections)]:
                             self.assertEqual(sent['design_inputs'][name], expected)
                     client.confirm.assert_not_called()

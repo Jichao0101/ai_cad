@@ -127,6 +127,10 @@ class ProposalTests(unittest.TestCase):
             'anchor_endpoints':[{'edge':0,'endpoint':0},{'edge':1,'endpoint':1}]}
             for name in ('middle','baffle')}
         request['design_inputs']['spoke_selections'] = copy.deepcopy(spokes)
+        review = {k:{'method':'manual','pool':100,'choices':[]}
+                  for k in ('middle','baffle','sections','twelve','nine','six')}
+        review['baffle'].update(method='accepted',choices=[[1,6],[2,7]])
+        request['design_inputs']['selection_review'] = copy.deepcopy(review)
         for key in ('guide_selections','section_selections','spoke_selections'):
             incomplete=copy.deepcopy(request)
             del incomplete['design_inputs'][key]
@@ -141,12 +145,15 @@ class ProposalTests(unittest.TestCase):
         request['design_inputs']['guide_selections']['nine'] = []
         request['design_inputs']['section_selections'] = {}
         request['design_inputs']['spoke_selections'] = {}
+        request['design_inputs']['selection_review'] = {}
+        self.assertNotIn('selection_review', str(self.model.call_args))
         self.assertNotIn('samples_mm', str(self.model.call_args))
         self.app.submit = Mock(return_value={'phase': 'accepted', 'task_id': record['id']})
         self.app.proposals.review({'proposal_id': record['id'], 'decision': 'accept', 'feedback': ''})
         self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['guide_selections'], selection)
         self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['section_selections'], sections)
         self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['spoke_selections'], spokes)
+        self.assertEqual(self.app.submit.call_args.args[0]['design_inputs']['selection_review'], review)
 
     def test_customer_input_cannot_mix_sample_override(self):
         request,asset=self.customer_request();request['input_paths']={}

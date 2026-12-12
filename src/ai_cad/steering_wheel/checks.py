@@ -141,7 +141,8 @@ def engineering_report(state):
             observations.append({'step':step['id'], 'name':'骨架到开关包络的最小距离',
                                  'actual_mm':distance, 'status':'pending', 'sha256':record['sha256'],
                                  'reason':'缺少业务阈值，零距离无法区分接触和穿透。'})
-    return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+    from ai_cad.input_bindings import selection_evidence
+    return {**selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',

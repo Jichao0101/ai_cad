@@ -347,11 +347,11 @@ class Application:
             runtime.validated_values(self.workflows[request["workflow"]], request["parameters"])
             primary = request.get('primary_input')
             if 'design_inputs' in request:
-                from .input_bindings import compile_design_request
+                from .input_bindings import DESIGN_FIELDS, compile_design_request
                 supplied = request['design_inputs']
                 if (set(request) & {'input_paths', 'primary_input'} or not isinstance(supplied, dict)
                         or not {'sources', 'bindings'} <= set(supplied)
-                        or set(supplied) - {'sources', 'bindings', 'guide_selections', 'section_selections', 'spoke_selections'}):
+                        or set(supplied) - DESIGN_FIELDS):
                     raise ValueError('Explicit design inputs cannot mix with sample path overrides')
                 definition, primary = compile_design_request(self.workflows[request['workflow']], supplied)
             else:

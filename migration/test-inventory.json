@@ -385,7 +385,7 @@
         "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "feb622d249b731e84d8c80f7a634c669694458abc966d118692c02c792c753a6"
+      "source_sha256": "27ae0e9c54f49deaba153755a1761de7865bb435d2cb95c25fa8aae9a5ce18b5"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -833,19 +833,20 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "dd23a5c6d0a3ddf60a747406c761fbf6ed877fb767232edcf1fcf13db9fe320d",
+      "source_sha256": "dc9159bd970ac6194baa0a2649f237eb2239542e3db80c6c7331594277f389be",
       "test_functions": [
-        "test_customer_multifile_snapshot_is_independent_of_registered_sample",
-        "test_shared_source_can_supply_multiple_roles",
+        "test_application_persists_customer_definition_and_uses_a_surface_directory",
         "test_changed_file_cannot_refresh_frozen_version",
-        "test_missing_unknown_or_malformed_role_rejected",
-        "test_duplicate_source_paths_relative_path_and_local_coordinates_rejected",
-        "test_unused_source_rejected",
         "test_compilation_rewires_import_and_later_envelope_without_mutating_template",
         "test_current_input_guide_selection_changes_only_edges_and_is_frozen",
+        "test_customer_multifile_snapshot_is_independent_of_registered_sample",
+        "test_duplicate_source_paths_relative_path_and_local_coordinates_rejected",
         "test_invalid_and_reversed_duplicate_guide_selections_rejected",
         "test_invalid_spoke_edges_and_endpoint_roles_rejected",
-        "test_application_persists_customer_definition_and_uses_a_surface_directory"
+        "test_missing_unknown_or_malformed_role_rejected",
+        "test_review_is_frozen_and_reported_without_paths_across_revisions",
+        "test_shared_source_can_supply_multiple_roles",
+        "test_unused_source_rejected"
       ]
     },
     {
@@ -885,7 +886,7 @@
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "4ead0ceb81017a1b4a9ce268d9d6560c54a12b79d1ab39da39d8aeb3104cd8f1"
+      "source_sha256": "76e93b89971699089e414a98bbef8246d6aaa4ba57e9c4822ef0d1cd52dc01cc"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -916,7 +917,7 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "6c4bc2375cecf0289c0e775c2fe58afe33aeab8de1b1b3b628856bce7df3bf58",
+      "source_sha256": "35d51d246271529757f823461594ece00994445b1cf06812d0f871e89b0ae353",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",
