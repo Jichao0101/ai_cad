@@ -55,11 +55,22 @@ class TaskClient:
         return {'proposal': result}
 
     def refresh_proposal(self):
-        result = call(self.connection, 'GET', '/proposals/' + self.proposal_record['request']['proposal_id'])
+        request = self.proposal_record['request']
+        result = call(self.connection, 'GET', '/proposals/' + request['proposal_id'])
+        if result.get('id') != request['proposal_id'] or result.get('request', {}).get('binding') != self.binding:
+            raise ValueError('提案与当前宿主或请求不符。')
+        if request.get('task_id') and (request['task_id'] != self.record.get('task_id')
+                                       or request['task_id'] != result['request'].get('task_id')):
+            raise ValueError('提案与当前任务不符。')
+        if result['status'] == 'accepted' and (
+                result['receipt'].get('request_id') != result['id']
+                or result['receipt'].get('task_id') != request.get('task_id', result['id'])):
+            raise ValueError('提案执行回执与当前任务不符。')
         self.proposal_snapshot = result
         if result['status'] == 'accepted':
             self.record = {'binding': self.binding, 'task_id': result['receipt']['task_id'],
-                           'request_id': result['id'], 'pending': True, 'request': result['execution_request']}
+                           'request_id': result['id'], 'pending': True, 'panel_mode': 'ai',
+                           'request': result['execution_request']}
             self.journal.parent.mkdir(parents=True, exist_ok=True)
             temporary = self.journal.with_suffix('.tmp')
             temporary.write_text(json.dumps(self.record, ensure_ascii=False, indent=2), encoding='utf-8')
@@ -97,7 +108,8 @@ class TaskClient:
         previous = (self.proposal_record['request']['proposal_id'] if self.proposal_record
                     else self.record.get('superseded_proposal'))
         self.record = {"binding": self.binding, "task_id": request.get("task_id", request["request_id"]),
-                       "request_id": request["request_id"], "pending": True, "request": request}
+                       "request_id": request["request_id"], "pending": True, "request": request,
+                       "panel_mode": "demo" if command == "start" else prior.get("panel_mode", "ai")}
         if previous:
             self.record['superseded_proposal'] = previous
         self.journal.parent.mkdir(parents=True, exist_ok=True)
@@ -123,6 +135,9 @@ class TaskClient:
     def refresh(self):
         record = self.record
         receipt = call(self.connection, "GET", "/receipts/" + record["request_id"])
+        if (receipt.get('request_id') != record['request_id']
+                or receipt.get('task_id') != record['task_id']):
+            raise ValueError('执行回执与当前任务或请求不符。')
         if receipt['phase'] in {'accepted', 'running', 'interrupted_unknown'}:
             return {'receipt': receipt, 'state': None}
         if receipt['phase'] not in {'returned', 'rejected_or_failed'}:
@@ -276,7 +291,8 @@ def main():
     window = tk.Tk(); window.title('AI CAD — 方向盘设计'); window.geometry('840x650'); window.minsize(720, 650)
     outer = ttk.Frame(window, padding=18); outer.pack(fill='both', expand=True)
     ttk.Label(outer, text='方向盘设计', font=('Microsoft YaHei UI', 16, 'bold')).pack(anchor='w')
-    mode = tk.StringVar(value='ai')
+    restoring = bool(client.record or client.proposal_record)
+    mode = tk.StringVar(value='ai' if client.proposal_record else client.record.get('panel_mode','ai'))
     modes = ttk.Frame(outer); modes.pack(fill='x', pady=(12, 10))
     ttk.Label(modes, text='工作模式').pack(side='left', padx=(0, 16))
     mode_controls = []
@@ -339,7 +355,7 @@ def main():
     report_button.pack(side='right')
 
     def update_controls():
-        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready, client.proposal_snapshot, reports)
+        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
         action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
         task_buttons['continue'].config(text={'reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
@@ -559,7 +575,7 @@ def main():
         # 关闭弹窗仅返回任务，绝不提交confirm。
 
     def receive():
-        nonlocal busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used
+        nonlocal busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used, restoring
         try: ok, value = results.get_nowait()
         except queue.Empty: window.after(100, receive); return
         busy = False
@@ -578,8 +594,9 @@ def main():
             workflow = 'reference_generated_armature' if 'reference_generated_armature' in value['capabilities'] else None
             ready = workflow is not None
             status.set('请选择设计输入，然后开始任务。' if ready else '服务未提供方向盘设计流程。')
-            if client.proposal_record: window.after(200, poll_proposal)
-            elif client.record: window.after(200, poll)
+            if restoring:
+                status.set('正在核对已有任务和最新报告…')
+                launch(client.refresh_proposal if client.proposal_record else client.refresh)
         elif 'guide_catalog' in value:
             edges = value['guide_catalog']['surface_edges']
             inputs = selection['design_inputs']
@@ -648,6 +665,18 @@ def main():
             status.set('设计输入已就绪，可以开始任务。' if selection['ready'] else '请补齐输入或选择对象角色。')
         elif 'proposal' in value:
             proposal = value['proposal']; state = proposal['status']
+            if restoring and state in {'ready','failed','rejected'}:
+                if client.proposal_record['request'].get('task_id'):
+                    # 改参建议可能在面板退出期间生成。先取原任务的报告和预算，
+                    # 不沿用关闭前的执行授权，也不自动拒绝尚未审阅的建议。
+                    if state == 'ready':
+                        append('未执行的设计建议：' + proposal['proposal'].get('reason','') + '。请按最新报告决定。')
+                    else:
+                        append('上次修改未执行，已返回原任务。')
+                    launch(client.refresh)
+                    window.after(100, receive)
+                    return
+                restoring = False
             if authorized_proposal == 'new': authorized_proposal = proposal['id']
             if state == 'generating': window.after(500, poll_proposal)
             elif state == 'ready':
@@ -684,6 +713,17 @@ def main():
         else:
             state = value.get('state')
             reports = value.get('reports', [])
+            if restoring and state:
+                # 使用服务保留的运行快照只读回显，不自动把旧输入当作新建任务的选区。
+                external = state.get('flow', {}).get('external_objects', {})
+                for number, asset in enumerate(external.values()):
+                    selected_paths.append(asset['path'])
+                    roles = ['开关包络' if role == 'switch_envelope' else role for role in asset['objects']]
+                    files.insert('', 'end', iid=str(number), values=(Path(asset['path']).name, '、'.join(roles)))
+                input_note.set('已恢复任务输入。新建任务时请重新核对文件和选区。')
+                restoring = False
+            elif restoring and value.get('receipt',{}).get('phase') == 'rejected_or_failed':
+                restoring = False
             if state:
                 if state['status'] == 'needs_input':
                     selection = None

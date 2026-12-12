@@ -368,11 +368,12 @@
         "test_confirm_uses_server_revision_and_fingerprint",
         "test_isolated_settings_keep_normal_profile_without_overwriting",
         "test_missing_or_delayed_review_never_enables_unseen_confirmation",
+        "test_mode_survives_direct_stage_confirmation_and_receipt_must_match",
         "test_reopen_after_recovery_queries_latest_receipt_instead_of_accepted_proposal",
         "test_uncertain_post_is_journaled_and_never_replayed"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "052407ae83b9ca55101dccdb6a1be3cc269766a514847a7094f0833ad935ec9f"
+      "source_sha256": "dbe79bbd7742c312b732447c7aeaaf5db909daa73d99d9d5473e8c42f86cf031"
     },
     {
       "path": "tests/test_proposal_service.py",
@@ -918,13 +919,14 @@
         "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
         "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
+        "test_reconnect_reads_original_task_before_enabling_panel_without_post",
         "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
         "test_report_is_readable_and_preserves_unimplemented_status",
         "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "f0f13ca0fdc0fe4048dee556c9fda9743211208406e6fa880e0993883233f069"
+      "source_sha256": "6c83ed9f2620d1417907d02aa02cd739feefbc52cc82983b3217976d1f602a8d"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

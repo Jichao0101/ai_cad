@@ -104,6 +104,66 @@ class PanelInteractionTests(unittest.TestCase):
             for invalid in ({'revision':7},{'run_id':'other'},{'available_command':'confirm'},{'available_command':None}):
                 self.assertFalse(any(panel.action_states(mode,{'state':state},reports=[{**report,**invalid}]).values()))
 
+    def test_reconnect_reads_original_task_before_enabling_panel_without_post(self):
+        import gc
+        import tkinter as tk
+        from tkinter import ttk
+        for kind in ('demo','ai','ready','failed'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                connection = {'url':'http://127.0.0.1:1'}
+                (root/'connection.json').write_text(json.dumps(connection))
+                binding = {'pid':123}
+                journal = root/(panel.journal_identity(binding,connection)+'.json')
+                journal.write_text(json.dumps(dict(task_id='task', request_id='last', binding=binding,
+                                                   panel_mode='demo' if kind=='demo' else 'ai',pending=False)))
+                request = dict(binding=binding,proposal_id='edit',task_id='task')
+                if kind in ('ready','failed'):
+                    journal.with_suffix('.proposal.json').write_text(json.dumps(dict(request=request)))
+                report = dict(run_id='run',step=dict(id='rim_finish'))
+                digest = hashlib.sha256(json.dumps(report,sort_keys=True,indent=2).encode()).hexdigest()
+                state = dict(status='waiting_confirmation',run_id='run',revision=174,completed=['rim_finish'],
+                             flow=dict(external_objects=dict(a=dict(path='A.CATPart',objects={'A面':[]}),
+                                                             b=dict(path='Switch.CATPart',objects={'switch_envelope':[]}))),
+                             pending_confirmation=dict(step='rim_finish',fingerprint=digest))
+                calls = []
+                def transport(connection,method,route,*args):
+                    calls.append((method,route))
+                    return {'/capabilities':['reference_generated_armature'],
+                            '/proposals/edit':dict(id='edit',request=request,status=kind,
+                                                   proposal=dict(decision='propose',reason='试验建议')),
+                            '/receipts/last':dict(task_id='task', request_id='last',phase='returned'),
+                            '/tasks/task/review':dict(task_id='task',state=state,reports=[report])}[route]
+                def widgets(parent):
+                    yield parent
+                    for child in parent.winfo_children():
+                        yield from widgets(child)
+                def loop(window):
+                    window.withdraw()
+                    try:
+                        deadline = time.monotonic()+3
+                        while time.monotonic()<deadline:
+                            window.update()
+                            if any(isinstance(w,tk.Toplevel) for w in widgets(window)):
+                                break
+                            time.sleep(.01)
+                        buttons = {w.cget('text'):w for w in widgets(window) if isinstance(w,ttk.Button)}
+                        buttons['返回任务'].invoke()
+                        self.assertFalse(buttons['继续下一步'].instate(['disabled']))
+                        self.assertTrue(buttons['开始任务'].instate(['disabled']))
+                        self.assertEqual(bool(buttons['按意见重新执行'].winfo_manager()),kind!='demo')
+                        table = next(w for w in widgets(window) if isinstance(w,ttk.Treeview))
+                        self.assertEqual([tuple(table.item(i,'values')) for i in table.get_children()],
+                                         [('A.CATPart','A面'),('Switch.CATPart','开关包络')])
+                    finally:
+                        window.destroy()
+                argv=['panel','--connection',str(root/'connection.json'),'--pid','123','--journals',folder]
+                with patch('sys.argv',argv),patch.object(panel,'call',side_effect=transport),patch.object(tk.Tk,'mainloop',loop):
+                    panel.main()
+                gc.collect()
+                self.assertEqual(calls[-2:],[('GET','/receipts/last'),('GET','/tasks/task/review')])
+                self.assertTrue(all(method=='GET' for method,_ in calls))
+
     def test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings(self):
         self.exercise_panel('complete')
 

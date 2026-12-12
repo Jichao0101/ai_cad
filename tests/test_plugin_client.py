@@ -21,12 +21,30 @@ class PluginClientTests(unittest.TestCase):
                 identity=client.record['request_id']
                 client=TaskClient({},client.binding,journal)
                 self.assertIsNone(client.proposal_record)
-                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},{'task_id':'t','reports':[],'state':{'status':'execution_error'}}]) as transport:
+                with patch('clients.plugin_panel.call',side_effect=[dict(phase='returned',task_id='t',request_id=identity),{'task_id':'t','reports':[],'state':{'status':'execution_error'}}]) as transport:
                     client.refresh()
                     self.assertEqual(transport.call_args_list[0].args[1:],('GET','/receipts/'+identity))
             with patch('clients.plugin_panel.call',return_value={'status':'generating'}):
                 client.propose(workflow='sample',requirement='new')
             self.assertEqual(TaskClient({},client.binding,journal).proposal_record,client.proposal_record)
+
+    def test_mode_survives_direct_stage_confirmation_and_receipt_must_match(self):
+        with tempfile.TemporaryDirectory() as folder:
+            journal = Path(folder)/'client.json'
+            client = TaskClient({}, {'pid':123}, journal)
+            with patch('clients.plugin_panel.call',return_value={'phase':'accepted'}):
+                client.submit('start',workflow='reference_generated_armature',parameters={})
+                client.record['pending'] = False
+                client.submit('confirm',expected_revision=52)
+            restored = TaskClient({},client.binding,journal)
+            self.assertEqual(restored.record['panel_mode'],'demo')
+            correct = dict(phase='returned',task_id=restored.record['task_id'],request_id=restored.record['request_id'])
+            for receipt in (dict(correct,task_id='other'),dict(correct,request_id='other'),dict(phase='returned')):
+                with patch('clients.plugin_panel.call',return_value=receipt) as transport:
+                    with self.assertRaisesRegex(ValueError,'回执'):
+                        restored.refresh()
+                    self.assertEqual(transport.call_count,1)
+                    self.assertTrue(restored.record['pending'])
 
     def test_uncertain_post_is_journaled_and_never_replayed(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -39,7 +57,7 @@ class PluginClientTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'unknown'):client.submit('start',workflow='reference_baffle',parameters={})
                 self.assertEqual(transport.call_count,1)
             restored=TaskClient({},client.binding,journal)
-            with patch('clients.plugin_panel.call',return_value={'phase':'running'}) as transport:
+            with patch('clients.plugin_panel.call',return_value=dict(phase='running',request_id=request['request_id'],task_id=request['request_id'])) as transport:
                 restored.refresh()
                 self.assertEqual(transport.call_args.args[1:3],('GET','/receipts/'+request['request_id']))
                 self.assertTrue(restored.record['pending'])
@@ -54,7 +72,7 @@ class PluginClientTests(unittest.TestCase):
                      'pending_confirmation':{'step':'rim','fingerprint':'mismatched'}}
             review = {'task_id':'t','state':state,'reports':[{'run_id':'run','step':{'id':'rim'}}]}
             for response in (TimeoutError(),review,dict(review,task_id='other')):
-                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},response]) as transport:
+                with patch('clients.plugin_panel.call',side_effect=[dict(phase='returned',request_id='r',task_id='t'),response]) as transport:
                     with self.assertRaises((ValueError,TimeoutError)):
                         client.refresh()
                     self.assertEqual(transport.call_args_list[-1].args[1:],('GET','/tasks/t/review'))
@@ -64,7 +82,7 @@ class PluginClientTests(unittest.TestCase):
                         client.confirm('reviewer')
             def delayed(connection, method, route):
                 if route == '/receipts/r':
-                    return {'phase':'returned'}
+                    return dict(phase='returned',request_id='r',task_id='t')
                 client.record = dict(client.record, request_id='new')
                 return {'task_id':'t','state':{'status':'completed'},'reports':[]}
             with patch('clients.plugin_panel.call',side_effect=delayed):
