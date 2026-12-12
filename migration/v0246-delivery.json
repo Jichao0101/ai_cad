@@ -1,0 +1,36 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.46_20261212.zip",
+  "sha256": "44523aa39d46bdf2b7f323f3893b73b29e5f9a4c1dea0ab73c116bfd3fea943c",
+  "source_commit": "38650d8",
+  "files_verified": 1050,
+  "tests_passed": 461,
+  "build_exit_code": 0,
+  "build_log": "runs/v0246-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B01/B02 同窗口恢复取消的选区，重新核对输入及候选顺序",
+  "review": "runs\\review-20261212-155228-424859",
+  "review_manifest": {
+    "commit": "38650d88503756dbb692123d657ce4fcef57cb55",
+    "dirty": false,
+    "registered": 461,
+    "run": 461,
+    "passed": 461,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "fda47833788f3a984c04924c34ae7c6b7ac6cb4af1aaee04e00f14b3d05bab78",
+      "test-report.pdf": "c0c6df2d7afe9308ead86081369321ddd12ceac6cd8a8c716273290ed5ed3b72",
+      "tests.log": "64fe31913a8a35833ac0733b79142b3e2314ca79f2ab470e5e1f1a98bc781c7e"
+    }
+  },
+  "manual_page_checked": 3,
+  "simulated_panel": [
+    "cancel_guides",
+    "cancel_spokes",
+    "cancel_sections",
+    "reordered",
+    "stale"
+  ],
+  "real_cad": false
+}
