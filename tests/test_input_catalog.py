@@ -95,6 +95,69 @@ class CatalogTests(unittest.TestCase):
                 input_catalog.inspect(SimpleNamespace(Documents=collection(user)), [str(path)])
             user.Close.assert_not_called()
 
+    def test_full_preview_checks_seven_selected_objects_before_showing_edges(self):
+        from clients.plugin_panel import role_choices
+        from ai_cad.steering_wheel import design_inputs
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            workflow = Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json'
+            definition = json.loads(workflow.read_text(encoding='utf8'))
+            roles = definition['input_roles']
+            paths = [root/'外观.CATPart', root/'开关.CATPart']
+            docs, sources, bindings = [], {}, {}
+            for i, path in enumerate(paths):
+                path.write_bytes(path.name.encode())
+                key = f'source_{i}'
+                sources[key] = {'path': str(path), 'sha256': input_catalog.digest(path),
+                                'unit': 'mm', 'coordinate_system': 'design_global'}
+                features = []
+                for role, spec in roles.items():
+                    if (role == '开关包络') != bool(i):
+                        continue
+                    name = '客户管柱' if role == '管柱轴线' else role
+                    features.append(SimpleNamespace(Name=name, family=spec['family']))
+                    bindings[role] = {'source': key, 'object_path': [
+                        {'collection': 'HybridBodies', 'name': '设计'},
+                        {'collection': 'HybridShapes', 'name': name}]}
+                group = SimpleNamespace(Name='设计', HybridShapes=collection(*features))
+                docs.append(SimpleNamespace(FullName=str(path), Saved=True, Close=Mock(),
+                                            Part=SimpleNamespace(HybridBodies=collection(group))))
+            host = SimpleNamespace(Documents=collection(*docs))
+            app = Application(root/'service', {'full': definition}, connector_factory=lambda b: lambda: host,
+                              worker_context=lambda enabled: None)
+            self.addCleanup(app.close)
+            req = {'workflow': 'full', 'files': list(map(str, paths)), 'binding': {'pid': 1}}
+            catalog = app.input_catalog(req)
+            self.assertEqual(len(catalog['objects']), 7)
+            choices = role_choices(catalog['objects'], 'A面')
+            self.assertEqual(choices[0][1]['object_path'], bindings['A面']['object_path'])
+            self.assertEqual(len(role_choices(catalog['objects'], '管柱轴线')), 7)
+            req.update(surface={**bindings['A面'], 'sha256': sources['source_0']['sha256']},
+                       design_inputs={'sources': sources, 'bindings': bindings})
+            with patch.object(design_inputs, '_measure', side_effect=lambda doc, obj: {'family': obj.family}) as measure, \
+                 patch.object(input_catalog, 'surface_edges', return_value=[{'candidate_id': '1'}]) as edges:
+                self.assertEqual(app.input_catalog(req)['surface_edges']['candidates'][0]['candidate_id'], '1')
+                self.assertEqual(measure.call_count, 7)
+                envelope = docs[1].Part.HybridBodies.Item(1).HybridShapes.Item(1)
+                envelope.family = 'point'
+                with self.assertRaisesRegex(ValueError, '开关包络.*曲面.*点'):
+                    app.input_catalog(req)
+                self.assertIsNone(app.active)
+                edges.assert_called_once()
+                first = bindings['左侧特征点1']
+                bindings['左侧特征点1'] = bindings['左侧特征点2']
+                with self.assertRaisesRegex(ValueError, '同一个对象'):
+                    app.input_catalog(req)
+                bindings['左侧特征点1'] = first
+                req['surface'] = {**bindings['管柱轴线'], 'sha256': sources['source_0']['sha256']}
+                with self.assertRaisesRegex(ValueError, 'A 面不一致'):
+                    app.input_catalog(req)
+                paths[1].write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'version changed'):
+                    app.input_catalog(req)
+            for doc in docs:
+                doc.Close.assert_not_called()
+
     def test_service_uses_serial_worker_and_releases_busy_on_error(self):
         with tempfile.TemporaryDirectory() as folder:
             definition = json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_basis_flow.json').read_text(encoding='utf-8'))

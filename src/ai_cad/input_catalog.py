@@ -59,15 +59,21 @@ def surface_edges(document, object_path):
     return result
 
 
-def inspect(app, files, surface=None):
+def inspect(app, files, surface=None, preview=None):
     """复用已保存的同路径文档，仅关闭本次打开的文档，不修改或保存源件。"""
     if surface is not None and surface['source'] not in {'source_' + str(i) for i in range(len(files))}:
         raise ValueError('曲面来源不在输入文件中')
     sources, candidates, issues = {}, [], []
-    for index, filename in enumerate(files):
+    order = list(enumerate(files))
+    if preview:
+        # 先核对其他文件，最后才在 A 面文件中枚举大量边，保留原始 source 编号。
+        order.sort(key=lambda pair: f'source_{pair[0]}' == surface['source'])
+    for index, filename in order:
         path = Path(filename)
         identity = 'source_' + str(index)
         before = digest(path)
+        if preview and before != preview['sources'][identity]['sha256']:
+            raise ValueError('设计输入版本已变化，请重新选择对象：' + path.name)
         selected = surface is not None and surface['source'] == identity
         if selected and before != surface['sha256']:
             raise ValueError('输入版本已变化，请重新选择曲面')
@@ -80,10 +86,21 @@ def inspect(app, files, surface=None):
             raise ValueError('输入文档在会话中不唯一：' + path.name)
         owned = not matches
         document = matches[0] if matches else app.Documents.Open(str(path))
+        if preview and str(Path(document.FullName).resolve()).casefold() != str(path).casefold():
+            raise ValueError('CATIA 返回的文档与选定输入不一致，已停止读取：' + path.name)
         try:
             if not document.Saved:
                 raise ValueError('请先保存输入文档：' + path.name)
             entries, warnings = objects(document.Part)
+            if preview:
+                from .steering_wheel import design_inputs
+                for role, binding in preview['bindings'].items():
+                    if binding['source'] != identity:
+                        continue
+                    if binding['object_path'] not in [entry['object_path'] for entry in entries]:
+                        raise ValueError(f'{path.name} 中无法唯一定位“{role}”，请重新选择对象。')
+                    feature = design_inputs.resolve_object(document.Part, binding['object_path'])
+                    design_inputs.measure_role(document, feature, role, preview['required_roles'][role])
             if selected:
                 if surface['object_path'] not in [entry['object_path'] for entry in entries]:
                     raise ValueError('曲面对象路径不在当前输入候选中')

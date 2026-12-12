@@ -65,6 +65,7 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
         raise ValueError('Bindings must match workflow roles exactly')
     normalized = {}
     used = set()
+    assigned = {}
     for role, binding in bindings.items():
         if not isinstance(binding, dict) or set(binding) != {'source', 'object_path'}:
             raise ValueError('Binding requires source and object_path')
@@ -79,6 +80,10 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
                     or not isinstance(segment['collection'], str) or segment['collection'] not in _COLLECTIONS
                     or not isinstance(segment['name'], str) or not segment['name'].strip()):
                 raise ValueError('Invalid object path segment')
+        key = (identity, tuple((segment['collection'], segment['name']) for segment in path))
+        if key in assigned:
+            raise ValueError(f'“{assigned[key]}”与“{role}”选择了同一个对象，请分别选择。')
+        assigned[key] = role
         used.add(identity)
     if used != set(sources):
         raise ValueError('Every selected source must have an explicit role')

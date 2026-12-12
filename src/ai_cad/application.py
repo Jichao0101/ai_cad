@@ -99,7 +99,8 @@ class Application:
     def input_catalog(self, request):
         """对象选择与建模共用串行worker；HTTP等待期间不允许第二个CAD任务。"""
         if (set(request) not in ({'workflow', 'files', 'binding'}, {'workflow', 'files', 'binding', 'surface'},
-                                {'workflow', 'files', 'binding', 'sections'})
+                                {'workflow', 'files', 'binding', 'sections'},
+                                {'workflow', 'files', 'binding', 'surface', 'design_inputs'})
                 or request['workflow'] not in self.workflows):
             raise ValueError('Invalid input catalog request')
         roles = self.workflows[request['workflow']].get('input_roles')
@@ -127,6 +128,19 @@ class Application:
                     or any(c not in '0123456789abcdef' for c in surface['sha256'])
                     or not isinstance(surface['object_path'], list) or not surface['object_path']):
                 raise ValueError('Invalid surface catalog selection')
+        preview = None
+        if 'design_inputs' in request:
+            from .input_bindings import snapshot
+            supplied = request['design_inputs']
+            if not isinstance(supplied, dict) or set(supplied) != {'sources', 'bindings'}:
+                raise ValueError('需要完整的设计输入绑定')
+            preview = snapshot(supplied['sources'], supplied['bindings'],
+                               {name: spec['family'] for name, spec in roles.items()})
+            actual = {k: v['path'].casefold() for k, v in preview['sources'].items()}
+            if actual != {f'source_{i}': path.casefold() for i, path in enumerate(paths)}:
+                raise ValueError('设计输入文件与对象目录不一致')
+            if surface != {**preview['bindings']['A面'], 'sha256': preview['sources'][surface['source']]['sha256']}:
+                raise ValueError('选边曲面与已选 A 面不一致')
         section_definition = None
         if 'sections' in request:
             from .input_bindings import compile_workflow
@@ -145,10 +159,7 @@ class Application:
                 raise BusyError('CAD worker is busy')
             self.active = 'input-catalog'
             try:
-                if section_definition is None:
-                    future = self.pool.submit(self._input_catalog, connector, paths, surface)
-                else:
-                    future = self.pool.submit(self._input_catalog, connector, paths, surface, section_definition)
+                future = self.pool.submit(self._input_catalog, connector, paths, surface, section_definition, preview)
             except Exception:
                 self.active = None
                 raise
@@ -162,7 +173,7 @@ class Application:
             step['operation']=='section_sources' for step in self.workflows[request['workflow']]['steps']) else []
         return result
 
-    def _input_catalog(self, connector, paths, surface, section_definition=None):
+    def _input_catalog(self, connector, paths, surface, section_definition=None, preview=None):
         initialized = False
         try:
             if self.worker_context:
@@ -174,7 +185,7 @@ class Application:
             from .input_catalog import inspect, section_curves
             if section_definition is not None:
                 return {'section_curves':section_curves(connector(),section_definition)}
-            return inspect(connector(), paths, surface)
+            return inspect(connector(), paths, surface, preview)
         finally:
             try:
                 if initialized:

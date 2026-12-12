@@ -172,6 +172,8 @@ class PanelInteractionTests(unittest.TestCase):
                 if route == '/input-selection': return {'ready': False, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': []}], 'issues': ['需要角色绑定'], 'input_paths': {}, 'primary_input': None}
                 if route == '/input-catalog':
                     if 'surface' in payload:
+                        self.assertEqual(payload['design_inputs']['bindings']['A面']['object_path'],
+                                         payload['surface']['object_path'])
                         wait_for_ui('guides')
                         surface = {**payload['surface'], 'candidates': candidates}
                         if outcome == 'stale_guides': surface['sha256'] = 'b'*64

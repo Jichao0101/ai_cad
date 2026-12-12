@@ -55,6 +55,19 @@ def _compare(before, after):
     return error
 
 
+def measure_role(source, feature, name, expected):
+    """选区预检和正式导入共用几何类型、有效尺寸和位置检查。"""
+    labels = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
+    try:
+        measured = _measure(source, feature)
+    except ValueError as error:
+        raise InputSelectionError(name, '输入角色“'+name+'”的几何不可用：'+str(error)) from error
+    if measured['family'] != expected:
+        raise InputSelectionError(name, '输入角色“'+name+'”需要'+labels[expected]+
+                                  '，实际选择了'+labels[measured['family']]+'，请重新选择对象。')
+    return measured
+
+
 def create(sources, target, objects, expected_families):
     """只接受空Part；所有源对象唯一定位并检查类型后，才开始导入。"""
     if not isinstance(objects, dict) or not objects or any(not isinstance(k, str) or not k.strip() for k in objects):
@@ -81,16 +94,8 @@ def create(sources, target, objects, expected_families):
     features = {name: resolve_object(sources[binding['source']].Part, binding['object_path'])
                 for name, binding in objects.items()}
     before = {}
-    labels = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
     for name, feature in features.items():
-        try:
-            measured = _measure(sources[objects[name]['source']], feature)
-        except ValueError as error:
-            raise InputSelectionError(name, '输入角色“'+name+'”的几何不可用：'+str(error)) from error
-        if measured['family'] != expected_families[name]:
-            raise InputSelectionError(name, '输入角色“'+name+'”需要'+labels[expected_families[name]]+
-                                      '，实际选择了'+labels[measured['family']]+'，请重新选择对象。')
-        before[name] = measured
+        before[name] = measure_role(sources[objects[name]['source']], feature, name, expected_families[name])
     container = part.HybridBodies.Add()
     container.Name = CONTAINER
     bindings, measurements = {}, {}

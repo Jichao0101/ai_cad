@@ -862,15 +862,16 @@
       "scope": "输入构造树唯一定位、源件生命周期及串行互斥",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_surface_edges_use_current_geometry_and_return_no_com_objects",
-        "test_surface_snapshot_rejects_changed_file_and_preserves_user_document",
-        "test_surface_failure_closes_only_document_opened_by_catalog",
+        "test_full_preview_checks_seven_selected_objects_before_showing_edges",
         "test_nested_paths_and_duplicate_names",
         "test_open_user_document_is_preserved_and_only_owned_document_closes",
-        "test_unsaved_user_document_is_rejected_without_closing",
-        "test_service_uses_serial_worker_and_releases_busy_on_error"
+        "test_service_uses_serial_worker_and_releases_busy_on_error",
+        "test_surface_edges_use_current_geometry_and_return_no_com_objects",
+        "test_surface_failure_closes_only_document_opened_by_catalog",
+        "test_surface_snapshot_rejects_changed_file_and_preserves_user_document",
+        "test_unsaved_user_document_is_rejected_without_closing"
       ],
-      "source_sha256": "9de9f03d67424183ca39f5c2b1cf99ac0c8d40570c11b341043e4aeb77c58087"
+      "source_sha256": "9e52b4a3044847e3c2c9195ce9b2e4ccc31fececf315df666a67551e8b65d68a"
     },
     {
       "path": "tests/test_design_panel.py",
@@ -892,7 +893,7 @@
         "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
         "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "76e93b89971699089e414a98bbef8246d6aaa4ba57e9c4822ef0d1cd52dc01cc"
+      "source_sha256": "9e64ac5186f32223839500e69da3e2c6ff78caf3b7962ed526689d9788883375"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",

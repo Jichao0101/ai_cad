@@ -125,6 +125,15 @@ class TaskClient:
                            fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by)
 
 
+def role_choices(candidates, role):
+    """同名特征排在前面，保留原对象标识，名称不作为几何判据。"""
+    def matches(item):
+        return item['object_path'][-1]['name'].strip().casefold() == role.strip().casefold()
+    ordered = sorted(enumerate(candidates, 1), key=lambda pair: not matches(pair[1]))
+    return [(('同名  ' if matches(item) else '') + f"{index}. {item['file']} / {item['label']}", item)
+            for index, item in ordered]
+
+
 def recovery_action(state, reports):
     if state.get('status') != 'execution_error':
         return None
@@ -354,15 +363,16 @@ def main():
 
     def choose_roles(catalog):
         dialog = tk.Toplevel(window); dialog.title('选择设计输入对象'); dialog.transient(window); dialog.grab_set()
-        ttk.Label(dialog, text='为每个设计角色选择对象；同一零件可以提供多个角色。几何类型将在导入时检查。',
+        ttk.Label(dialog, text='请为每个角色选择不同对象，可来自同一零件。同名特征优先展示，选边前核对几何类型。',
                   wraplength=740, padding=12).grid(row=0, column=0, columnspan=2, sticky='w')
         candidates = catalog['objects']
-        labels = [str(i+1) + '. ' + item['file'] + ' / ' + item['label'] for i, item in enumerate(candidates)]
+        choices = {}
         selectors = {}
         families = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
         for row, (role, family) in enumerate(catalog['roles'].items(), 1):
             ttk.Label(dialog, text=role + '（' + families[family] + '）').grid(row=row, column=0, padx=12, pady=5, sticky='w')
-            combo = ttk.Combobox(dialog, values=labels, state='readonly', width=85)
+            choices[role] = role_choices(candidates, role)
+            combo = ttk.Combobox(dialog, values=[label for label, _ in choices[role]], state='readonly', width=85)
             combo.grid(row=row, column=1, padx=12, pady=5, sticky='ew'); selectors[role] = combo
         row = len(selectors) + 1
         common_coordinates = tk.BooleanVar(value=False)
@@ -377,8 +387,14 @@ def main():
                 note.set('请确认输入单位和共同坐标系。'); return
             if any(combo.current() < 0 for combo in selectors.values()):
                 note.set('请为所有设计角色选择对象。'); return
-            bindings = {role: {key: candidates[combo.current()][key] for key in ('source', 'object_path')}
+            bindings = {role: {key: choices[role][combo.current()][1][key] for key in ('source', 'object_path')}
                         for role, combo in selectors.items()}
+            assigned = {}
+            for role, item in bindings.items():
+                key = (item['source'], tuple((s['collection'], s['name']) for s in item['object_path']))
+                if key in assigned:
+                    note.set(f'“{assigned[key]}”与“{role}”选择了同一个对象，请分别选择。'); return
+                assigned[key] = role
             used = {item['source'] for item in bindings.values()}
             if used != set(catalog['sources']):
                 note.set('存在未使用的输入文件，请关闭此窗口并移除多余文件后重新选择。'); return
@@ -396,8 +412,9 @@ def main():
                 selection['ready'] = False
                 surface = bindings['A面']
                 request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding,
+                           'design_inputs': selection['design_inputs'],
                            'surface': {**surface, 'sha256': sources[surface['source']]['sha256']}}
-                input_note.set('正在读取当前A面的边候选，请确认轮圈引导线选区。')
+                input_note.set('正在核对输入角色的几何类型并读取 A 面边候选。')
                 launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
 
         ttk.Button(dialog, text='使用所选对象', command=accept).grid(row=row+2, column=1, padx=12, pady=12, sticky='e')
