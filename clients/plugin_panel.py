@@ -5,6 +5,7 @@ import json
 import queue
 import threading
 import uuid
+from urllib.error import HTTPError
 from pathlib import Path
 
 if __package__:
@@ -88,6 +89,7 @@ class TaskClient:
             request["binding"] = self.binding
         else:
             request["task_id"] = self.record["task_id"]
+        prior = self.record
         previous = (self.proposal_record['request']['proposal_id'] if self.proposal_record
                     else self.record.get('superseded_proposal'))
         self.record = {"binding": self.binding, "task_id": request.get("task_id", request["request_id"]),
@@ -100,22 +102,48 @@ class TaskClient:
         temporary.replace(self.journal)
         # 请求ID在发送前落盘，网络错误后只能查询原回执，不自动重放修改。
         self.proposal_record = self.proposal_snapshot = None
-        return call(self.connection, "POST", "/commands", request)
+        try:
+            return call(self.connection, "POST", "/commands", request)
+        except HTTPError as error:
+            if error.code != 409 or command == 'start' or json.load(error).get('code') != 'stale_revision':
+                raise
+            # 服务明确拒绝了旧版本，未发起 CAD 命令。恢复原回执，只查询当前阶段。
+            original = {**prior, 'pending': True}
+            if previous:
+                original['superseded_proposal'] = previous
+            temporary.write_text(json.dumps(original, ensure_ascii=False, indent=2), encoding='utf-8')
+            temporary.replace(self.journal)
+            self.record, self.snapshot = original, None
+            return {'phase': 'stale_revision'}
 
     def refresh(self):
-        receipt = call(self.connection, "GET", "/receipts/" + self.record["request_id"])
-        if receipt["phase"] in {"accepted", "running"}:
-            return {"receipt": receipt, "state": None}
-        if receipt["phase"] == "interrupted_unknown":
-            return {"receipt": receipt, "state": None}
-        self.record["pending"] = False
-        temporary = self.journal.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.record, ensure_ascii=False, indent=2), encoding="utf-8")
+        record = self.record
+        receipt = call(self.connection, "GET", "/receipts/" + record["request_id"])
+        if receipt['phase'] in {'accepted', 'running', 'interrupted_unknown'}:
+            return {'receipt': receipt, 'state': None}
+        if receipt['phase'] not in {'returned', 'rejected_or_failed'}:
+            raise ValueError('请求结果未知，请核对原请求。')
+        review = None
+        if receipt['phase'] == 'returned':
+            review = call(self.connection, 'GET', '/tasks/' + record['task_id'] + '/review')
+            if review.get('task_id') != record['task_id'] or not isinstance(review.get('reports'), list):
+                raise ValueError('阶段报告与请求不匹配。')
+            state = review['state']
+            if state and state.get('status') == 'waiting_confirmation':
+                pending = state['pending_confirmation']
+                if not any(r.get('run_id') == state['run_id'] and isinstance(r.get('step'), dict)
+                           and r['step'].get('id') == pending['step'] and
+                           hashlib.sha256(json.dumps(r, ensure_ascii=False, sort_keys=True, indent=2).encode()).hexdigest()
+                           == pending['fingerprint'] for r in review['reports']):
+                    raise ValueError('缺少与当前阶段匹配的确认报告。')
+        if self.record is not record:
+            raise ValueError('收到旧请求的查询结果，已忽略。')
+        finished = {**record, 'pending': False}
+        temporary = self.journal.with_suffix('.tmp')
+        temporary.write_text(json.dumps(finished, ensure_ascii=False, indent=2), encoding='utf-8')
         temporary.replace(self.journal)
-        if receipt["phase"] == "rejected_or_failed":
-            return {"receipt": receipt, "state": None}
-        self.snapshot = call(self.connection, "GET", "/tasks/" + self.record["task_id"])
-        return {"receipt": receipt, **self.snapshot}
+        self.record, self.snapshot = finished, review
+        return {'receipt': receipt, **(review or {'state': None})}
 
     def confirm(self, confirmed_by):
         if not self.snapshot or not self.snapshot["state"].get("pending_confirmation"):
@@ -295,7 +323,12 @@ def main():
     def read_report():
         dialog = tk.Toplevel(window); dialog.title('AI CAD — 检查报告'); dialog.geometry('780x620')
         text = tk.Text(dialog, wrap='word', font=('Microsoft YaHei UI', 10)); text.pack(fill='both', expand=True, padx=12, pady=12)
-        text.insert('1.0', report_text(reports)); text.config(state='disabled')
+        state = client.snapshot['state']
+        header = f"运行 {state['run_id']}  ·  版本 {state['revision']}\n"
+        pending = state.get('pending_confirmation')
+        if pending:
+            header += f"待确认阶段 {pending.get('step', '')}  ·  报告指纹 {pending['fingerprint']}\n"
+        text.insert('1.0', header + report_text(reports)); text.config(state='disabled')
         ttk.Button(dialog, text='关闭报告', command=dialog.destroy).pack(pady=(0, 12))
 
     report_button = ttk.Button(history_bar, text='阅读检查报告', command=read_report)
@@ -316,7 +349,7 @@ def main():
         if mode.get() == 'demo': task_buttons['change'].pack_forget()
         elif not task_buttons['change'].winfo_manager(): task_buttons['change'].pack(side='left', padx=(0, 12))
         prompt.config(state='normal' if not busy and not client.record.get('pending') else 'disabled')
-        report_button.config(state='normal' if reports else 'disabled')
+        report_button.config(state='normal' if reports and not busy and not client.record.get('pending') else 'disabled')
 
     def launch(action):
         nonlocal busy
@@ -425,12 +458,7 @@ def main():
 
     def poll():
         if busy: window.after(300, poll); return
-        def fetch():
-            value = client.refresh()
-            if value.get('state'):
-                value['reports'] = call(connection, 'GET', '/reports/' + client.record['task_id'])
-            return value
-        launch(fetch)
+        launch(client.refresh)
 
     def poll_proposal():
         if busy: window.after(300, poll_proposal); return
@@ -636,11 +664,17 @@ def main():
                 append('设计请求未执行，请核对模型配置或补充设计要求。')
         elif 'phase' in value:
             recovery_query_used = False
-            status.set('任务已接纳，正在构建…'); window.after(500, poll)
+            if value['phase'] == 'stale_revision':
+                reports = []
+                append('其他请求已更新任务，旧操作未执行。请核对最新报告后再决定。')
+                status.set('正在读取最新阶段…')
+            else:
+                status.set('任务已接纳，正在构建…')
+            window.after(500, poll)
         else:
             state = value.get('state')
+            reports = value.get('reports', [])
             if state:
-                reports = value.get('reports', [])
                 if state['status'] == 'needs_input':
                     selection = None
                     issues = '；'.join(item.get('message', '') for item in state.get('input_issues', []))

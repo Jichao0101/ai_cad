@@ -10,7 +10,7 @@ from functools import partial
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from .application import Application, BusyError, save
+from .application import Application, BusyError, StaleRevision, save
 from . import capability_catalog, model_adapter
 from .steering_wheel import runtime
 
@@ -47,6 +47,8 @@ def create_server(application, token, port=0):
                     elif pieces == ["operations"]:
                         catalog = capability_catalog.load()
                         result = {"summary": capability_catalog.summary(catalog), "capabilities": catalog["capabilities"]}
+                    elif len(pieces) == 3 and pieces[0] == 'tasks' and pieces[2] == 'review':
+                        result = application.review(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "tasks":
                         result = application.inspect(pieces[1])
                     elif len(pieces) == 2 and pieces[0] == "model-context":
@@ -79,6 +81,8 @@ def create_server(application, token, port=0):
                     self.answer(202, action(request))
                 else:
                     self.answer(404, {"error": "Unknown route"})
+            except StaleRevision as error:
+                self.answer(409, {'error': str(error), 'code': 'stale_revision'})
             except BusyError as error:
                 self.answer(409, {"error": str(error)})
             except FileNotFoundError:

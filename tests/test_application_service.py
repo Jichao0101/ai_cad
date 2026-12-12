@@ -264,6 +264,60 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(state['completed'],['datum','distance'])
             self.assertEqual(state['ds_status'],'not_evaluated')
 
+    def test_panel_reviews_four_gates_over_http_and_rechecks_files(self):
+        from clients.plugin_panel import TaskClient
+        definition = self.application.workflows['basis']
+        first = definition['steps'][0]
+        definition['steps'] = [dict(copy.deepcopy(first), id=f'gate{i}', output=f'part{i}',
+                                    requires_confirmation=True) for i in range(4)]
+        definition['engineering_checks'] = ['Q01']
+        server = create_server(self.application, 'x'*32)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        conn = {'url':f'http://127.0.0.1:{server.server_port}', 'token':'x'*32}
+        journal = Path(self.temp.name)/'panel.json'
+        client = TaskClient(conn, {}, journal)
+        client.submit('start', workflow='basis', parameters={})
+        for i in range(4):
+            self.assertEqual(self.wait(client.record['request_id'])['phase'], 'returned')
+            client = TaskClient(conn, {}, journal)
+            with patch.object(self.application,'inspect',wraps=self.application.inspect) as read_state:
+                view = client.refresh()
+                self.assertEqual(read_state.call_count, 1)
+            state = view['state']
+            self.assertEqual(state['pending_confirmation']['step'], f'gate{i}')
+            self.assertEqual(len(state['completed']), i+1)
+            self.assertEqual(view['reports'][-1]['revision'], state['revision'])
+            self.assertEqual(view['reports'][-2]['step']['id'], f'gate{i}')
+            path = Path(view['runtime_root'])/state['run_id']/state['pending_confirmation']['report']
+            saved = path.read_bytes()
+            path.write_bytes(saved+b' ')
+            with self.assertRaisesRegex(ValueError,'Report asset changed'):
+                self.application.review(view['task_id'])
+            path.write_bytes(saved)
+            self.assertEqual(client.refresh()['state']['revision'], state['revision'])
+            if i == 0:
+                other = TaskClient(conn, {}, Path(self.temp.name)/'second.json')
+                other.record = dict(client.record)
+                other.snapshot = client.snapshot
+            client.confirm('offline-test')
+            if i == 0:
+                self.assertEqual(self.wait(client.record['request_id'])['phase'], 'returned')
+                self.assertEqual(other.confirm('late')['phase'], 'stale_revision')
+                self.assertIsNone(other.snapshot)
+                self.assertTrue(other.record['pending'])
+                reopened = TaskClient(conn, {}, other.journal)
+                latest = reopened.refresh()['state']
+                self.assertEqual(latest['pending_confirmation']['step'], 'gate1')
+                self.assertEqual(len(latest['confirmations']), 1)
+                self.assertEqual(latest['confirmations']['gate0']['confirmed_by'], 'offline-test')
+        self.assertEqual(self.wait(client.record['request_id'])['phase'], 'returned')
+        final = client.refresh()['state']
+        self.assertEqual(final['status'], 'completed')
+        self.assertEqual(len(final['confirmations']), 4)
+        self.assertEqual(len(final['attempts']), 1)
+
     def test_confirmation_and_stale_revision(self):
         self.application.workflows["basis"]["steps"][0]["requires_confirmation"] = True
         request = self.request()

@@ -143,7 +143,7 @@ class PanelInteractionTests(unittest.TestCase):
                 return {'proposal': client.proposal_snapshot}
             def refresh():
                 client.record['pending'] = False; client.snapshot = snapshot
-                return snapshot
+                return {**snapshot, 'reports': transport(None,'GET','/reports/task')}
             client.propose.side_effect = propose; client.review_proposal.side_effect = accept; client.refresh.side_effect = refresh
             roles = [f'Section{clock}Source{i}' for clock in ('12', '6') for i in range(1, 6)]
             candidates = [{'length_mm': i+1, 'samples_mm': [[i, j, 0] for j in range(7)]} for i in range(10)]

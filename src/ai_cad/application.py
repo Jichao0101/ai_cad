@@ -1,5 +1,6 @@
 """本机应用服务：登记流程与任务入口；运行状态仍由既有执行器拥有。"""
 import copy
+import hashlib
 import json
 import re
 import threading
@@ -9,6 +10,9 @@ from ai_cad.publication import replace_metadata
 from . import cad_session
 from .steering_wheel import runtime, flow, checks
 
+
+class StaleRevision(ValueError):
+    """命令在创建回执和启动执行之前即被拒绝。"""
 
 class BusyError(RuntimeError):
     pass
@@ -311,11 +315,15 @@ class Application:
             return runtime.read(self._directory(request_id) / "receipt.json")
 
     def reports(self, task_id):
+        return self.review(task_id)['reports']
+
+    def review(self, task_id):
+        """一次读取运行状态；报告与可提交的确认版本来自同一快照。"""
         snapshot = self.inspect(task_id)
         state = snapshot["state"]
         if not state:
-            return []
-        folder = self._runtime_root(task_id) / state["run_id"]
+            return {**snapshot, 'reports': []}
+        folder = Path(snapshot['runtime_root']) / state["run_id"]
         records = list(state.get("check_reports", {}).values())
         pending = state.get("pending_confirmation")
         if pending:
@@ -327,14 +335,24 @@ class Application:
         result = []
         for record in records:
             path = (folder / record["file"]).resolve()
-            if not path.is_relative_to(folder.resolve()) or runtime.digest(path) != record["sha256"]:
+            if not path.is_relative_to(folder.resolve()):
                 raise ValueError("Report asset changed")
-            result.append(runtime.read(path))
+            data = path.read_bytes()
+            if hashlib.sha256(data).hexdigest() != record["sha256"]:
+                raise ValueError("Report asset changed")
+            result.append(json.loads(data))
+        if pending:
+            step = next(s for s in state['flow']['steps'] if s['id'] == pending['step'])
+            if runtime.confirmation_report(state, step) != data:
+                raise ValueError('Confirmation report no longer matches this stage')
         if state.get('engineering_report') is not None:
-            result.append(state['engineering_report'])
+            engineering = state['engineering_report']
+            if engineering['run_id'] != state['run_id'] or engineering['revision'] != state['revision']:
+                raise ValueError('Engineering report version mismatch')
+            result.append(engineering)
         recovery=runtime.execution_recovery_report(folder,state)
         if recovery is not None:result.append(recovery)
-        return result
+        return {**snapshot, 'reports': result}
 
     def submit(self, request):
         """相同request_id与相同内容复用回执；未知结果不发起第二次修改。"""
@@ -414,8 +432,10 @@ class Application:
                 if any(j["task_id"] == task_id and j["phase"] == "interrupted_unknown" for j in previous_jobs):
                     raise ValueError("Interrupted task requires reconciliation; automatic retry is disabled")
                 state = self.inspect(task_id)["state"]
-                if not state or state["revision"] != request["expected_revision"]:
-                    raise ValueError("Stale revision or missing runtime")
+                if not state:
+                    raise ValueError("Missing runtime")
+                if state["revision"] != request["expected_revision"]:
+                    raise StaleRevision("Stale revision")
                 if command == "resume":
                     runtime.validated_values(state["flow"], request["parameter_changes"], state["parameters"])
             directory.mkdir(exist_ok=False)

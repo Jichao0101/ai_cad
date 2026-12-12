@@ -21,7 +21,7 @@ class PluginClientTests(unittest.TestCase):
                 identity=client.record['request_id']
                 client=TaskClient({},client.binding,journal)
                 self.assertIsNone(client.proposal_record)
-                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},{'state':{'status':'execution_error'}}]) as transport:
+                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},{'task_id':'t','reports':[],'state':{'status':'execution_error'}}]) as transport:
                     client.refresh()
                     self.assertEqual(transport.call_args_list[0].args[1:],('GET','/receipts/'+identity))
             with patch('clients.plugin_panel.call',return_value={'status':'generating'}):
@@ -43,6 +43,35 @@ class PluginClientTests(unittest.TestCase):
                 restored.refresh()
                 self.assertEqual(transport.call_args.args[1:3],('GET','/receipts/'+request['request_id']))
                 self.assertTrue(restored.record['pending'])
+
+    def test_missing_or_delayed_review_never_enables_unseen_confirmation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            journal = Path(folder)/'client.json'
+            client = TaskClient({}, {}, journal)
+            client.record = {'task_id':'t','request_id':'r','pending':True,'binding':{}}
+            journal.write_text(json.dumps(client.record))
+            state = {'run_id':'run','revision':5,'status':'waiting_confirmation',
+                     'pending_confirmation':{'step':'rim','fingerprint':'mismatched'}}
+            review = {'task_id':'t','state':state,'reports':[{'run_id':'run','step':{'id':'rim'}}]}
+            for response in (TimeoutError(),review,dict(review,task_id='other')):
+                with patch('clients.plugin_panel.call',side_effect=[{'phase':'returned'},response]) as transport:
+                    with self.assertRaises((ValueError,TimeoutError)):
+                        client.refresh()
+                    self.assertEqual(transport.call_args_list[-1].args[1:],('GET','/tasks/t/review'))
+                    self.assertIsNone(client.snapshot)
+                    self.assertTrue(TaskClient({}, {}, journal).record['pending'])
+                    with self.assertRaises(ValueError):
+                        client.confirm('reviewer')
+            def delayed(connection, method, route):
+                if route == '/receipts/r':
+                    return {'phase':'returned'}
+                client.record = dict(client.record, request_id='new')
+                return {'task_id':'t','state':{'status':'completed'},'reports':[]}
+            with patch('clients.plugin_panel.call',side_effect=delayed):
+                with self.assertRaisesRegex(ValueError, '旧请求'):
+                    client.refresh()
+            self.assertIsNone(client.snapshot)
+            self.assertEqual(client.record['request_id'],'new')
 
     def test_confirm_uses_server_revision_and_fingerprint(self):
         with tempfile.TemporaryDirectory() as folder:
