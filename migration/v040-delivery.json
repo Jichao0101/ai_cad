@@ -1,0 +1,35 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.4.0_20261212.zip",
+  "sha256": "cd4fc9ddd5345f0e5039bf36394b641ebbad28a1286c8511181f087480d0bdca",
+  "source_commit": "6212b6ae317ffc7b124f95c8d4d9d12ae4dc9d9c",
+  "files_verified": 1050,
+  "tests_passed": 501,
+  "review": "runs/review-20261212-233345-086793",
+  "review_manifest": {
+    "commit": "132a0e60cdbbbbfb8e5ef7bed663cdadc231af96",
+    "dirty": false,
+    "registered": 501,
+    "run": 501,
+    "passed": 501,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "304aaf3614f4f907d6c47dcbf82fc887619ad2942dacb590400439f52dd4104a",
+      "test-report.pdf": "41989d57f7580fe6a08e91e1fa6b1303406439635513b4268ca454fcd255fb11",
+      "tests.log": "0a0793e4638aadd393605b8a7b2e448e408f97bb1443f633f8d2492b1ac51c78"
+    }
+  },
+  "review_delta": "Only clients/PACKAGE_README.md updated for six-page bilingual guide; PDF rendering checked.",
+  "build_exit_code": 0,
+  "build_log": "runs/v040-build2.log",
+  "initial_failure": "runs/v040-build.log: bilingual guide paragraph count, not published",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "real_cad": false,
+  "source_stage_evidence": [
+    "migration/g3-search-derivation.json",
+    "migration/g3-guide-derivation.json",
+    "migration/g3-section-derivation.json"
+  ],
+  "scope": "按 9 点选边推导搜索距离，分别求解 12/6 点越界长度，按几何确定保留侧，保存重开核对截面及参考测量。"
+}
