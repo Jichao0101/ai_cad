@@ -1,0 +1,42 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.35_20261212.zip",
+  "sha256": "d7bb4c0346b171b09afbcbf37924a252c3feea46598d2de12cb8624efe92c08c",
+  "source_commit": "4f309f9",
+  "files_verified": 1049,
+  "tests_passed": 432,
+  "build_exit_code": 0,
+  "build_log": "runs/v0235-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B02 本次运行的截线身份与偏置前有向读回",
+  "offline_sections": [
+    {
+      "run": "steering-43931913939c4279a734f71b08566329",
+      "section_sha256": "9fe9fedf959ccaab5ddb376b071c2a61f775547670d4c20c5fe7a15c3fb9ec39",
+      "original_roles": 10,
+      "simulated_reverse_rejected": 10
+    },
+    {
+      "run": "steering-ac0e1cf27a8a4971b5442b77c3225611",
+      "section_sha256": "448971b6132d0de1c056ed31bdc6b2456a61d3667db3daa287a35683f6277c1e",
+      "original_roles": 10,
+      "simulated_reverse_rejected": 10
+    }
+  ],
+  "review": "runs\\review-20261212-142528-625123",
+  "review_manifest": {
+    "commit": "4f309f9d96f70a84d16a74592b39207e08eab918",
+    "dirty": false,
+    "registered": 432,
+    "run": 432,
+    "passed": 432,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "d14ac872c5f0de31bca54c8d77bc0414f38278a41c7aa577ab267d91b65faea2",
+      "test-report.pdf": "7a0d0199e06a12ecbd789f50ad6082bdfbedb88fa629c86d2b2e25a26097d6d0",
+      "tests.log": "8a1d18a52062a33442f41d8fd80ae5fca342dfc5a7bf1979efad67981044a820"
+    }
+  },
+  "standard_v5": "pending"
+}
