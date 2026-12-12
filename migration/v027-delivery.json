@@ -1,0 +1,72 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.7_20261212.zip",
+  "sha256": "c194fb39df0564e1ee724157a002c224f5b357781c39734207c9f105b77d979a",
+  "source_commit": "3e715dd",
+  "files_verified": 1039,
+  "tests_passed": 374,
+  "build_exit_code": 1,
+  "build_log": "runs/v027-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "引导边相邻提示与空间排序、参数预检、Windows 元数据有限重试",
+  "publish": "WinError 5 at final rename. Verified staged files and published without rebuilding.",
+  "technical_runs": [
+    {
+      "report": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/flow-604c856567b844428f8ae0f275efd799/result.json",
+      "task": "680d15dd487f41db920ef81dbcb4f2d9",
+      "revision": 124,
+      "status": "execution_error",
+      "steps": 11,
+      "gates": [
+        "origin"
+      ],
+      "signature": "4f7c0cd620927b472ebca9b5e5c9dfff9f6aed53bf4c33bb1466e7efdadabcf2",
+      "failed_step": "section6_offsets",
+      "issue": "[WinError 5] 拒绝访问。: 'D:\\\\ai_cad\\\\runs\\\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\\\AI_CAD_Output\\\\ai-cad-680d15dd487f41db920ef81dbcb4f2d9\\\\steering-4934eb88d00046be91f0355f551c3545\\\\state.tmp' -> 'D:\\\\ai_cad\\\\runs\\\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\\\AI_CAD_Output\\\\ai-cad-680d15dd487f41db920ef81dbcb4f2d9\\\\steering-4934eb88d00046be91f0355f551c3545\\\\state.json'"
+    },
+    {
+      "report": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/flow-a2fb1aeef03142c2a2d85f730230e32e/result.json",
+      "task": "bae0cb352a48414cbffef57cd3ce295a",
+      "revision": 272,
+      "status": "completed",
+      "steps": 23,
+      "gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "signature": "47d47d45fa73afc2a4f4fcbb231644fbe8ce8881cc4f133d1ce1909d193ec8a8",
+      "retained": 16,
+      "reopened": {
+        "file": "D:\\ai_cad\\runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\AI_CAD_Output\\ai-cad-bae0cb352a48414cbffef57cd3ce295a\\steering-43931913939c4279a734f71b08566329\\spoke_assembly-67f17e6f9def427db5e30f2ef656accc.CATPart",
+        "up_to_date": true,
+        "volume_mm3": 281477.9160776996,
+        "area_mm2": 112947.1391160897
+      }
+    },
+    {
+      "report": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/flow-d4e0325c88d74142ad7754cabb128163/result.json",
+      "task": "7aa842c58fc341e294955b9134fd9edb",
+      "revision": 272,
+      "status": "completed",
+      "steps": 23,
+      "gates": [
+        "origin",
+        "rim_finish",
+        "baffle_assembly",
+        "switch_clearance"
+      ],
+      "signature": "18966006ecc4884e74b5fe3e776330b0d1036b7ea41375678491ebbb40098f4a",
+      "retained": 16,
+      "reopened": {
+        "file": "D:\\ai_cad\\runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\AI_CAD_Output\\ai-cad-7aa842c58fc341e294955b9134fd9edb\\steering-b22ecb5f09d3463f8d42ffc217fb865d\\spoke_assembly-2d105e363da5413993a82ebfecfb0d94.CATPart",
+        "up_to_date": true,
+        "volume_mm3": 281148.8145572091,
+        "area_mm2": 112844.43073627204
+      }
+    }
+  ],
+  "limits": "Source V5 comparison with transformed endpoint and section oracle. G4 ran on 84ec998; G3 initial 66991f7, separate rerun 3e715dd. No arbitrary customer input, autonomous selection or DS acceptance."
+}
