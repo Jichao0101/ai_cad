@@ -35,6 +35,14 @@ def configure_design(registered, definition, basis):
                 for name,r in spec['input_roles'].items()}
     if registered.get('id') != 'real-design-inputs-generated-armature':
         return
+    for step in definition['steps']:
+        if step['operation']=='rim_guides':
+            for name in ('twelve','six'):
+                for suffix in ('_crossing_mm','_retained_mm'):
+                    field=name+suffix
+                    step.setdefault('checks',[]).append({
+                        'id':'guide_'+field,'measurement':field,'minimum':1e-5,'unit':'mm',
+                        'source':'0039–0044 保留段两端跨越对称面，1e-5 仅为数值容差','version':'1'})
     definition['design_policy'] = {
         'new_input': identity(registered) != identity(definition)
                      or any(a['parameters'] != b['parameters'] for a,b in
@@ -65,6 +73,30 @@ def missing_trial(state, step):
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
     return None
+
+
+def crossing_measurements(basis, guides, parameters):
+    """根据重开后的保留段端点检查跨面。异侧证明存在交点，不推断唯一性和余量。"""
+    from .datum import dot, unit, vector
+    p, n = vector(basis['origin_mm']), unit(basis['y'])
+    def signed(point):
+        return dot([x-y for x,y in zip(vector(point),p)],n)
+    nine = guides['nine']['samples_mm']
+    sides = [signed(nine[i:i+3]) for i in (0,3,6)]
+    tol = 1e-5
+    if not all(math.isfinite(v) for v in sides) or (min(sides)<=tol and max(sides)>=-tol):
+        raise ValueError('9 点保留段未确定唯一侧向')
+    sign = 1 if min(sides)>0 else -1
+    result = {}
+    for name in ('twelve','six'):
+        index = parameters['guides'][name]['extension']['boundary_end']
+        samples = guides[name]['samples_mm']
+        ends = [sign*signed(samples[:3]),sign*signed(samples[6:])]
+        if not all(math.isfinite(v) for v in ends):
+            raise ValueError('无效的引导线端点')
+        result[name+'_crossing_mm'] = -ends[index]
+        result[name+'_retained_mm'] = ends[1-index]
+    return result
 
 
 def origin_span(symmetry, distance, edges):

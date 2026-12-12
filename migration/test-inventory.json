@@ -236,6 +236,7 @@
         "test_g4_control_distinguishes_final_split_and_rejoined_surface",
         "test_g4_control_rejects_catalogue_change_before_cad",
         "test_g4_independent_halves_are_copied_in_the_active_body_before_join",
+        "test_guide_crossing_uses_retained_endpoints_and_current_axis",
         "test_guide_step_checks_both_later_boundaries_before_creating_container",
         "test_lifecycle_inventory_tracks_all_registered_steps_and_gates",
         "test_locator_angle_mismatch_stops_flow_before_downstream",
@@ -257,7 +258,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "aaea3a4fb49c69f724f86649c2b7d64dd0f33f946f82add43016369e33bfd4ba"
+      "source_sha256": "f610e0c114ef6d556de8cf37731f34f2e8882f1cbe8c4b2e93aa829ce073328b"
     },
     {
       "path": "tests/test_model_client_paths.py",

@@ -183,6 +183,9 @@ def execute(folder, step, parameters, inputs, path):
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
+                if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
+                    from .design_parameters import crossing_measurements
+                    readback.update(crossing_measurements(source['measurements'],readback['guides'],parameters))
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
         elif step['operation']=='rim_end_sections':
             with acquire_document(app, 'Open', path) as reopened:

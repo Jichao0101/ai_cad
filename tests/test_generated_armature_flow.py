@@ -387,6 +387,26 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(state['engineering_report']['design_decisions'][0],first)
             self.assertNotIn('pending_parameter',state)
 
+    def test_guide_crossing_uses_retained_endpoints_and_current_axis(self):
+        from copy import deepcopy
+        from ai_cad.steering_wheel import design_parameters, checks
+        definition=deepcopy(self.definition)
+        design_parameters.configure_design(self.definition,definition,{})
+        step=definition['steps'][4]
+        guides={k:{'samples_mm':[0,y0,0,0,3,0,0,y1,0]}
+                for k,y0,y1 in [('nine',1,2),('twelve',7,2),('six',2,8)]}
+        basis=dict(origin_mm=[0,5,0],y=[0,-1,0])
+        def evaluate():
+            values=design_parameters.crossing_measurements(basis,guides,step['parameters'])
+            return checks.evaluate(step,dict(values,up_to_date=1))
+        self.assertTrue(all(r['passed'] for r in evaluate()))
+        for y in (5,4):
+            guides['six']['samples_mm'][7]=y
+            self.assertEqual([r['measurement'] for r in evaluate() if not r['passed']],['six_crossing_mm'])
+        guides['nine']['samples_mm'][7]=6
+        with self.assertRaises(ValueError):
+            evaluate()
+
     def test_design_index_covers_source_rows_details_and_live_workflow(self):
         root=Path(__file__).resolve().parents[1]
         index=json.loads((root/'migration/design-derivation-index.json').read_text(encoding='utf8'))
