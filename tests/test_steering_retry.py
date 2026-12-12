@@ -5,6 +5,25 @@ from ai_cad.steering_wheel import runtime
 
 
 class RetryTests(unittest.TestCase):
+    def test_metadata_sharing_conflict_retries_only_replace(self):
+        from ai_cad import publication
+        denied = PermissionError('sharing conflict')
+        denied.winerror = 5
+        with patch.object(publication.time, 'sleep'), patch.object(publication.os, 'replace') as replace:
+            replace.side_effect = [denied, None]
+            publication.replace_metadata('state.tmp','state.json')
+            self.assertEqual(replace.call_count, 2)
+            replace.reset_mock()
+            replace.side_effect = denied
+            with self.assertRaises(PermissionError):
+                publication.replace_metadata('state.tmp','state.json')
+            self.assertEqual(replace.call_count, 4)
+            replace.reset_mock()
+            replace.side_effect = FileNotFoundError()
+            with self.assertRaises(FileNotFoundError):
+                publication.replace_metadata('state.tmp','state.json')
+            self.assertEqual(replace.call_count, 1)
+
     def test_reconcile_preserves_failed_candidate_and_retries_with_new_stage(self):
         self.definition['steps'][1].update(operation='edge_fillet',inputs={'source':'basis'},parameters={})
         app=Mock()

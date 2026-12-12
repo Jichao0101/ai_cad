@@ -1,8 +1,9 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
-import hashlib,json,math,os,re,uuid,traceback
+import hashlib,json,math,re,uuid,traceback
 import sys
 from contextlib import contextmanager
 from pathlib import Path
+from ai_cad.publication import replace_metadata
 from . import flow, checks, inputs as input_assets, cad_execution
 from .cad_documents import observe_effects
 
@@ -58,7 +59,7 @@ def publish(folder,state):
         state['ds_status'] = engineering['ds_status']
     temporary=folder/'state.tmp'
     temporary.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding='utf-8')
-    os.replace(temporary,folder/'state.json')
+    replace_metadata(temporary,folder/'state.json')
 
 
 @contextmanager

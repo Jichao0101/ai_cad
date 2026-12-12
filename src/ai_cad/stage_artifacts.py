@@ -1,5 +1,6 @@
 """由执行器状态派生阶段目录；索引不是第二套运行状态，不复制CATPart。"""
 import json
+from ai_cad.publication import replace_metadata
 from .engineering_report import render_html
 from .steering_wheel import flow, runtime
 
@@ -11,7 +12,7 @@ def write_index(folder, state):
         path=folder/'execution-recovery.json'
         temporary=folder/'execution-recovery.json.tmp'
         temporary.write_text(json.dumps(recovery,ensure_ascii=False,indent=2),encoding='utf-8')
-        temporary.replace(path)
+        replace_metadata(temporary, path)
         recovery_record={'file':'../../'+path.name,'sha256':runtime.digest(path)}
     engineering_html = None
     if state.get('engineering_report') is not None:
@@ -21,7 +22,7 @@ def write_index(folder, state):
         path = folder/'engineering-checks.html'
         temporary = folder/'engineering-checks.html.tmp'
         temporary.write_text(render_html(report, 'state.json'), encoding='utf-8')
-        temporary.replace(path)
+        replace_metadata(temporary, path)
         engineering_html = {'file': '../../'+path.name, 'sha256': runtime.digest(path),
                             'scope': 'whole run at current revision; not this stage alone'}
     groups=[];current=[]
@@ -62,7 +63,7 @@ def write_index(folder, state):
         directory=folder/'stages'/('stage-%02d'%number);directory.mkdir(parents=True,exist_ok=True)
         temporary=directory/'index.tmp'
         temporary.write_text(json.dumps(stage,ensure_ascii=False,indent=2),encoding='utf-8')
-        temporary.replace(directory/'index.json')
+        replace_metadata(temporary, directory/'index.json')
         stages.append({'stage':number,'exit_step':exit_step,'index':str((directory/'index.json').relative_to(folder))})
     (folder/'stages/README.md').write_text(
         '# 阶段产物与报告\n\n各stage目录的index.json指向本运行原始产物，不复制CATPart。'

@@ -1,11 +1,11 @@
 """本机应用服务：登记流程与任务入口；运行状态仍由既有执行器拥有。"""
 import copy
 import json
-import os
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from ai_cad.publication import replace_metadata
 from . import cad_session
 from .steering_wheel import runtime, flow, checks
 
@@ -17,7 +17,7 @@ class BusyError(RuntimeError):
 def save(path, value):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(temporary, path)
+    replace_metadata(temporary, path)
 
 
 class Application:

@@ -5,6 +5,7 @@ import json
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from ai_cad.publication import replace_metadata
 from . import model_adapter, input_bindings
 from .steering_wheel import runtime
 
@@ -36,7 +37,7 @@ class ProposalService:
         path = self._path(record['id'])
         temporary = path.with_suffix('.tmp')
         temporary.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding='utf-8')
-        temporary.replace(path)
+        replace_metadata(temporary, path)
 
     def inspect(self, identity):
         with self.lock:
