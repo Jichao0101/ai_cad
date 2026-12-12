@@ -1,0 +1,168 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.6_20261212.zip",
+  "sha256": "8a5dc41c6441265624245ed37c06c173270b711ec73d8f382b16a9c19824813a",
+  "source_commit": "7f2496e",
+  "files_verified": 1039,
+  "tests_passed": 371,
+  "build_exit_code": 1,
+  "build_log": "runs/v026-build.log",
+  "publish": "WinError 5 on final rename. Verified ZIP and staged directory against manifest and retried publish only; succeeded.",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "technical_run": {
+    "file": "runs/model-changed-input-20261212-105320/result.json",
+    "task": "7914a101c9574cccbc6a85bfa40244e3",
+    "revision": 272,
+    "confirmations": {
+      "origin": {
+        "fingerprint": "f723f9d5c1df324fe05f4cf72b8a6bcf2a8c1bd8b75240b454790492c5169acb",
+        "confirmed_by": "user-authorized-automatic-technical-confirmation",
+        "report": "confirmation-origin-f723f9d5c1df324fe05f4cf72b8a6bcf2a8c1bd8b75240b454790492c5169acb.json"
+      },
+      "rim_finish": {
+        "fingerprint": "a5a21f4b07871428acd1644313baf11cb2219d2d03fe13d337384f781876f9c6",
+        "confirmed_by": "user-authorized-automatic-technical-confirmation",
+        "report": "confirmation-rim_finish-a5a21f4b07871428acd1644313baf11cb2219d2d03fe13d337384f781876f9c6.json"
+      },
+      "baffle_assembly": {
+        "fingerprint": "7d4b6e45df3ce62a89ae5d0b3008fbb3adc60be63acc8f1df65ad5103cb026d8",
+        "confirmed_by": "user-authorized-automatic-technical-confirmation",
+        "report": "confirmation-baffle_assembly-7d4b6e45df3ce62a89ae5d0b3008fbb3adc60be63acc8f1df65ad5103cb026d8.json"
+      },
+      "switch_clearance": {
+        "fingerprint": "5a66c0339fb6b287a6f204f88e969ade9eb44b6920d5999214eb1d030d99533e",
+        "confirmed_by": "user-authorized-automatic-technical-confirmation",
+        "report": "confirmation-switch_clearance-5a66c0339fb6b287a6f204f88e969ade9eb44b6920d5999214eb1d030d99533e.json"
+      }
+    },
+    "retained": 16,
+    "presentation": {
+      "file": "D:\\ai_cad\\runs\\changed-input-rim-flow-20261209-234252\\AI_CAD_Output\\ai-cad-7914a101c9574cccbc6a85bfa40244e3\\steering-d9cff7f384dd41a8a327836e4d7fa9f2\\spoke_assembly-849a9612290a4da48e8d4aa44dc4f5ce.CATPart",
+      "up_to_date": true,
+      "volume_mm3": 281148.3353916987,
+      "area_mm2": 112844.44673056582
+    },
+    "scope": "source HTTP + Qwen prescribed 9 to 8.4 + standard V5, automatic technical confirmation only, 0 mm unresolved"
+  },
+  "variants": {
+    "G3": {
+      "file": "runs/geometry-G3-298b32e6274b4e32947ab2edeb67420c/result.json",
+      "variant": "G3",
+      "scope": "Technical catalogue and frozen selector comparison only",
+      "original_sha256": "3f4532692f9acc2a73bedd4bd7036017f201a774d220ab4543a242842a1fb414",
+      "cut_y_mm": 0.0,
+      "negative_y_ratio": 1.005,
+      "selection_source": "Empty selection request, then explicit G2 oracle comparison only",
+      "phase": "catalogue_complete",
+      "source": {
+        "path": "D:\\ai_cad\\runs\\geometry-G3-298b32e6274b4e32947ab2edeb67420c\\G3-2d38dddbaeb043fe9cc14d2771cc3140.CATPart",
+        "sha256": "24ad1502bb77662bb21e8c04fa4eddc5586dda1dee3a9de092c5a2d902a2c59c",
+        "unit": "mm",
+        "coordinate_system": "design_global"
+      },
+      "needs_selection": "请确认当前设计输入的选区：轮圈引导边、截交曲线、辐条边界和端点",
+      "edges": 1705,
+      "unmatched": [
+        [
+          "twelve",
+          0,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "twelve",
+          1,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "twelve",
+          2,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "nine",
+          0,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "nine",
+          1,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "nine",
+          2,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "six",
+          0,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "six",
+          1,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "six",
+          2,
+          "Expected one actual A-surface edge; found 0"
+        ]
+      ]
+    },
+    "G4": {
+      "file": "runs/geometry-G4-c936abeea53a4c97a7a676fc2eee8a60/result.json",
+      "variant": "G4",
+      "scope": "Technical catalogue and frozen selector comparison only",
+      "original_sha256": "3f4532692f9acc2a73bedd4bd7036017f201a774d220ab4543a242842a1fb414",
+      "cut_y_mm": -25.14603171302064,
+      "negative_y_ratio": 1.0,
+      "selection_source": "Empty selection request, then explicit G2 oracle comparison only",
+      "phase": "catalogue_complete",
+      "source": {
+        "path": "D:\\ai_cad\\runs\\geometry-G4-c936abeea53a4c97a7a676fc2eee8a60\\G4-8cad6d347f9a4626a3be8ddea3bf4843.CATPart",
+        "sha256": "eed1d2f2c113618fdd1e4470fe24350aeff35701cd3b954ce7ce6ba4e0d7008d",
+        "unit": "mm",
+        "coordinate_system": "design_global"
+      },
+      "needs_selection": "请确认当前设计输入的选区：轮圈引导边、截交曲线、辐条边界和端点",
+      "edges": 1705,
+      "unmatched": [
+        [
+          "twelve",
+          0,
+          "Expected one actual A-surface edge; found 0"
+        ],
+        [
+          "six",
+          2,
+          "Expected one actual A-surface edge; found 0"
+        ]
+      ],
+      "split_lengths_mm": [
+        25.153783441560453,
+        25.294840354606553
+      ],
+      "original_length_mm": 50.44862379616701,
+      "joined_candidates": [
+        {
+          "candidate_id": "1225",
+          "length_mm": 50.448623796167006,
+          "samples_mm": [
+            109.30120282699995,
+            1.056439647051476e-06,
+            187.79410820599995,
+            109.30120158905942,
+            -12.560787666811132,
+            187.6585185898903,
+            109.30117444599999,
+            -50.387525410200006,
+            185.63942642300003
+          ]
+        }
+      ],
+      "sample_shift_mm": 12.591780916131428
+    }
+  }
+}

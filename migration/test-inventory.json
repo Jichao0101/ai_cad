@@ -38,7 +38,7 @@
         "test_failed_inner_session_restores_outer_task_binding"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "6042ffc8307a7117c98069e9881635cd5642632bfa0fff3e9c969824610d9fa4"
+      "source_sha256": "3b69df1b6340015c090459ee05312ab5109fe8618116a5d38a8fa8d9d3eebfe8"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -225,7 +225,7 @@
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "86bc0cbb967ef53b61ff5a08f1263bd67c4c2e8bf4b1bffa122b731224afd446"
+      "source_sha256": "9a11bd285808c27697ed0f1db898143da88d113c3b7ce4f367cee144bcb48aa6"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -382,7 +382,7 @@
         "test_reproposal_cannot_silently_change_input_context",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "f2aabbf064c677a2ad501e3743817dbd4ed35a4ede0b31fded4378fb32bdc3fb"
+      "source_sha256": "3a21aa617b0b48eb1ebfcb91e78eba72e7bd050abea9e653dfef82994993ef75"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -818,7 +818,7 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "d0de0a73da9c3cf147af52f4372a1e01957cefc17a8ff832b5b5d30e9053d3de",
+      "source_sha256": "dd23a5c6d0a3ddf60a747406c761fbf6ed877fb767232edcf1fcf13db9fe320d",
       "test_functions": [
         "test_customer_multifile_snapshot_is_independent_of_registered_sample",
         "test_shared_source_can_supply_multiple_roles",
@@ -870,7 +870,7 @@
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
         "test_cancelled_or_stale_selection_never_submits_a_task"
       ],
-      "source_sha256": "6ef3e162abe755e97faccc0e50f853761415e22475806d2beae38fc8b381040d"
+      "source_sha256": "da436f2239bc526bda17151222aec7a23d7f810a7c9974d0f20ccbc6c57f0ae9"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -1059,6 +1059,16 @@
       "real_cad_acceptance": true,
       "evidence": "migration/execution-contract-audit.json",
       "source_sha256": "69b6c9ac940ac272b0f832db4740b384f97acf13456f63b9a1a34b7ae04fada8"
+    },
+    {
+      "path": "tests/cad/verify_geometry_variants.py",
+      "disposition": "retain",
+      "category": "real_cad_integration",
+      "scope": "B01 controlled one-sided width and split-edge input catalogue. No DS acceptance.",
+      "test_functions": [],
+      "real_cad_acceptance": false,
+      "evidence": "migration/v026-delivery.json",
+      "source_sha256": "2554d4275e5f432f6bd1db10c32396219be53d4cbbc382005af7b612c2c78ebb"
     }
   ],
   "pending": [
