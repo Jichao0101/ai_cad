@@ -44,6 +44,14 @@ def main():
     previous = sys.argv
     try:
         sys.argv = [previous[0] + ' ' + args.command, *args.arguments]
+        if args.command=='service':
+            from ai_cad.application import BusyError
+            try:
+                return run()
+            except BusyError as error:
+                import winerror
+                print(str(error),file=sys.stderr)
+                return winerror.ERROR_ALREADY_EXISTS
         return run()
     finally:
         sys.argv = previous

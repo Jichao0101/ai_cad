@@ -887,7 +887,7 @@
       "category": "deployment_contract",
       "scope": "清单安装/卸载、DPAPI及按需服务启动；CAD和进程启动替身",
       "real_cad_acceptance": false,
-      "source_sha256": "7e3ddaadfe43e694a1855de07fd97931ed59fe236f7e2247ecc3e8575d71185c",
+      "source_sha256": "1930437cb1440aa1a8ca351550c0197cef6a6931d17535f76b823f9d36605ee3",
       "test_functions": [
         "test_busy_maintenance_does_not_delete_files",
         "test_cold_start_uses_installed_exe_and_no_secret_in_arguments",
@@ -900,6 +900,7 @@
         "test_model_configuration_preserves_key_and_refuses_host_change",
         "test_native_install_uses_persistent_registration_without_starting_service",
         "test_open_launcher_blocks_before_removing_any_files",
+        "test_other_installation_service_reports_action_without_retry_or_shutdown",
         "test_plugin_launch_without_open_document_starts_panel",
         "test_restart_keeps_task_root_and_rotates_connection",
         "test_reuses_authenticated_live_service_and_refuses_uncertain_result",

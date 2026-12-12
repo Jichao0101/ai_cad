@@ -305,8 +305,12 @@ def ensure_service(registration):
         connection = session/'service/connection.json'
         write(process_file, {'pid': process.pid, 'package_hash': record['package_hash'], 'connection': str(connection)})
         deadline = time.monotonic()+20
+        import winerror
         while not connection.exists():
-            if process.poll() is not None or time.monotonic() >= deadline:
+            code=process.poll()
+            if code==winerror.ERROR_ALREADY_EXISTS:
+                raise ValueError('当前 Windows 会话已有其他 AI CAD 服务。请先保存任务，在原安装的维护窗口点击“正常停止服务”，再点击方向盘插件。')
+            if code is not None or time.monotonic() >= deadline:
                 raise ValueError('服务未就绪，请查看 '+str(session/'service.log'))
             time.sleep(.1)
         call(read(connection), 'GET', '/capabilities')

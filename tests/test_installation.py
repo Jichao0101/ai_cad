@@ -158,6 +158,23 @@ class InstallationTests(unittest.TestCase):
             with self.assertRaises(TimeoutError): product.ensure_service(self.data/'installation.json')
             spawn.assert_not_called()
 
+    def test_other_installation_service_reports_action_without_retry_or_shutdown(self):
+        from clients import entrypoint
+        from ai_cad.application import BusyError
+        import winerror
+        self.install()
+        with patch('sys.argv',['ai-cad','service']),patch('ai_cad.server.main',side_effect=BusyError('conflict')):
+            code=entrypoint.main()
+        self.assertEqual(code,winerror.ERROR_ALREADY_EXISTS)
+        process=Mock(pid=123)
+        process.poll.return_value=code
+        with patch.object(product.subprocess,'Popen',return_value=process) as spawn,patch.object(product,'call') as http:
+            with self.assertRaisesRegex(ValueError,'原安装.*正常停止服务'):
+                product.ensure_service(self.data/'installation.json')
+            spawn.assert_called_once()
+            http.assert_not_called()
+            process.kill.assert_not_called()
+
     def test_cold_start_uses_installed_exe_and_no_secret_in_arguments(self):
         self.settings.update(mode='cloud',endpoint='https://example.invalid/v1')
         self.install()
