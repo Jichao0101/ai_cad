@@ -41,7 +41,7 @@ def _copy_part(folder, source, path):
     shutil.copyfile(folder/source['file'], path)
     copied = hashlib.sha256(path.read_bytes()).digest()
     if copied.hex() != source['sha256']:
-        raise ValueError(f"工作副本与登记版本不符（{source['file']}）")
+        raise ValueError(f"工作副本与本次运行记录不符（{source['file']}）")
     return copied
 
 
