@@ -318,6 +318,13 @@
       "evidence": "migration/v0249-delivery.json",
       "user_acceptance": "pending",
       "change": "B10 本地模型无需读取公网密钥，公网凭据绑定地址"
+    },
+    {
+      "number": 45,
+      "version": "0.2.50",
+      "evidence": "migration/v0250-delivery.json",
+      "user_acceptance": "pending",
+      "change": "B04 轮圈桥接前重开核对四个端面身份和测量，Q02 仍待区域定义"
     }
   ],
   "previous_cycles": [

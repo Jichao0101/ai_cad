@@ -57,11 +57,11 @@
         "batch": "3",
         "requirements": "R03、R09",
         "subject": "工程判定与报告",
-        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核，Q03 组合前辐板平面侧壁倾角已接入，待实测。Q05 原生偏置已核对两份历史快照，6 点最终轮廓距离待宿主测量。Q04、Q06 无有效判定时计为未执行，面板与 HTML 同步展示距离来源和缺测轮廓边。 辐板实体改在保存重开后按关联轴系 +Z 校核基面、中性面与底部预留，离线回归通过。 HTML、PDF、Excel 共用工程快照，运行按版本保存报告，移交记录文件哈希。 开关最近点坐标已在面板、HTML、PDF 和 Excel 对照三份历史测量，零距离仍待判定。 工序布尔结论与工程组通过数已分开。四次历史回放覆盖 76 份工序记录，插件与可读导出统一显示 DS 未评价。 Q04/Q05 仅对完成重开读回的工序标注验证。四组旧报告对照不构成实机重开证据，包覆待判定。",
+        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核，Q03 组合前辐板平面侧壁倾角已接入，待实测。Q05 原生偏置已核对两份历史快照，6 点最终轮廓距离待宿主测量。Q04、Q06 无有效判定时计为未执行，面板与 HTML 同步展示距离来源和缺测轮廓边。 辐板实体改在保存重开后按关联轴系 +Z 校核基面、中性面与底部预留，离线回归通过。 HTML、PDF、Excel 共用工程快照，运行按版本保存报告，移交记录文件哈希。 开关最近点坐标已在面板、HTML、PDF 和 Excel 对照三份历史测量，零距离仍待判定。 工序布尔结论与工程组通过数已分开。四次历史回放覆盖 76 份工序记录，插件与可读导出统一显示 DS 未评价。 Q04/Q05 仅对完成重开读回的工序标注验证。四组旧报告对照不构成实机重开证据，包覆待判定。 v0.2.50 轮圈桥接前重开核对四个端面，历史改参后读回记录通过；新版实机待验，Q02 区域最小值未定。",
         "gap": "已知六项子规则可判定。完整工程组尚未闭合，开关零距离待判定。",
         "action": "标准 V5 获取平面侧壁证据并核对重开后 Q06 有向偏置、底部预留和端面厚度。区域拔模须补脱模方向、外法向、排除范围和曲面测量。同时核对 6 点截线引用和最终轮廓距离。",
         "exit": "相同输入在服务、插件和归档报告结论一致。缺证据显示待判定，已知硬规则失败阻断对应阶段。",
-        "latest_evidence": "migration/v0247-delivery.json"
+        "latest_evidence": "migration/v0250-delivery.json"
       },
       {
         "id": "B05",
@@ -260,7 +260,8 @@
       "migration/v0247-delivery.json",
       "migration/v0248-delivery.json",
       "migration/v0249-delivery.json",
-      "migration/variant-section-replay.json"
+      "migration/variant-section-replay.json",
+      "migration/v0250-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -586,21 +587,21 @@
         }
       ],
       "development_test": {
-        "commit": "b5249cbdb0c113e5ef9bfdb84d2931086712fb4e",
+        "commit": "5ca72316876f37e7d9c6851e5175ae98b899a117",
         "dirty": false,
-        "registered": 472,
-        "run": 472,
-        "passed": 472,
+        "registered": 473,
+        "run": 473,
+        "passed": 473,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "a9973463a158b99895629058736758fccc8a2e53a26016d472ce9c0586e263ed",
-          "test-report.pdf": "a079f64843214c0a75203e7e2e9637c5f64193022320de1fa5b1d536eac096be",
-          "tests.log": "9badd77786c8d4e43974c88102bae141276b7c36b3af6742966684bd86e984c5"
+          "cases.xlsx": "c40660b2268b0a2a199cbcbb0fe43bbf4bae8b49fd956b506ca07d8c74dfdbdb",
+          "test-report.pdf": "23dbccc7c7dc1dc73459f133aa2f339676f48083f31f87055c2830a9e6bd019d",
+          "tests.log": "b7f9476aff1e421fb226af9d96138d8503f50c53a4f44e1fc794776dae33fbb4"
         },
-        "folder": "runs/review-20261212-164629-784128",
+        "folder": "runs/review-20261212-165152-125482",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-163042-395532"
+        "previous_run": "runs/review-20261212-164629-784128"
       }
     }
   },

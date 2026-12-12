@@ -1,0 +1,37 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.50_20261212.zip",
+  "sha256": "da29c4df074396ab8485d04b765a843cfc5af6a9af7bb38da047204332fcffea",
+  "source_commit": "5ca7231",
+  "files_verified": 1050,
+  "tests_passed": 473,
+  "build_exit_code": 0,
+  "build_log": "runs/v0250-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "B04 轮圈桥接前重开核对四个端面身份和测量，Q02 仍待区域定义",
+  "review": "runs\\review-20261212-165152-125482",
+  "review_manifest": {
+    "commit": "5ca72316876f37e7d9c6851e5175ae98b899a117",
+    "dirty": false,
+    "registered": 473,
+    "run": 473,
+    "passed": 473,
+    "cad_scripts_not_run": 56,
+    "files": {
+      "cases.xlsx": "c40660b2268b0a2a199cbcbb0fe43bbf4bae8b49fd956b506ca07d8c74dfdbdb",
+      "test-report.pdf": "23dbccc7c7dc1dc73459f133aa2f339676f48083f31f87055c2830a9e6bd019d",
+      "tests.log": "b7f9476aff1e421fb226af9d96138d8503f50c53a4f44e1fc794776dae33fbb4"
+    }
+  },
+  "real_cad": false,
+  "historical_replay": {
+    "path": "runs/rim-solid-20261206/end-sections/update-result.json",
+    "sha256": "9c84373f5a622de87dcc655e9c855bf9fad07436158b343023adb07be8633da8",
+    "comparison": [
+      "updated",
+      "reopened"
+    ],
+    "faces": 4
+  }
+}
