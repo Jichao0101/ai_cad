@@ -46,7 +46,7 @@ class FinalProfileTests(unittest.TestCase):
         report = engineering_report(state)
         self.assertEqual(report['ds_status'], 'not_evaluated')
         self.assertEqual(report['passed'], 0)
-        self.assertEqual(report['results'][0]['status'], 'not_implemented')
+        self.assertEqual(report['results'][0]['status'], 'partial')
         self.assertIn('已测量，未判定', render_html(report, 'report.json'))
         self.assertIn('6.2 mm', report_text([report]))
         state['outputs'] = {}

@@ -151,7 +151,8 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
 
 def report_text(reports):
     """面向用户呈现检查结论；不要求理解JSON或内部请求协议。"""
-    labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '未实现',
+    from ai_cad.engineering_report import summary_lines
+    labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现', 'partial':'部分覆盖，待判定',
               'not_evaluated': '未评价', 'blocked': '待明确', 'pending': '待完成', 'not_executed': '未执行'}
     lines = ['阶段检查报告', '技术构造成功不代表完整DS验收。', '']
     for report in reports:
@@ -159,10 +160,13 @@ def report_text(reports):
             lines.extend(['执行结果核对', report['scope']])
         if report.get('kind') == 'engineering_checks' or 'ds_status' in report:
             lines.append('工程检查：' + labels.get(report.get('ds_status'), str(report.get('ds_status', '未评价'))))
+        if report.get('kind') == 'engineering_checks':
+            lines.extend(summary_lines(report))
         if report.get('step'):
             step = report['step']
             lines.append('工序：' + str(step.get('id', '') if isinstance(step, dict) else step))
-            if isinstance(step, dict) and step.get('id') == 'switch_clearance':
+            if (isinstance(step, dict) and step.get('id') == 'switch_clearance'
+                    and not any(r.get('observations') for r in reports)):
                 measured = report['output']['measurements']
                 lines.append('辐条组合与开关包络审阅')
                 lines.append('骨架到开关包络的最小距离：' + str(measured['minimum_distance_mm']) + ' mm')
@@ -179,7 +183,9 @@ def report_text(reports):
                     lines.append('  ' + label + '：' + str(item[key]))
             for rule in item.get('rule_results', []):
                 lines.append('  ' + str(rule.get('name', rule.get('id', '子检查'))) + '：' + labels.get(rule.get('status'), str(rule.get('status', '未评价'))))
-                lines.append('    实测 ' + str(rule.get('actual_mm', '未测量')) + ' mm；目标 ' + str(rule.get('target_mm', '未定义')) + ' mm')
+                actual = str(rule['actual_mm'])+' mm' if rule.get('actual_mm') is not None else '未测量'
+                delta = str(rule['deviation_mm'])+' mm' if rule.get('deviation_mm') is not None else '待测'
+                lines.append(f"    实测 {actual}，目标 {rule.get('target_mm')} mm，偏差 {delta}，依据 {rule.get('source_cells','待明确')}")
             for evidence in item.get('final_profile_evidence', []):
                 measured = evidence['measurement']
                 value = measured.get('minimum_distance_mm')

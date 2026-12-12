@@ -90,13 +90,36 @@ def engineering_report(state):
                     rule.update(actual_mm=actual, deviation_mm=deviation,
                                 status='passed' if _Q06_RULE['minimum'] <= actual <= _Q06_RULE['maximum'] else 'failed')
             result['rule_results'] = [rule]
+            if len(evidence)==1 and measurement.get('status')=='measured':
+                result['construction_readback'] = {k:measurement[k] for k in (
+                    'neutral_to_base_mm','expected_neutral_offset_mm','cap_offsets_from_neutral_mm',
+                    'technical_consistency') if k in measurement}
+        rules = result.get('rule_results', [])
+        if rules:
+            result['status'] = 'failed' if any(r['status']=='failed' for r in rules) else 'partial'
+            result['coverage'] = 'partial'
         results.append(result)
+    rules = [rule for group in results for rule in group.get('rule_results', [])]
+    rule_counts = {status:sum(rule['status']==status for rule in rules)
+                   for status in ('passed','failed','not_executed')}
+    group_counts = {status:sum(group['status']==status for group in results)
+                    for status in ('passed','failed','partial','not_executed','not_implemented')}
+    observations = []
+    for step in state['flow'].get('steps', []):
+        if step.get('id') != 'switch_clearance':
+            continue
+        record = state.get('outputs',{}).get(step['output'],{})
+        distance = record.get('measurements',{}).get('minimum_distance_mm')
+        if type(distance) in (int,float) and math.isfinite(distance) and distance >= 0:
+            observations.append({'step':step['id'], 'name':'骨架到开关包络的最小距离',
+                                 'actual_mm':distance, 'status':'pending', 'sha256':record['sha256'],
+                                 'reason':'缺少业务阈值，零距离无法区分接触和穿透。'})
     return {'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
-            'total': len(results), 'passed': 0, 'failed': 0, 'not_executed': 0,
-            'not_implemented': len(results), 'pass_rate': None}
+            'total': len(results), **group_counts, 'pass_rate': None,
+            'rule_counts': rule_counts, 'observations': observations}
 
 
 def rules_for(step):
@@ -153,6 +176,8 @@ def evaluate(step,measured):
             actual=actuals[index] if isinstance(actuals,list) and len(actuals)==5 else None
         elif rule['id'] == _Q06_RULE['id']:
             evidence=measured.get('q06_measurement', {})
+            if step.get('operation')=='reference_baffle_solid' and evidence.get('technical_consistency') is not True:
+                raise ValueError('辐板端面厚度、中性面偏置或双向半厚读回不一致或缺失，请核对构造')
             actual=evidence.get('cap_separation_mm') if evidence.get('status')=='measured' else None
         else:
             actual=measured.get(rule['measurement'])

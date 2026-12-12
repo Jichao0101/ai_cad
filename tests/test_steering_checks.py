@@ -29,7 +29,7 @@ class CheckTests(unittest.TestCase):
                'run_id':'fixture','revision':1,'outputs':{'baffle':{'file':'solid.CATPart','sha256':'actual-file-hash',
                'measurements':{'q06_measurement':{'status':'measured','cap_separation_mm':8.4,'technical_consistency':True}}}}}
         result=checks.engineering_report(state)['results'][0]
-        self.assertEqual(result['status'],'not_implemented')
+        self.assertEqual(result['status'],'partial')
         self.assertEqual(result['measurement_status'],'measured')
         self.assertEqual(result['measurement_evidence'][0]['sha256'],'actual-file-hash')
         state['outputs']={}
@@ -60,6 +60,8 @@ class CheckTests(unittest.TestCase):
         report=checks.engineering_report(state)
         rule=report['results'][0]['rule_results'][0]
         self.assertEqual(rule['status'],'failed')
+        self.assertEqual(report['failed'],1)
+        self.assertEqual(report['rule_counts'],{'passed':0,'failed':1,'not_executed':0})
         self.assertEqual(rule['target_mm'],8.4)
         self.assertAlmostEqual(rule['deviation_mm'],0.6)
         self.assertEqual(report['ds_status'],'not_evaluated')
@@ -95,13 +97,48 @@ class CheckTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Missing or invalid measurement'):
             checks.evaluate({'engineering_rules':['Q06.baffle_thickness']},{'q06_measurement':{'status':'not_executed'}})
 
+    def test_q06_unreliable_construction_is_not_a_design_change(self):
+        step={'operation':'reference_baffle_solid','engineering_rules':['Q06.baffle_thickness']}
+        measured={'status':'measured','cap_separation_mm':8.4}
+        for value in (None,False,1):
+            measured['technical_consistency']=value
+            with self.assertRaisesRegex(ValueError,'中性面'):
+                checks.evaluate(step,{'q06_measurement':measured})
+        measured['technical_consistency']=True
+        self.assertTrue(checks.evaluate(step,{'q06_measurement':measured})[0]['passed'])
+
+    def test_report_separates_group_rule_and_unjudged_distance(self):
+        from ai_cad.engineering_report import render_html, summary_lines
+        from clients.plugin_panel import report_text
+        state={'flow':{'engineering_checks':['Q04','Q06'],'steps':[
+            {'id':'offsets','operation':'section_pair_offsets','output':'o'},
+            {'id':'switch_clearance','operation':'clearance','output':'distance'}]},
+            'run_id':'fixture','revision':1,'outputs':{
+                'o':{'file':'o.CATPart','sha256':'one','measurements':{'q04_measurement':{
+                    'status':'measured','signed_offsets_mm':[-6.2]*4+[6.2]}}},
+                'distance':{'sha256':'two','measurements':{'minimum_distance_mm':0.0}}}}
+        report=checks.engineering_report(state)
+        self.assertEqual(report['rule_counts'],{'passed':5,'failed':0,'not_executed':1})
+        self.assertEqual(report['partial'],2)
+        self.assertEqual(report['passed'],0)
+        self.assertIsNone(report['pass_rate'])
+        self.assertEqual(report['observations'][0]['status'],'pending')
+        for renderer in (report_text([report]), render_html(report,'state.json')):
+            for line in summary_lines(report):
+                self.assertIn(line, renderer)
+            self.assertIn('接触和穿透',renderer)
+            self.assertNotIn('None mm',renderer)
+        del state['outputs']['distance']
+        self.assertEqual(checks.engineering_report(state)['observations'],[])
+
     def test_engineering_gaps_cannot_be_promoted_by_technical_success(self):
         state={'flow':{'engineering_checks':['Q01','Q02','Q03','Q04','Q05','Q06','Q07','Q08']},
                'run_id':'fixture','revision':4,'status':'completed','ds_status':'passed',
                'outputs':{'solid':{'measurements':{'volume_mm3':1000,'draft_angle_deg':10}}}}
         report=checks.engineering_report(state)
         self.assertEqual(report['total'],8)
-        self.assertEqual(report['not_implemented'],8)
+        self.assertEqual(report['not_implemented'],6)
+        self.assertEqual(report['partial'],2)
         self.assertEqual(report['passed'],0)
         self.assertIsNone(report['pass_rate'])
         self.assertEqual(report['ds_status'],'not_evaluated')

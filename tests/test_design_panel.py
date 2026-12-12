@@ -76,7 +76,7 @@ class PanelInteractionTests(unittest.TestCase):
         text = panel.report_text([{'ds_status': 'not_evaluated', 'results': [
             {'name': '区域拔模', 'status': 'not_implemented', 'reason': '区域未明确'},
             {'name': '厚度', 'passed': False, 'actual': 9, 'value': 8.4}]}])
-        for value in ('未评价', '区域拔模：未实现', '区域未明确', '厚度：未通过', '实测：9', '要求：8.4'):
+        for value in ('未评价', '区域拔模：待实现', '区域未明确', '厚度：未通过', '实测：9', '要求：8.4'):
             self.assertIn(value, text)
 
     def test_confirmation_report_does_not_dump_internal_step_configuration(self):

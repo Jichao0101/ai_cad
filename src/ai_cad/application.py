@@ -245,6 +245,7 @@ class Application:
                            'numerical_tolerance_mm','status','scope'}
             result['engineering_checks'] = {
                 'ds_status': report['ds_status'],
+                'rule_counts':report.get('rule_counts',{}),
                 'scope_gaps': report.get('scope_gaps', []),
                 'results': [{**{key: value for key, value in item.items() if key in fields},
                              'rule_results':[{key:value for key,value in rule.items() if key in rule_fields}

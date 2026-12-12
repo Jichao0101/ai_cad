@@ -2,11 +2,32 @@
 from html import escape
 
 
+def summary_lines(report):
+    counts = report.get('rule_counts')
+    if not counts:
+        return []
+    lines = [
+        f"工程组 {report['total']} 项，通过 {report['passed']}，未通过 {report['failed']}，"
+        f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
+        f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
+        "子规则通过仅表示对应测量满足已登记判据。"]
+    for group in report['results']:
+        readback = group.get('construction_readback', {})
+        if 'neutral_to_base_mm' in readback and 'cap_offsets_from_neutral_mm' in readback:
+            offsets = '、'.join(f'{x:.6g}' for x in readback['cap_offsets_from_neutral_mm'])
+            conclusion = '一致' if readback.get('technical_consistency') is True else '未确认一致'
+            lines.append(f"辐板中性面偏置 {readback['neutral_to_base_mm']:.6g} mm，"
+                         f"两端面相对中性面偏移 {offsets} mm，构造读回{conclusion}。")
+    for item in report.get('observations', []):
+        lines.append(f"{item['name']} {item['actual_mm']} mm，待判定。{item['reason']}")
+    return lines
+
+
 def render_html(engineering, evidence_file):
     # 报告只呈现运行快照；未实现/未执行没有通过率，不用颜色伪造验收。
     rows = []
     labels = {'passed': '通过', 'failed': '未通过', 'not_implemented': '待实现',
-              'not_executed': '未执行'}
+              'not_executed': '未执行', 'partial':'部分覆盖，待判定'}
     for result in engineering['results']:
         values = [result['id'], result['name'], labels.get(result['status'], result['status']),
                   result.get('criterion', ''), result.get('actual'),
@@ -17,7 +38,8 @@ def render_html(engineering, evidence_file):
         for rule in result.get('rule_results', []):
             detail = [rule['id'], rule['name'], labels.get(rule['status'], rule['status']),
                       str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm',
-                      rule.get('actual_mm'), '偏差 '+str(rule.get('deviation_mm'))+' mm；数值容差 '+
+                      (str(rule['actual_mm'])+' mm' if rule.get('actual_mm') is not None else None),
+                      ('偏差 '+str(rule['deviation_mm'])+' mm' if rule.get('deviation_mm') is not None else '尚无实测值')+'，数值容差 '+
                       str(rule['numerical_tolerance_mm'])+' mm', rule['scope']]
             cells = ''.join('<td>'+escape('—' if value is None else str(value))+'</td>' for value in detail)
             color = {'passed': '#d9ead3', 'failed': '#f4cccc'}.get(rule['status'], '#eeeeee')
@@ -33,6 +55,7 @@ def render_html(engineering, evidence_file):
     gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
                   '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
                   for gap in engineering.get('scope_gaps', []))
+    summary = ''.join('<p>'+escape(line)+'</p>' for line in summary_lines(engineering))
     rate = engineering.get('pass_rate')
     rate_text = '未计算（检查尚未完整执行）' if rate is None else str(rate)
     html = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
@@ -41,7 +64,7 @@ def render_html(engineering, evidence_file):
             'text-align:left;vertical-align:top}</style><body><h1>工程检查报告</h1><p>运行：'+
             escape(engineering['run_id'])+'；revision：'+str(engineering['revision'])+'；DS：'+
             escape(engineering['ds_status'])+'</p><p>范围：'+escape(engineering.get('scope', ''))+
-            '</p><p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
+            '</p>'+summary+'<p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
             '<table><thead><tr><th>编号</th><th>检查项</th><th>状态</th><th>依据</th>'
             '<th>实际值</th><th>原因</th><th>下一动作</th></tr></thead><tbody>'+''.join(rows)+
             '</tbody></table><h2>范围缺项</h2><ul>'+gaps+'</ul>'

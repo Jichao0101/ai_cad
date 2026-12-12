@@ -16,29 +16,29 @@
       "category": "service_contract",
       "scope": "认证、幂等、互斥、唯一宿主绑定、中断不重放；CAD替身",
       "test_functions": [
-        "test_reconcile_command_retains_candidate_until_explicit_retry",
-        "test_technical_failure_report_reaches_existing_report_entry_and_stage_index",
-        "test_engineering_gaps_reach_client_reports_and_stage_index",
-        "test_http_authentication_and_idempotent_real_request",
-        "test_selected_output_is_used_for_execution_and_all_readers",
-        "test_selected_input_preserves_registered_identity_and_is_task_local",
-        "test_existing_output_subfolder_is_never_overwritten",
-        "test_default_output_is_adjacent_to_explicit_primary_input",
-        "test_shutdown_refuses_active_work_then_closes_both_submission_paths",
         "test_authenticated_http_shutdown_exits_server_loop",
-        "test_worker_busy_and_binding_failure_precedes_runtime",
-        "test_final_measurement_report_keeps_latest_cad_result_presented",
-        "test_confirmation_and_stale_revision",
-        "test_restart_never_replays_unknown_operation",
-        "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
-        "test_new_design_binds_empty_standard_host_without_document",
-        "test_changed_code_requires_service_restart",
         "test_cad_session_context_is_released",
+        "test_changed_code_requires_service_restart",
+        "test_confirmation_and_stale_revision",
+        "test_default_output_is_adjacent_to_explicit_primary_input",
+        "test_engineering_gaps_reach_client_reports_and_stage_index",
+        "test_existing_output_subfolder_is_never_overwritten",
+        "test_failed_inner_session_restores_outer_task_binding",
+        "test_final_measurement_report_keeps_latest_cad_result_presented",
+        "test_http_authentication_and_idempotent_real_request",
+        "test_new_design_binds_empty_standard_host_without_document",
         "test_nonstandard_session_rejected_before_document_or_process_lookup",
-        "test_failed_inner_session_restores_outer_task_binding"
+        "test_real_binding_contract_rejects_wrong_or_ambiguous_host",
+        "test_reconcile_command_retains_candidate_until_explicit_retry",
+        "test_restart_never_replays_unknown_operation",
+        "test_selected_input_preserves_registered_identity_and_is_task_local",
+        "test_selected_output_is_used_for_execution_and_all_readers",
+        "test_shutdown_refuses_active_work_then_closes_both_submission_paths",
+        "test_technical_failure_report_reaches_existing_report_entry_and_stage_index",
+        "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "3b69df1b6340015c090459ee05312ab5109fe8618116a5d38a8fa8d9d3eebfe8"
+      "source_sha256": "664b3efbbec706b6826f56c984c0b9ee30c730332a37d4577833e5bca2655dbc"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -550,18 +550,23 @@
       "category": "unit",
       "scope": "数值比较、非法值分类和报告产物绑定；不执行几何测量",
       "test_functions": [
-        "test_q04_distances_keep_failures_and_do_not_accept_ds",
-        "test_q06_partial_geometry_evidence_is_invalidated_with_output",
+        "test_all_results_including_upper_bound_failure",
         "test_engineering_gaps_cannot_be_promoted_by_technical_success",
         "test_engineering_report_is_persisted_for_current_revision",
-        "test_all_results_including_upper_bound_failure",
         "test_invalid_measurements_are_technical_errors",
         "test_invalid_rules_rejected",
         "test_legacy_rule_is_rejected",
+        "test_q04_distances_keep_failures_and_do_not_accept_ds",
+        "test_q04_gate_uses_actual_signed_offsets_not_configuration",
+        "test_q06_gate_stops_downstream_and_resumes_only_affected_branch",
+        "test_q06_partial_geometry_evidence_is_invalidated_with_output",
+        "test_q06_table_target_is_not_replaced_by_requested_thickness",
+        "test_q06_unreliable_construction_is_not_a_design_change",
+        "test_report_separates_group_rule_and_unjudged_distance",
         "test_reports_preserve_failed_attempt_and_bind_output"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "c6f0e7251cd0817d63a62fa2799ebd439528db4ae8f15be732c4e98e3de63c5d"
+      "source_sha256": "c63534b084a32fc9679295e031a66c564f39b23b4af6f5ccc97ad5682ceb8bed"
     },
     {
       "path": "tests/test_steering_confirmation.py",
@@ -859,20 +864,20 @@
       "scope": "多文件识别、未知输入对象选择、三动作及阶段确认",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
-        "test_unknown_input_never_uses_registered_default",
+        "test_cancelled_or_stale_selection_never_submits_a_task",
+        "test_confirmation_report_does_not_dump_internal_step_configuration",
         "test_duplicate_roles_are_ambiguous_but_same_file_is_deduplicated",
         "test_input_failure_allows_new_task_but_not_continue_or_parameter_change",
-        "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
-        "test_report_is_readable_and_preserves_unimplemented_status",
-        "test_confirmation_report_does_not_dump_internal_step_configuration",
-        "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
-        "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
-        "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
+        "test_multifile_http_roles_and_primary_do_not_depend_on_file_order",
         "test_new_input_selection_chain_reaches_proposal_with_all_geometry_bindings",
-        "test_cancelled_or_stale_selection_never_submits_a_task"
+        "test_real_tk_three_actions_and_stage_popup_never_auto_confirms",
+        "test_recovery_uses_only_matching_report_and_never_enables_parameter_changes",
+        "test_report_is_readable_and_preserves_unimplemented_status",
+        "test_stage_actions_do_not_allow_continue_after_failure_or_during_execution",
+        "test_tk_reconcile_then_retry_requires_two_distinct_clicks",
+        "test_unknown_input_never_uses_registered_default"
       ],
-      "source_sha256": "da436f2239bc526bda17151222aec7a23d7f810a7c9974d0f20ccbc6c57f0ae9"
+      "source_sha256": "ef44db386c51d0412e84d84f7d21a4f54c30de7a1723edc8327667772cc6921a"
     },
     {
       "path": "tests/cad/verify_customer_input_copies.py",
@@ -894,7 +899,7 @@
         "test_missing_or_invalid_pair_never_becomes_complete_minimum",
         "test_report_keeps_unjudged_evidence_and_drops_invalidated_output"
       ],
-      "source_sha256": "3a9c30b8d51921bf7b7a11020316d5123d076ce2ba68dbb86cbca77bafbd4503",
+      "source_sha256": "8c8bb38406f74730d532178aaa2f5daaaa7bf2e059e53b8563ba05e6414d00b3",
       "real_cad_acceptance": false
     },
     {
