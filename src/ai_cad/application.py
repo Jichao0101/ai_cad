@@ -36,6 +36,36 @@ def _publish_reports(folder, state, receipt):
     receipt['report_export'] = record
 
 
+def _present_stage(folder, state, receipt, *, previous=None):
+    """展示已登记的最近零件。展示失败保留原工序和确认，不重复建模。"""
+    if state['status'] not in {'waiting_confirmation', 'completed'}:
+        return
+    steps = {step['id']: step['output'] for step in state['flow']['steps']}
+    records = (state['outputs'][steps[key]] for key in reversed(state['completed']))
+    record = next((r for r in records if r['file'].lower().endswith('.catpart')), None)
+    if previous and (not record or any(record[k] != previous[k] for k in ('file','sha256'))):
+        raise ValueError('Stage no longer matches the failed presentation')
+    if record is None:
+        return
+    path = (folder / record['file']).resolve()
+    if path.parent != folder.resolve() or runtime.digest(path) != record['sha256']:
+        raise ValueError("Presentation asset changed")
+    review = dict(kind='stage_presentation', run_id=state['run_id'], revision=state['revision'],
+                  file=record['file'], sha256=record['sha256'])
+    try:
+        result = runtime.cad_execution.present(path)
+        if not result['up_to_date']:
+            raise ValueError('零件需要更新，请核对当前文档。')
+    except Exception as error:
+        review.update(status='display_failed', reason=str(error))
+    else:
+        receipt['presentation'] = result
+        review.update(status='displayed')
+    if runtime.digest(path) != record['sha256']:
+        raise ValueError("Presentation changed saved asset")
+    receipt['stage_presentation'] = review
+
+
 class Application:
     """一个服务独占一个串行worker。job是调用回执，state.json是建模事实。"""
 
@@ -58,25 +88,38 @@ class Application:
         self.proposals = ProposalService(self, proposer)
         # 回执的可重建索引，避免每次查看报告读取其他任务的输入和历史。
         self._report_exports = {}
+        self._presentations = {}
         # 重启不自动重放：CAD外部效果可能已发生。
         for path in self.root.glob("*/receipt.json"):
             receipt = runtime.read(path)
             if receipt["phase"] in {"accepted", "running"}:
-                if receipt.get('request',{}).get('command') == 'republish':
+                if receipt.get('request',{}).get('command') == 'present':
+                    receipt.update(phase='returned', error='展示中断，请核对已打开的文档。')
+                elif receipt.get('request',{}).get('command') == 'republish':
                     # 重导出不接触 CAD，原始失败回执继续指向可恢复的版本。
                     receipt.update(phase='returned', error='报告导出中断，请核对原任务后重新导出。')
                 else:
                     receipt.update(phase="interrupted_unknown", error="Service stopped; inspect CAD effects before continuing")
                 save(path, receipt)
-            self._index_export(receipt)
+            self._index_receipt(receipt)
 
-    def _index_export(self, receipt):
+    def _index_receipt(self, receipt):
+        display = receipt.get('stage_presentation')
+        if display and receipt['phase'] == 'returned':
+            key = receipt['task_id'], display['run_id'], display['revision']
+            if self._presentations.get(key, {}).get('status') != 'displayed':
+                self._presentations[key] = display.copy()
         record = receipt.get('report_export')
         if record and receipt['phase'] == 'returned':
             key = receipt['task_id'], record['run_id'], record['revision']
             # 同一版本只有导出失败后才可重导，重启扫描顺序不影响最终状态。
             if self._report_exports.get(key, {}).get('status') != 'published':
                 self._report_exports[key] = record.copy()
+
+    def _display_issue(self, task_id, state):
+        record = self._presentations.get((task_id, state['run_id'], state['revision']))
+        if record and record['status'] == 'display_failed':
+            return record.copy()
 
     def _export_issue(self, task_id, state):
         record = self._report_exports.get((task_id,state['run_id'],state['revision']))
@@ -389,6 +432,9 @@ class Application:
             result.append(engineering)
         recovery=runtime.execution_recovery_report(folder,state)
         if recovery is not None:result.append(recovery)
+        display = self._display_issue(task_id, state)
+        if display:
+            result.append(display)
         issue = self._export_issue(task_id, state)
         if issue:
             result.append(issue)
@@ -408,7 +454,7 @@ class Application:
         request_id = request["request_id"]
         directory = self._directory(request_id)
         command = request["command"]
-        if command not in {"start", "resume", "confirm", "retry", "retry_inputs", "reconcile", "republish"}:
+        if command not in {"start", "resume", "confirm", "retry", "retry_inputs", "reconcile", "republish", "present"}:
             raise ValueError("Unsupported command")
         fields = {"request_id", "command"}
         fields |= {"workflow", "binding", "parameters"} if command == "start" else {"task_id", "expected_revision"}
@@ -484,6 +530,11 @@ class Application:
                     raise StaleRevision("Stale revision")
                 if command == 'republish' and not self._export_issue(task_id, state):
                     raise StaleRevision('No pending report export for this revision')
+                display = self._display_issue(task_id, state)
+                if command == 'present' and (not display or self._export_issue(task_id, state)):
+                    raise StaleRevision('No pending presentation for this revision or report export required')
+                if display and command not in {'republish', 'present'}:
+                    raise StaleRevision('Stage must be presented before continuing')
                 if command == "resume":
                     runtime.plan_resume(state, request["parameter_changes"])
             directory.mkdir(exist_ok=False)
@@ -532,6 +583,20 @@ class Application:
                 save(receipt_path, receipt)
             connector = self.connector_factory(task["binding"])
             with cad_session.session(connector):
+                if request['command'] == 'present':
+                    state = self.inspect(task_id)['state']
+                    folder = self._runtime_root(task_id) / state['run_id']
+                    with runtime.lock(folder):
+                        state = self.review(task_id)['state']
+                        if state['revision'] != request['expected_revision']:
+                            raise StaleRevision('Stale presentation revision')
+                        runtime.verify_versions(state)
+                        previous = self._display_issue(task_id, state)
+                        if not previous:
+                            raise StaleRevision('No matching presentation failure')
+                        _present_stage(folder, state, receipt, previous=previous)
+                    receipt['phase'] = 'returned'
+                    return
                 connector()  # 在任何运行产物或CAD修改前验证宿主。
                 command = request["command"]
                 if command == "start":
@@ -549,21 +614,7 @@ class Application:
                 state = self.inspect(task_id)["state"]
                 if state:
                     _publish_reports(self._runtime_root(task_id) / state['run_id'], state, receipt)
-                if state and state["status"] in {"waiting_confirmation", "completed"}:
-                    steps = {step["id"]: step for step in state["flow"]["steps"]}
-                    if state["completed"]:
-                        # 最后一步可为测量报告；展示最近生成的CAD产物，不把报告当零件。
-                        record = next((state["outputs"][steps[key]["output"]]
-                                       for key in reversed(state["completed"])
-                                       if state["outputs"][steps[key]["output"]]["file"].lower().endswith(".catpart")), None)
-                        if record is not None:
-                            folder = self._runtime_root(task_id) / state["run_id"]
-                            path = folder / record["file"]
-                            if runtime.digest(path) != record["sha256"]:
-                                raise ValueError("Presentation asset changed")
-                            receipt["presentation"] = runtime.cad_execution.present(path)
-                            if runtime.digest(path) != record["sha256"]:
-                                raise ValueError("Presentation changed saved asset")
+                    _present_stage(self._runtime_root(task_id) / state['run_id'], state, receipt)
             receipt["phase"] = "returned"
         except Exception as error:
             receipt.update(phase="rejected_or_failed", error=str(error))
@@ -579,7 +630,7 @@ class Application:
                 receipt.update(phase="rejected_or_failed", error="Worker cleanup: " + str(error))
             with self.guard:
                 save(receipt_path, receipt)
-                self._index_export(receipt)
+                self._index_receipt(receipt)
                 self.active = None
 
     def request_shutdown(self):

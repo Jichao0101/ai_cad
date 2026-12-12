@@ -142,9 +142,9 @@ Use the configured shortcut on page 1 and check that installation shows the plug
 
 ### 导出或构建失败 | Export or build failure
 
-报告被占用时关闭相应文件，点“重新导出报告”，模型保持不变。技术故障时先查报告和 CATIA 文档。若出现“核对并保留失败文件”，核对后再点此按钮。排除故障后，只有显示“按原参数重试”时才执行重试。用尽次数后保留报告。
+报告被占用时关闭相应文件，点“重新导出报告”。若零件展示失败，核对同名文档及未保存的修改后点“重新展示零件”，随后单独确认阶段。构建失败时按报告核对文件，再按提示“核对并保留失败文件”。排除故障后可按提示“按原参数重试”。
 
-Close a locked report and click 重新导出报告 to export without rebuilding. For technical failures, inspect the report and open documents. If offered, use 核对并保留失败文件 after checking the files. Once resolved, use 按原参数重试 only when offered. Keep the report if the retry budget is exhausted.
+Close locked reports and click 重新导出报告. For display errors, check names and unsaved edits, then use 重新展示零件. Approve separately. For build errors inspect the files, use 核对并保留失败文件 if offered and fix the cause before using 按原参数重试.
 
 ### 更换模型 | Update model settings
 

@@ -21,9 +21,11 @@
         "test_changed_code_requires_service_restart",
         "test_confirmation_and_stale_revision",
         "test_default_output_is_adjacent_to_explicit_primary_input",
+        "test_display_retry_cannot_switch_files_or_hide_saved_changes",
         "test_duplicate_resume_is_rejected_before_worker_and_receipt",
         "test_engineering_gaps_reach_client_reports_and_stage_index",
         "test_existing_output_subfolder_is_never_overwritten",
+        "test_failed_display_keeps_original_confirmation_and_reopens_without_build",
         "test_failed_inner_session_restores_outer_task_binding",
         "test_final_measurement_report_keeps_latest_cad_result_presented",
         "test_http_authentication_and_idempotent_real_request",
@@ -43,7 +45,7 @@
         "test_worker_busy_and_binding_failure_precedes_runtime"
       ],
       "real_cad_acceptance": false,
-      "source_sha256": "84577f9ec0f5ad54fadd585333486c22915ed35e149a9370fd6b8e2dd7f0add5"
+      "source_sha256": "f1ff3a2d46b7fb26395c13acba39bcf671548935baca76d48b3603c9822a2b8c"
     },
     {
       "path": "tests/test_armature_chain.py",
@@ -100,9 +102,10 @@
       "real_cad_acceptance": false,
       "test_functions": [
         "test_datum_without_solid_is_opened_and_reframed_without_volume",
+        "test_reuse_only_the_exact_saved_document",
         "test_solid_retains_measurements_and_does_not_hide_errors"
       ],
-      "source_sha256": "789a76c0957ee73e3c2b4d8bc725332cdc94b83085b10a2f8147ef478191811d"
+      "source_sha256": "c23bd8baefe81afe54d7f411b3fb2a52910b8f53942dbdaeacd139f81424351b"
     },
     {
       "path": "tests/test_capability_catalog.py",

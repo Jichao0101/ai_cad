@@ -186,9 +186,17 @@ def export_issue(state, reports):
                  and r.get('run_id') == state.get('run_id') and r.get('revision') == state.get('revision')), None)
 
 
+def display_issue(state, reports):
+    return next((r for r in reports if r.get('kind') == 'stage_presentation'
+                 and r.get('status') == 'display_failed' and r.get('run_id') == state.get('run_id')
+                 and r.get('revision') == state.get('revision')), None)
+
+
 def recovery_action(state, reports):
     if export_issue(state, reports):
         return 'republish'
+    if display_issue(state, reports):
+        return 'present'
     if state.get('status') != 'execution_error':
         return None
     for report in reports:
@@ -205,7 +213,7 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
     exhausted = (state.get('attempt_budget') or {}).get('remaining') == 0
     proposal_status = (proposal or {}).get('status')
     blocked = busy or pending or proposal_status in {'generating', 'accepting', 'interrupted_unknown', 'execution_submission_unknown'}
-    if export_issue(state, reports):
+    if export_issue(state, reports) or display_issue(state, reports):
         return {'start':False, 'continue':not blocked, 'change':False}
     return {
         'start': not blocked and status in {None, 'completed', 'needs_input'} and proposal_status != 'ready',
@@ -231,6 +239,9 @@ def stage_notice(mode, state, reports, proposal=None):
     if issue:
         zh = issue['reason'] + ' 请返回任务后重新导出报告。模型与确认状态保持不变。'
         en = 'Export failed. Return to the task and select 重新导出报告 to export again. The model and approvals stay unchanged.'
+    elif action == 'present':
+        zh = '阶段已保存，零件展示失败。请核对已打开的文档，返回任务后点“重新展示零件”。该操作只打开阶段零件，仍需另行确认。'
+        en = 'The stage is saved. Check open documents and select 重新展示零件 to show the saved part without rebuilding or approving it.'
     elif status == 'completed':
         zh = '技术流程已完成。请阅读报告，核对尚待判定的工程项目。'
         en = 'The technical workflow is complete. Review the outstanding engineering checks. DS acceptance remains separate.'
@@ -253,7 +264,7 @@ def stage_notice(mode, state, reports, proposal=None):
         if flags['continue']:
             zh += '确认结果后点“继续下一步”。'
             en += ' To approve this result, select 继续下一步.'
-    if not issue and status != 'completed':
+    if not issue and action != 'present' and status != 'completed':
         if remaining == 0:
             zh += '重试次数已用完。'
             en += ' No retries remain.'
@@ -273,6 +284,8 @@ def report_text(reports):
     for report in reports:
         if report.get('kind') == 'rule_recovery':
             continue
+        if report.get('kind') == 'stage_presentation':
+            lines.append('已保存的阶段零件未能展示。' + report['file'] + '。' + report['reason'])
         if report.get('kind') == 'report_export':
             lines.append('阶段文件未完整导出。' + report['reason'] + ' 重新导出不会重跑建模。')
         if report.get('kind') == 'execution_recovery':
@@ -429,7 +442,7 @@ def main():
     def update_controls():
         flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
         action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
-        task_buttons['continue'].config(text={'republish':'重新导出报告','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
+        task_buttons['continue'].config(text={'republish':'重新导出报告','present':'重新展示零件','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
@@ -804,6 +817,12 @@ def main():
                 issue = export_issue(state, reports)
                 if issue:
                     status.set(issue['reason'] + ' 请重新导出报告。')
+                elif display_issue(state, reports):
+                    status.set('零件展示失败，请核对文档后重新展示。')
+                    append(display_issue(state, reports)['reason'])
+                elif value.get('receipt',{}).get('request',{}).get('command') == 'present':
+                    append('零件已重新展示。阶段与确认状态保持不变。')
+                    noticed.discard(key)
                 elif value.get('receipt',{}).get('request',{}).get('command') == 'republish':
                     append('报告已重新导出。阶段与确认状态保持不变。')
                 if key not in noticed:

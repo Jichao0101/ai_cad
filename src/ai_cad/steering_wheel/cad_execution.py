@@ -418,7 +418,19 @@ def present(path):
     """打开已保存的本次产物供审阅，读回实际几何；不保存或修改零件。"""
     app = cad_session.connect()
     path = Path(path).resolve()
-    doc = app.Documents.Open(str(path))
+    documents = app.Documents
+    matches = []
+    for index in range(1, documents.Count + 1):
+        candidate = documents.Item(index)
+        if str(candidate.Name).casefold() == path.name.casefold():
+            if Path(candidate.FullName).resolve() != path:
+                raise ValueError('当前会话已有同名的其他零件，请先核对文档。')
+            matches.append(candidate)
+    if len(matches) > 1:
+        raise ValueError('当前会话有多个匹配文档。')
+    doc = matches[0] if matches else documents.Open(str(path))
+    if not doc.Saved:
+        raise ValueError('目标文档存在未保存修改，请先核对当前零件。')
     if Path(doc.FullName).resolve() != path:
         raise ValueError("CATIA returned a different presentation document")
     doc.Activate()

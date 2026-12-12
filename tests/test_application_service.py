@@ -334,6 +334,82 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(state['completed'],['datum','distance'])
             self.assertEqual(state['ds_status'],'not_evaluated')
 
+    def test_display_retry_cannot_switch_files_or_hide_saved_changes(self):
+        from ai_cad.application import _present_stage
+        from ai_cad.steering_wheel import runtime
+        folder = Path(self.temp.name)
+        part = folder/'result.CATPart'
+        part.write_bytes(b'original')
+        record = dict(file=part.name, sha256=runtime.digest(part))
+        state = dict(run_id='test', revision=4, status='completed', completed=['one'],
+                     outputs={'part':record},flow={'steps':[{'id':'one','output':'part'}]})
+        with patch.object(runtime.cad_execution,'present') as show:
+            with self.assertRaisesRegex(ValueError,'no longer matches'):
+                _present_stage(folder, state, {}, previous=dict(record,file='other.CATPart'))
+            show.assert_not_called()
+            def modified(path):
+                path.write_bytes(b'changed')
+                raise RuntimeError('view failed')
+            show.side_effect=modified
+            with self.assertRaisesRegex(ValueError,'changed saved asset'):
+                _present_stage(folder, state, {}, previous=record)
+
+    def test_failed_display_keeps_original_confirmation_and_reopens_without_build(self):
+        from ai_cad.steering_wheel import runtime
+        from clients.plugin_panel import TaskClient, action_states, recovery_action, stage_notice, report_text
+        definition = self.application.workflows['basis']
+        definition['steps'][0]['requires_confirmation'] = True
+        def generate(folder, step, parameters, inputs, path):
+            part = path.with_suffix('.CATPart')
+            part.write_bytes(b'test-only')
+            return part, {}
+        server = create_server(self.application, 'x'*32)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        conn = {'url':f'http://127.0.0.1:{server.server_port}', 'token':'x'*32}
+        journal = Path(self.temp.name)/'panel.json'
+        with patch.object(runtime.cad_execution,'execute',side_effect=generate) as build, patch.object(
+                runtime.cad_execution,'present',side_effect=[RuntimeError('duplicate ID'),
+                                                            {'up_to_date':False},{'up_to_date':True}]) as display:
+            client = TaskClient(conn, {}, journal)
+            client.submit('start', workflow='basis', parameters={})
+            task = client.record['task_id']
+            self.assertEqual(self.wait(task)['phase'], 'returned')
+            client = TaskClient(conn, {}, journal)
+            view = client.refresh()
+            state = view['state']
+            folder = Path(view['runtime_root']) / state['run_id']
+            before = (folder/'state.json').read_bytes()
+            self.assertEqual(state['status'], 'waiting_confirmation')
+            self.assertIn('duplicate ID', report_text(view['reports']))
+            self.assertIn('重新展示零件', stage_notice('ai', state, view['reports']))
+            self.assertEqual(action_states('ai', view, reports=view['reports']),
+                             {'start':False, 'continue':True, 'change':False})
+            with self.assertRaisesRegex(ValueError,'presented'):
+                self.application.submit(dict(request_id=uuid.uuid4().hex, task_id=task,command='confirm',
+                    expected_revision=state['revision'],fingerprint=state['pending_confirmation']['fingerprint'],
+                    confirmed_by='test'))
+            for _ in range(2):
+                self.assertEqual(recovery_action(state,view['reports']), 'present')
+                client.submit('present',expected_revision=state['revision'])
+                self.assertEqual(self.wait(client.record['request_id'])['phase'],'returned')
+                client = TaskClient(conn, {}, journal)
+                view = client.refresh()
+                self.assertEqual((folder/'state.json').read_bytes(),before)
+            self.assertIsNone(recovery_action(state,view['reports']))
+            self.assertTrue(view['receipt']['presentation']['up_to_date'])
+            self.assertEqual(len({c.args[0] for c in display.call_args_list}),1)
+            build.assert_called_once()
+            self.assertEqual(display.call_count,3)
+        self.application.close()
+        self.application = Application(self.temp.name,{'basis':definition})
+        self.addCleanup(self.application.close)
+        self.assertIsNone(recovery_action(state,self.application.reports(task)))
+        with self.assertRaisesRegex(ValueError,'No pending presentation'):
+            self.application.submit(dict(request_id=uuid.uuid4().hex,task_id=task,command='present',
+                                         expected_revision=state['revision']))
+
     def test_panel_reviews_four_gates_over_http_and_rechecks_files(self):
         from clients.plugin_panel import TaskClient
         definition = self.application.workflows['basis']
