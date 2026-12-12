@@ -146,11 +146,11 @@
         "batch": "并行至5",
         "requirements": "R01、R09、R13–R15",
         "subject": "正式交付",
-        "status": "待客户环境和责任确认。三种报告格式已离线验证，正式模板和客户阅读环境待验。 S18–19 的 23 项已逐条登记于 delivery_review，自动用例表与测试报告已导出。",
+        "status": "待客户环境和责任确认。三种报告格式已离线验证，正式模板和客户阅读环境待验。 S18–19 的 23 项已逐条登记于 delivery_review，自动用例表与测试报告已导出。 S18 第 3 项中英文用户手册随包生成。客户工作站实操和签认待完成。",
         "gap": "纯本地模型、目标 CATIA、并发、授权统计、双语资料、报告格式与训练资产责任待验或待定。",
         "action": "逐条确认适用性、提供方、验收人和签认版本，另行验证客户环境和功能覆盖。",
         "exit": "正式环境有独立证据，合同项逐条签认。开发模型、单机单会话证据保留原范围。",
-        "latest_evidence": "migration/v0232-delivery.json"
+        "latest_evidence": "migration/v0240-delivery.json"
       },
       {
         "id": "B13",
@@ -248,7 +248,8 @@
       "migration/v0237-delivery.json",
       "migration/b09-historical-evaluation.json",
       "migration/v0238-delivery.json",
-      "migration/v0239-delivery.json"
+      "migration/v0239-delivery.json",
+      "migration/v0240-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -299,7 +300,9 @@
           "acceptor": null,
           "accepted_version": null,
           "development_refs": [
-            "README.md"
+            "README.md",
+            "clients/PACKAGE_README.md",
+            "delivery/AI_CAD_v0.2.40_20261212/AI_CAD_User_Guide.pdf"
           ],
           "verification": "在客户工作站按双语说明完成安装、选区、改参与报告读取。"
         },
@@ -572,21 +575,21 @@
         }
       ],
       "development_test": {
-        "commit": "c93b09952149297ee244c888d93c08ab70c85ad6",
+        "commit": "77a038f5c8cae039d9f2ffd87d87a6b2032c2fab",
         "dirty": false,
-        "registered": 445,
-        "run": 445,
-        "passed": 445,
+        "registered": 447,
+        "run": 447,
+        "passed": 447,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "3ea7335db5771ad2a4d8072d0c7c1f8ee997c4422e0f839011280f278721af80",
-          "test-report.pdf": "9b4a67e25f756a1b398b317e89c37ef82ee7735d5466a4910f88ce9711050116",
-          "tests.log": "f087c3bfdd1f6a3ffc2b40d6ad9b1a3130359f2d9a5981e6111931665930b8d8"
+          "cases.xlsx": "fde3a9df740aac847f0686d0ab72f82f1ab71d4cc32aed5808a76202b65f6721",
+          "test-report.pdf": "e08f664ce7b66f41ed6a11f749ac018f4c49ffcf332b76c0b85f7ef6981cef8a",
+          "tests.log": "4cf5b29c475ae399f97446b1dabeae790459adb4c7ce0c2d2503c923ca910c9a"
         },
-        "folder": "runs/review-20261212-145814-111380",
+        "folder": "runs/review-20261212-150652-229280",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
         "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
-        "previous_run": "runs/review-20261212-145109-918226"
+        "previous_run": "runs/review-20261212-145814-111380"
       }
     }
   },
