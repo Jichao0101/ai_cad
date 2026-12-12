@@ -233,6 +233,46 @@ def select(folder, oracle, definition, connect, require_retained_split=False, *,
     return current, evidence
 
 
+def verify_bridge_evidence(snapshot, previous=None):
+    """轮圈出口校验两份当前产物，并保留各端面和关联点，供恢复后复核。"""
+    from ai_cad.steering_wheel import rim_end_sections
+    state = snapshot['state']
+    root = Path(snapshot['runtime_root']).resolve()
+    folder = (root / state['run_id']).resolve()
+    if folder.parent != root:
+        raise ValueError('Unexpected run folder')
+    records = {}
+    for key in ('rim_end_sections_part', 'rim_bridges_part'):
+        record = state['outputs'][key]
+        path = (folder / record['file']).resolve()
+        if path.parent != folder or path.suffix.lower() != '.catpart' or runtime.digest(path) != record['sha256']:
+            raise ValueError('Invalid rim evidence file: ' + key)
+        records[key] = {k:record[k] for k in ('file','sha256')}
+    caps = state['outputs']['rim_end_sections_part']['measurements']
+    if caps.get('reopened_verified') is not True or caps['end_count'] != 4:
+        raise ValueError('Missing reopened rim cap evidence')
+    ends = caps['end_sections']
+    if set(ends) != {f'Rim{clock}_{end}' for clock,_,end in rim_end_sections.ENDS}:
+        raise ValueError('Incomplete rim end sections')
+    if previous is not None:
+        rim_end_sections.verify_reopened(previous['reopened_end_sections'], ends)
+    loft = state['outputs']['rim_bridges_part']['measurements']
+    points = loft['closing_points']
+    if (set(loft['bridges']) != {'Bridge12To9','Bridge9To6'} or set(points) != set(ends)
+            or len({row['source_reference'] for row in points.values()}) != 4):
+        raise ValueError('Incomplete bridge closure evidence')
+    for name, row in points.items():
+        xyz = row['coordinates_mm']
+        if (not row['source_reference'] or row['loft_closing_reference'] != name+'_ClosingPoint'
+                or row['offset_mm'] != [0,0,0] or len(xyz) != 3 or not all(map(math.isfinite, xyz))):
+            raise ValueError('Invalid associated closing point: ' + name)
+    evidence = {'run_id':state['run_id'], 'files':records, 'reopened_end_sections':ends,
+            'closing_points':points, 'bridges':loft['bridges']}
+    if previous is not None and previous != evidence:
+        raise ValueError('Rim evidence changed after resuming')
+    return evidence
+
+
 def run(args):
     import pythoncom
     root = Path(__file__).resolve().parents[2]
@@ -275,6 +315,7 @@ def run(args):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     client = TaskClient({'url':'http://127.0.0.1:'+str(server.server_port),'token':token},
                         {'pid':args.pid},folder/'client.json')
+    bridge_evidence = None
     failed = None
     try:
         client.submit('start',workflow='armature',parameters={'baffle_thickness_mm':9.0},design_inputs=current)
@@ -293,12 +334,19 @@ def run(args):
                 raise RuntimeError('Review the failed export or stage presentation before continuing')
             print(state['status'],state['revision'],state.get('failed_step'),flush=True)
             if state['status']=='waiting_confirmation':
+                if state['completed'][-1] == 'rim_finish':
+                    bridge_evidence = verify_bridge_evidence(snapshot)
+                    save(folder/'rim-bridge-evidence.json', {'technical_only': True,
+                         'revision':state['revision'], 'task_id':snapshot['task_id'], **bridge_evidence})
                 client.confirm('user-authorized-automatic-technical-confirmation')
             elif state['status']=='check_failed' and failed is None and state['check']['id']=='Q06.baffle_thickness':
                 failed = state
                 client.submit('resume',expected_revision=state['revision'],parameter_changes={'baffle_thickness_mm':8.4})
             elif state['status']=='completed':
                 assert failed and len(state['confirmations']) == 4 and len(state['completed']) == 23
+                if bridge_evidence is None:
+                    raise ValueError('Missing rim approval stage evidence')
+                verify_bridge_evidence(snapshot, bridge_evidence)
                 retained = state['recovery']['retained']
                 assert retained == [step['id'] for step in state['flow']['steps'][:16]]
                 for step in state['flow']['steps']:
@@ -337,6 +385,7 @@ def run(args):
                 save(folder/'verified.json',{'technical_only':True,'task_id':snapshot['task_id'],
                                              'retained':retained,'revision':state['revision'],
                                              'section_evidence':sections,'reopened_offsets':offsets,
+                                             'rim_bridge_evidence':bridge_evidence,
                                              'rim_guide_readback':readback,'guide_control':evidence})
                 return
             else:

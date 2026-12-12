@@ -244,6 +244,7 @@
         "test_missing_or_reversed_intersection_requires_selection_before_extract",
         "test_panel_split_requires_live_unique_cut_and_matching_selection",
         "test_parameter_preflight_before_cad_and_invalidation",
+        "test_recovery_requires_preserved_bridge_files_and_associated_closures",
         "test_section_evidence_binds_catalogue_direction_and_readback_to_input",
         "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_spoke_assembly_preflight_and_preserved_operation_order",
@@ -252,7 +253,7 @@
         "test_tension_change_retains_twenty_upstream_steps",
         "test_variant_preview_keeps_whole_catalogue_for_its_own_input"
       ],
-      "source_sha256": "a61317116575a394bca9e85334ffbaab67053f8c33819de1278c3152f9df870c"
+      "source_sha256": "0423419f22346fe0a436170809d9e1777342cc4a16ca026a37d0287a6c635116"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -1188,7 +1189,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "22c9a621286a9ab6f6a3614e4e9b5aa4dc72588db4efba0340b5848342129fd8"
+      "source_sha256": "4ad34ad1a59f50df194689b3c06d6d46deef8437d8794ad87ec21f71450bd73d"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

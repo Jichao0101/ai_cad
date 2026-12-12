@@ -9,6 +9,41 @@ from ai_cad.steering_wheel import flow
 
 
 class GeneratedArmatureFlowTests(unittest.TestCase):
+    def test_recovery_requires_preserved_bridge_files_and_associated_closures(self):
+        from tempfile import TemporaryDirectory
+        from tests.cad.verify_variant_flow import verify_bridge_evidence
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/'run'
+            root.mkdir()
+            names = ['Rim12_end','Rim9_start','Rim9_end','Rim6_start']
+            ends = {n:dict(face_reference=n,up_to_date=True,area_mm2=80,perimeter_mm=57,
+                           closure_error_mm=0) for n in names}
+            points = {n:dict(source_reference=n,loft_closing_reference=n+'_ClosingPoint',
+                             coordinates_mm=[i,2,3],offset_mm=[0,0,0]) for i,n in enumerate(names)}
+            outputs = {}
+            for key, values in [
+                ('rim_end_sections_part',dict(reopened_verified=True,end_count=4,end_sections=ends)),
+                ('rim_bridges_part',dict(bridges={'Bridge12To9':{},'Bridge9To6':{}},closing_points=points))]:
+                path = root/(key+'.CATPart')
+                path.write_bytes(key.encode())
+                outputs[key] = dict(file=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                    measurements=values)
+            snapshot = dict(runtime_root=tmp,state=dict(run_id='run',outputs=outputs))
+            first = json.loads(json.dumps(verify_bridge_evidence(snapshot)))
+            self.assertEqual(first,verify_bridge_evidence(snapshot,first))
+            for row, key, value in [(points[names[0]],'offset_mm',[1,0,0]),
+                                    (points[names[1]],'loft_closing_reference',names[2]+'_ClosingPoint'),
+                                    (ends[names[3]],'area_mm2',81),
+                                    (outputs['rim_end_sections_part']['measurements'],'reopened_verified',False)]:
+                old = row[key]
+                row[key] = value
+                with self.assertRaises(ValueError):
+                    verify_bridge_evidence(snapshot,first)
+                row[key] = old
+            path.write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                verify_bridge_evidence(snapshot,first)
+
     def test_guide_step_checks_both_later_boundaries_before_creating_container(self):
         import copy
         from ai_cad.steering_wheel import rim_guides,inputs
