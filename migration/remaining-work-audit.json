@@ -123,11 +123,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停",
+        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停。原面板进程已退出，服务和标准 V5 保留。新版四种重连情形通过离线面板测试。",
         "gap": "同包后续确认、重开、卸载保留和独立件选区待验。",
         "action": "核对任务 6ebb87ad56a0426eb152f6bbb42303f3，保持原任务继续，禁止重复创建。",
         "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
-        "latest_evidence": "migration/v0211-host-acceptance.json"
+        "latest_evidence": "migration/v0233-delivery.json"
       },
       {
         "id": "B11",
@@ -238,7 +238,8 @@
       "migration/v0229-delivery.json",
       "migration/v0230-delivery.json",
       "migration/v0231-delivery.json",
-      "migration/v0232-delivery.json"
+      "migration/v0232-delivery.json",
+      "migration/v0233-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
@@ -562,20 +563,21 @@
         }
       ],
       "development_test": {
-        "commit": "a804c980f3a25d3cae914b0f9bed62a9ff178283",
+        "commit": "518b1b3894d1beeb977423422bfcd182e3d0dffe",
         "dirty": false,
-        "registered": 425,
-        "run": 425,
-        "passed": 425,
+        "registered": 427,
+        "run": 427,
+        "passed": 427,
         "cad_scripts_not_run": 56,
         "files": {
-          "cases.xlsx": "b6048eef6dd2e68ca01fb4ec8f4d7a42a4059e19c7995ae322b2c7500c912028",
-          "test-report.pdf": "f8b13dbe68a0375c62d41ed8f62f92fb7c0047a52b0a27d74650eac0b1992e4d",
-          "tests.log": "9ddc16662d0796c0df04c6a948648be40f9f6346e586a0491f892e4f7166ea9f"
+          "cases.xlsx": "2712ffaaf08ef2b48096294a9f997aa6552b6d126cc7055abb85cb6e3f551406",
+          "test-report.pdf": "7de6be76f9008694124ed9f8038d3f38341004270dcf2c7c88ba61463245661e",
+          "tests.log": "213af23b2d0e8ca93894f4476f652e0ce9f4a51158e9b7db432b26a75f6631a9"
         },
-        "folder": "runs/review-20261212-140853-312392",
+        "folder": "runs/review-20261212-141535-200727",
         "initial_failure": "runs/review-20261212-140806-414833/tests.log",
-        "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。"
+        "correction": "两项测试显式解码 UTF-8，默认 Windows 环境复测。",
+        "previous_run": "runs/review-20261212-140853-312392"
       }
     }
   },
