@@ -10,6 +10,31 @@ from . import model_adapter, input_bindings
 from .steering_wheel import runtime
 
 
+def recovery_target(definition, state):
+    """仅支持样件 V45 固定值复位。未知范围、其他失败或预算耗尽均停下。"""
+    from .steering_wheel import checks
+    if state.get('status') != 'check_failed' or len(state['attempts']) >= definition['max_attempts']:
+        return None
+    check = state.get('check', {})
+    failed = [r for r in check.get('results', []) if r.get('passed') is False]
+    if len(failed)!=1 or failed[0]['id']!='Q06.baffle_thickness':
+        return None
+    step = next((s for s in definition['steps'] if s['id']==check.get('step')), None)
+    if not step or step['operation']!='reference_baffle_solid' or step.get('engineering_rules')!=['Q06.baffle_thickness']:
+        return None
+    binding = step['parameters'].get('thickness_mm')
+    name = binding.get('parameter') if isinstance(binding,dict) else None
+    if name != 'baffle_thickness_mm':
+        return None
+    target = definition['parameters'][name]['default']
+    rule = next(r for r in checks.rules_for(step) if r['id']==failed[0]['id'])
+    if (not rule['minimum'] <= target <= rule['maximum']
+            or any(failed[0].get(k)!=rule[k] for k in ('version','unit','measurement','minimum','maximum'))
+            or {**state['parameters'],name:target} in state['attempts']):
+        return None
+    return {name:target}
+
+
 class ProposalService:
     """只拥有提案生命周期；CAD状态与执行仍归Application及执行器。"""
 
@@ -46,13 +71,15 @@ class ProposalService:
     def create(self, request):
         request = copy.deepcopy(request)
         required = {'proposal_id', 'workflow', 'requirement', 'binding'}
-        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'primary_input', 'previous_proposal', 'design_inputs'}
+        optional = {'task_id', 'expected_revision', 'input_paths', 'output_directory', 'primary_input', 'previous_proposal', 'design_inputs', 'rule_recovery'}
         if not isinstance(request, dict) or required - set(request) or set(request) - required - optional:
             raise ValueError('Invalid proposal request fields')
         if not isinstance(request['requirement'], str) or not request['requirement'].strip():
             raise ValueError('Design requirement is required')
         if ('task_id' in request) != ('expected_revision' in request):
             raise ValueError('Recovery proposal requires task ID and revision')
+        if 'rule_recovery' in request and (request['rule_recovery'] is not True or 'task_id' not in request):
+            raise ValueError('Rule recovery requires an existing task')
         path = self._path(request['proposal_id'])
         with self.lock:
             if path.exists():
@@ -98,6 +125,16 @@ class ProposalService:
                       'state_revision': state['revision'] if state else None,
                       'purpose': state['proposal_purpose'] if state else 'initial_design',
                       'review_history': copy.deepcopy(previous['review_history']) if previous else []}
+            if request.get('rule_recovery'):
+                if state['status']!='check_failed':
+                    raise ValueError('Rule recovery requires a failed check')
+                record['purpose'] = state['proposal_purpose'] = 'rule_recovery'
+                record['authorized_change'] = recovery_target(definition, state)
+                if not record['authorized_change']:
+                    record.update(status='ready', proposal={'decision':'stop','parameters':{},
+                        'reason':'缺少唯一的固定恢复依据，或可用候选已耗尽。请提供具体修改意见。'})
+                    self._save(record)
+                    return record
             if input_snapshot is not None:
                 record['input_snapshot'] = input_snapshot
             if previous:
@@ -114,6 +151,10 @@ class ProposalService:
             proposal = self.proposer(requirement=record['request']['requirement'], workflow=workflow,
                                      state=state, reviews=record['review_history'])
             record['proposal'] = model_adapter.validate_proposal(proposal, workflow, state)
+            if (record['purpose']=='rule_recovery' and proposal['decision']=='propose'
+                    and proposal['parameters']!=record['authorized_change']):
+                record['proposal']={'decision':'stop','parameters':{},
+                                    'reason':'模型建议与固定判据不一致，已停止。'}
             record['status'] = 'ready'
         except Exception as error:
             record.update(status='failed', error=type(error).__name__)  # 不保存网络异常中的潜在凭据。
@@ -139,10 +180,16 @@ class ProposalService:
                 self._save(record)
                 return record
             source = record['request']
-            signature = hashlib.sha256(json.dumps(self.application.workflows[source['workflow']], sort_keys=True).encode()).hexdigest()
+            definition = self.application.workflows[source['workflow']]
+            signature = hashlib.sha256(json.dumps(definition, sort_keys=True).encode()).hexdigest()
             if record['code_signature'] != runtime.execution_signature() or record['workflow_signature'] != signature:
                 raise ValueError('Code or workflow changed after proposal')
             if record['proposal']['decision'] != 'propose': raise ValueError('Stop proposal cannot execute')
+            if record['purpose']=='rule_recovery':
+                context = self.application.model_context(source['task_id'])['state']
+                if (context['revision']!=record['state_revision']
+                        or record['proposal']['parameters']!=recovery_target(definition, context)):
+                    raise ValueError('Stale or unsupported rule recovery')
             if 'input_snapshot' in record:
                 input_bindings.verify(record['input_snapshot'])
             command = {'request_id': record['id'], 'command': 'resume' if 'task_id' in source else 'start'}

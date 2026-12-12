@@ -184,6 +184,40 @@ class ProposalTests(unittest.TestCase):
         request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':request['proposal_id'],
                  'output_directory':'D:/different'}
         with self.assertRaisesRegex(ValueError,'retain'):self.app.proposals.create(request)
+    def test_rule_recovery_requires_unique_target_and_current_revision(self):
+        from ai_cad.steering_wheel import checks,runtime
+        definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.app.workflows['sample']=definition
+        step=next(s for s in definition['steps'] if s['id']=='baffle_solid')
+        rule=next(r for r in checks.rules_for(step) if r['id']=='Q06.baffle_thickness')
+        failed={**rule,'actual':9.0,'passed':False}
+        state={'status':'check_failed','revision':7,'check':{'step':step['id'],'results':[failed]},
+               'parameters':{'baffle_thickness_mm':9.0},'attempts':[{'baffle_thickness_mm':9.0}]}
+        task_id=uuid.uuid4().hex
+        folder=self.app.root/task_id
+        folder.mkdir()
+        (folder/'task.json').write_text(json.dumps({'binding':self.request()['binding'],'workflow':'sample'}))
+        self.app.model_context=Mock(return_value={'state':state})
+        self.app.submit=Mock(return_value={'task_id':task_id})
+        def request():
+            return dict(self.request(),task_id=task_id,expected_revision=7,rule_recovery=True)
+        state['check']['results'].append(dict(failed,id='other'))
+        self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
+        state['check']['results'].pop()
+        state['attempts'].append({'baffle_thickness_mm':8.4})
+        self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
+        self.model.assert_not_called()
+        state['attempts'].pop()
+        self.model.return_value={'decision':'propose','parameters':{'baffle_thickness_mm':8.6},'reason':'unsupported'}
+        self.assertEqual(self.ready(request())['proposal']['decision'],'stop')
+        self.model.return_value={'decision':'propose','parameters':{'baffle_thickness_mm':8.4},'reason':'fixed rule'}
+        approved=self.ready(request())
+        self.assertEqual(approved['purpose'],'rule_recovery')
+        state['revision']=8
+        with self.assertRaisesRegex(ValueError,'Stale'):
+            self.app.proposals.review({'proposal_id':approved['id'],'decision':'accept','feedback':''})
+        self.app.submit.assert_not_called()
+
     def test_submission_error_is_not_automatically_replayed(self):
         request=self.request();self.ready(request)
         self.app.submit=Mock(side_effect=TimeoutError)

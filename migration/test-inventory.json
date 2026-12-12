@@ -372,18 +372,19 @@
       "scope": "服务持有提案与审阅；替身模型不构成Qwen或CAD验收。",
       "real_cad_acceptance": false,
       "test_functions": [
-        "test_invalid_selected_input_is_rejected_before_model_request",
-        "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
         "test_changed_customer_source_rejected_before_execution_submission",
-        "test_customer_snapshot_forwarded_without_exposing_paths_to_model",
         "test_confirmed_guide_selection_survives_model_proposal_and_acceptance",
         "test_customer_input_cannot_mix_sample_override",
-        "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
+        "test_customer_snapshot_forwarded_without_exposing_paths_to_model",
         "test_empty_rejection_and_changed_workflow_cannot_execute",
+        "test_invalid_selected_input_is_rejected_before_model_request",
+        "test_panel_client_http_rejection_reproposal_acceptance_and_task_query",
+        "test_reject_feedback_reproposal_and_accept_use_stored_parameters",
         "test_reproposal_cannot_silently_change_input_context",
+        "test_rule_recovery_requires_unique_target_and_current_revision",
         "test_submission_error_is_not_automatically_replayed"
       ],
-      "source_sha256": "3a21aa617b0b48eb1ebfcb91e78eba72e7bd050abea9e653dfef82994993ef75"
+      "source_sha256": "f2783f670ae0b1473043a9cbf8953ef93bfeac7b8b03eaaf8dcea11412119bb5"
     },
     {
       "path": "tests/test_qwen_steering_state.py",
@@ -1002,7 +1003,7 @@
       "test_functions": [],
       "real_cad_acceptance": true,
       "evidence": "migration/model-changed-input-acceptance.json",
-      "source_sha256": "b5b694a1b36ab06450348aa1f4a8342f53c7b30dcfaec0c30d3b2e002abd571a"
+      "source_sha256": "d8f864f4a115d031fe4a1ec6a4c0f112e6679ac9e93dc77bc73ce8c0620143b1"
     },
     {
       "path": "tests/test_bridge_tangent_construction.py",

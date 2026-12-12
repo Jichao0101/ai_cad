@@ -418,18 +418,33 @@ def main():
     def change():
         nonlocal authorized_proposal
         feedback = prompt.get('1.0', 'end').strip()
+        state = (client.snapshot or {}).get('state') or {}
+        guided = not feedback and state.get('status')=='check_failed'
+        if guided:
+            from tkinter import messagebox
+            if client.proposal_snapshot and client.proposal_snapshot['status']=='ready':
+                status.set('请填写具体意见以修订上次建议。'); return
+            if not messagebox.askyesno('按检查报告恢复',
+                    '仅允许按样件固定判据恢复一个参数并重新执行。依据不足时停止，阶段仍需确认。是否继续？',
+                    parent=window):
+                return
+            feedback = '根据本次失败报告，选择有固定依据的单参数恢复方案。依据不足时停止。'
         if not feedback: status.set('请输入本阶段修改意见。'); return
         authorized_proposal = 'new'
         status.set('正在解析修改意见…')
         if client.proposal_snapshot and client.proposal_snapshot['status'] == 'ready':
             def revise():
                 client.review_proposal('reject', feedback)
+                if client.proposal_record['request'].get('rule_recovery'):
+                    return client.propose(workflow=client.snapshot['workflow'],requirement=feedback,
+                        task_id=client.record['task_id'],expected_revision=state['revision'])
                 return client.repropose()
             launch(revise)
         else:
             state = client.snapshot['state']
             fields = {'workflow': client.snapshot['workflow'], 'requirement': feedback,
                       'task_id': client.record['task_id'], 'expected_revision': state['revision']}
+            if guided: fields['rule_recovery'] = True
             launch(lambda: client.propose(**fields))
 
     def advance():
@@ -452,7 +467,7 @@ def main():
         noticed.add(key)
         dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
         text = '本阶段已生成检查报告。任务已暂停，请阅读后选择继续下一步或按意见重新执行。'
-        if state['status'] == 'check_failed': text = '本阶段检查未通过。任务已暂停，请阅读报告并提出修改意见。'
+        if state['status'] == 'check_failed': text = '检查未通过，任务已暂停。可填写修改意见，或在 AI 模式清空意见后点“按意见重新执行”，确认按固定判据恢复。'
         if state['status'] == 'completed': text = '当前流程已完成。请阅读检查报告；未实现的DS检查不计作通过。'
         if state['status'] == 'execution_error':
             text = {'reconcile':'构建已停止。请阅读报告。核对后将保留失败文件，等待你另行选择重试。',

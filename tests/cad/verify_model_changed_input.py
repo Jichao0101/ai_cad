@@ -23,6 +23,7 @@ def main():
     parser.add_argument('--env-file', type=Path, required=True)
     parser.add_argument('--allow-cloud', action='store_true')
     parser.add_argument('--auto-confirm-technical', action='store_true', required=True)
+    parser.add_argument('--rule-recovery',action='store_true')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     for line in args.env_file.read_text(encoding='utf-8-sig').splitlines():
@@ -43,7 +44,7 @@ def main():
     folder = root/'runs'/datetime.now().strftime('model-changed-input-%Y%m%d-%H%M%S')
     folder.mkdir()
     report = {'scope': 'Real model and registered CAD workflow on controlled scaled inputs; technical confirmation only; no customer or whole DS acceptance',
-              'source_signature': runtime.execution_signature(), 'passed': False, 'decisions': [], 'stages': []}
+              'rule_recovery':args.rule_recovery, 'source_signature': runtime.execution_signature(), 'passed': False, 'decisions': [], 'stages': []}
     save(folder/'input-request.json', {'design_inputs': inputs, 'binding': {'pid': args.pid}})
     print(str(folder), flush=True)
 
@@ -65,7 +66,8 @@ def main():
                             {'pid': args.pid}, folder/'client.json')
         try:
             client.propose(workflow='armature', design_inputs=inputs,
-                           requirement='使用已绑定的新几何输入构建方向盘骨架。本轮仅为技术恢复测试，首次辐板厚度必须为9.0毫米，其他参数沿用默认。固定知识树Q06目标保持8.4毫米；检查失败后等待我的修改意见，不修改规则。')
+                           requirement='使用已绑定的输入构建骨架，首次辐板厚度为9.0毫米，其余按默认值。若检查失败，暂停等待意见。'
+                           if args.rule_recovery else '使用已绑定的新几何输入构建方向盘骨架。本轮仅为技术恢复测试，首次辐板厚度必须为9.0毫米，其他参数沿用默认。固定知识树Q06目标保持8.4毫米；检查失败后等待我的修改意见，不修改规则。')
             failed = None
             while True:
                 if client.proposal_snapshot and client.proposal_snapshot['status'] == 'generating':
@@ -100,7 +102,8 @@ def main():
                     failed = copy.deepcopy(state)
                     report['failed_check'] = state['check']
                     client.propose(workflow='armature', task_id=snapshot['task_id'], expected_revision=state['revision'],
-                                   requirement='按本阶段检查报告将辐板厚度改回8.4毫米，在同一任务继续。只修改这一参数，保持知识树固定判据，执行器计算局部回退。')
+                                   **({'requirement':'根据本次失败报告，选择有固定依据的单参数恢复方案。依据不足时停止。','rule_recovery':True}
+                                      if args.rule_recovery else {'requirement':'按本阶段检查报告将辐板厚度改回8.4毫米，在同一任务继续。只修改这一参数，保持知识树固定判据，执行器计算局部回退。'}))
                 elif state['status'] == 'completed':
                     if failed is None or len(report['decisions']) != 2:
                         raise ValueError('Expected failed-check recovery was not exercised')
