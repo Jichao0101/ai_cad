@@ -5,7 +5,7 @@ import math
 import json
 import re
 
-from .guide_chain import matching_edges, ordered_chain
+from .guide_chain import matching_edges, ordered_chain, spoke_anchor_points
 from pathlib import Path
 
 
@@ -137,13 +137,7 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
                     or not isinstance(choice['edges'], list) or len(choice['edges']) != 2):
                 raise ValueError('Spoke boundary requires two selected edges and endpoints')
             _validate_edges(choice['edges'])
-            anchors = choice['anchor_endpoints']
-            if (not isinstance(anchors, list) or len(anchors) != 2
-                    or any(not isinstance(a, dict) or set(a) != {'edge', 'endpoint'}
-                           or type(a['edge']) is not int or a['edge'] not in (0, 1)
-                           or type(a['endpoint']) is not int or a['endpoint'] not in (0, 1)
-                           for a in anchors) or anchors[0] == anchors[1]):
-                raise ValueError('Spoke boundary requires two distinct endpoint selections')
+            spoke_anchor_points(choice['edges'], choice['anchor_endpoints'])
         result['spoke_selections'] = copy.deepcopy(spoke_selections)
     if selection_review is not None:
         _validate_review(selection_review, result)

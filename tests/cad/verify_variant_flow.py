@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from ai_cad import input_bindings, input_catalog, cad_session
 from ai_cad.application import Application, save
-from ai_cad.guide_chain import ordered_chain, match_edge
+from ai_cad.guide_chain import ordered_chain, match_edge, spoke_anchor_points
 from tests.cad.verify_geometry_variants import final_guide_edges
 from ai_cad.server import create_server, _service_instance
 from ai_cad.steering_wheel import runtime
@@ -51,6 +51,26 @@ def guide_control(fixture, oracle, catalog, require_retained_split=False):
     return choices, {'twelve_first':topology, 'edge_counts_per_reference':counts}
 
 
+def spoke_control(group, catalog, ratio):
+    """已知形变的对照测试。候选反向时同步换算端点，保留物理约束点。"""
+    choice = {'edges': [], 'anchor_endpoints': copy.deepcopy(group['anchor_endpoints'])}
+    for index, ref in enumerate(group['edges']):
+        points = [v*ratio if i%3 == 1 and v < 0 else v for i,v in enumerate(ref['samples_mm'])]
+        matches = [(edge, reverse) for edge in catalog for reverse in (False, True)
+                   if all(math.dist(points[i:i+3], edge['samples_mm'][j:j+3]) < .001
+                          for i,j in zip((0,3,6), (6,3,0) if reverse else (0,3,6)))]
+        if len(matches) != 1:
+            raise ValueError('Missing or ambiguous transformed spoke edge')
+        edge, reverse = matches[0]
+        choice['edges'].append({k:edge[k] for k in ('samples_mm','length_mm')})
+        if reverse:
+            for anchor in choice['anchor_endpoints']:
+                if anchor['edge'] == index:
+                    anchor['endpoint'] = 1 - anchor['endpoint']
+    spoke_anchor_points(choice['edges'], choice['anchor_endpoints'])
+    return choice
+
+
 def select(folder, oracle, definition, connect, require_retained_split=False):
     fixture = runtime.read(folder/'result.json')
     if fixture['phase'] != 'catalogue_complete':
@@ -81,18 +101,10 @@ def select(folder, oracle, definition, connect, require_retained_split=False):
     def edge(item):
         return {k: item[k] for k in ('samples_mm','length_mm')}
 
-    def directed_index(reference):
-        points = [v*ratio if i%3 == 1 and v < 0 else v for i,v in enumerate(reference['samples_mm'])]
-        matches = [i for i,e in enumerate(catalog) if all(
-            math.dist(points[j:j+3],e['samples_mm'][j:j+3]) < .001 for j in (0,6))]
-        if len(matches) != 1:
-            raise ValueError('Ambiguous transformed endpoints')
-        return matches[0]
-
     current['spoke_selections'] = {
-        name: {'edges':[edge(catalog[directed_index(ref)]) for ref in group['edges']],
-               'anchor_endpoints':copy.deepcopy(group['anchor_endpoints'])}
+        name: spoke_control(group, catalog, ratio)
         for name,group in oracle['spoke_selections'].items()}
+
     def section(reference):
         # 测试真值按固定截面位置复核，生产执行仍使用本次候选原始精度。
         matches = [e for e in curves if abs(e['length_mm']-reference['length_mm']) < .001

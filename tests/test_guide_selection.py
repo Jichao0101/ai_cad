@@ -203,6 +203,31 @@ class GuideSelectionTests(unittest.TestCase):
         result['middle']['edges'][0]['samples_mm'][0]=99
         self.assertEqual(self.edges[0]['samples_mm'][0],0)
 
+    def test_shared_vertex_requires_reselection_before_closing(self):
+        self.edges[1]['samples_mm'][:3] = self.edges[0]['samples_mm'][:3]
+        observed = []
+        def accept():
+            boxes = [w for w in self.widgets() if isinstance(w,tk.Listbox)]
+            combos = [w for w in self.widgets() if w.winfo_class()=='TCombobox' and '首端' in w.cget('values')]
+            buttons = {w.cget('text'):w for w in self.widgets() if w.winfo_class()=='TButton'}
+            try:
+                for i, box in enumerate(boxes):
+                    box.selection_set(i%2)
+                for combo in combos:
+                    combo.current(0)
+                for index in (1,3):
+                    buttons['确认选区'].invoke()
+                    observed.append(buttons['取消'].winfo_exists())
+                    combos[index].current(1)
+                buttons['确认选区'].invoke()
+            finally:
+                if buttons['取消'].winfo_exists():
+                    buttons['取消'].invoke()
+        self.root.after(50, accept)
+        result = choose(self.root, self.edges, spoke_boundaries=True)
+        self.assertEqual(observed,[True,True])
+        self.assertEqual(result['baffle']['anchor_endpoints'][1]['endpoint'],1)
+
     def test_spoke_confirmation_requires_endpoint_and_distinct_edges(self):
         def cancel():
             boxes = [w for w in self.widgets() if isinstance(w,tk.Listbox)]

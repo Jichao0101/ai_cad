@@ -175,10 +175,16 @@ class BindingTests(unittest.TestCase):
         for field,value in [('edges', []), ('edges', [choice['edges'][0]]*2),
                             ('anchor_endpoints',[{'edge':0,'endpoint':2},{'edge':1,'endpoint':1}]),
                             ('anchor_endpoints',[{'edge':True,'endpoint':0},{'edge':1,'endpoint':1}]),
+                            ('anchor_endpoints',[{'edge':0,'endpoint':0},{'edge':0,'endpoint':1}]),
                             ('anchor_endpoints',[{'edge':0,'endpoint':0}]*2)]:
             bad = copy.deepcopy(choice);bad[field]=value
             with self.subTest(field=field,value=value), self.assertRaises(ValueError):
                 snapshot(self.sources,self.bindings,self.roles,spoke_selections={'middle':bad,'baffle':choice})
+
+        joined = copy.deepcopy(choice)
+        joined['edges'][1]['samples_mm'][6:] = [1,0,0]
+        with self.assertRaisesRegex(ValueError,'端点重合'):
+            snapshot(self.sources,self.bindings,self.roles,spoke_selections={'middle':choice,'baffle':joined})
 
     def test_application_persists_customer_definition_and_uses_a_surface_directory(self):
         import json,uuid

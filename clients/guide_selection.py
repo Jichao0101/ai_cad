@@ -2,7 +2,7 @@
 import copy
 import math
 
-from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, ordered_chain
+from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, ordered_chain, spoke_anchor_points
 
 
 def _hull(candidates, axes):
@@ -400,12 +400,18 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
                 note.set('请明确选择每条边的约束端点。'); return
             if any(selectors[group+'_0'].curselection()==selectors[group+'_1'].curselection() for group in ('middle','baffle')):
                 note.set('同一切除边界的两条源边必须不同。'); return
-            result = {}
+            selected = {}
             for group in ('middle','baffle'):
-                result[group] = {'edges':[
+                selected[group] = {'edges':[
                     {field:copy.deepcopy(candidates[selectors[group+'_'+str(i)].curselection()[0]][field])
                      for field in ('length_mm','samples_mm')} for i in range(2)],
                     'anchor_endpoints':[{'edge':i,'endpoint':endpoints[group+'_'+str(i)].current()} for i in range(2)]}
+                try:
+                    spoke_anchor_points(selected[group]['edges'], selected[group]['anchor_endpoints'])
+                except ValueError as error:
+                    note.set(('中间段' if group == 'middle' else '辐板段') + '：' + str(error))
+                    return
+            result = selected
             finish(); return
         chosen = {}
         for key, label in zip(keys, labels):

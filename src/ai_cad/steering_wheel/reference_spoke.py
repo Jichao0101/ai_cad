@@ -1,5 +1,5 @@
 """按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
-from ai_cad.guide_chain import same_samples, TOLERANCE
+from ai_cad.guide_chain import same_samples, TOLERANCE, spoke_anchor_points
 from . import cad_frame
 from .inputs import resolve_object
 from .native_datum import _values
@@ -109,11 +109,7 @@ def validate_locator_parameters(specification):
                 raise ValueError('Exactly two locator source edges required')
             for edge in bindings:
                 coordinates(edge['samples_mm'],9);number(edge['length_mm'],True)
-            selectors = boundary['anchor_endpoints']
-            if (not isinstance(selectors,list) or len(selectors)!=2 or selectors[0]==selectors[1]
-                    or any(set(s)!={'edge','endpoint'} or any(type(s[k]) is not int or s[k] not in (0,1)
-                           for k in ('edge','endpoint')) for s in selectors)):
-                raise ValueError('Invalid locator endpoint selectors')
+            spoke_anchor_points(bindings, boundary['anchor_endpoints'])
         boundary = middle['boundary']
         number(boundary['inner_u_mm']);number(boundary['outer_u_mm'])
         if len(boundary['lines'])!=4:
@@ -912,13 +908,7 @@ def _projected_edge_anchors(sketch, specification):
     import math
     if 'anchor_uv_mm' in specification or 'a_anchor_uv_mm' in specification:
         raise ValueError('Frozen anchor coordinates are unsupported; select source edge endpoints')
-    selectors = specification['anchor_endpoints']
-    if (not isinstance(selectors, list) or len(selectors) != 2
-            or any(not isinstance(s, dict) or set(s) != {'edge', 'endpoint'}
-                   or type(s['edge']) is not int or s['edge'] not in (0, 1)
-                   or type(s['endpoint']) is not int or s['endpoint'] not in (0, 1)
-                   for s in selectors) or selectors[0] == selectors[1]):
-        raise ValueError('Two distinct edge endpoint selections required')
+    points = spoke_anchor_points(specification['source_edge_bindings'], specification['anchor_endpoints'])
     frame = cad_frame.read(sketch)
     projected = []
     for i in range(1, sketch.GeometricElements.Count + 1):
@@ -926,10 +916,8 @@ def _projected_edge_anchors(sketch, specification):
         if obj._oleobj_.GetTypeInfo().GetDocumentation(-1)[0] == 'Point2D':
             projected.append((_values(obj, 'GetCoordinates', 2), obj))
     anchors = []
-    for selector in selectors:
-        samples = specification['source_edge_bindings'][selector['edge']]['samples_mm']
-        start = 6 * selector['endpoint']
-        delta = [samples[start+i] - frame[i] for i in range(3)]
+    for point in points:
+        delta = [point[i] - frame[i] for i in range(3)]
         expected = [sum(delta[i]*frame[offset+i] for i in range(3)) for offset in (3, 6)]
         matches = [point for xy, point in projected if math.dist(xy, expected) <= 0.001]
         if len(matches) != 1:

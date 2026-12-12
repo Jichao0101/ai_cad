@@ -229,10 +229,11 @@
         "test_parameter_preflight_before_cad_and_invalidation",
         "test_sor_environment_gaps_are_reported_separately_from_tree_checks",
         "test_spoke_assembly_preflight_and_preserved_operation_order",
+        "test_spoke_control_preserves_physical_endpoints_when_catalogue_reverses",
         "test_switch_measurement_consumes_final_armature_without_invented_limit",
         "test_tension_change_retains_twenty_upstream_steps"
       ],
-      "source_sha256": "94f9f8a6ecac99bcc7fce564871da1ea37ed72a433830cf94286b87fa94d9d5f"
+      "source_sha256": "18ceccf61f862ac3a777a6f66bbfb4dac6630bf02827b39dbb278a4c4fc3b82a"
     },
     {
       "path": "tests/test_model_client_paths.py",
@@ -861,7 +862,7 @@
       "category": "input_contract",
       "scope": "Customer source snapshots, multi-source workflow compilation including envelope consumer, persisted application task; synthetic files and no CAD",
       "real_cad_acceptance": false,
-      "source_sha256": "849b2f3c2a8126dbe49bdf2347d7c1f8df0b82fb2dc7387d2b013f5e5a335933",
+      "source_sha256": "17b25a59186ee137addda4f74b40411d3f15c737781566065b86a591d093152d",
       "test_functions": [
         "test_application_persists_customer_definition_and_uses_a_surface_directory",
         "test_changed_file_cannot_refresh_frozen_version",
@@ -948,7 +949,7 @@
       "category": "client_interaction",
       "scope": "Current-input guide choice confirmation/cancellation using real Tk; no CAD acceptance",
       "real_cad_acceptance": false,
-      "source_sha256": "e7c67ce86700bae6e60344032b2a80b904621ba14fd69ead79cb6ca9eae870d3",
+      "source_sha256": "c13f773e188e0743b769db26242ab828c2a0f06e3e769f70d9240267b87382b0",
       "test_functions": [
         "test_baffle_options_preserve_competing_paths_and_require_two_choices",
         "test_chain_is_spatial_not_display_order",
@@ -961,6 +962,7 @@
         "test_section_cancel_does_not_return_default_roles",
         "test_section_roles_are_distinct_and_return_single_curve_geometry",
         "test_section_suggestions_follow_anchors_and_reject_topology_changes",
+        "test_shared_vertex_requires_reselection_before_closing",
         "test_spoke_choices_return_ordered_edges_and_explicit_endpoints",
         "test_spoke_confirmation_requires_endpoint_and_distinct_edges",
         "test_spoke_suggestions_start_empty_and_confirm_both_roles",
@@ -1134,7 +1136,7 @@
       "real_cad_acceptance": false,
       "evidence": null,
       "test_functions": [],
-      "source_sha256": "e46652e5cb6f4a311fe47e05f42075aead27bafe5cf9ab60aec914d5a7e8f2ce"
+      "source_sha256": "36995b3cfa5b552ae9676fcfa6f2a58bcf34b318f3f172ca6c808367fef37a49"
     },
     {
       "path": "tests/cad/verify_frozen_reconnect.py",

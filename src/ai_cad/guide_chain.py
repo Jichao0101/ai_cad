@@ -32,6 +32,20 @@ def ends(edge):
     return points[:3], points[6:]
 
 
+def spoke_anchor_points(edges, selectors):
+    """返回两个约束点，按约束顺序保留各自的源边和端点方向。"""
+    if (len(edges) != 2 or not isinstance(selectors, list) or len(selectors) != 2
+            or any(not isinstance(s, dict) or set(s) != {'edge', 'endpoint'}
+                   or any(type(v) is not int or v not in (0, 1) for v in s.values())
+                   for s in selectors)
+            or selectors[0]['edge'] == selectors[1]['edge']):
+        raise ValueError('Two distinct edge endpoint selections required, one per source edge')
+    points = [ends(edges[s['edge']])[s['endpoint']] for s in selectors]
+    if math.dist(*points) <= TOLERANCE:
+        raise ValueError('所选的两个约束端点重合，请改选其中一条边的另一端或重新选边。')
+    return points
+
+
 def ordered_chain(edges):
     """登记的左半轮圈由上至下。仅接受开放、无分支的单链。"""
     if len(edges) <= 1:

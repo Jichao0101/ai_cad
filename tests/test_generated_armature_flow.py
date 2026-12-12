@@ -232,6 +232,21 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.definition=json.loads((Path(__file__).resolve().parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         self.steps=flow.ordered_steps(self.definition)
 
+    def test_spoke_control_preserves_physical_endpoints_when_catalogue_reverses(self):
+        from tests.cad.verify_variant_flow import spoke_control
+        from ai_cad.guide_chain import spoke_anchor_points
+        a = dict(samples_mm=[0,-1,0,0,-2,0,0,-3,0], length_mm=2)
+        b = dict(samples_mm=[0,1,0,0,2,0,0,3,0], length_mm=2)
+        ref = dict(edges=[a,b], anchor_endpoints=[dict(edge=1,endpoint=1),dict(edge=0,endpoint=0)])
+        reverse = dict(samples_mm=[0,-6,0,0,-4,0,0,-2,0], length_mm=4)
+        other = dict(reverse,samples_mm=[0,-6,0,0,-4,1,0,-2,0])
+        chosen = spoke_control(ref,[b,other,reverse],2)
+        self.assertEqual(spoke_anchor_points(chosen['edges'],chosen['anchor_endpoints']),[[0,3,0],[0,-2,0]])
+        self.assertEqual(ref['anchor_endpoints'][1]['endpoint'],0)
+        for pool in ([b,other], [reverse,b,reverse]):
+            with self.assertRaisesRegex(ValueError,'ambiguous'):
+                spoke_control(ref,pool,2)
+
     def test_g4_control_distinguishes_final_split_and_rejoined_surface(self):
         from tests.cad.verify_variant_flow import guide_control
         from tests.cad.verify_geometry_variants import final_guide_edges
