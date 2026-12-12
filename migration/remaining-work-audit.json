@@ -80,10 +80,11 @@
         "batch": "2–3",
         "requirements": "R01、R03–R05",
         "subject": "骨架构造范围",
-        "status": "样件主链贯通，存在等效工序",
+        "status": "样件侧辐条组合后镜像。已列出结构与输入差异，已识别的超范围要求在模型调用前停止，保留意见和缺项。",
         "gap": "HUB、安装结构、6 点配置和非对称平台的覆盖仍不足。辐条切除使用等效方案。",
-        "action": "按平台列结构与输入差异，先验证已有主链适用边界。仅在新接口证据或明确业务依赖出现时重开 Pocket。",
-        "exit": "逐配置证明从允许输入生成、引用可编辑、改参可更新并保存读回。缺少库件单列。"
+        "action": "取得各平台选型、边界和库件后分配置验证。仅在新接口证据或明确业务依赖出现时重开 Pocket。",
+        "exit": "逐配置证明从允许输入生成、引用可编辑、改参可更新并保存读回。缺少库件单列。",
+        "latest_evidence": "migration/v0226-delivery.json"
       },
       {
         "id": "B07",
@@ -228,7 +229,8 @@
       "migration/v0222-delivery.json",
       "migration/v0223-delivery.json",
       "migration/v0224-delivery.json",
-      "migration/v0225-delivery.json"
+      "migration/v0225-delivery.json",
+      "migration/v0226-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [
