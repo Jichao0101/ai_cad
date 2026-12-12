@@ -56,11 +56,11 @@
         "batch": "3",
         "requirements": "R03、R09",
         "subject": "工程判定与报告",
-        "status": "工程组、子规则与测量分开统计，Q06 构造一致性前置",
+        "status": "六条子规则和工程组分开统计，Q06 构造一致性前置，Q02 三处面积离线复核",
         "gap": "已知六项子规则可判定。完整工程组尚未闭合，开关零距离待判定。",
         "action": "按知识树继续明确区域、中心、方向和检查范围。",
         "exit": "相同输入在服务、插件和归档报告结论一致。缺证据显示待判定，已知硬规则失败阻断对应阶段。",
-        "latest_evidence": "migration/v028-delivery.json"
+        "latest_evidence": "migration/v0212-delivery.json"
       },
       {
         "id": "B05",
@@ -121,11 +121,11 @@
         "batch": "5",
         "requirements": "R10、R13–R14",
         "subject": "安装与使用",
-        "status": "同一包冻结服务重启重连及标准 V5 23 步读回通过",
-        "gap": "用原标准 V5 的既有插件，未执行新版实际安装、按钮点击与卸载。",
-        "action": "先验收 v0.2.10 专用入口、空文档多选和四阶段确认，核对卸载保留文件，另验独立样件。",
+        "status": "v0.2.11 独立安装、标准 V5 实际点击、多选识别和首阶段确认通过，轮圈暂停",
+        "gap": "同包后续确认、重开、卸载保留和独立件选区待验。",
+        "action": "核对任务 6ebb87ad56a0426eb152f6bbb42303f3，保持原任务继续，禁止重复创建。",
         "exit": "同一包版本、插件、宿主、任务、报告和回执可对应，真实点击有记录。",
-        "latest_evidence": "migration/v0210-delivery.json"
+        "latest_evidence": "migration/v0211-host-acceptance.json"
       },
       {
         "id": "B11",
@@ -212,7 +212,9 @@
       "migration/v027-delivery.json",
       "migration/v028-delivery.json",
       "migration/v029-delivery.json",
-      "migration/v0210-delivery.json"
+      "migration/v0210-delivery.json",
+      "migration/v0211-host-acceptance.json",
+      "migration/v0212-delivery.json"
     ],
     "limits": "v0.2.5 基线：受控缩放且已传入三组选区，指定9.0→8.4。16步保留，开关最小距离0 mm待判定。Q04五项及Q06一项通过，整体DS未评价。下方R1数据和原执行顺序按历史审计快照保留。 新周期以 v026 至 v0210 交付记录为准。两件受控变体仍依赖已知变换模拟选区。Q06 无答案提示已测，仅可按固定样件目标复位。",
     "baseline_first": [

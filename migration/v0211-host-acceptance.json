@@ -1,0 +1,39 @@
+{
+  "version": "0.2.11",
+  "task_id": "6ebb87ad56a0426eb152f6bbb42303f3",
+  "run": "steering-52a76cf47c1f4aa0a3abc8e497615577",
+  "pid": 34160,
+  "trace": [
+    "pid=34160 constructor",
+    "pid=34160 CreateCommands",
+    "pid=34160 CreateToolbars",
+    "pid=34160 callback",
+    "pid=34160 panel_started"
+  ],
+  "installation": "independent user directory via installation.install, standard V5",
+  "panel": "actual click in Product1, G4 and switch multi-select, changed to registered pair, demo start, report opened and first continuation clicked",
+  "revision": 174,
+  "completed": [
+    "design_inputs",
+    "symmetry",
+    "reference_distance",
+    "origin",
+    "rim_guides",
+    "section9_offset",
+    "section9_profile",
+    "section_sources",
+    "section12_offsets",
+    "section12_profile",
+    "section6_offsets",
+    "section6_profile",
+    "rim_segments",
+    "rim_end_sections",
+    "rim_bridges",
+    "rim_finish"
+  ],
+  "pending": "rim_finish",
+  "fingerprint": "037d18e36686b48009b636dc2dca983a68af83f70202db311c0075c4f046b053",
+  "original_registration_unchanged": true,
+  "uninstall": "pending",
+  "previous_failure": "v0.2.10 win32timezone missing on frozen panel launch, retired test instance removed after failed launcher exited. Retention marker preserved."
+}

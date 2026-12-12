@@ -1,0 +1,50 @@
+{
+  "package": "D:\\ai_cad\\delivery\\AI_CAD_v0.2.12_20261212.zip",
+  "sha256": "e615acc1cab33eb354dfea05f3609db6b5627fe491f15fce9f5bd20755f2bc18",
+  "source_commit": "7fba6f4",
+  "files_verified": 1039,
+  "tests_passed": 382,
+  "build_exit_code": 0,
+  "build_log": "runs/v0212-build.log",
+  "native_included": true,
+  "installed": false,
+  "user_acceptance": "pending",
+  "scope": "维护前检查同一安装的程序占用，Q02 单独呈现 9 点草图及两个实体端面面积",
+  "offline_readback": {
+    "source": "migration/v0211-host-acceptance.json",
+    "scope": "v0.2.12 source HTML and panel report functions applied to v0.2.11 revision 174 outputs, sha256 verified; no new host run",
+    "observations": [
+      {
+        "step": "section9_profile",
+        "group": "Q02",
+        "name": "9 点草图闭合轮廓面积",
+        "actual_mm2": 87.48132344383157,
+        "file": "section9_profile-25ce170b9b324aaa99e2ea29dc7c88de.CATPart",
+        "sha256": "b349f47865b114566de0685da10d1e09c77a6d10ddebb014e1a2666ca55cab1d",
+        "status": "pending",
+        "reason": "指定截面仅供核对，3/9 点区域最小值尚未测定。"
+      },
+      {
+        "step": "rim_end_sections",
+        "group": "Q02",
+        "name": "9 点轮圈起始端面面积",
+        "actual_mm2": 87.48132344383446,
+        "file": "rim_end_sections-6df3d57178c64b66bb2b95f9439da529.CATPart",
+        "sha256": "e770077762d8a66372b93632417a2b14619d0df3e88d1ce002c15ab2d98ddf68",
+        "status": "pending",
+        "reason": "指定截面仅供核对，3/9 点区域最小值尚未测定。"
+      },
+      {
+        "step": "rim_end_sections",
+        "group": "Q02",
+        "name": "9 点轮圈终止端面面积",
+        "actual_mm2": 87.48132344383446,
+        "file": "rim_end_sections-6df3d57178c64b66bb2b95f9439da529.CATPart",
+        "sha256": "e770077762d8a66372b93632417a2b14619d0df3e88d1ce002c15ab2d98ddf68",
+        "status": "pending",
+        "reason": "指定截面仅供核对，3/9 点区域最小值尚未测定。"
+      }
+    ],
+    "ds": "not_evaluated"
+  }
+}
