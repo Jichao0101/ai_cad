@@ -1,7 +1,7 @@
 """工序前的确定性推导。仅使用已登记的计算，不读取文件或操作 CATIA。"""
 import math
 
-from . import flow
+from . import flow, section_placement
 from ai_cad.guide_chain import shared_contour
 
 
@@ -165,7 +165,10 @@ def validate_embedded(state, changes):
     values=flow.resolve(step['parameters'],state['parameters'])
     trials={**_estimated_values(middle_estimates(state,step)),**state.get('embedded_trials',{}),**changes}
     apply_embedded(step,values,trials)
-    if 'guide_margin_mm' in changes:
+    if set(changes) <= section_placement.TRIALS.keys():
+        observation = state['outputs'][step['inputs']['source']]['measurements']['placement']
+        section_placement.derive(observation,trials,partial=True)
+    elif 'guide_margin_mm' in changes:
         value = changes['guide_margin_mm']
         if type(value) not in (int,float) or not math.isfinite(value) or value <= 1e-5:
             raise ValueError('沿曲线的试验余量须为大于数值容差的有限正数')
@@ -264,6 +267,19 @@ def missing_trial(state, step):
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
+    if step['id']=='section9_profile':
+        source = state['outputs'][step['inputs']['source']]['measurements']
+        observation = source['placement']
+        for key in section_placement.required(observation):
+            if key not in state.get('embedded_trials',{}):
+                if key.startswith('center12_'):
+                    reason = '12 点未识别出唯一完整圆边，椭圆或非标准轮廓的中心待定。'
+                elif key=='seam_drop_mm':
+                    reason = '分缝配置未提供，确认本次采用的下移量。'
+                else:
+                    reason = 'L1 只确定距离，仍需本次截面中心的竖向基准。'
+                return dict(step=step['id'],parameter=key,unit='mm',embedded=True,
+                            label=section_placement.TRIALS[key],reason=reason+'仅用于本次试验。')
     estimates = {**middle_estimates(state,step),**guide_seeds(state,step)}
     estimates.update(angle_seed(state,step,estimates))
     for key,label,unit,_ in embedded_fields(step):
@@ -423,6 +439,26 @@ def guide_trim_plan(basis, guides):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    if state['flow'].get('design_policy',{}).get('new_input'):
+        if step['id']=='section9_offset':
+            values = dict(values,observe_placement=True)
+        if step['id'] in ('section9_profile','section12_profile','section6_profile'):
+            clock = values.get('clock','9')
+            source = next(s for s in state['flow']['steps'] if s['id']=='section9_offset')
+            record = state['outputs'][source['output']]
+            observation = record['measurements']['placement']
+            trials = state.get('embedded_trials',{})
+            solution = section_placement.derive(observation,trials)
+            origin,x,y,z = section_placement.frame_axes(observation['frame9'])
+            frame = inputs['source']['measurements']['axis_data' if clock=='9' else 'frame']
+            if not math.dist(frame,origin+(y if clock=='9' else x)+z)<1e-5:
+                raise ValueError(clock+' 点草图原点或有向轴与设计基准不一致')
+            values = dict(values,center_uv_mm=solution['targets_uv_mm'][clock])
+            decision['section_placement'] = dict(solution,clock=clock,source_sha256=record['sha256'],
+                                                 observation=observation)
+            for key in section_placement.required(observation):
+                decision.setdefault('bindings',{})[key] = dict(value=trials[key],unit='mm',
+                    label=section_placement.TRIALS[key],origin='explicit_trial',targets=['/center_uv_mm'])
     estimates = middle_estimates(state,step)
     if estimates:
         decision['middle_estimates'] = estimates

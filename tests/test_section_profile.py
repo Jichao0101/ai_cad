@@ -177,9 +177,17 @@ class SectionProfileTests(unittest.TestCase):
         lines = [SimpleNamespace(StartPoint=a, EndPoint=b) for a,b in zip(vertices,vertices[1:]+vertices[:1])]
         sketch = Mock()
         sketch.Constraints.Count = 25
-        sketch.Constraints.Item.side_effect = lambda key: (SimpleNamespace(Status=0) if isinstance(key,int)
-            else SimpleNamespace(Mode=1, Dimension=SimpleNamespace(Value=math.dist(vertices[0],vertices[3]))))
-        sketch.GeometricElements.Item.side_effect = lambda name: lines[int(name.rsplit('.',1)[1])-4]
+        def constraint(key):
+            if isinstance(key,int):
+                return SimpleNamespace(Status=0)
+            positions = {'偏移.160':173., '偏移.164':97.}
+            return SimpleNamespace(Mode=0 if key in positions else 1,
+                Dimension=SimpleNamespace(Value=positions.get(key,math.dist(vertices[0],vertices[3]))))
+        sketch.Constraints.Item.side_effect = constraint
+        geometry = {i:line for i,line in enumerate(lines,4)}
+        geometry[1] = SimpleNamespace(StartPoint=[-200,97],EndPoint=[-150,97])
+        geometry[2] = SimpleNamespace(StartPoint=[-173,100],EndPoint=[-173,80])
+        sketch.GeometricElements.Item.side_effect = lambda name: geometry[int(name.rsplit('.',1)[1])]
         document = Mock()
         document.Part.HybridBodies.Item.return_value.HybridSketches.Item.return_value = sketch
         document.Part.IsUpToDate.return_value = True

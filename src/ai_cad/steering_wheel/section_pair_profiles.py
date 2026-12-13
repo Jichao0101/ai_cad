@@ -3,6 +3,7 @@ import json
 import math
 from importlib.resources import files
 
+from . import section_placement
 from .section_profile import _coordinates, _polygon_measurement
 
 
@@ -12,10 +13,12 @@ def _specification(clock):
     return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
 
 
-def create(document, clock, width_mm):
+def create(document, clock, width_mm, center_uv_mm=None):
     """消费已有定位投影/偏置草图，建立共享端点的闭合轮廓和原驱动约束。"""
     validate({'clock':clock,'width_mm':width_mm})
     spec = _specification(clock)
+    if center_uv_mm is not None:
+        spec = section_placement.position_spec(spec,clock,center_uv_mm)
     part = document.Part
     container = part.HybridBodies.Item('B30_Section'+clock)
     sketch = container.HybridSketches.Item('Section'+clock+'Offsets')
@@ -81,7 +84,7 @@ def create(document, clock, width_mm):
 
 
 def validate(parameters):
-    if set(parameters) != {'clock','width_mm'} or parameters['clock'] not in ('12','6'):
+    if set(parameters)-{'center_uv_mm'} != {'clock','width_mm'} or parameters['clock'] not in ('12','6'):
         raise ValueError('Section profile requires clock and width_mm')
     value = parameters['width_mm']
     if type(value) not in (int,float) or not math.isfinite(value) or value <= 0:
@@ -117,7 +120,8 @@ def measure(document, clock, *, include_clearance=True):
             or not all(math.isfinite(v) for v in (residual, width, expected))
             or abs(width-expected)>1e-7 or not part.IsUpToDate(sketch)):
         raise ValueError('Invalid closed profile or width')
-    result = {'constraint_count': count, 'width_mm': width, **_polygon_measurement(vertices),
+    result = {'center_uv_mm':section_placement.read_position(sketch,clock,spec,prefix),
+              'constraint_count': count, 'width_mm': width, **_polygon_measurement(vertices),
               'closed_max_error_mm': residual, 'vertices_mm': vertices, 'up_to_date': 1}
     if 'reference_measurement' in spec:
         constraint = sketch.Constraints.Item(spec['reference_measurement']['name'])

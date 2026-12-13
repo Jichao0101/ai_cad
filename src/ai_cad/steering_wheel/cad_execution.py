@@ -128,6 +128,8 @@ def execute(folder, step, parameters, inputs, path):
             crossing_plan = parameters.pop('crossing_plan',None)
             rim_guides.validate(parameters,solve_crossing=crossing_plan is not None)
         elif step['operation']=='section_offset':
+            parameters = dict(parameters)
+            observe_placement = parameters.pop('observe_placement',False)
             section_offset.validate(parameters)
         elif step['operation']=='section_profile':
             section_profile.validate(parameters)
@@ -165,7 +167,7 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='section_pair_offsets':
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves)
             elif step['operation']=='section_pair_profiles':
-                measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'])
+                measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'],parameters.get('center_uv_mm'))
             elif step['operation']=='reference_rim':
                 measured=reference_rim.create(doc,inputs)
             elif step['operation'] in _RIM_OPERATIONS:
@@ -211,11 +213,18 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='section_offset':
             with acquire_document(app,'Open',path) as reopened:
                 measured=section_offset.read_reopened(reopened,parameters['offset_mm'],measured)
+                if observe_placement:
+                    from .section_placement import observe
+                    measured['placement'] = observe(reopened,parameters['surface_path'],measured['axis_data'])
         elif step['operation'] in ('section_profile','section_pair_profiles'):
             with acquire_document(app,'Open',path) as reopened:
                 after = (section_profile.measure(reopened) if step['operation']=='section_profile'
                          else section_pair_profiles.measure(reopened,parameters['clock']))
                 section_profile.verify_reopened(measured,after,parameters['width_mm'])
+                if 'center_uv_mm' in parameters:
+                    if not all(math.dist(row['center_uv_mm'],parameters['center_uv_mm'])<1e-5
+                               for row in (measured,after)):
+                        raise ValueError('重开前后定位线与本件推导中心不符')
                 if step['operation']=='section_pair_profiles':
                     clock = parameters['clock']
                     key = {'12':'q04_profile_measurement','6':'q05_profile_measurement'}[clock]

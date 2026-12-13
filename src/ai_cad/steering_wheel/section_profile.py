@@ -3,12 +3,12 @@ import json
 import math
 from importlib.resources import files
 
-from . import section_offset
+from . import section_offset, section_placement
 from .inputs import resolve_object
 
 
 def validate(parameters):
-    if set(parameters) != {'surface_path', 'width_mm'}:
+    if set(parameters)-{'center_uv_mm'} != {'surface_path', 'width_mm'}:
         raise ValueError('Section profile requires surface_path and width_mm')
     width = parameters['width_mm']
     if type(width) not in (int, float) or not math.isfinite(width) or width <= 0:
@@ -19,6 +19,8 @@ def build(document, parameters):
     """登记工序的窄入口；样件约束定义由代码版本管理，不接收任意约束脚本。"""
     validate(parameters)
     specification = json.loads(files(__package__).joinpath('section9_profile.json').read_text(encoding='utf-8'))
+    if 'center_uv_mm' in parameters:
+        specification = section_placement.position_spec(specification,'9',parameters['center_uv_mm'])
     return create(document, parameters['surface_path'], specification, parameters['width_mm'])
 
 
@@ -138,7 +140,9 @@ def measure(document):
     reference = sketch.Constraints.Item('偏移.168')
     if reference.Mode != 1 or not math.isfinite(reference.Dimension.Value):
         raise ValueError('偏移.168 必须保留为有效的参考测量')
-    return {'reference_distance_mm':reference.Dimension.Value,
+    specification = json.loads(files(__package__).joinpath('section9_profile.json').read_text(encoding='utf-8'))
+    return {'center_uv_mm':section_placement.read_position(sketch,'9',specification,'Section9_'),
+            'reference_distance_mm':reference.Dimension.Value,
             'constraint_count': len(statuses), 'closed_max_error_mm': closure,
             'width_mm': width, 'vertices_mm': vertices, 'up_to_date': 1,
             **_polygon_measurement(vertices)}

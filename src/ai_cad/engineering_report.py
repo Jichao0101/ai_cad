@@ -60,6 +60,13 @@ def design_lines(records):
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
             yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+        if 'section_placement' in row:
+            placement = row['section_placement']
+            clock = placement['clock']
+            u,v = placement['targets_uv_mm'][clock]
+            yield (f"{clock} 点定位采用本件截线极值，L1 为 {placement['length_mm']:.6f} mm，"
+                   f"下移 {placement['drop_mm']:g} mm 后草图目标为 ({u:.1f}, {v:.1f}) mm。"
+                   "包含试验输入，成品间隙另验。")
         for name, station in row.get('stations',{}).items():
             clock = {'twelve':'12','nine':'9','six':'6'}[name]
             ratio = station['station_ratio']
