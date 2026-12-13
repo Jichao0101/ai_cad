@@ -535,6 +535,40 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(entry['public_bindings'],[list(pair) for pair in flow._binding_paths(s['parameters'])])
             self.assertEqual(entry['embedded_numeric_paths'],sorted(set(numeric(s['parameters']))))
 
+    def test_parameter_register_exact_coverage_and_live_classification(self):
+        import csv
+        from tools import classify_armature_parameters as reg
+        with reg.DEST.open(encoding='utf-8-sig',newline='') as stream:
+            reader=csv.reader(stream)
+            self.assertEqual(tuple(next(reader)),reg.HEADER)
+            rows=list(reader)
+        self.assertTrue(all(len(r)==len(reg.HEADER) and all(r) for r in rows))
+        details=[r for r in rows if r[0]=='特征参数明细']
+        filtered=[r for r in rows if r[0]=='参数筛选记录']
+        self.assertEqual([int(r[1].split()[0]) for r in details],list(range(2,257)))
+        self.assertEqual([int(r[1].split()[0]) for r in filtered],list(range(2,343)))
+        self.assertTrue(all(r[7]==reg.READ for r in filtered))
+        self.assertEqual(len({r[1].split('步')[-1] for r in details}),148)
+        self.assertEqual(sum(r[6]=='引用、容器或结果' for r in details),104)
+        review=reg.review()
+        for row in details:
+            i=int(row[1].split()[0])
+            if i in review:
+                self.assertEqual(row[6:],[review[i][1],reg.authority(i),review[i][2]])
+        product=rows[len(details)+len(filtered):]
+        self.assertEqual(product,[list(map(str,r)) for r in reg.product_rows(self.definition)])
+        self.assertEqual(set(reg.PUBLIC),set(self.definition['parameters']))
+        for step in self.steps:
+            actual={r[1]:r[4] for r in product if r[0]=='流程内嵌' and r[2]==step['id']}
+            expected={p:str(v) for p,v,_ in reg.leaves(step['parameters'])}
+            self.assertEqual(actual,expected)
+        with self.assertRaisesRegex(ValueError,'未分类字段'):
+            reg.classify('spoke_locators','/middle/new_parameter',{})
+        for i in (69,72,107,121,122):
+            self.assertEqual(details[i-2][7],reg.READ)
+        self.assertEqual(details[249-2][7],reg.AUTO)
+        self.assertEqual(details[93-2][7],reg.PENDING)
+
     def test_parameter_review_accounts_for_each_detail_once_under_its_source(self):
         folder = Path(__file__).resolve().parents[1] / 'migration'
         index = json.loads((folder / 'design-derivation-index.json').read_text(encoding='utf8'))
