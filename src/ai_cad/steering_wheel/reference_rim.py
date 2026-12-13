@@ -74,7 +74,12 @@ def create(document, inputs):
     body.Name = BODY
     for clock, _ in SEGMENTS:
         profile, guide = profiles[clock]
-        sections.sweep(document, body, profile, guide, 'Rim'+clock)
+        try:
+            sections.sweep(document, body, profile, guide, 'Rim'+clock)
+        except Exception as exc:
+            role = dict(SEGMENTS)[clock]
+            interval = inputs['guides']['measurements']['guides'][role].get('retained_interval')
+            raise RuntimeError(f'{clock} 点轮圈扫掠失败，检查本段截面、引导连续性及第 05 步保留区间 {interval}。{exc}') from exc
     return {**measure(document), 'input_readback':verified,
             'input_sha256':{key:record['sha256'] for key,record in inputs.items()}}
 

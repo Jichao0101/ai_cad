@@ -82,6 +82,12 @@ def chain_geometry(edges):
     return result, tips
 
 
+def shared_contour(guides):
+    """编译后的三个工位引用同一组有向源边。"""
+    return (set(guides) == {'twelve','nine','six'} and
+            guides['twelve']['edges'] == guides['nine']['edges'] == guides['six']['edges'])
+
+
 def clock_chains(groups):
     """当前左半轮圈按全局 Z 从上至下选取，组内可以有任意多段。"""
     ordered = {}

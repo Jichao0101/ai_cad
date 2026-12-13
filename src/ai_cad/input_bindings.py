@@ -5,7 +5,7 @@ import math
 import json
 import re
 
-from .guide_chain import matching_edges, clock_chains, spoke_anchor_points
+from .guide_chain import matching_edges, clock_chains, chain_geometry, spoke_anchor_points
 from pathlib import Path
 
 
@@ -115,13 +115,17 @@ def snapshot(sources, bindings, required_roles, guide_selections=None, section_s
               'required_roles': copy.deepcopy(required_roles)}
     if guide_selections is not None:
         if (required_roles.get('A面') != 'surface' or not isinstance(guide_selections, dict)
-                or set(guide_selections) != {'twelve', 'nine', 'six'}):
-            raise ValueError('Guide selections require A surface and three clock regions')
+                or set(guide_selections) not in ({'twelve', 'nine', 'six'}, {'continuous'})):
+            raise ValueError('Guide selections require A surface and three clock regions or one continuous chain')
         for edges in guide_selections.values():
             if not isinstance(edges, list) or not edges:
                 raise ValueError('Each guide requires selected current-input edges')
             _validate_edges(edges)
-        result['guide_selections'] = copy.deepcopy(clock_chains(guide_selections))
+        if 'continuous' in guide_selections:
+            ordered, _ = chain_geometry(guide_selections['continuous'])
+            result['guide_selections'] = {'continuous':copy.deepcopy(ordered)}
+        else:
+            result['guide_selections'] = copy.deepcopy(clock_chains(guide_selections))
     if section_selections is not None:
         from .steering_wheel.section_sources import validate_curves
         if required_roles.get('A面') != 'surface':
@@ -203,10 +207,11 @@ def compile_workflow(definition, sources, bindings, guide_selections=None, secti
         steps[0]['parameters']['curves'] = copy.deepcopy(frozen['section_selections'])
     if guide_selections is not None:
         steps = [step for step in result['steps'] if step['operation'] == 'rim_guides']
-        if len(steps) != 1 or set(steps[0]['parameters']['guides']) != set(guide_selections):
+        if len(steps) != 1 or set(steps[0]['parameters']['guides']) != {'twelve','nine','six'}:
             raise ValueError('Workflow does not declare the selected rim guides')
-        for name, edges in frozen['guide_selections'].items():
-            steps[0]['parameters']['guides'][name]['edges'] = copy.deepcopy(edges)
+        selected = frozen['guide_selections']
+        for name, spec in steps[0]['parameters']['guides'].items():
+            spec['edges'] = copy.deepcopy(selected['continuous'] if 'continuous' in selected else selected[name])
     ids = {name: 'customer_input_' + str(i) for i, name in enumerate(sorted(frozen['sources']))}
     if set(ids.values()) & {step['output'] for step in result['steps']}:
         raise ValueError('Input IDs conflict with workflow outputs')

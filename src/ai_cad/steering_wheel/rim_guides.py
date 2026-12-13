@@ -6,7 +6,7 @@
 import math
 import re
 
-from ai_cad.guide_chain import chain_geometry, clock_chains
+from ai_cad.guide_chain import chain_geometry, clock_chains, shared_contour
 from .inputs import resolve_object, selected_edge, InputSelectionError
 from . import multi_extract
 
@@ -279,8 +279,16 @@ def bind_surface_selections(parameters, candidates):
         if len(set(indices)) != len(indices):
             raise InputSelectionError(role,role+'的多条选边指向同一条实际边，请重新选边。')
         return indices
-    bindings = {name:bind(name,spec['edges']) for name,spec in parameters['guides'].items()}
-    if set(bindings) == {'twelve', 'nine', 'six'}:
+    shared = shared_contour(parameters['guides'])
+    if shared:
+        specs = parameters['guides']
+        if not specs['twelve']['constraint'] == specs['nine']['constraint'] == specs['six']['constraint']:
+            raise ValueError('连续半圈的提取设置必须相同')
+        indices = bind('连续半圈',specs['nine']['edges'])
+        bindings = dict.fromkeys(specs,indices)
+    else:
+        bindings = {name:bind(name,spec['edges']) for name,spec in parameters['guides'].items()}
+    if not shared and set(bindings) == {'twelve', 'nine', 'six'}:
         try:
             clock_chains({k: [candidates[i] for i in ids] for k,ids in bindings.items()})
         except ValueError as exc:
@@ -290,12 +298,12 @@ def bind_surface_selections(parameters, candidates):
     return bindings
 
 
-def solve_station(length, project, name):
+def solve_station(length, project, name, limit=1.):
     """按有向投影在曲线上求设计截面的站位。"""
     if not math.isfinite(length) or length <= 0:
         raise ValueError(name+' 原始弧长无效')
     # 先核对跨面方向及采样单调性，再在相邻采样间插值。
-    samples = [(i/4, project(i/4)) for i in range(5)]
+    samples = [(limit*i/4, project(limit*i/4)) for i in range(5)]
     def valid(a, b):
         return 0 < b[1]-a[1] <= (b[0]-a[0])*length+.001
     if not all(valid(a,b) for a,b in zip(samples,samples[1:])):
@@ -332,6 +340,8 @@ def trim_topology(guides):
     """F17：三个选区首尾连续时，百分比按整条原线计。"""
     from ai_cad.guide_chain import TOLERANCE
     ordered = [guides[k]['edges'] for k in ('twelve','nine','six')]
+    if shared_contour(guides):
+        return sum(edge['length_mm'] for edge in ordered[0])
     tips = [chain_geometry(group)[1] for group in ordered]
     links = [math.dist(a[1], b[0]) <= TOLERANCE for a,b in zip(tips,tips[1:])]
     if all(links):
@@ -344,7 +354,7 @@ def trim_topology(guides):
 
 def cut_ratios(name, station_mm, raw_mm, plan):
     """站位从原始起算端量取。在外推段上时为负，外推不计入比例分母。"""
-    total = plan['continuous_mm']
+    total = raw_mm if plan.get("shared") else plan['continuous_mm']
     if (not math.isfinite(station_mm) or not math.isfinite(raw_mm) or raw_mm <= 0
             or total is not None and (not math.isfinite(total) or total < raw_mm)):
         raise ValueError('引导线站位或原始弧长无效')
@@ -387,7 +397,9 @@ def _create_station(doc, support, name, curve, source, spec, plan):
             xyz = _values(spa.GetMeasurable(ref(feature)), 'GetPoint', 3)
         return _station_projection(xyz, plan, name)
 
-    ratio = solve_station(length, project, name)
+    # 整条半圈在两端都靠近对称面。仅在本站保留段内求交，排除另一端。
+    limit = .15 if plan.get('shared') and name != 'nine' else 1.
+    ratio = solve_station(length, project, name, limit)
     station_mm = ratio*length - (length-raw)
     for cut, value in zip(spec['cuts'], cut_ratios(name,station_mm,raw,plan)):
         cut['ratio'] = value
@@ -410,7 +422,12 @@ def read_stations(doc, plan, measured):
             raise ValueError(name+' 站位或分割弧长与设计截面不一致')
         result[name] = dict(station_ratio=station_mm/raw, point_mm=xyz, residual_mm=residual,
                             source_length_mm=raw, cut_ratios=guide['cut_ratios'],
-                            continuous_mm=plan['continuous_mm'], overrides=plan['overrides'])
+                            continuous_mm=raw if plan.get('shared') else plan['continuous_mm'],
+                            overrides=plan['overrides'])
+    if plan.get('shared'):
+        lo, hi = result['nine']['cut_ratios']
+        if not result['twelve']['cut_ratios'][0] < lo < hi < 1-result['six']['cut_ratios'][0]:
+            raise InputSelectionError('轮圈引导','连续半圈分段重叠或未留桥接区域')
     return result
 
 
@@ -428,18 +445,28 @@ def create(doc, parameters, *, crossing_plan=None, station_plan=None):
         candidates.append({'reference': reference, 'length_mm': float(measured.Length),
                            'samples_mm': _values(measured, 'GetPointsOnCurve', 9)})
     bindings = bind_surface_selections(parameters,candidates)
+    shared = shared_contour(parameters['guides'])
+    if shared != bool(station_plan and station_plan.get('shared')):
+        raise ValueError('连续半圈选区与站位方案不一致')
     support = part.HybridBodies.Add()
     support.Name = CONTAINER
     part.InWorkObject = support
     factory, reference = part.HybridShapeFactory, part.CreateReferenceFromObject
     solved = {}
+    shared_curve = None
     for name, spec in parameters['guides'].items():
         # 借鉴历史案例的句柄转换，但绑定当前A面的拓扑与上下文，不导入案例代码或旧BRep编号。
-        references = [part.CreateReferenceFromBRepName(_editable_edge_name(candidates[i]['reference'].DisplayName), surface)
-                      for i in bindings[name]]
-        raw = multi_extract.create(doc, support, name, references, spec['constraint'])
-        _, tips = chain_geometry(spec['edges'])
-        curve, _ = _oriented(doc, support, name, raw, tips, create=True)
+        if shared_curve is None:
+            source_name = 'continuous' if shared else name
+            references = [part.CreateReferenceFromBRepName(_editable_edge_name(candidates[i]['reference'].DisplayName), surface)
+                          for i in bindings[name]]
+            raw = multi_extract.create(doc, support, source_name, references, spec['constraint'])
+            _, tips = chain_geometry(spec['edges'])
+            curve, _ = _oriented(doc, support, source_name, raw, tips, create=True)
+            if shared:
+                shared_curve = curve
+        else:
+            curve = shared_curve
         source_curve = curve
         if spec['extension'] is not None:
             if crossing_plan and name in ('six','twelve'):
@@ -512,9 +539,10 @@ def measure(doc, parameters):
     spa = doc.GetWorkbench('SPAWorkbench')
     result = {'guides': {}, 'up_to_date': 1}
     for name, spec in parameters['guides'].items():
-        raw = shapes.Item(name+'_Extract')
+        source_name = 'continuous' if shared_contour(parameters['guides']) else name
+        raw = shapes.Item(source_name+'_Extract')
         _, tips = chain_geometry(spec['edges'])
-        base, inverted = _oriented(doc, support, name, raw, tips)
+        base, inverted = _oriented(doc, support, source_name, raw, tips)
         curve = shapes.Item(name+'_Extended') if spec['extension'] else base
         final = shapes.Item(name+'_Trimmed')
         measured = spa.GetMeasurable(part.CreateReferenceFromObject(final))

@@ -203,6 +203,44 @@ class BindingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'does not declare'):
             compile_workflow(definition, self.sources, bindings, selected)
 
+    def test_continuous_half_rim_freezes_one_chain_for_all_stations(self):
+        from ai_cad.input_bindings import compile_workflow
+        from ai_cad.guide_chain import shared_contour
+        from ai_cad.steering_wheel import design_parameters as dp, rim_guides, flow
+        import json
+        path = Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json'
+        definition = json.loads(path.read_text(encoding='utf8'))
+        bindings = {role: {'source': 'column' if role == '管柱轴线' else 'appearance',
+                          'object_path': [{'collection':'HybridShapes','name':role}]}
+                    for role in definition['input_roles']}
+        edge = dict(length_mm=314.159, samples_mm=[0,0,-100,0,-100,0,0,0,100])
+        shape = {'continuous':[edge]}
+        review = dict(continuous=dict(method='manual',pool=4,choices=[]))
+        compiled,_ = compile_workflow(definition,self.sources,bindings,shape,selection_review=review)
+        verify(compiled['input_snapshot'])
+        dp.configure_design(definition,compiled,{})
+        step = next(s for s in compiled['steps'] if s['operation']=='rim_guides')
+        guides = step['parameters']['guides']
+        self.assertTrue(shared_contour(guides))
+        self.assertEqual(rim_guides.trim_topology(guides),314.159)
+        self.assertEqual(dp.search_offset(dict(point_mm=[0,0,0],normal=[0,1,0]),[edge],True)['value_mm'],414.159)
+        basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],x=[0,0,-1],origin_mm=[0,0,0]))
+        state=dict(flow=compiled,outputs={step['inputs']['source']:basis},
+                   parameters={'guide_extension_mm':5},parameter_sources={'guide_extension_mm':'default'})
+        values,decision=dp.prepare(step,flow.resolve(step['parameters'],state['parameters']),state,{'source':basis})
+        self.assertTrue(values['station_plan']['shared'])
+        self.assertEqual(decision['trim_plan']['six']['start_index'],1)
+        self.assertEqual(decision['trim_plan']['twelve']['start_index'],0)
+        self.assertEqual(rim_guides.bind_surface_selections({'guides':guides},[edge]),
+                         dict(twelve=[0],nine=[0],six=[0]))
+        edge['length_mm']=1
+        self.assertEqual(guides['nine']['edges'][0]['length_mm'],314.159)
+        with self.assertRaises(ValueError):
+            snapshot(self.sources,self.bindings,self.roles,dict(shape,nine=[edge]))
+        with self.assertRaises(ValueError):
+            dp.search_offset(dict(point_mm=[0,0,0],normal=[0,1,0]),
+                             [dict(length_mm=314.159,samples_mm=[0,1,-100,0,-100,0,0,0,100])],True)
+
     def test_clock_regions_check_the_whole_chain_including_split_edges(self):
         def edge(a, b):
             return {'length_mm':abs(b-a),'samples_mm':[0,0,a,0,0,(a+b)/2,0,0,b]}

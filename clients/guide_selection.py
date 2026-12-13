@@ -2,7 +2,7 @@
 import copy
 import math
 
-from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, clock_chains, spoke_anchor_points
+from ai_cad.guide_chain import TOLERANCE, adjacent_indices, ends, matching_edges, clock_chains, chain_geometry, spoke_anchor_points
 
 
 def _hull(candidates, axes):
@@ -282,7 +282,7 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
     dialog.transient(parent)
     dialog.grab_set()
     instruction = ('分别选择中间段、辐板段的两条A面边及其间距约束端点。每栏只选一条边；彩色圆点表示所选端点。'
-                   if spoke_boundaries else '分别选择A面最外侧轮廓中12、9、6点的边，可多选。')
+                   if spoke_boundaries else '分段轮廓请分别选三栏。连续半圈只在9点栏选择完整边链，点击“使用连续半圈”。')
     explanation = '候选按接近YZ投影外轮廓排序，全部边保留；排序不代表已识别。'
     if sections:
         instruction = '请选择12点、6点截面各五条源曲线，编号对应登记截面构造的曲线顺序。每栏选一条，十条曲线不能重复。'
@@ -414,6 +414,27 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
         dialog.destroy()
 
     suggested_middle = None
+
+    def accept_continuous():
+        nonlocal result
+        indices = selectors['nine'].curselection()
+        if not indices or selectors['twelve'].curselection() or selectors['six'].curselection():
+            note.set('连续半圈请只在9点栏选择从12点到6点的完整外轮廓。')
+            return
+        if any(matching_edges(candidates[i], candidates) != [i] for i in indices):
+            note.set('选边存在重合候选，无法唯一绑定。')
+            return
+        try:
+            chain, _ = chain_geometry([candidates[i] for i in indices])
+        except ValueError as exc:
+            note.set(str(exc))
+            return
+        result = {'continuous':[{k:copy.deepcopy(e[k]) for k in ('samples_mm','length_mm')} for e in chain]}
+        if review is not None:
+            for key in keys:
+                review.pop(key,None)
+            review['continuous'] = dict(method='manual',pool=len(candidates),choices=[])
+        dialog.destroy()
 
     def accept():
         nonlocal result
@@ -620,6 +641,8 @@ def choose(parent, candidates, *, spoke_boundaries=False, sections=False, guides
     elif not sections or guides:
         ttk.Button(dialog, text='建议截交角色' if sections else '建议分组', command=suggest).pack(side='left', padx=10, pady=10)
 
+    if not sections and not spoke_boundaries:
+        ttk.Button(dialog, text='使用连续半圈', command=accept_continuous).pack(side='left', padx=10)
     ttk.Button(dialog, text='确认选区', command=accept).pack(side='right', padx=10, pady=10)
     ttk.Button(dialog, text='取消', command=dialog.destroy).pack(side='right', padx=10, pady=10)
     parent.wait_window(dialog)

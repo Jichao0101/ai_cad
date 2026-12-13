@@ -2,6 +2,7 @@
 import math
 
 from . import flow
+from ai_cad.guide_chain import shared_contour
 
 
 def baffle_dimensions(spec):
@@ -312,7 +313,7 @@ def _search_edges(state, step):
     return guides and guides['parameters']['guides']['nine']['edges']
 
 
-def _nine_projection(symmetry, edges):
+def _nine_projection(symmetry, edges, shared=False):
     from .datum import dot, unit, vector
     from .inputs import InputSelectionError
     p = vector(symmetry['point_mm'])
@@ -321,16 +322,26 @@ def _nine_projection(symmetry, edges):
         return dot([x-y for x,y in zip(vector(point),p)],n)
     samples = [signed(e['samples_mm'][i:i+3]) for e in edges for i in (0,3,6)]
     tol = 1e-5
+    if shared:
+        # 连续半圈两端允许落在对称面。用各边内部采样定侧，端点另查越界。
+        mids = samples[1::3]
+        if (not mids or not all(map(math.isfinite,samples))
+                or min(mids) <= tol and max(mids) >= -tol):
+            raise InputSelectionError('nine','连续半圈内部采样未落在对称面同侧')
+        side = 1 if min(mids)>0 else -1
+        if min(side*x for x in samples) < -.001:
+            raise InputSelectionError('nine','连续半圈越过对称面，请核对选区')
+        return signed,samples,side
     if (not samples or not all(math.isfinite(x) for x in samples)
             or min(samples) <= tol and max(samples) >= -tol):
         raise InputSelectionError('nine','9 点引导边未唯一确定对称面的一侧，请复核选区。')
     return signed, samples, 1 if min(samples)>0 else -1
 
 
-def search_offset(symmetry, edges):
+def search_offset(symmetry, edges, shared=False):
     """0027 的试探面。距任一端点的投影增量至多为边长，整张 A 面另由极值和 SPA 核对。"""
     from .inputs import InputSelectionError
-    _, samples, side = _nine_projection(symmetry, edges)
+    _, samples, side = _nine_projection(symmetry, edges, shared)
     lengths = [e.get('length_mm') for e in edges]
     for edge, length in zip(edges, lengths):
         points = edge['samples_mm']
@@ -346,10 +357,10 @@ def search_offset(symmetry, edges):
             'side':side,'value_mm':offset}
 
 
-def origin_span(symmetry, distance, edges):
+def origin_span(symmetry, distance, edges, shared=False):
     """用 9 点选区确定半空间。以种子为中心的对称线限不依赖 CATIA 法向符号。"""
     from .inputs import InputSelectionError
-    signed, samples, side = _nine_projection(symmetry, edges)
+    signed, samples, side = _nine_projection(symmetry, edges, shared)
     tol = 1e-5
     seed, projection = distance['surface_point_mm'], distance['plane_point_mm']
     radius = side*signed(seed)
@@ -371,8 +382,9 @@ def guide_trim_plan(basis, guides):
     from ai_cad.guide_chain import chain_geometry
     from .inputs import InputSelectionError
     from .rim_guides import _interval
+    shared = shared_contour(guides)
     signed, _, side = _nine_projection(
-        dict(point_mm=basis['origin_mm'],normal=basis['y']),guides['nine']['edges'])
+        dict(point_mm=basis['origin_mm'],normal=basis['y']),guides['nine']['edges'],shared)
     plan = {}
     for name in ('twelve','nine','six'):
         spec = guides[name]
@@ -391,9 +403,17 @@ def guide_trim_plan(basis, guides):
         else:
             if len(cuts)!=1 or spec['extension'] is None:
                 raise ValueError('跨面段需要一个分割点及延伸端')
-            if abs(distances[0]-distances[1]) <= .001 or max(distances)<=.001:
+            if shared:
+                from .datum import dot, unit
+                x = unit(basis['x'])
+                radial = [dot([a-b for a,b in zip(tip,basis['origin_mm'])],x) for tip in tips]
+                if not radial[0] < 0 < radial[1]:
+                    raise InputSelectionError(name,'连续半圈两端须分别位于 12 点与 6 点方向')
+                start = int(name == 'six')
+            elif abs(distances[0]-distances[1]) <= .001 or max(distances)<=.001:
                 raise InputSelectionError(name,'无法区分跨面端与 9 点侧保留端，请复核选边')
-            start = int(distances[1] < distances[0])
+            else:
+                start = int(distances[1] < distances[0])
             spec['extension']['boundary_end'] = start
             cuts[0].update(reverse=bool(start),orientation=-1 if start else 1)
         plan[name] = dict(start_index=start, tip_distances_mm=distances,
@@ -432,7 +452,7 @@ def prepare(step, values, state, inputs):
         basis = inputs['source']['measurements']
         edges = values['guides']['nine']['edges']
         normal = unit(basis['y'])
-        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=normal),edges)
+        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=normal),edges,shared_contour(values['guides']))
         margin = state.get('embedded_trials',{}).get('guide_margin_mm')
         values['crossing_plan'] = dict(origin_mm=basis['origin_mm'],outward=[-side*v for v in normal],
                                        margin_mm=margin)
@@ -446,7 +466,8 @@ def prepare(step, values, state, inputs):
     edges = _search_edges(state, step)
     if edges:
         symmetry = inputs['source']
-        rule = search_offset(symmetry['measurements'], edges)
+        guides = next(s['parameters']['guides'] for s in state['flow']['steps'] if s['operation']=='rim_guides')
+        rule = search_offset(symmetry['measurements'], edges, shared_contour(guides))
         values = dict(values, offset_mm=rule['value_mm'])
         decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
         decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
@@ -481,11 +502,13 @@ def prepare(step, values, state, inputs):
         decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
         from .rim_guides import trim_topology
         y = unit(basis['y'])
-        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=y), values['guides']['nine']['edges'])
+        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=y), values['guides']['nine']['edges'],shared_contour(values['guides']))
         values['station_plan'] = {
             'toward_nine':[side*v for v in y], 'continuous_mm':trim_topology(values['guides']),
             'origin_mm':vector(basis['origin_mm']), 'normal':normal,
             'overrides':{k:trials[k] for k,*_ in embedded_fields(step) if k in trials}}
+        if shared_contour(values['guides']):
+            values['station_plan']['shared'] = True
         decision['basis_sha256'] = inputs['source']['sha256']
     if step.get('id')=='switch_clearance' and state['flow'].get('design_policy',{}).get('wheel_limits_mm') is not None:
         locator=next(s for s in state['flow']['steps'] if s['id']=='spoke_locators')
@@ -513,7 +536,8 @@ def prepare(step, values, state, inputs):
         symmetry = state['outputs'][steps['native_symmetry']['output']]
         distance = inputs['source']
         edges = steps['rim_guides']['parameters']['guides']['nine']['edges']
-        rule = origin_span(symmetry['measurements'],distance['measurements'],edges)
+        rule = origin_span(symmetry['measurements'],distance['measurements'],edges,
+                           shared_contour(steps['rim_guides']['parameters']['guides']))
         decision['derived'] = dict(rule,symmetry_sha256=symmetry['sha256'],distance_sha256=distance['sha256'])
         values = dict(values,line_limits_mm=rule['value_mm'])
     if step['operation']=='reference_spoke_locators' and values.get('middle_priority') and not values.get('search_middle_position'):

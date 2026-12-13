@@ -204,7 +204,7 @@ def summary_lines(report):
                      f"已按原参数重试 {budget['technical_retries']} 次，改参重跑 {budget['parameter_retries']} 次，"
                      f"剩余 {budget['remaining']} 次。")
     if report.get('selection_review'):
-        labels = {'twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
+        labels = {'continuous':'连续半圈引导','twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
                   'middle':'辐条中间段', 'baffle':'辐板段', 'sections':'截交曲线'}
         methods = {'manual':'手动选择', 'accepted':'采纳建议', 'edited':'建议后调整'}
         lines.append('面板选区记录（输入与选区摘要 ' + report['selection_sha256'] + '）')
