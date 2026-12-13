@@ -98,3 +98,28 @@ class FinalProfileTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class ProfileSideTests(unittest.TestCase):
+    def test_direction_uses_actual_frame_and_all_vertices(self):
+        from ai_cad.steering_wheel.section_pair_profiles import local_profile_side
+        frame = [8,5,7, 0,0,-1, 1,0,0]
+        vertices = [(2,1),(4,1),(2,3)]
+        def side(z):
+            return local_profile_side(1,[8,5,z],[8,5,z-1],frame,vertices)['side']
+        self.assertEqual(side(7),'toward')
+        self.assertEqual(side(2),'away')
+        self.assertEqual(side(4),'ambiguous')
+        self.assertEqual(side(5),'ambiguous')
+        for point in ([8,6,7],[8,5,3],[8,5,float('nan')]):
+            with self.assertRaises(ValueError):
+                local_profile_side(1,[8,5,7],point,frame,vertices)
+
+    def test_report_keeps_conflicting_sides_out_of_ds_status(self):
+        from ai_cad.engineering_report import _clearance_lines
+        observation = dict(status='not_executed',curves=[
+            dict(source='Section6Source2',side='away'),dict(source='Section6Source3')])
+        group = dict(id='Q05',final_profile_evidence=[dict(measurement=dict(local_sides=observation))])
+        text = ''.join(_clearance_lines(group))
+        self.assertIn('背离轮廓',text)
+        self.assertIn('未测全',text)
+        self.assertIn('Section6Source3',text)

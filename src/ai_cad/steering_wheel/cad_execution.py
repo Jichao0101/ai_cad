@@ -205,6 +205,12 @@ def execute(folder, step, parameters, inputs, path):
                 after = (section_profile.measure(reopened) if step['operation']=='section_profile'
                          else section_pair_profiles.measure(reopened,parameters['clock']))
                 section_profile.verify_reopened(measured,after,parameters['width_mm'])
+                if step['operation']=='section_pair_profiles':
+                    clock = parameters['clock']
+                    key = {'12':'q04_profile_measurement','6':'q05_profile_measurement'}[clock]
+                    if key in after:
+                        after[key]['local_sides'] = section_pair_profiles.observe_offset_sides(
+                            reopened, clock, after, source['measurements']['curves'])
                 measured=dict(after,reopened_verified=True,offset_source_sha256=source['sha256'])
         elif step['operation']=='rim_end_sections':
             with acquire_document(app, 'Open', path) as reopened:

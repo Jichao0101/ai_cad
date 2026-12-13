@@ -16,6 +16,15 @@ def _clearance_lines(group):
     for evidence in group.get('final_profile_evidence', []):
         measured = evidence['measurement']
         clock = {'Q04':'12', 'Q05':'6'}[group['id']]
+        if 'local_sides' in measured:
+            sides = measured['local_sides']
+            labels = {'toward':'朝向轮廓','away':'背离轮廓','ambiguous':'轮廓跨侧或接近分界'}
+            for item in sides['curves']:
+                label = labels.get(item.get('side'),'未测得')
+                yield f"{clock} 点 {item['source']} 的局部偏置方向为{label}。"
+            if sides['status'] != 'measured':
+                yield f"{clock} 点偏置方向未测全，需复核投影、最近点与截面轴系。"
+            yield '每条曲线只观察一对最近点，不能据此判断全段包覆或自动翻转偏置。'
         for row in measured.get('curves', []):
             edges = row.get('edges', [])
             prefix = f"{clock} 点最终轮廓到 {row['source']}"

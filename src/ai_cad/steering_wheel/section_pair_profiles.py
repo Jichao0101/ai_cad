@@ -170,3 +170,68 @@ def measure_wrap_clearance(document, sketch, spec, clock):
             'scope': 'unsigned minimum distance between final closed profile and five supplied section curves; '
                      'not inward containment, layer thickness or whole-rim clearance',
             'criterion_status': 'not_defined_for_final_profile_distance'}
+
+
+def local_profile_side(distance, first, second, frame, vertices):
+    """在投影最近点处，比较偏置方向与闭合直线轮廓各顶点所在半空间。"""
+    from .clearance import closest_pair
+    pair = closest_pair(distance, first, second)
+    tol = 1e-5
+    if (distance <= tol or len(frame) != 9 or len(vertices) < 3
+            or any(len(v) != 2 for v in vertices)
+            or not all(math.isfinite(x) for x in frame)
+            or not all(math.isfinite(x) for v in vertices for x in v)):
+        raise ValueError('局部方向或截面几何无效')
+    u, v = frame[3:6], frame[6:]
+    def dot(a,b):
+        return sum(x*y for x,y in zip(a,b,strict=True))
+    if max(abs(dot(u,u)-1), abs(dot(v,v)-1), abs(dot(u,v))) > 1e-7:
+        raise ValueError('截面轴系未正交归一')
+    def local(point):
+        d = [point[i]-frame[i] for i in range(3)]
+        a,b = dot(d,u),dot(d,v)
+        if math.dist(d,[a*x+b*y for x,y in zip(u,v)]) > tol:
+            raise ValueError('最近点偏离轮廓平面')
+        return a,b
+    x,y = local(first)
+    a,b = local(second)
+    projections = [((px-x)*(a-x)+(py-y)*(b-y))/distance for px,py in vertices]
+    lo,hi = min(projections), max(projections)
+    side = 'toward' if lo > tol else 'away' if hi < -tol else 'ambiguous'
+    return dict(pair, minimum_distance_mm=distance, profile_projection_range_mm=[lo,hi], side=side)
+
+
+def observe_offset_sides(document, clock, profile, offsets):
+    """用重开后的实际草图取点，仅解释局部偏置侧向，不改变工程判定。"""
+    import pythoncom
+    import win32com.client
+    from . import cad_frame
+    records = []
+    try:
+        part = document.Part
+        sketch = part.HybridBodies.Item('B30_Section'+clock).HybridSketches.Item('Section'+clock+'Offsets')
+        frame = cad_frame.read(sketch)
+        spa = document.GetWorkbench('SPAWorkbench')
+        if len(offsets)!=5 or len({r['geometry'] for r in offsets})!=5:
+            raise ValueError('偏置曲线缺失或重复')
+    except Exception as error:
+        return dict(status='not_executed', reason=str(error), curves=[])
+    for i in range(1,6):
+        source = f'Section{clock}Source{i}'
+        row = dict(source=source)
+        try:
+            offset, = [r['geometry'] for r in offsets if r['source']==source]
+            refs = [part.CreateReferenceFromObject(sketch.GeometricElements.Item(name))
+                    for name in (source+'_Projection',offset)]
+            m = spa.GetMeasurable(refs[0])
+            distance = m.GetMinimumDistance(refs[1])
+            points = win32com.client.VARIANT(pythoncom.VT_BYREF|pythoncom.VT_ARRAY|pythoncom.VT_VARIANT,[0.0]*9)
+            m._oleobj_.Invoke(m._oleobj_.GetIDsOfNames('GetMinimumDistancePoints'),0,1,0,refs[1]._oleobj_,points)
+            coords = list(points.value)
+            row.update(local_profile_side(distance, coords[:3], coords[3:6], frame, profile['vertices_mm']))
+            row.update(status='measured', offset=offset)
+        except Exception as error:
+            row.update(status='not_executed', reason=str(error))
+        records.append(row)
+    return dict(status='measured' if all(r['status']=='measured' for r in records) else 'not_executed',
+                scope='one closest pair per projection, relative to profile vertices only', curves=records)
