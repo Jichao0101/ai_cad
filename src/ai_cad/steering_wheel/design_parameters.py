@@ -445,6 +445,11 @@ def guide_trim_plan(basis, guides):
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
     if state['flow'].get('design_policy',{}).get('new_input'):
+        if step['id']=='section_sources':
+            record = inputs['source']
+            observation = record['design_decision']['section_placement']['observation']
+            values = dict(values,section_observation=observation)
+            decision.update(profile9_sha256=record['sha256'])
         if step['id']=='section12_offsets':
             previous = next(s for s in state['flow']['steps'] if s['id']=='section9_profile')
             record = state['outputs'][previous['output']]
@@ -471,6 +476,14 @@ def prepare(step, values, state, inputs):
             if not math.dist(frame,origin+(y if clock=='9' else x)+z)<1e-5:
                 raise ValueError(clock+' 点草图原点或有向轴与设计基准不一致')
             values = dict(values,center_uv_mm=solution['targets_uv_mm'][clock])
+            if clock=='12':
+                from .section_sources import placement_binding
+                curves = inputs['source']['measurements']['source_readback']
+                endpoint = placement_binding({'Section12Source2':curves['Section12Source2'],
+                                              'Section12Source3':curves['Section12Source3']},
+                                             observation,clocks=('12',))['Section12Source2']
+                values['reference_endpoint']=endpoint
+                decision['reference_endpoint']=endpoint
             decision['section_placement'] = dict(solution,clock=clock,source_sha256=record['sha256'],
                                                  observation=observation)
             for key in section_placement.required(observation):

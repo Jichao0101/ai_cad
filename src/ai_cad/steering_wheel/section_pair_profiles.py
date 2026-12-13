@@ -13,7 +13,7 @@ def _specification(clock):
     return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
 
 
-def create(document, clock, width_mm, center_uv_mm=None):
+def create(document, clock, width_mm, center_uv_mm=None, reference_endpoint=0):
     """消费已有定位投影/偏置草图，建立共享端点的闭合轮廓和原驱动约束。"""
     validate({'clock':clock,'width_mm':width_mm})
     spec = _specification(clock)
@@ -24,11 +24,11 @@ def create(document, clock, width_mm, center_uv_mm=None):
     sketch = container.HybridSketches.Item('Section'+clock+'Offsets')
     if sketch.Constraints.Count:
         raise ValueError('Profile already has constraints; do not replay')
-    # 原12点只读距离使用样条15的起点；新端点随本运行源曲线关联更新。
+    # 新件取实际连接本件外侧极值的端点，样件演示保留起点。
     endpoint = None
     if clock == '12':
         source = part.HybridBodies.Item('B30_SectionSources').HybridShapes.Item('Section12Source2')
-        endpoint = part.HybridShapeFactory.AddNewPointOnCurveFromPercent(part.CreateReferenceFromObject(source), 0.0, False)
+        endpoint = part.HybridShapeFactory.AddNewPointOnCurveFromPercent(part.CreateReferenceFromObject(source), float(reference_endpoint), False)
         endpoint.Name = 'Section12ReferenceEndpoint'
         container.AppendHybridShape(endpoint)
         part.UpdateObject(endpoint)
@@ -84,7 +84,10 @@ def create(document, clock, width_mm, center_uv_mm=None):
 
 
 def validate(parameters):
-    if set(parameters)-{'center_uv_mm'} != {'clock','width_mm'} or parameters['clock'] not in ('12','6'):
+    if 'reference_endpoint' in parameters and (parameters.get('clock')!='12'
+            or type(parameters['reference_endpoint']) is not int or parameters['reference_endpoint'] not in (0,1)):
+        raise ValueError('12 点参考端点应为起点或终点')
+    if set(parameters)-{'center_uv_mm','reference_endpoint'} != {'clock','width_mm'} or parameters['clock'] not in ('12','6'):
         raise ValueError('Section profile requires clock and width_mm')
     value = parameters['width_mm']
     if type(value) not in (int,float) or not math.isfinite(value) or value <= 0:
@@ -128,6 +131,10 @@ def measure(document, clock, *, include_clearance=True):
         if constraint.Mode != 1:
             raise ValueError('Reference distance must remain measured, not driving')
         result['reference_distance_mm'] = constraint.Dimension.Value
+        from .rim_guides import _values
+        endpoint = part.HybridBodies.Item('B30_Section12').HybridShapes.Item('Section12ReferenceEndpoint')
+        spa = document.GetWorkbench('SPAWorkbench')
+        result['reference_endpoint_mm'] = _values(spa.GetMeasurable(part.CreateReferenceFromObject(endpoint)),'GetPoint',3)
     if include_clearance and result['profile_geometry_valid']:
         key = {'12': 'q04_profile_measurement', '6': 'q05_profile_measurement'}[clock]
         result[key] = measure_wrap_clearance(document, sketch, spec, clock)

@@ -134,4 +134,47 @@ class SectionSourcesTests(unittest.TestCase):
             section_sources.validate_curves(curves)
 
 
+class CurrentSectionIdentity(unittest.TestCase):
+    def setUp(self):
+        def edge(a,b):
+            return dict(length_mm=math.dist(a,b),samples_mm=[*a,*[(x+y)/2 for x,y in zip(a,b)],*b])
+        import math
+        self.observation=dict(frame9=[0,0,0,0,1,0,0,0,1],extremes_uv_mm={'12':[-10,2],'6':[10,2]})
+        self.curves={}
+        for clock,sign in [('12',-1),('6',1)]:
+            points=[(x*sign,0,z) for x,z in [(10,2),(9,3),(8,3),(7,2),(8,1),(9,1)]]
+            for index,slot in enumerate([3,0,5,4,2] if sign<0 else [0,5,4,3,2],1):
+                self.curves[f'Section{clock}Source{index}']=edge(points[slot],points[(slot+1)%6])
+
+    @staticmethod
+    def flip(edge):
+        points=edge['samples_mm']
+        edge['samples_mm']=points[-3:]+points[3:6]+points[:3]
+
+    def test_reference_end_follows_extreme_not_curve_start(self):
+        pool=copy.deepcopy(self.curves)
+        self.flip(pool['Section12Source2'])
+        candidates=list(reversed(pool.values()))
+        indices,flipped=section_sources.bind_candidates(self.curves,candidates,self.observation)
+        self.assertEqual(flipped,['Section12Source2'])
+        actual={name:candidates[i] for name,i in indices.items()}
+        result=section_sources.placement_binding(actual,self.observation)
+        self.assertEqual(result['Section12Source2'],1)
+        with self.assertRaises(section_sources.InputSelectionError):
+            section_sources.bind_candidates(self.curves,candidates)
+        self.flip(pool['Section6Source1'])
+        with self.assertRaisesRegex(section_sources.InputSelectionError,'Section6Source1'):
+            section_sources.bind_candidates(self.curves,candidates,self.observation)
+
+    def test_wrong_region_anchor_or_gap_rejected(self):
+        for a,b in [('Section12Source2','Section12Source5'),('Section12Source1','Section6Source5')]:
+            wrong=dict(self.curves)
+            wrong[a],wrong[b]=wrong[b],wrong[a]
+            with self.assertRaises(section_sources.InputSelectionError):
+                section_sources.placement_binding(wrong,self.observation)
+        self.curves['Section12Source2']['samples_mm'][1]=.0002
+        with self.assertRaisesRegex(section_sources.InputSelectionError,'不相接'):
+            section_sources.placement_binding(self.curves,self.observation)
+
+
 if __name__ == '__main__': unittest.main()

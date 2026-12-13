@@ -134,6 +134,8 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='section_profile':
             section_profile.validate(parameters)
         elif step['operation']=='section_sources':
+            parameters = dict(parameters)
+            observation = parameters.pop('section_observation',None)
             section_sources.validate(parameters)
         elif step['operation']=='section_pair_offsets':
             parameters = dict(parameters)
@@ -176,13 +178,14 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='section_profile':
                 measured=section_profile.build(doc,parameters)
             elif step['operation']=='section_sources':
-                measured=section_sources.create(doc,parameters)
+                measured=section_sources.create(doc,parameters,observation=observation)
             elif step['operation']=='section_pair_offsets':
                 measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves,**sign_options)
                 if direction_target is not None:
                     section_pair_offsets.center_sides(doc,measured,direction_target,verify=True)
             elif step['operation']=='section_pair_profiles':
-                measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'],parameters.get('center_uv_mm'))
+                measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'],
+                    parameters.get('center_uv_mm'),parameters.get('reference_endpoint',0))
             elif step['operation']=='reference_rim':
                 measured=reference_rim.create(doc,inputs)
             elif step['operation'] in _RIM_OPERATIONS:
@@ -225,6 +228,16 @@ def execute(folder, step, parameters, inputs, path):
                             raise ValueError(name+' 裁剪后跨面端点与外推求解不一致')
                     readback['extension_solutions']=solutions
                 measured = {**readback, 'reopened_verified': True, 'edge_preflight':measured['edge_preflight']}
+        elif step['operation']=='section_sources':
+            with acquire_document(app,'Open',path) as reopened:
+                after = section_sources.measure(reopened)
+                section_sources.verify_directed_curves(measured['curves'],after['curves'])
+                if observation is not None:
+                    endpoints = section_sources.placement_binding(after['curves'],observation)
+                    if endpoints!=measured['extreme_endpoints']:
+                        raise ValueError('重开后截线参考端点身份发生变化')
+                    after.update(extreme_endpoints=endpoints,reversed_roles=measured['reversed_roles'])
+                measured = dict(after,reopened_verified=True)
         elif step['operation']=='section_offset':
             with acquire_document(app,'Open',path) as reopened:
                 measured=section_offset.read_reopened(reopened,parameters['offset_mm'],measured)
@@ -236,6 +249,11 @@ def execute(folder, step, parameters, inputs, path):
                 after = (section_profile.measure(reopened) if step['operation']=='section_profile'
                          else section_pair_profiles.measure(reopened,parameters['clock']))
                 section_profile.verify_reopened(measured,after,parameters['width_mm'])
+                if 'reference_endpoint' in parameters:
+                    points = source['measurements']['source_readback']['Section12Source2']['samples_mm']
+                    expected = points[-3:] if parameters['reference_endpoint'] else points[:3]
+                    if not all(math.dist(row['reference_endpoint_mm'],expected)<=1e-5 for row in (measured,after)):
+                        raise ValueError('12 点测量参考点未落在本件选定端点')
                 if 'center_uv_mm' in parameters:
                     if not all(math.dist(row['center_uv_mm'],parameters['center_uv_mm'])<1e-5
                                for row in (measured,after)):

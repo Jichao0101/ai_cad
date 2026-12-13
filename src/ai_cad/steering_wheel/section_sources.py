@@ -5,7 +5,7 @@
 """
 import math
 
-from ai_cad.guide_chain import TOLERANCE, matching_edges
+from ai_cad.guide_chain import TOLERANCE, matching_edges, ends
 from .inputs import resolve_object, selected_edge, InputSelectionError
 from .rim_guides import _topology, _editable_edge_name, _values
 
@@ -77,7 +77,57 @@ def verify_directed_curves(expected, actual):
             raise ValueError(f'{name} 截交曲线位置或方向已改变，请重新核对截交角色')
 
 
-def create(document, parameters):
+def placement_binding(curves, observation, *, clocks=('12','6')):
+    """按本件设计轴系识别两组曲线和 12 点测量端，拒绝跨区或选错极值。"""
+    from .section_placement import frame_axes
+    from .datum import dot
+    origin,x,y,z = frame_axes(observation['frame9'])
+    for name,edge in curves.items():
+        samples = edge['samples_mm']
+        sign = -1 if name.startswith('Section12') else 1
+        for i in (0,3,6):
+            relative = [a-b for a,b in zip(samples[i:i+3],origin)]
+            if not (sign*dot(relative,x)>0 and abs(dot(relative,y))<=.001):
+                raise InputSelectionError(name,name+' 不在本件对应的截面区域，请核对角色和基准。')
+    anchors = {}
+    for clock in clocks:
+        numbers = {'12':(2,3),'6':(1,2)}[clock]
+        u,v = observation['extremes_uv_mm'][clock]
+        expected = [a+u*b+v*c for a,b,c in zip(origin,x,z)]
+        pair = []
+        for n in numbers:
+            name = f'Section{clock}Source{n}'
+            tips = ends(curves[name])
+            matches = [i for i,point in enumerate(tips) if math.dist(point,expected)<=.001]
+            if len(matches)!=1:
+                raise InputSelectionError(name,f'{name} 未唯一连接本件 {clock} 点外侧极值，请核对截交分段。')
+            pair.append(tips[matches[0]])
+            anchors[name] = matches[0]
+        if math.dist(*pair)>TOLERANCE:
+            raise InputSelectionError(clock,clock+' 点截线在极值处不相接。')
+    return anchors
+
+
+def bind_candidates(selectors,candidates,observation=None):
+    bindings = {name:selected_edge(name,selector,candidates) for name,selector in selectors.items()}
+    if len(set(bindings.values())) != len(bindings):
+        raise InputSelectionError('截交曲线','多个截交角色对应同一条边，请重新选择。')
+    actual = {name:candidates[i] for name,i in bindings.items()}
+    reversed_roles = []
+    for name,edge in selectors.items():
+        try:
+            verify_directed_curves({name:edge},actual)
+        except ValueError as error:
+            # selected_edge 已核对三个采样点和长度。只在后续有独立定向的 12 点放行翻向。
+            if observation is None or not name.startswith('Section12'):
+                raise InputSelectionError(name,str(error)) from error
+            reversed_roles.append(name)
+    if observation is not None:
+        placement_binding(actual,observation)
+    return bindings, reversed_roles
+
+
+def create(document, parameters, *, observation=None):
     """关联求交并唯一选边；拒绝重放，不复制来源Part的冻结样条。"""
     validate(parameters)
     candidates = intersect(document, parameters['surface_path'], parameters['plane_path'])
@@ -85,13 +135,7 @@ def create(document, parameters):
     support = part.HybridBodies.Item(CONTAINER)
     crossing = support.HybridShapes.Item('ASurfaceSymmetryIntersection')
     factory = part.HybridShapeFactory
-    bindings = {name: selected_edge(name, selector, candidates) for name, selector in parameters['curves'].items()}
-    if len(set(bindings.values())) != len(bindings):
-        raise InputSelectionError('截交曲线','多个截交角色对应同一条边，请重新选择。')
-    try:
-        verify_directed_curves(parameters['curves'], {k: candidates[i] for k,i in bindings.items()})
-    except ValueError as error:
-        raise InputSelectionError('截交曲线',str(error)) from error
+    bindings, reversed_roles = bind_candidates(parameters['curves'],candidates,observation)
     for name, index in bindings.items():
         ref = part.CreateReferenceFromBRepName(_editable_edge_name(candidates[index]['reference'].DisplayName), crossing)
         curve = factory.AddNewExtract(ref)
@@ -103,7 +147,10 @@ def create(document, parameters):
         part.UpdateObject(curve)
     part.Update()
     result = measure(document)
-    verify_directed_curves(parameters['curves'], result['curves'])
+    verify_directed_curves({k:candidates[i] for k,i in bindings.items()},result['curves'])
+    if observation is not None:
+        result['extreme_endpoints'] = placement_binding(result['curves'],observation)
+        result['reversed_roles'] = reversed_roles
     return result
 
 

@@ -120,13 +120,23 @@ def section_roles(candidates, guides):
                 if math.dist(point, tip) <= TOLERANCE]
 
     selected = {}
+    free_ends = {}
+    if 'continuous' in guides:
+        if set(guides)!={'continuous'}:
+            return {}
+        try:
+            _, tips = chain_geometry(guides['continuous'])
+        except ValueError:
+            return {}
+        free_ends = dict(zip(('twelve','six'), tips))
     # 从轮圈外缘沿 +X 侧绕行；索引是环内位置，与 CATIA 枚举编号无关。
     # 12 点跳过一条过渡边，6 点跳过两条，保留登记草图的投影顺序。
     for clock, key, count, side, slots in (
         ('12', 'twelve', 6, 0, (3, 0, 5, 4, 2)),
         ('6', 'six', 7, 1, (0, 6, 5, 4, 2)),
     ):
-        tips = [tip for edge in guides.get(key, []) for tip in ends(edge)]
+        tips = ([free_ends[key]] if free_ends else
+                [tip for edge in guides.get(key, []) for tip in ends(edge)])
         # 引导端点与求交顶点来自不同构造。仅候选定位沿用引导端读回的
         # 0.001 mm 技术精度，XZ 投影、截线接合与有向曲线身份仍按原精度。
         nearby = [(n, index, end) for n,tip in enumerate(tips)
@@ -149,11 +159,13 @@ def section_roles(candidates, guides):
         deltas = [ends(candidates[i])[1-end][0]-anchor[0] for i, end in at_anchor]
         if min(deltas) >= -TOLERANCE or max(deltas) <= TOLERANCE:
             return {}
-        current = at_anchor[deltas.index(max(deltas))]
+        start = at_anchor[deltas.index(max(deltas))]
+        current = start
         chain = []
         for _ in range(count):
             index, entry = current
-            if entry != side or index in chain:
+            # 12 点由本件极值定位参考端点并试算偏置方向。6 点仍使用指定的有向偏置。
+            if (clock=='6' and entry != side) or index in chain:
                 return {}
             chain.append(index)
             exit_point = ends(candidates[index])[1-entry]
@@ -162,7 +174,7 @@ def section_roles(candidates, guides):
                 return {}
             adjacent.remove((index, 1-entry))
             current = adjacent[0]
-        if current != (chain[0], side) or math.dist(exit_point, anchor) > TOLERANCE:
+        if current != start or math.dist(exit_point, anchor) > TOLERANCE:
             return {}
         for number, slot in enumerate(slots, 1):
             selected[f'Section{clock}Source{number}'] = chain[slot]

@@ -1,0 +1,61 @@
+{
+  "scope": "标准 V5，06–10 使用 G3 已有 05 连续半圈。改变预览候选顺序和 12 点五条预览曲线采样方向，实际 A 面未改动。未验证独立新件或实际反向提取。",
+  "run": "g3-roles-ympnn4qo",
+  "state_sha256": "ef80ae22b018f27598483027cdf311278777db6f7e098f3163fb09bdaa812d4e",
+  "baseline_sha256": "b4edd90140e07f552d2450d3688d9abc5468a7379fe8f21612e0d38618864288",
+  "pool_sha256": "0b282927a88fd9b01819a1e247792ade6cfc8b40ef6a6e651ae5abaaf2d2f8f5",
+  "candidate_count": 27,
+  "original_indices": {
+    "Section12Source1": 12,
+    "Section12Source2": 9,
+    "Section12Source3": 10,
+    "Section12Source4": 11,
+    "Section12Source5": 7,
+    "Section6Source1": 6,
+    "Section6Source2": 5,
+    "Section6Source3": 4,
+    "Section6Source4": 3,
+    "Section6Source5": 1
+  },
+  "reordered_indices": {
+    "Section12Source1": 14,
+    "Section12Source2": 17,
+    "Section12Source3": 16,
+    "Section12Source4": 15,
+    "Section12Source5": 19,
+    "Section6Source1": 20,
+    "Section6Source2": 21,
+    "Section6Source3": 22,
+    "Section6Source4": 23,
+    "Section6Source5": 25
+  },
+  "reversed_roles": [
+    "Section12Source1",
+    "Section12Source2",
+    "Section12Source3",
+    "Section12Source4",
+    "Section12Source5"
+  ],
+  "extreme_endpoints": {
+    "Section12Source2": 0,
+    "Section12Source3": 1,
+    "Section6Source1": 1,
+    "Section6Source2": 0
+  },
+  "source_sha256": "2cf3d4f62fdcbabf8fa556188d252a61906647163d390c29394943fb3efad858",
+  "readback": true,
+  "signed_offsets_mm": [
+    -6.2,
+    -6.2,
+    -6.2,
+    -6.2,
+    6.2
+  ],
+  "reference_endpoint_mm": [
+    109.30120282699991,
+    1.0617218281753548e-06,
+    187.79410820599998
+  ],
+  "reference_distance_mm": 16.174850563137937,
+  "previous_mm": 16.174850563137937
+}

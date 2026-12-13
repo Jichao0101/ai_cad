@@ -316,7 +316,15 @@ class GuideSelectionTests(unittest.TestCase):
         broken = [edge((0,.000036,10),(2,0,10))]+curves[1:]
         self.assertFalse(section_roles(broken, shifted))
         reverse = edge((2,0,10),(0,0,10))
-        for bad in [curves[1:], [reverse]+curves[1:], curves+[top[0]], curves+[edge((0,0,-10),(3,0,9))]]:
+        self.assertEqual(list(section_roles([reverse]+curves[1:],guides).values()),expected)
+        shared={'continuous':[edge((0,0,-10),(0,-10,0)),edge((0,0,10),(0,-10,0))]}
+        self.assertEqual(list(section_roles(curves,shared).values()),expected)
+        self.assertEqual(list(section_roles(curves[::-1],shared).values()),[12-i for i in expected])
+        self.assertFalse(section_roles(curves,dict(shared,**guides)))
+        split=[edge((0,0,10),(1,0,10)),edge((1,0,10),(2,0,10))]+curves[1:]
+        self.assertFalse(section_roles(split,shared))
+        low_reversed=top+[edge((0,0,-10),(2,0,-10))]+low[1:]
+        for bad in [curves[1:], low_reversed, curves+[top[0]], curves+[edge((0,0,-10),(3,0,9))]]:
             self.assertEqual(section_roles(bad,guides),{})
         self.assertEqual(section_roles(curves,dict(guides,six=guides['twelve'])),{})
         self.assertEqual(section_roles(curves,{}),{})
