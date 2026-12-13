@@ -88,6 +88,9 @@ def parameter_context(spec):
 
 def effective_candidate(state, values, changes=()):
     # 一项余量会产生两条不同的外推长度，不能与样件共用的总长合并比较。
+    span = state.get('embedded_trials',{}).get('nine_half_span_mm')
+    if span is not None:
+        values = dict(values, nine_half_span_mm=span)
     margin = state.get('embedded_trials',{}).get('guide_margin_mm')
     if (margin is None or 'guide_extension_mm' in changes
             or state.get('parameter_sources',{}).get('guide_extension_mm')=='revision'):
@@ -101,7 +104,10 @@ def effective_attempts(state):
     """以前一轮尚无消费者的空位作补值比较，保留各次实际提交快照。"""
     rows=[dict(item) for item in state.get('attempts',[])]
     for event in state.get('events',[]):
-        if event.get('event')=='geometry_parameter':
+        if event.get('event')=='parameter_retry' and event['parameter']=='nine_half_span_mm':
+            for row in rows[event['attempt']-1:]:
+                row['nine_half_span_mm']=event['value']
+        elif event.get('event')=='geometry_parameter':
             rows[event['attempt']-1][event['parameter']]=event['value']
         elif event.get('event')=='explicit_trial' and not event.get('embedded'):
             for row in rows[:event['attempt']]:
@@ -310,7 +316,7 @@ def ordered_steps(flow):
     return ordered
 
 
-def rebuild_plan(flow, changed_parameters, completed):
+def rebuild_plan(flow, changed_parameters, completed, *, changed_steps=()):
     """仅计算实际失效分支；CAD执行器必须另行证明保留对象没有被快照回退删除。"""
     ordered=ordered_steps(flow)
     changed=set(changed_parameters);done=set(completed)
@@ -322,9 +328,11 @@ def rebuild_plan(flow, changed_parameters, completed):
     for step in ordered:
         if step['id'] in done and any(producers[v] not in done for v in step['inputs'].values() if v in producers):
             raise ValueError('Completed step has incomplete dependencies')
+    if set(changed_steps)-{s['id'] for s in ordered}:
+        raise ValueError('Unknown changed step')
     affected=set();outputs=set()
     for step in ordered:
-        if parameter_names(step['parameters']) & changed or set(step['inputs'].values()) & outputs:
+        if step['id'] in changed_steps or parameter_names(step['parameters']) & changed or set(step['inputs'].values()) & outputs:
             affected.add(step['id']);outputs.add(step['output'])
     return {
         'invalidated':[s['id'] for s in ordered if s['id'] in affected & done],

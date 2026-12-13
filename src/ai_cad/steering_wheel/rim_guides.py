@@ -361,6 +361,12 @@ def cut_ratios(name, station_mm, raw_mm, plan):
     overrides = plan['overrides']
     if name == 'nine':
         span = .30 if total is None else .20*total/raw_mm
+        if 'nine_half_span_mm' in plan:
+            value = plan['nine_half_span_mm']
+            if (not plan.get('shared') or {'nine_cut_1','nine_cut_2'} & overrides.keys()
+                    or type(value) not in (float,int) or not math.isfinite(value) or value <= 0):
+                raise ValueError('连续半圈单侧跨度无效或与指定切口冲突')
+            span = value/raw_mm
         return station_cuts(station_mm/raw_mm, overrides, span)
     span_mm = .60*raw_mm if total is None else .15*total
     ratio = overrides.get(name+'_cut_1', (station_mm+span_mm)/raw_mm)

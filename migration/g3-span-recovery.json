@@ -1,0 +1,95 @@
+{
+  "scope": "标准 V5 PID 15664。历史 04 产物作为外部基准，独立执行器任务 05–16，沿用 G3 截面及材料试验配置。未验证插件交互、独立新件、自动搜索或 DS。",
+  "run": "g3-span-recovery-3ougyo5c",
+  "hashes": {
+    "before_trial.json": "58d189a0d2bc869df4c4af221e46b7ef007be037d6af9804ca06dd3bbc1a6a5d",
+    "state.json": "c74392602863021e1caabf5ef5fa31646f13a5053f26badfe795511936656630",
+    "tests.log": "51a3ade85d45bdb9bdd24cf9fe251c7d1406b1351fa4ca5491f3f16f3f088426"
+  },
+  "basis_sha256": "4cbe47eb4cdf61a28f0251c22142751d192ea8642e8c3f931514d93b62c3a3d9",
+  "status": "waiting_confirmation",
+  "ds_status": "not_evaluated",
+  "attempts": 2,
+  "initial": {
+    "step": "rim_guides",
+    "failed_step": "rim_segments",
+    "recovery": true,
+    "parameter": "nine_half_span_mm",
+    "unit": "mm",
+    "label": "9 点单侧试验跨度",
+    "previous_mm": 120.34517571884076,
+    "exclusive_limit_mm": 210.23812091134667,
+    "reason": "第 13 步 9 点扫掠未更新，原因待核。当前单侧 120.345176 mm。可指定大于 0 且小于 210.238121 mm 的本次试验值，从第 05 步重算两个切口。该范围只保证留出桥接区，工程许可范围待定。"
+  },
+  "initial_cuts": {
+    "twelve": [
+      0.1500000033762051
+    ],
+    "nine": [
+      0.3006081434212197,
+      0.7006081434212197
+    ],
+    "six": [
+      0.1500000015990337
+    ]
+  },
+  "trial_cuts": {
+    "twelve": [
+      0.1500000033762051
+    ],
+    "nine": [
+      0.3830158724204085,
+      0.6182004144220309
+    ],
+    "six": [
+      0.1500000015990337
+    ]
+  },
+  "source": "既有三段选区 9 点原线实测弧长乘以 0.30，仅作本次试验。",
+  "retry": {
+    "event": "parameter_retry",
+    "parameter": "nine_half_span_mm",
+    "value": 70.75831258385084,
+    "previous_mm": 120.34517571884076,
+    "origin": "explicit_trial",
+    "failed_step": "rim_segments",
+    "attempt": 2,
+    "invalidated": [
+      "rim_guides",
+      "section9_offset",
+      "section9_profile",
+      "section_sources",
+      "section12_offsets",
+      "section12_profile",
+      "section6_offsets",
+      "section6_profile"
+    ]
+  },
+  "finish": {
+    "volume_mm3": 95891.9445496763,
+    "area_mm2": 62424.81915552676,
+    "up_to_date": true
+  },
+  "finish_sha256": "262979ceee872d4c983721dfa7ab6f39810522947bba27554ce28e76caa32fff",
+  "confirmation": {
+    "step": "rim_finish",
+    "fingerprint": "1c685af4694c0d083bca20a14cad542f3441d2fdb636a3a9ed40434c187ef319",
+    "report": "confirmation-rim_finish-1c685af4694c0d083bca20a14cad542f3441d2fdb636a3a9ed40434c187ef319.json"
+  },
+  "independent_reopen": {
+    "volume_mm3": 95891.94454967653,
+    "area_mm2": 62424.81915552676,
+    "cog_mm": [
+      109.55696507533759,
+      -5.169576257836202e-09,
+      6.467780613459764
+    ],
+    "plane_reference": "SymmetryPlane",
+    "split_side": 0,
+    "cog_y_mm": -5.2219572151631545e-09,
+    "up_to_date": true,
+    "half_volume_mm3": 47945.96348234528,
+    "mirrored_half_volume_mm3": 47945.963482345265,
+    "volume_sum_error_mm3": 0.017584985980647616
+  }
+}

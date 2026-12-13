@@ -509,6 +509,11 @@ def prepare(step, values, state, inputs):
             'overrides':{k:trials[k] for k,*_ in embedded_fields(step) if k in trials}}
         if shared_contour(values['guides']):
             values['station_plan']['shared'] = True
+        if 'nine_half_span_mm' in trials:
+            span = trials['nine_half_span_mm']
+            values['station_plan']['nine_half_span_mm'] = span
+            decision['bindings']['nine_half_span_mm'] = dict(value=span,unit='mm',origin='explicit_trial',
+                targets=['/station_plan/nine_half_span_mm'],label='连续半圈 9 点单侧试验跨度')
         decision['basis_sha256'] = inputs['source']['sha256']
     if step.get('id')=='switch_clearance' and state['flow'].get('design_policy',{}).get('wheel_limits_mm') is not None:
         locator=next(s for s in state['flow']['steps'] if s['id']=='spoke_locators')

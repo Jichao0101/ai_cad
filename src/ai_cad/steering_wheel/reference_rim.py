@@ -79,9 +79,14 @@ def create(document, inputs):
         except Exception as exc:
             role = dict(SEGMENTS)[clock]
             interval = inputs['guides']['measurements']['guides'][role].get('retained_interval')
-            raise RuntimeError(f'{clock} 点轮圈扫掠失败，检查本段截面、引导连续性及第 05 步保留区间 {interval}。{exc}') from exc
+            failure = NineSweepUpdateError if clock=='9' and isinstance(exc, sections.RibUpdateError) else RuntimeError
+            raise failure(f'{clock} 点轮圈扫掠失败，检查本段截面、引导连续性及第 05 步保留区间 {interval}。{exc}') from exc
     return {**measure(document), 'input_readback':verified,
             'input_sha256':{key:record['sha256'] for key,record in inputs.items()}}
+
+
+class NineSweepUpdateError(RuntimeError):
+    """9 点引导和截面已核对，扫掠特征更新失败。"""
 
 
 def measure(document):

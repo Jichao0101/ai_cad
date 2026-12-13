@@ -1,5 +1,5 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
-import hashlib,json,re,uuid,traceback
+import hashlib,json,re,uuid,traceback,math
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -262,6 +262,15 @@ def drive(folder,state):
             state['events'].append({'event':'input_geometry_rejected','step':current_step,'binding':error.role})
             publish(folder,state)
             return state
+        from .reference_rim import NineSweepUpdateError
+        if isinstance(error, NineSweepUpdateError) and execution:
+            execution['failure_kind']='nine_sweep_update'
+            pending = _span_trial(state)
+            if pending:
+                state.update(status='waiting_parameter',pending_parameter=pending,failed_step=current_step)
+                state['events'].append({'event':'parameter_required',**pending,'attempt':len(state['attempts'])})
+                publish(folder,state)
+                return state
         traceback.print_exc()
         state['status']='execution_error';state['error']=str(error);state['failed_step']=current_step
         state['events'].append({'event':'execution_error','step':current_step,'attempt':len(state['attempts']),'error':str(error)})
@@ -513,6 +522,50 @@ def retry(folder,expected_revision):
         return drive(folder,state)
 
 
+def _span_trial(state):
+    """只对已释放、未保存的 9 点失败副本提供试验。几何上限不代表工程许可。"""
+    from ai_cad.guide_chain import shared_contour
+    definition = state['flow']
+    if (not definition.get('design_policy',{}).get('new_input')
+            or len(state['attempts']) >= definition['max_attempts'] or not state.get('executions')):
+        return None
+    last = state['executions'][-1]
+    if (last.get('failure_kind') != 'nine_sweep_update' or last['phase']!='failed'
+            or last.get('failed_phase')!='in_flight' or last.get('operation')!='reference_rim'
+            or not last.get('documents') or last.get('document_failure',{}).get('phase','closed')!='closed'
+            or last.get('native_command') or last.get('saves') or last.get('save_failure')):
+        return None
+    try:
+        _reject_recorded_uncertainty(state)
+        steps = {s['id']:s for s in definition['steps']}
+        source = steps[last['step']]['inputs']['guides']
+        guide = steps['rim_guides']
+        if (guide['id'] not in state['completed'] or guide['output']!=source
+                or not shared_contour(guide['parameters']['guides'])):
+            return None
+        measured = state['outputs'][source]['measurements']
+        stations = measured['stations']
+        nine = stations['nine']
+        if (not measured.get('reopened_verified') or {'nine_cut_1','nine_cut_2'} &
+                (nine['overrides'].keys() | state.get('embedded_trials',{}).keys())):
+            return None
+        length, center = nine['source_length_mm'], nine['station_ratio']
+        lo, hi = nine['cut_ratios']
+        left, right = stations['twelve']['cut_ratios'][0], 1-stations['six']['cut_ratios'][0]
+        if not (0 < left < lo < center < hi < right < 1 and math.isfinite(length) and length>0
+                and abs(lo+hi-2*center)*length <= .001):
+            return None
+        limit = min(center-left,right-center)*length
+        current = (hi-lo)*length/2
+    except (KeyError,TypeError,ValueError,IndexError):
+        return None
+    return dict(step=guide['id'],failed_step=last['step'],recovery=True,parameter='nine_half_span_mm',
+                unit='mm',label='9 点单侧试验跨度',previous_mm=current,exclusive_limit_mm=limit,
+                reason=f'第 13 步 9 点扫掠未更新，原因待核。当前单侧 {current:.6f} mm。'
+                       f'可指定大于 0 且小于 {limit:.6f} mm 的本次试验值，从第 05 步重算两个切口。'
+                       '该范围只保证留出桥接区，工程许可范围待定。')
+
+
 def plan_resume(state, changes):
     """提交前和持有运行锁时分别检查，失败阶段必须随本次改参重算。"""
     if state['status']=='needs_input':raise ValueError('Resolve initial inputs with retry_inputs before changing design parameters')
@@ -522,6 +575,20 @@ def plan_resume(state, changes):
         pending=state['pending_parameter']
         if set(changes)!={pending['parameter']}:
             raise ValueError('请仅填写当前缺少的试验参数')
+        if pending.get('recovery'):
+            if pending != _span_trial(state):
+                raise ValueError('扫掠试验条件已变化，请核对失败记录和引导线')
+            span = changes['nine_half_span_mm']
+            if type(span) not in (float,int) or not 0 < span < pending['exclusive_limit_mm']:
+                raise ValueError('试验跨度须为正且两侧都要留出桥接区')
+            prior = [pending['previous_mm']]
+            for event in state['events']:
+                if event.get('event')=='parameter_retry' and event.get('parameter')=='nine_half_span_mm':
+                    prior.extend((event['previous_mm'],event['value']))
+            if any(abs(span-old)<=.001 for old in prior):
+                raise ValueError('该跨度已试验，请更换跨度')
+            plan = flow.rebuild_plan(state['flow'],set(),state['completed'],changed_steps={pending['step']})
+            return state['parameters'].copy(),plan
         if pending.get('embedded'):
             design_parameters.validate_embedded(state,changes)
             return state['parameters'].copy(),None
@@ -550,7 +617,13 @@ def resume(folder,expected_revision,changes):
         values,plan=plan_resume(state,changes)
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')
-        if state['status']=='waiting_parameter':
+        retry_detail = {}
+        if state['status']=='waiting_parameter' and state['pending_parameter'].get('recovery'):
+            pending = state.pop('pending_parameter')
+            state.setdefault('embedded_trials',{}).update(changes)
+            retry_detail = dict(value=changes[pending['parameter']],previous_mm=pending['previous_mm'],
+                                origin='explicit_trial',failed_step=pending['failed_step'])
+        elif state['status']=='waiting_parameter':
             # 首次使用前补值，没有失败的 CAD 尝试，保留确认及技术重试预算。
             pending=state.pop('pending_parameter')
             key=pending['parameter']
@@ -571,11 +644,12 @@ def resume(folder,expected_revision,changes):
         state.pop('pending_confirmation',None)
         state['completed']=list(plan['retained'])
         for name in plan['affected_outputs']:state['outputs'].pop(name,None)
-        state.setdefault('parameter_sources',{}).update({n:'revision' for n in changes})
+        if not retry_detail:
+            state.setdefault('parameter_sources',{}).update({n:'revision' for n in changes})
         state.update(parameters=values,status='running',recovery=plan)
         state.pop('check',None);state.pop('error',None)
         state.pop('failed_step',None)
-        state['events'].append({'event':'parameter_retry','parameter':next(iter(changes)),
+        state['events'].append({'event':'parameter_retry','parameter':next(iter(changes)),**retry_detail,
                                 'attempt':len(state['attempts'])+1,'invalidated':list(plan['invalidated'])})
         state['attempts'].append(values.copy())
         publish(folder,state)
