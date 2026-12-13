@@ -103,3 +103,38 @@ class DesignTasks(unittest.TestCase):
                 end = 1 - entry
             self.assertEqual((current, end), (start, 1))
             self.assertEqual(visited, set(segments))
+
+    def test_g3_closed_loop_does_not_define_an_exact_ellipse(self):
+        """Any conic through the six junctions requires a singular design matrix."""
+        data = json.loads((MIG / "g3-section-placement.json").read_text("utf8"))
+        basis = data["origin"]
+        segments = data["full_intersection"]["12"]["endpoints_mm"]
+        points = []
+        for first, _ in segments.values():
+            delta = [x - o for x, o in zip(first, basis["origin_mm"])]
+            points.append([sum(d * u for d, u in zip(delta, basis[k])) for k in ("x", "z")])
+        # Translation and uniform scaling only condition the test, never define C12.
+        center = [sum(c) / len(c) for c in zip(*points)]
+        scale = max(abs(x - y) for p in points for x, y in zip(p, center))
+        rows = []
+        for i, p in enumerate(points):
+            u, v = [(x - y) / scale for x, y in zip(p, center)]
+            rows.append([u*u, u*v, v*v, u, v, 1] + [float(i == j) for j in range(6)])
+        original = [row[:6] for row in rows]
+        for k in range(6):
+            pivot = max(range(k, 6), key=lambda j: abs(rows[j][k]))
+            rows[k], rows[pivot] = rows[pivot], rows[k]
+            self.assertGreater(abs(rows[k][k]), 1e-12)
+            rows[k] = [x / rows[k][k] for x in rows[k]]
+            for j in range(6):
+                if j != k:
+                    rows[j] = [x - rows[j][k]*y for x, y in zip(rows[j], rows[k])]
+        inverse = [row[6:] for row in rows]
+        for i, row in enumerate(original):
+            for j, col in enumerate(zip(*inverse)):
+                self.assertAlmostEqual(sum(x*y for x, y in zip(row, col)), float(i == j), places=9)
+        # If each local coordinate changes by <= tol, the normalized row
+        # perturbation is bounded by 3*(2e + e²) + 2e, since |u|,|v| <= 1.
+        e = data["endpoint_tolerance_mm"] / scale
+        inverse_norm = max(sum(map(abs, row)) for row in inverse)
+        self.assertLess(inverse_norm * (8*e + 3*e*e), 1)
