@@ -83,6 +83,12 @@ def design_lines(records):
                    f" + {inputs['thickness_mm']:g} / 2 = {value:.9g} mm")
         elif rule['target'] == 'half_thickness_mm':
             yield f"辐板单侧拉伸设计值 {inputs['thickness_mm']:g} / 2 = {value:.9g} mm"
+        elif rule['target'] == 'baffle_wall_pair_mm':
+            yield f"辐板段每侧壁厚设计值 {inputs['baffle_thickness_mm']:g} / 2 = {value[0]:.9g} mm。"
+            if 'wall_readback' in row:
+                for role,label in [('baffle','辐板段'),('middle','中间段')]:
+                    a,b = row['wall_readback'][role]
+                    yield f"{label}两侧壁厚重开读回 {a:.9g}、{b:.9g} mm。"
         elif rule['target'] == 'section12_offsets_mm':
             offsets = '、'.join(f'{v:.9g}' for v in value)
             yield (f"12 点材料合计 {inputs['leather']:g} + {inputs['mat']:g} + {inputs['foam']:g}"

@@ -1839,8 +1839,7 @@
           ],
           "source": "step4 辐板段草绘图 / 凸台.3",
           "pad_half_length_mm": 120.0,
-          "wall_1_mm": 4.2,
-          "wall_2_mm": 4.2,
+          "wall_rule": "half_baffle_thickness",
           "boundary_sources": {
             "baffle_width_mm": 60.0,
             "baffle_profile_reports": [

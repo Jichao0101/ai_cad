@@ -446,7 +446,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         import tempfile
         steps=[]
         for i in (16,18,19):
-            item=dict(self.steps[i],inputs={},engineering_rules=[])
+            item=dict(self.steps[i],inputs=self.steps[i]['inputs'] if i==19 else {},engineering_rules=[])
             item.pop('checks')
             steps.append(item)
         definition=dict(self.definition,steps=steps,external_objects={},input_roles={},engineering_checks=['Q02'])
@@ -474,7 +474,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         import tempfile,math
         subset=[]
         for i in (4,10,19):
-            step=dict(self.steps[i],inputs={},engineering_rules=[])
+            inputs = {'source':self.steps[10]['output']} if i==19 else {}
+            step=dict(self.steps[i],inputs=inputs,engineering_rules=[])
             step.pop('checks')
             subset.append(step)
         definition=dict(self.definition,steps=subset,input_roles={},external_objects={},engineering_checks=['Q02'],
@@ -850,6 +851,31 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(step['parameters']['second_binding'],'switch_envelope')
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
+
+    def test_baffle_wall_pair_tracks_thickness_and_checks_reopened_formula(self):
+        from ai_cad.steering_wheel import design_parameters, reference_spoke
+        step = self.steps[19]
+        raw = step['parameters']
+        doc = Mock()
+        for thickness in (8.4, 9.0):
+            params, decision = design_parameters.prepare(step, raw,
+                {'flow':self.definition,'parameters':{'baffle_thickness_mm':thickness}}, {'source':{'sha256':'upstream'}})
+            self.assertNotIn('expected_thickness_mm', raw['baffle'])
+            self.assertEqual(decision['derived']['value_mm'], [thickness/2]*2)
+            doc.Part.Parameters.Item.return_value.Value = thickness
+            walls = [SimpleNamespace(Value=thickness/2,OptionalRelation=SimpleNamespace(
+                Name=f'AiCad_SpokeBaffleWall{i}')) for i in (1,2)]
+            middle = [SimpleNamespace(Value=4.0)]*2
+            with patch.object(reference_spoke,'_pad_walls',side_effect=[walls,middle]):
+                self.assertEqual(reference_spoke.read_locator_walls(doc,params),
+                                 {'baffle':[thickness/2]*2,'middle':[4,4]})
+            from ai_cad.engineering_report import design_lines
+            lines = list(design_lines([{**decision, 'wall_readback':{'baffle':[thickness/2]*2,'middle':[4,4]}}]))
+            self.assertIn(f'{thickness/2:g}、{thickness/2:g} mm', lines[1])
+            self.assertIn('中间段两侧壁厚重开读回 4、4 mm', lines[2])
+            walls[1].OptionalRelation = None
+            with patch.object(reference_spoke,'_pad_walls',return_value=walls), self.assertRaisesRegex(ValueError,'公式'):
+                reference_spoke.read_locator_walls(doc,params)
 
     def test_baffle_thickness_rebuilds_neutral_profile_and_all_consumers(self):
         plan=flow.rebuild_plan(self.definition,{'baffle_thickness_mm'},[s['id'] for s in self.steps])

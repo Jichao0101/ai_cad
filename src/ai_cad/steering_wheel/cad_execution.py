@@ -326,6 +326,10 @@ def execute(folder, step, parameters, inputs, path):
             doc.Activate();part=doc.Part
             if step['operation']=='reference_spoke_locators':
                 reference_spoke.validate_locator_inputs(doc,parameters)
+                expected = parameters['baffle']['expected_thickness_mm']
+                if not math.isclose(part.Parameters.Item('AiCad_BaffleThickness').Value, expected,
+                                    rel_tol=0, abs_tol=1e-6):
+                    raise ValueError('0078 上游辐板厚度与任务不符')
                 change=inputs['source'].get('design_decision',{}).get('width_change')
                 if change:
                     reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'],approved=change)
@@ -374,8 +378,11 @@ def execute(folder, step, parameters, inputs, path):
                                 measured['first_spline_start_tension']=actual
                 measured['tension_parameter_mismatches']=mismatches
             save_document(doc, path, previous_sha256=before_save_sha256)
-        if step['operation']=='reference_spoke_locators' and change:
+        if step['operation']=='reference_spoke_locators':
             with acquire_document(app,'Open',path) as reopened:
+                measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
+                if not change:
+                    return path, measured
                 sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
                     '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
                 width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)

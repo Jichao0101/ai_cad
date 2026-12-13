@@ -26,7 +26,7 @@ def describe_parameters(definition):
                 group.setdefault(step['id'], []).append(rule['id'])
         formula = None
         if name == 'baffle_thickness_mm':
-            formula = '中性面偏置 = 底部预留 + 厚度/2，双向各拉伸厚度/2。见 reference_baffle.py'
+            formula = '中性面偏置 = 底部预留 + 厚度/2，双向各拉伸厚度/2，0078 辐板段两侧薄壁各为厚度/2。见 reference_baffle.py 和 reference_spoke.py'
         if any(path.startswith('/wrap_layers_mm/') for paths in consumers.values() for path in paths):
             formula = '12 点总厚 = 皮革 + 垫层 + 发泡，五条带符号偏置为前四负、末条正。见 section_pair_offsets.validate'
         output[name] = {

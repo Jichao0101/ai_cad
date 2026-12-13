@@ -3102,7 +3102,7 @@
     },
     "0077": {
       "tree_row": 102,
-      "purpose": "薄壁坯体，4.2 是否联动辐板待核",
+      "purpose": "辐板段薄壁两侧各取当前辐板半厚，G3 已验证公式联动，适用范围待核",
       "related_steps": [
         "spoke_locators"
       ],
@@ -3119,7 +3119,7 @@
     },
     "0078": {
       "tree_row": 102,
-      "purpose": "薄壁坯体，4.2 是否联动辐板待核",
+      "purpose": "辐板段薄壁两侧各取当前辐板半厚，G3 已验证公式联动，适用范围待核",
       "related_steps": [
         "spoke_locators"
       ],
@@ -3592,8 +3592,6 @@
         "/baffle/elements/*/radius",
         "/baffle/elements/*/start/*",
         "/baffle/pad_half_length_mm",
-        "/baffle/wall_1_mm",
-        "/baffle/wall_2_mm",
         "/baffle_width_mm",
         "/middle/angle_deg",
         "/middle/boundary/anchor_endpoints/*/edge",

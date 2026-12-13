@@ -89,9 +89,12 @@ def validate_locator_parameters(specification):
             support(spec['support_binding'])
             number(spec['draft']['angle_deg'])
         for spec in (middle,baffle):
-            for key in ('pad_half_length_mm','wall_1_mm','wall_2_mm'):
-                number(spec[key], True)
+            number(spec['pad_half_length_mm'], True)
             path(spec['draft']['extrude_direction_path'])
+        for key in ('wall_1_mm', 'wall_2_mm'):
+            number(middle[key], True)
+        if baffle.get('wall_rule') != 'half_baffle_thickness' or {'wall_1_mm','wall_2_mm'} & baffle.keys():
+            raise ValueError('0078 辐板段壁厚必须由当前辐板厚度派生')
         coordinates(middle['start_mm']);coordinates(middle['end_mm'])
         for key in ('position_u_mm','position_v_mm','angle_deg'):
             number(middle[key])
@@ -767,6 +770,39 @@ def update_baffle_width(doc, width_mm=60.0, *, approved=None):
     return sketch
 
 
+def _pad_walls(part, pad):
+    parameters = part.Parameters.SubList(pad, True)
+    for suffix in ('厚薄 1', '厚薄 2'):
+        matches = [parameters.Item(i) for i in range(1, parameters.Count + 1)
+                   if parameters.Item(i).Name.endswith('\\' + suffix)]
+        if len(matches) != 1:
+            raise ValueError('薄壁参数不唯一 ' + suffix)
+        yield matches[0]
+
+
+def read_locator_walls(doc, specification):
+    import math
+    part = doc.Part
+    thickness = float(part.Parameters.Item('AiCad_BaffleThickness').Value)
+    expected = specification['baffle']['expected_thickness_mm']
+    if not math.isclose(thickness, expected, rel_tol=0, abs_tol=1e-6):
+        raise ValueError('0078 上游辐板厚度与任务不符')
+    result = {}
+    for role, name, pad_name in [('baffle','辐条辐板段','凸台.3'), ('middle','辐条中间段','凸台.2')]:
+        pad = part.Bodies.Item(name).Shapes.Item(pad_name)
+        readings = []
+        for side, wall in enumerate(_pad_walls(part, pad), 1):
+            value = float(wall.Value)
+            target = thickness/2 if role == 'baffle' else specification[role][f'wall_{side}_mm']
+            if role == 'baffle' and getattr(wall.OptionalRelation, 'Name', None) != 'AiCad_SpokeBaffleWall'+str(side):
+                raise ValueError('0078 壁厚公式缺失或引用不符')
+            if not math.isclose(value, target, rel_tol=0, abs_tol=1e-6):
+                raise ValueError(name + '壁厚读回不符')
+            readings.append(value)
+        result[role] = readings
+    return result
+
+
 def create_baffle_blank(doc, specification):
     """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
     import math
@@ -823,14 +859,10 @@ def create_baffle_blank(doc, specification):
     pad.Name = '凸台.3'
     pad.IsThin = True
     pad.IsSymmetric = True
-    parameters = part.Parameters.SubList(pad, True)
-    for suffix, value in [('厚薄 1', specification['wall_1_mm']),
-                          ('厚薄 2', specification['wall_2_mm'])]:
-        matches = [parameters.Item(i) for i in range(1, parameters.Count + 1)
-                   if parameters.Item(i).Name.endswith('\\' + suffix)]
-        if len(matches) != 1:
-            raise ValueError('Expected one baffle locator thickness: ' + suffix)
-        matches[0].Value = value
+    thickness = part.Parameters.Item('AiCad_BaffleThickness')
+    expression = part.Parameters.GetNameToUseInRelation(thickness) + ' / 2'
+    for side, wall in enumerate(_pad_walls(part, pad), 1):
+        part.Relations.CreateFormula('AiCad_SpokeBaffleWall' + str(side), '', wall, expression)
     part.Update()
     return body
 

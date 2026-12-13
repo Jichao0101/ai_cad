@@ -302,6 +302,14 @@ def guide_trim_plan(basis, guides):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    if step['operation']=='reference_spoke_locators' and values.get('baffle',{}).get('wall_rule')=='half_baffle_thickness':
+        h = state['parameters']['baffle_thickness_mm']
+        if type(h) not in (float,int) or not math.isfinite(h) or h <= 0:
+            raise ValueError('0078 辐板厚度无效')
+        values = dict(values, baffle=dict(values['baffle'], expected_thickness_mm=h))
+        decision['derived'] = dict(target='baffle_wall_pair_mm', source='0078',
+            rule='half_baffle_thickness', operands_mm={'baffle_thickness_mm':h},
+            value_mm=[h/2, h/2], basis_sha256=inputs['source']['sha256'])
     if _use_margin(state,step):
         from .datum import unit
         basis = inputs['source']['measurements']
@@ -395,6 +403,8 @@ def current_records(state):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
             row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'reopened_locator_walls_mm' in record.get('measurements',{}):
+                row['wall_readback'] = record['measurements']['reopened_locator_walls_mm']
             if 'trim_plan' in row:
                 measured = record['measurements']
                 if measured.get('reopened_verified'):
