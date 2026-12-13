@@ -467,12 +467,22 @@ def prepare(step, values, state, inputs):
             records[key]['origin']='estimated_trial'
         if records:
             decision.setdefault('bindings',{}).update(records)
-    if step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input'):
+    # 有基准输入的设计工序必须从该输入求站位。无上游的独立试验使用显式比例。
+    if (step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input')
+            and 'source' in step['inputs']):
         basis = inputs.get('source',{}).get('measurements',{})
-        if 'origin_mm' in basis and 'y' in basis:
-            values['trim_on_source'] = True
-            decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
-            decision['basis_sha256'] = inputs['source']['sha256']
+        from .datum import vector, unit, dot
+        if not {'origin_mm','x','y'} <= basis.keys():
+            raise ValueError('引导分段需要本次原点和设计 X、Y 方向')
+        normal = unit(basis['x'])
+        if abs(dot(normal,unit(basis['y']))) > 1e-7:
+            raise ValueError('引导分段的设计 X、Y 方向不正交')
+        values['trim_on_source'] = True
+        decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
+        values['station_plan'] = {
+            'origin_mm':vector(basis['origin_mm']), 'normal':normal,
+            'overrides':{k:trials[k] for k in ('nine_cut_1','nine_cut_2') if k in trials}}
+        decision['basis_sha256'] = inputs['source']['sha256']
     if step.get('id')=='switch_clearance' and state['flow'].get('design_policy',{}).get('wheel_limits_mm') is not None:
         locator=next(s for s in state['flow']['steps'] if s['id']=='spoke_locators')
         trial=state['outputs'][locator['output']]['measurements']['middle_search']
@@ -541,6 +551,18 @@ def trace(step, values, state):
         result['section6_recipe']={**recipe,'actual_magnitudes_mm':[abs(v) for v in values['offsets_mm']],
                                    'direction_status':'C07_pending'}
     return result
+
+
+def register_station(decision, station):
+    """把 CAD 求解结果写回决定，保留明确的单侧试验来源。"""
+    decision['nine_station'] = station
+    plan = decision['trim_plan']['nine']
+    plan['retained_interval'] = list(station['cut_ratios'])
+    for i, value in enumerate(station['cut_ratios'],1):
+        key = f'nine_cut_{i}'
+        item = decision['bindings'][key]
+        if key not in station['overrides']:
+            item.update(value=value,origin='geometry')
 
 
 def current_records(state):

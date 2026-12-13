@@ -45,7 +45,7 @@ class RimGuideTests(unittest.TestCase):
         from ai_cad.engineering_report import design_lines
         step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
         self.definition['design_policy']={'new_input':True}
-        basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],origin_mm=[0,0,0]))
+        basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],x=[1,0,0],origin_mm=[0,0,0]))
         key='guide_extension_mm'
         state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
                    parameters={key:5},parameter_sources={key:'default'})
@@ -62,6 +62,7 @@ class RimGuideTests(unittest.TestCase):
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
         self.assertEqual(params['guides']['six']['cuts'][0]['ratio'],.53)
         self.assertEqual(decision['bindings']['six_cut_1']['origin'],'explicit_trial')
+        self.assertEqual(params.pop('station_plan')['normal'],[1.,0.,0.])
         plan=params.pop('crossing_plan')
         self.assertEqual(plan['margin_mm'],3.)
         self.assertNotIn(key,decision['bindings'])
@@ -73,6 +74,48 @@ class RimGuideTests(unittest.TestCase):
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
         self.assertNotIn('crossing_plan',params)
         self.assertEqual(decision['bindings'][key]['value'],5)
+
+    def test_station_uses_measured_arc_and_overrides_only_one_side(self):
+        root = rim_guides.nine_station(120., lambda r: 60*(r-.46)+10*(r-.46)**3)
+        self.assertAlmostEqual(root,.46,places=6)
+        low, high = rim_guides.station_cuts(root,{})
+        self.assertAlmostEqual(low,.16,places=6)
+        self.assertAlmostEqual(high,.76,places=6)
+        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_2':.7}),(low,.7))
+        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_1':.22}),(.22,high))
+        self.assertEqual(rim_guides.nine_station(120.,lambda r:100*(r-.5)),.5)
+
+    def test_station_rejects_reversed_ambiguous_missing_and_infeasible(self):
+        for fn in (lambda r: 50-r*100, lambda r:r+1, lambda r:float("nan"),
+                   lambda r:(r-.2)*(r-.5)*(r-.8),lambda r:150*(r-.5)):
+            with self.assertRaises(ValueError):
+                rim_guides.nine_station(100.,fn)
+        for ratio, trial in ((.2,{}),(.9,{}),(.45,{'nine_cut_1':.48}),(.5,{'nine_cut_2':.5})):
+            with self.assertRaises(ValueError):
+                rim_guides.station_cuts(ratio,trial)
+
+    def test_station_decision_uses_actual_cuts_in_report(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.engineering_report import design_lines
+        step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
+        self.definition['design_policy']={'new_input':True}
+        basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],x=[1,0,0],origin_mm=[0,0,0]))
+        state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
+                   parameters={'guide_extension_mm':5},parameter_sources={'guide_extension_mm':'default'},
+                   embedded_trials={'nine_cut_1':.21})
+        params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+        self.assertEqual(params['station_plan'],dict(origin_mm=[0,0,0],normal=[1,0,0],
+                         overrides={'nine_cut_1':.21}))
+        dp.register_station(decision,dict(station_ratio=.47,source_length_mm=100,
+                            cut_ratios=[.21,.77],residual_mm=0,overrides={'nine_cut_1':.21}))
+        self.assertEqual(decision['bindings']['nine_cut_1']['origin'],'explicit_trial')
+        self.assertEqual(decision['bindings']['nine_cut_2']['origin'],'geometry')
+        self.assertEqual(decision['bindings']['nine_cut_2']['value'],.77)
+        self.assertEqual(decision['trim_plan']['nine']['retained_interval'],[.21,.77])
+        self.assertIn('26 / 30 mm',''.join(design_lines([decision])))
+        del basis['measurements']['x']
+        with self.assertRaisesRegex(ValueError, '设计 X'):
+            dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
 
     def test_source_trim_leaves_split_at_same_arc_when_extension_changes(self):
         for length in (100.004, 105., 120.):

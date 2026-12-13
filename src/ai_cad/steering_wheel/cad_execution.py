@@ -124,6 +124,7 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='rim_guides':
             from copy import deepcopy
             parameters = deepcopy(parameters)
+            station_plan = parameters.pop('station_plan',None)
             crossing_plan = parameters.pop('crossing_plan',None)
             rim_guides.validate(parameters,solve_crossing=crossing_plan is not None)
         elif step['operation']=='section_offset':
@@ -154,7 +155,7 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='native_datum':
                 measured=native_datum.create(doc,parameters)
             elif step['operation']=='rim_guides':
-                measured=rim_guides.create(doc,parameters,crossing_plan=crossing_plan)
+                measured=rim_guides.create(doc,parameters,crossing_plan=crossing_plan,station_plan=station_plan)
             elif step['operation']=='section_offset':
                 measured=section_offset.create(doc,parameters,path.with_suffix('.native'))
             elif step['operation']=='section_profile':
@@ -188,6 +189,11 @@ def execute(folder, step, parameters, inputs, path):
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
+                if station_plan:
+                    station = rim_guides.read_station(reopened,station_plan,readback)
+                    if abs(station['station_ratio']-measured['nine_station']['station_ratio']) > 1e-9:
+                        raise ValueError('重开后 9 点站位发生变化')
+                    readback['nine_station'] = station
                 if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
                     from .design_parameters import crossing_measurements
                     readback.update(crossing_measurements(source['measurements'],readback['guides'],parameters))

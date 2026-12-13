@@ -1,0 +1,46 @@
+{
+  "scope": "标准 V5 PID 15664，G3 第 04 步历史输出副本，直接执行 05–16。05 自动越界和三段引导，9 点按设计 YZ 站位计算。06–16 使用历史试验配置。未验证整段路径、中心自动求解、插件交互或 DS。",
+  "source_sha256": "4cbe47eb4cdf61a28f0251c22142751d192ea8642e8c3f931514d93b62c3a3d9",
+  "folder": "runs/g3-station-rlbfrpml",
+  "reports": {
+    "result.json": "81c91149110ca6e7fe2adf3966ba0e83c0e3c7cc56012d0aa45bd5682f873f50",
+    "downstream.json": "4b5d0b52993980532181b9fd3787b529e70333c603cbe3ebc03274142786f8d6"
+  },
+  "parts": {
+    "rim_guides_part": "b68a996fc5a362c8029120f7b6b789da52e9383ff385a31b77eb0abc428234a5",
+    "section9_offset_part": "41bd1963b1c2f97b1fa7550c26198be79c53029c358a3e202c0a7447e330eaeb",
+    "section9_profile_part": "11596cc2b4d8641bfa5ab363e16e6c22025cd20784159b071bd76ada2f8cea0b",
+    "section_sources_part": "c6bab73ed948c666fc1b07e8f6154d744a029ac8d97a99d24015c1ca5ffbd839",
+    "section12_offsets_part": "4bdac8189978ecd00632aeeabb7df39564e650e36701d428814fa374b9088119",
+    "section12_profile_part": "37b3999760250dff6cfa0b1d9182e16f57477bd26fb3071820516e4986197759",
+    "section6_offsets_part": "5f54d06fd96f445d101eac307207779b8c72030795b3bc78f0b5a866ad4e1e9e",
+    "section6_profile_part": "b6bc87b20f41e1cb56c30d93667d815fb9bbdc7a147e547a500645fd0bd6986d",
+    "rim_segments_part": "6a0a9239d1ae42add7997fd17382baba5ab512480f8cdf7f7dac4160ce19f70b",
+    "rim_end_sections_part": "b057dbf5b3eef99b1603bc6195c87a715728b022f39cbd3b040d87c073ef796e",
+    "rim_bridges_part": "17367c37b7385f2005bd09dd82410c7509edb1b50f38f4137b852a8b6fb63cda",
+    "rim_finish_part": "869bee4762a5412e8ce316eab92a409a50280267886242bde615fb57bc0699a0"
+  },
+  "station": {
+    "station_ratio": 0.4861254562463757,
+    "point_mm": [
+      109.29856789620973,
+      -190.4831234427492,
+      5.119256072668976
+    ],
+    "residual_mm": 1.580896267783482e-06,
+    "source_length_mm": 235.86104194616945,
+    "cut_ratios": [
+      0.18612545624637572,
+      0.7861254562463758
+    ],
+    "rule": "F17_three_segments",
+    "overrides": {}
+  },
+  "guide_reopened": true,
+  "arm_lengths_mm": [
+    70.75831258385084,
+    70.75831258385085
+  ],
+  "old_midpoint_difference_mm": 3.2724643462575425,
+  "rim_volume_mm3": 95891.42252826977
+}

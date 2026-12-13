@@ -290,7 +290,92 @@ def bind_surface_selections(parameters, candidates):
     return bindings
 
 
-def create(doc, parameters, *, crossing_plan=None):
+def nine_station(length, project):
+    """F17 三段分支：在原始 9 点弧上找设计 X=0 的站位。"""
+    if not math.isfinite(length) or length <= 0:
+        raise ValueError('9 点原始弧长无效')
+    # 先核对跨面方向及采样单调性，再在相邻采样间插值。
+    samples = [(i/4, project(i/4)) for i in range(5)]
+    def valid(a, b):
+        return 0 < b[1]-a[1] <= (b[0]-a[0])*length+.001
+    if not all(valid(a,b) for a,b in zip(samples,samples[1:])):
+        raise InputSelectionError('nine','9 点投影反向、非单调或与原始弧长不符，请核对引导链')
+    if not samples[0][1] < 0 < samples[-1][1]:
+        raise InputSelectionError('nine','9 点原始引导链未跨越设计 YZ 截面')
+    lo, hi = next((a,b) for a,b in zip(samples,samples[1:]) if a[1] <= 0 <= b[1])
+    for _ in range(20):
+        r = lo[0] - lo[1]*(hi[0]-lo[0])/(hi[1]-lo[1])
+        value = project(r)
+        if not math.isfinite(value):
+            raise ValueError('9 点站位投影无效')
+        if abs(value) <= 1e-5:
+            return r
+        if not valid(lo,(r,value)) or not valid((r,value),hi):
+            raise InputSelectionError('nine','9 点站位求解遇到非单调投影')
+        if value < 0:
+            lo = r,value
+        else:
+            hi = r,value
+    raise ValueError('9 点站位未在限定次数内收敛')
+
+
+def station_cuts(station, overrides):
+    """原始弧长两侧各取 30%，显式试验只覆盖其对应切口。"""
+    low = overrides.get('nine_cut_1', station-.30)
+    high = overrides.get('nine_cut_2', station+.30)
+    if not 0 < low < station < high < 1:
+        raise InputSelectionError('nine','9 点切口越界或未包住站位，请核对选边或试验比例')
+    return low,high
+
+
+def _station_projection(point, plan):
+    from .datum import dot
+    return dot([a-b for a,b in zip(point,plan['origin_mm'])], plan['normal'])
+
+
+def _create_station(doc, support, curve, spec, plan):
+    part = doc.Part
+    ref = part.CreateReferenceFromObject
+    spa = doc.GetWorkbench('SPAWorkbench')
+    measurable = spa.GetMeasurable(ref(curve))
+    length = float(measurable.Length)
+    ends = _values(measurable, 'GetPointsOnCurve', 9)
+    feature = part.HybridShapeFactory.AddNewPointOnCurveFromPercent(ref(curve), .5, False)
+    feature.Name = 'nine_Station'
+    support.AppendHybridShape(feature)
+
+    def project(ratio):
+        if ratio in (0,1):
+            xyz = ends[:3] if ratio == 0 else ends[6:]
+        else:
+            feature.Ratio.Value = ratio
+            part.UpdateObject(feature)
+            xyz = _values(spa.GetMeasurable(ref(feature)), 'GetPoint', 3)
+        return _station_projection(xyz, plan)
+
+    ratio = nine_station(length, project)
+    for cut, value in zip(spec['cuts'], station_cuts(ratio,plan['overrides'])):
+        cut['ratio'] = value
+
+
+def read_station(doc, plan, measured):
+    guide = measured['guides']['nine']
+    part = doc.Part
+    point = part.HybridBodies.Item(CONTAINER).HybridShapes.Item('nine_Station')
+    ratio = float(point.Ratio.Value)
+    spa = doc.GetWorkbench('SPAWorkbench')
+    xyz = _values(spa.GetMeasurable(part.CreateReferenceFromObject(point)), 'GetPoint', 3)
+    residual = _station_projection(xyz, plan)
+    expected = station_cuts(ratio,plan['overrides'])
+    if (not part.IsUpToDate(point) or abs(residual) > 1e-5
+            or math.dist(expected,guide['retained_interval'])*guide['raw_length_mm'] > .001):
+        raise ValueError('9 点站位或分割弧长与设计截面不一致')
+    return dict(station_ratio=ratio, point_mm=xyz, residual_mm=residual,
+                source_length_mm=guide['raw_length_mm'], cut_ratios=guide['cut_ratios'],
+                rule='F17_three_segments', overrides=plan['overrides'])
+
+
+def create(doc, parameters, *, crossing_plan=None, station_plan=None):
     """生成三类原生操作；选边失败发生在创建容器之前，禁止模糊选择首个候选。"""
     validate(parameters,solve_crossing=crossing_plan is not None)
     part = doc.Part
@@ -317,6 +402,8 @@ def create(doc, parameters, *, crossing_plan=None):
         _, tips = chain_geometry(spec['edges'])
         curve, _ = _oriented(doc, support, name, raw, tips, create=True)
         source_curve = curve
+        if name == "nine" and station_plan:
+            _create_station(doc, support, source_curve, spec, station_plan)
         if spec['extension'] is not None:
             if crossing_plan and name in ('six','twelve'):
                 settings = spec['extension']
@@ -341,6 +428,8 @@ def create(doc, parameters, *, crossing_plan=None):
         part.UpdateObject(feature)
     part.Update()
     measured = measure(doc, parameters)
+    if station_plan:
+        measured["nine_station"] = read_station(doc, station_plan, measured)
     if solved:
         measured['extension_solutions'] = solved
     measured['edge_preflight'] = {
