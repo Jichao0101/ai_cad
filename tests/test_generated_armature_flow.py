@@ -852,7 +852,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
 
-    def test_middle_estimates_are_advisory_and_follow_the_current_basis(self):
+    def test_middle_estimates_seed_trials_and_follow_the_current_basis(self):
         import copy
         from ai_cad.steering_wheel import design_parameters as dp
         from ai_cad.engineering_report import design_lines
@@ -866,14 +866,19 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
                      outputs={key:record},parameters={'baffle_thickness_mm':8.4},embedded_trials={})
         u,v = 'middle_position_u_mm','middle_position_v_mm'
         request = dp.missing_trial(state,step)
-        self.assertEqual(request['parameter'],u)
-        self.assertEqual(request['estimate']['estimate_mm'],133)
+        self.assertEqual(request['parameter'],'middle_angle_deg')
         self.assertEqual(state['embedded_trials'],{})
-        state['embedded_trials'][u]=130
-        self.assertEqual(dp.missing_trial(state,step)['estimate']['estimate_mm'],66)
-        state['embedded_trials'][v]=64
-        self.assertNotIn('estimate',dp.missing_trial(state,step))
+        state['pending_parameter']=request
+        dp.validate_embedded(state,{'middle_angle_deg':44.6})
         state['embedded_trials']['middle_angle_deg']=44.6
+        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        self.assertEqual(params['middle']['start_mm'],[-133,66])
+        self.assertAlmostEqual(params['middle']['end_mm'][0],-115.19934885022508)
+        self.assertEqual(decision['bindings'][u]['origin'],'estimated_trial')
+        self.assertIn('自动试算',''.join(design_lines([decision])))
+        self.assertNotIn(u,state['embedded_trials'])
+        state['embedded_trials'][u]=130
+        state['embedded_trials'][v]=64
         self.assertIsNone(dp.missing_trial(state,step))
         params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
         self.assertEqual(params['middle']['start_mm'],[-130,64])
@@ -886,7 +891,10 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual((hints[u]['estimate_mm'],hints[v]['estimate_mm'],hints[v]['basis_sha256']),(140,72,'new'))
         basis['middle_height']['status']='not_executed'
         self.assertEqual(list(dp.middle_estimates(state,step)),[u])
+        state['embedded_trials'].clear()
+        self.assertEqual(dp.missing_trial(state,step)['parameter'],v)
         operands['signed_seed']=200
+        self.assertEqual(dp.missing_trial(state,step)['parameter'],u)
         self.assertFalse(dp.middle_estimates(state,step))
         operands['signed_seed']=-200
         basis['reopened_verified']=False

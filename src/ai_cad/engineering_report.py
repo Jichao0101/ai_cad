@@ -44,11 +44,11 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验'}
+    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算'}
     seen = set()
     for row in records:
         for hint in row.get('middle_estimates', {}).values():
-            yield (f"中间段经验初值（仅供对照） {hint['label']} {hint['length_mm']:.8g} mm"
+            yield (f"中间段比例估算依据 {hint['label']} {hint['length_mm']:.8g} mm"
                    f" × {hint['ratio']:.0%} ≈ {hint['estimate_mm']:.8g} mm。")
         for name, item in row.get('bindings', {}).items():
             if name in seen:

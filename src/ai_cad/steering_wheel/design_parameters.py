@@ -117,7 +117,7 @@ def validate_embedded(state, changes):
     if missing_trial(state,step)!=state['pending_parameter']:
         raise ValueError('当前缺项已变化')
     values=flow.resolve(step['parameters'],state['parameters'])
-    trials={**state.get('embedded_trials',{}),**changes}
+    trials={**_estimated_values(middle_estimates(state,step)),**state.get('embedded_trials',{}),**changes}
     apply_embedded(step,values,trials)
     if 'guide_margin_mm' in changes:
         value = changes['guide_margin_mm']
@@ -150,7 +150,7 @@ def _use_margin(state, step):
 
 
 def middle_estimates(state, step):
-    """0056 的经验起点，仅供试算。实测基准和用户采用值分别留存。"""
+    """0056 的经验起点，仅供试算。实测基准与采用值分别留存。"""
     if (step['operation'] != 'reference_spoke_locators'
             or not state['flow'].get('design_policy',{}).get('new_input')
             or step['parameters'].get('middle',{}).get('support_binding',{}).get('frame_axes') != ['y','z']):
@@ -180,6 +180,10 @@ def middle_estimates(state, step):
     return result
 
 
+def _estimated_values(estimates):
+    return {key: item['estimate_mm'] for key,item in estimates.items()}
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
@@ -198,16 +202,12 @@ def missing_trial(state, step):
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
+    estimates = middle_estimates(state,step)
     for key,label,unit,_ in embedded_fields(step):
-        if key not in state.get('embedded_trials',{}):
+        if key not in state.get('embedded_trials',{}) and key not in estimates:
             request = {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
                        'reason':'当前缺少已确认的设计推导关系，仅记录本次试验，不判定 DS。'}
-            hint = middle_estimates(state,step).get(key)
-            if hint:
-                request['estimate'] = hint
-                request['reason'] = (f"{hint['label']} {hint['length_mm']:.6g} mm × {hint['ratio']:.0%}"
-                                     f" ≈ {hint['estimate_mm']:.6g} mm。仅为经验初值，请指定本次试验值。")
-            elif key=='middle_angle_deg':
+            if key=='middle_angle_deg':
                 request['reason'] = '底罩 A 面相对 XOY 的取角位置待定，请指定本次试验角度。'
             return request
     return None
@@ -374,8 +374,11 @@ def prepare(step, values, state, inputs):
         values = dict(values, offset_mm=rule['value_mm'])
         decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
         decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
-    if state.get('embedded_trials'):
-        records=apply_embedded(step,values,state['embedded_trials'])
+    trials = state.get('embedded_trials',{})
+    if trials or estimates:
+        records=apply_embedded(step,values,{**_estimated_values(estimates),**trials})
+        for key in estimates.keys() - trials.keys():
+            records[key]['origin']='estimated_trial'
         if records:
             decision.setdefault('bindings',{}).update(records)
     if step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input'):
