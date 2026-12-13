@@ -37,6 +37,9 @@ def configure_design(registered, definition, basis):
         return
     basis = dict(basis)
     limits = basis.pop('middle_limits_mm',{})
+    priority = basis.pop('middle_priority',None)
+    if priority and (len(limits)!=2 or priority not in limits):
+        raise ValueError('间距优化需要双侧下限和明确目标')
     for step in definition['steps']:
         if step['operation']=='reference_spoke_locators' and limits:
             for target, value in limits.items():
@@ -54,7 +57,7 @@ def configure_design(registered, definition, basis):
         'new_input': identity(registered) != identity(definition)
                      or any(a['parameters'] != b['parameters'] for a,b in
                             zip(registered['steps'], definition['steps']) if a['operation'] != 'design_inputs'),
-        'explicit_trials': dict(basis), 'middle_limits_mm': limits,
+        'explicit_trials': dict(basis), 'middle_limits_mm': limits, 'middle_priority':priority,
     }
 
 
@@ -356,6 +359,9 @@ def prepare(step, values, state, inputs):
         if limits:
             values = dict(values, middle_limits_mm=dict(limits))
             decision['middle_limits_mm'] = dict(limits)
+            priority = state['flow']['design_policy'].get('middle_priority')
+            if priority:
+                values['middle_priority']=decision['middle_priority']=priority
         h = state['parameters']['baffle_thickness_mm']
         if type(h) not in (float,int) or not math.isfinite(h) or h <= 0:
             raise ValueError('0078 辐板厚度无效')
@@ -390,6 +396,11 @@ def prepare(step, values, state, inputs):
         records=apply_embedded(step,values,{**_estimated_values(estimates),**trials})
         if {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys() - trials.keys():
             values['search_middle_position'] = True
+            values['middle_supports'] = [point for consumer in state['flow']['steps']
+                if consumer['operation']=='reference_spoke_bridges'
+                and consumer['inputs'].get('source')==step['output']
+                for group in consumer['parameters']['groups'] for spline in group['splines']
+                for point in spline['points'] if point['body']=='辐条中间段']
         for key in estimates.keys() - trials.keys():
             records[key]['origin']='estimated_trial'
         if records:

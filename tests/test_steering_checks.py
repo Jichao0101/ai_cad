@@ -7,6 +7,23 @@ from ai_cad.steering_wheel import section_pair_offsets
 
 
 class CheckTests(unittest.TestCase):
+    def test_middle_priority_never_overrides_lower_bounds_or_bridge_references(self):
+        from ai_cad.steering_wheel.middle_search import select_position
+        from ai_cad.parameter_intent import middle_requirements
+        from ai_cad.steering_wheel.flow import ParameterPolicyError
+        limits={'A面':1,'开关包络':2}
+        initial={'A面':0.9,'开关包络':3}
+        a={'A面':2,'开关包络':2.5,'bridge_supports':'verified'}
+        b={'A面':1,'开关包络':3,'bridge_supports':'verified'}
+        bad={'A面':4,'开关包络':5,'bridge_supports':'unavailable'}
+        self.assertIs(select_position(initial,[b,bad,a],limits,'A面'),a)
+        self.assertIs(select_position(initial,[a,bad,b],limits,'开关包络'),b)
+        self.assertIsNone(select_position(initial,[bad],limits,'A面'))
+        self.assertIs(select_position(a,[dict(a,A面=2.00000001)],limits,'A面'),a)
+        self.assertEqual(middle_requirements('优先增大中间段到开关包络的最小间距')[1],'开关包络')
+        with self.assertRaises(ParameterPolicyError):
+            middle_requirements('优先增大中间段到A面的最小间距，优先增大中间段到开关包络的最小间距')
+
     def test_middle_wall_frame_and_bounded_translation(self):
         from ai_cad.steering_wheel import middle_search as search
         frame=[1,2,3,0,1,0,0,0,1]

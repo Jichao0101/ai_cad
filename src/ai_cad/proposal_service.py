@@ -79,10 +79,17 @@ def _trial_basis(record, definition):
     instruction = history[-1]['feedback'] if history else record['request']['requirement']
     basis = trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
     if definition.get('id')=='real-design-inputs-generated-armature':
-        from .parameter_intent import middle_limits
+        from .parameter_intent import middle_requirements
         limits = {}
+        preference = None
         for text in [record['request']['requirement'], *(item['feedback'] for item in history)]:
-            limits.update(middle_limits(text))
+            current, priority = middle_requirements(text)
+            limits.update(current)
+            preference = priority or preference
+        if preference:
+            if len(limits)!=2:
+                raise flow.ParameterPolicyError('指定中间段优化偏好时请同时给出 A 面与开关包络的最小间距下限。')
+            basis['middle_priority'] = preference
         if limits:
             if 'task_id' in record['request'] or 'input_snapshot' not in record:
                 raise flow.ParameterPolicyError('中间段间距需要在选择设计输入后新建任务指定。')

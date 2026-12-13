@@ -58,12 +58,20 @@ def trial_basis(workflow, proposal, requirement, *, initial):
     return basis
 
 
-def middle_limits(text):
+def middle_requirements(text):
     """只认完整的中间段最小间距指令，避免将其他部位或示例数字当作约束。"""
     clauses = re.split(r'[,。;\n、]',unicodedata.normalize('NFKC',text).lower())
     limits = {}
+    preference = None
     for clause in clauses:
         clause = re.sub(r'[ \t]+','',clause)
+        prefer = re.fullmatch(r'(?:请)?优先增大(?:辐条)?中间段(?:到|与)(a面|开关包络)(?:的)?最小间距', clause)
+        if prefer:
+            target = 'A面' if prefer[1]=='a面' else '开关包络'
+            if preference and preference!=target:
+                raise ParameterPolicyError('请只选择一个优先增大的最小间距。')
+            preference = target
+            continue
         if '中间段' not in clause or not re.search('间距|间隙|距离',clause):
             continue
         match = re.fullmatch(r'(?:请)?(?:辐条)?中间段(?:到|与|距)(a面|开关包络)(?:的)?'
@@ -76,4 +84,8 @@ def middle_limits(text):
         value = float(match[2])
         if not 0 < value < float('inf') or limits.setdefault(target,value)!=value:
             raise ParameterPolicyError('中间段最小间距须为唯一的正数，单位为毫米。')
-    return limits
+    return limits,preference
+
+
+def middle_limits(text):
+    return middle_requirements(text)[0]

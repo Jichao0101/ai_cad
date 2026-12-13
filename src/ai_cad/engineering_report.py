@@ -75,6 +75,8 @@ def design_lines(records):
                    f"{lo*length:.7g} 至 {hi*length:.7g} mm，重开实测段长 {trim['trimmed_length_mm']:.7g} mm。")
         for target,limit in row.get('middle_limits_mm',{}).items():
             yield f"本次要求中间段到{target}的最小间距至少为 {limit:.9g} mm。"
+        if row.get('middle_priority'):
+            yield f"在满足双侧下限的试算位置中，优先增大中间段到{row['middle_priority']}的最小间距。"
         search = row.get('middle_search')
         if search and search['status']!='not_applicable':
             if search['applied']:
@@ -82,11 +84,14 @@ def design_lines(records):
                 yield (f"中间段已采用起点距离 {selected['u_mm']:.9g}、{selected['v_mm']:.9g} mm，"
                        "取代前述自动估算初值。")
             else:
-                yield '中间段法向试算仅在副本执行，当前模型保持原位置。'
+                yield '中间段位置试算仅在副本执行，当前模型保持原位置。'
             for trial in search['trials']:
                 yield (f"起点距离 {trial['u_mm']:.6g}、{trial['v_mm']:.6g} mm，"
                        f"A 面间距 {trial['A面']:.6g} mm，开关间距 {trial['开关包络']:.6g} mm。")
-            yield {'applied':'已保存并重开复核，仍需检查下游连接和整体间隙。',
+                if trial.get('bridge_supports')=='unavailable':
+                    yield '该位置无法唯一确定桥接顶点或切向支撑，已排除。'
+            yield {'retained':'保留满足下限的原位置，已测候选未提供更高的目标间距。',
+                   'applied':'已保存并重开复核，仍需检查下游连接和整体间隙。',
                    'limits_not_met':'没有可自动采用的候选，需两项明确下限且均满足。',
                    'positive_pair':'找到两处无向距离均为正的候选，工程间隙及下游连接待核。',
                    'no_positive_pair':'本轮未找到两处正间距，其他方向仍待评估。',

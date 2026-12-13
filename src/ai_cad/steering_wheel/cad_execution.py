@@ -413,6 +413,7 @@ def execute(folder, step, parameters, inputs, path):
                             measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
                     if attempt:
                         middle_search.verify_position(reopened,search['selected'],parameters['middle'])
+                        reference_spoke_bridges.verify_middle_supports(reopened,parameters['middle_supports'])
                         measured.update(reference_spoke.measure_locator_drafts(reopened,parameters))
                         spa = reopened.GetWorkbench('SPAWorkbench')
                         for i,name in enumerate(('辐条中间段','辐条辐板段','辐条轮圈段'),1):

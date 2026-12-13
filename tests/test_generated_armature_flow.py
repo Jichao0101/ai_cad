@@ -882,6 +882,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertFalse(middle_search.meets_limits({'A面':0.89,'开关包络':1},limits))
         record['review_history']=[{'feedback':'中间段到A面最小间距为1毫米'}]
         self.assertEqual(_trial_basis(record,self.definition)['middle_limits_mm'],{'A面':1,'开关包络':0.02})
+        record['review_history'].append({'feedback':'优先增大中间段到A面的最小间距'})
+        self.assertEqual(_trial_basis(record,self.definition)['middle_priority'],'A面')
         record['request']['task_id']='running'
         with self.assertRaises(flow.ParameterPolicyError):
             _trial_basis(record,self.definition)
@@ -907,6 +909,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         state['embedded_trials']['middle_angle_deg']=44.6
         params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
         self.assertTrue(params['search_middle_position'])
+        self.assertTrue(params['middle_supports'])
+        self.assertTrue(all(p['body']=='辐条中间段' for p in params['middle_supports']))
         self.assertEqual(params['middle']['start_mm'],[-133,66])
         self.assertAlmostEqual(params['middle']['end_mm'][0],-115.19934885022508)
         self.assertEqual(decision['bindings'][u]['origin'],'estimated_trial')

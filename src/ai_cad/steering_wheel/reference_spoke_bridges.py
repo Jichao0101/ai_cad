@@ -260,15 +260,14 @@ def _select_tangent(edges, position, construction, sense):
     return matches[0]
 
 
-def create_splines(doc, specification):
-    """按当前定位体构造关系选择顶点，样条关联实际顶点和切向支撑边。"""
+def _spline_topology(doc,names):
     import pythoncom
     import win32com.client
     part = doc.Part
     spa = doc.GetWorkbench('SPAWorkbench')
     selection = doc.Selection
     topology = {}
-    for body_name in {point['body'] for spline in specification['splines'] for point in spline['points']}:
+    for body_name in names:
         body = part.Bodies.Item(body_name)
         records = {}
         for kind, method, size in [('CGMVertex', 'GetPoint', 3), ('CGMEdge', 'GetPointsOnCurve', 9)]:
@@ -286,6 +285,26 @@ def create_splines(doc, specification):
             records[kind] = items
         topology[body_name] = records
     selection.Clear()
+    return topology
+
+
+def verify_middle_supports(doc, points):
+    if not points:
+        raise ValueError('中间段缺少桥接引用')
+    records=_spline_topology(doc, ['辐条中间段'])['辐条中间段']
+    for point in points:
+        _, position = _select_vertex(records['CGMVertex'], point['vertex_construction'])
+        _select_tangent(records['CGMEdge'], position, point['tangent_construction'],
+                        point['tangent_interior_sense'])
+
+
+def create_splines(doc, specification):
+    """按当前定位体构造关系选择顶点，样条关联实际顶点和切向支撑边。"""
+    import pythoncom
+    import win32com.client
+    part = doc.Part
+    names={point['body'] for spline in specification['splines'] for point in spline['points']}
+    topology=_spline_topology(doc,names)
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     group = support.HybridBodies.Add()
     group.Name = specification['name']

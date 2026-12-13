@@ -57,6 +57,38 @@ def _line(sketch):
     return _coordinates(lines[0].StartPoint),_coordinates(lines[0].EndPoint)
 
 
+def select_position(initial, trials, limits, priority):
+    """只在双下限满足时比较。优先保留原位置，避免数值噪声产生无效移动。"""
+    best = initial if meets_limits(initial,limits) else None
+    for row in trials:
+        if not meets_limits(row,limits):
+            continue
+        if best is None or (priority and row[priority]>best[priority]+1e-5):
+            best=row
+    return best
+
+
+def refinements(anchor, location, spec, objective):
+    """以单侧壁厚限制切向探索范围。开关侧受限时继续沿侧壁法向探索。"""
+    angle=math.radians(spec['angle_deg'])
+    if objective=='A面':
+        # 沿线退让最近端点。沿 u 增大方向即草图横坐标减小。
+        sign=1 if location['along_mm']>location['length_mm']/2 else -1
+        du,dv=sign*math.cos(angle),sign*math.sin(angle)
+        span=min(spec['wall_1_mm'],location['length_mm']/2)
+    else:
+        if abs(location['normal_mm'])<1e-5:
+            return
+        sign=math.copysign(1,location['normal_mm'])
+        du,dv=sign*math.sin(angle),-sign*math.cos(angle)
+        span=min(spec['wall_1_mm'],anchor['A面'])
+    for fraction in (1/64,1/16,1/4,1):
+        u,v=anchor['u_mm']+du*span*fraction,anchor['v_mm']+dv*span*fraction
+        if min(u,v)<=0:
+            break
+        yield u,v
+
+
 def evaluate(app, path, folder, inputs, params, measured):
     targets=measured['targets']
     result=dict(status='not_applicable', trials=[], applied=False)
@@ -65,7 +97,10 @@ def evaluate(app, path, folder, inputs, params, measured):
     switch=targets['开关包络']
     limits = params.get('middle_limits_mm',{})
     result['limits_mm'] = limits
-    if switch['minimum_distance_mm']>0 and switch['minimum_distance_mm']>=limits.get('开关包络',0):
+    priority=params.get('middle_priority')
+    switch_ok=switch['minimum_distance_mm']>0 and switch['minimum_distance_mm']>=limits.get('开关包络',0)
+    a_ok=targets['A面']['minimum_distance_mm']>=limits.get('A面',0)
+    if switch_ok and (len(limits)!=2 or (a_ok and not priority)):
         return result
     spec=params['middle']
     with acquire_document(app,'NewFrom',path.resolve()) as doc:
@@ -79,7 +114,13 @@ def evaluate(app, path, folder, inputs, params, measured):
                 result['location']=location
                 body=doc.Part.Bodies.Item('辐条中间段')
                 cs=sketch.Constraints
-                for u,v in candidates(location,spec,targets['A面']['minimum_distance_mm']):
+                initial=dict(u_mm=-start[0],v_mm=start[1],**{k:r['minimum_distance_mm'] for k,r in targets.items()})
+                result['initial']=initial
+                locations={}
+                def trial(u,v):
+                    if abs(v-initial['v_mm'])+abs(u-initial['u_mm'])<1e-7:
+                        return
+                    positions={}
                     cs.Item('方向盘9点位置半径的70%').Dimension.Value=u
                     cs.Item('方向盘高度的60%').Dimension.Value=v
                     doc.Part.Update()
@@ -93,19 +134,53 @@ def evaluate(app, path, folder, inputs, params, measured):
                         ref=targets[label]
                         pair=clearance.measure_open((doc,target),(ref['first_object']['path'],ref['second_object']['path']))
                         row[label]=pair['minimum_distance_mm']
-                    result['trials'].append(row)
+                        positions[label]=pair['first_point_mm']
                     if meets_limits(row,limits):
-                        return dict(result,status='eligible',selected=row)
-                    if not limits and min(row['A面'],row['开关包络'])>0:
-                        return dict(result,status='positive_pair')
-                    result['status']='limits_not_met' if limits else 'no_positive_pair'
+                        from .reference_spoke_bridges import verify_middle_supports
+                        try:
+                            verify_middle_supports(doc,params['middle_supports'])
+                            row['bridge_supports']='verified'
+                        except ValueError as exc:
+                            row.update(bridge_supports='unavailable',reason=str(exc))
+                    result['trials'].append(row)
+                    locations[(u,v)]=(a,b,positions)
+
+                if not switch_ok:
+                    for u,v in candidates(location,spec,initial['A面']):
+                        trial(u,v)
+                        row=result['trials'][-1]
+                        if meets_limits(row,limits) and not priority:
+                            return dict(result,status='eligible',selected=row)
+                        if not limits and min(row['A面'],row['开关包络'])>0:
+                            return dict(result,status='positive_pair')
+                trials=result['trials']
+                if len(limits)==2:
+                    # 先解决开关侧，再以该位置的最近点确定沿线退让方向。
+                    anchor=select_position(initial,trials,limits,priority)
+                    if anchor is None:
+                        anchor=max([initial,*trials],key=lambda r:(r['开关包络'],r['A面']))
+                    objective='A面' if anchor['A面']<limits['A面'] else (
+                        '开关包络' if anchor['开关包络']<limits['开关包络'] else priority)
+                    if objective:
+                        a,b,points=locations.get((anchor['u_mm'],anchor['v_mm']),
+                            (start,end,{k:t['first_point_mm'] for k,t in targets.items()}))
+                        hit=wall_location(cad_frame.read(sketch),points[objective],a,b)
+                        result['refinement']=dict(objective=objective,location=hit)
+                        for u,v in refinements(anchor,hit,spec,objective):
+                            trial(u,v)
+                    best=select_position(initial,trials,limits,priority)
+                    if best is initial:
+                        return dict(result,status='retained')
+                    if best is not None:
+                        return dict(result,status='eligible',selected=best)
+                result['status']='limits_not_met' if limits else 'no_positive_pair'
             except Exception as error:
                 return dict(result,status='technical_error',reason=type(error).__name__+': '+str(error))
     return result
 
 
 def meets_limits(row,limits):
-    return set(limits)=={'A面','开关包络'} and all(
+    return row.get('bridge_supports')!='unavailable' and set(limits)=={'A面','开关包络'} and all(
         type(limits[k]) in (int,float) and 0<limits[k]<math.inf
         and math.isfinite(row[k]) and row[k]>=limits[k] for k in limits)
 
@@ -115,7 +190,8 @@ def apply_selected(app,path,search,parameters):
     import hashlib
     from .cad_documents import save_document
     chosen=search['selected']
-    if not meets_limits(chosen,parameters['middle_limits_mm']) or not parameters['search_middle_position']:
+    if (not meets_limits(chosen,parameters['middle_limits_mm']) or not parameters['search_middle_position']
+            or chosen.get('bridge_supports')!='verified'):
         raise ValueError('中间段候选缺少双侧间距依据')
     digest=hashlib.sha256(path.read_bytes()).digest()
     with acquire_document(app,'Open',path) as doc:
