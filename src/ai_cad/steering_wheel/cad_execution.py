@@ -389,6 +389,7 @@ def execute(folder, step, parameters, inputs, path):
         if step['operation']=='reference_spoke_locators':
             with acquire_document(app,'Open',path) as reopened:
                 measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
+                measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
                 if not change:
                     return path, measured
                 sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(

@@ -446,7 +446,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         import tempfile
         steps=[]
         for i in (16,18,19):
-            item=dict(self.steps[i],inputs=self.steps[i]['inputs'] if i==19 else {},engineering_rules=[])
+            item=dict(self.steps[i],inputs={'source':self.steps[18]['output']} if i==19 else {},engineering_rules=[])
             item.pop('checks')
             steps.append(item)
         definition=dict(self.definition,steps=steps,external_objects={},input_roles={},engineering_checks=['Q02'])

@@ -1444,10 +1444,12 @@
       "id": "spoke_locators",
       "operation": "reference_spoke_locators",
       "inputs": {
-        "source": "step3_part"
+        "source": "step3_part",
+        "switch": "switch_environment"
       },
       "output": "locator_part",
       "parameters": {
+        "switch_binding": "switch_envelope",
         "baffle_width_mm": 60.0,
         "middle": {
           "source": "step4 中间段草绘图 / 凸台.2",

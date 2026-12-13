@@ -216,6 +216,9 @@ def engineering_report(state):
         if step.get('operation') in ('section_profile','section_pair_profiles','rim_end_sections'):
             record = state.get('outputs', {}).get(step['output'], {})
             observations.extend(_section_observations(step, record))
+        if step.get('operation')=='reference_spoke_locators':
+            from .clearance import middle_observations
+            observations.extend(middle_observations(step,state.get('outputs',{}).get(step['output'],{})))
         if step.get('id') != 'switch_clearance':
             continue
         record = state.get('outputs',{}).get(step['output'],{})

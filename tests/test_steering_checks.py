@@ -7,6 +7,36 @@ from ai_cad.steering_wheel import section_pair_offsets
 
 
 class CheckTests(unittest.TestCase):
+    def test_middle_clearance_is_bound_to_current_objects_and_not_ds(self):
+        from ai_cad.steering_wheel import clearance
+        from ai_cad.engineering_report import observation_lines
+        doc,other=Mock(),Mock()
+        switch=dict(file='switch.CATPart',sha256='input',input_manifest={'objects':{'开关包络':['role']}})
+        spec={'switch_binding':'开关包络','middle':{'boundary':{'surface_path':['A']}}}
+        pair=dict(minimum_distance_mm=0,first_point_mm=[1,2,3],second_point_mm=[1,2,3])
+        with patch.object(clearance,'acquire_document') as opened, patch.object(
+                clearance,'measure_open',side_effect=[RuntimeError('missing'),pair]) as measure:
+            opened.return_value.__enter__.return_value=other
+            data=clearance.middle_clearances(Mock(),doc,Path.cwd(),{'switch':switch},spec)
+            self.assertEqual(measure.call_args_list[0].args[0],(doc,doc))
+            self.assertEqual(measure.call_args_list[1].args[0],(doc,other))
+            self.assertEqual(measure.call_args_list[1].args[1][1],['role'])
+        step=dict(id='spoke_locators',operation='reference_spoke_locators',output='part')
+        record=dict(sha256='current',measurements={'middle_clearances':data})
+        state=dict(run_id='trial',revision=2,flow=dict(steps=[step],engineering_checks=['Q02']),outputs={'part':record})
+        report=checks.engineering_report(state)
+        rows=report['observations']
+        self.assertEqual([o['status'] for o in rows],['not_executed','pending'])
+        self.assertEqual(rows[1]['switch_sha256'],'input')
+        self.assertEqual(rows[1]['sha256'],'current')
+        lines=''.join(observation_lines(rows))
+        self.assertIn('A面的最小距离 未测得',lines)
+        self.assertIn('接触和穿透',lines)
+        self.assertIn('辐条中间段最近点',lines)
+        self.assertEqual(report['passed'],0)
+        state['outputs'].clear()
+        self.assertEqual(checks.engineering_report(state)['observations'],[])
+
     def test_q04_distances_keep_failures_and_do_not_accept_ds(self):
         doc=Mock();sketch=Mock()
         doc.GetWorkbench.return_value.GetMeasurable.return_value.GetMinimumDistance.side_effect=[6.1,6.2,6.3,float('nan'),RuntimeError('measurement unavailable')]

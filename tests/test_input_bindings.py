@@ -140,8 +140,14 @@ class BindingTests(unittest.TestCase):
         envelope=next(step for step in compiled['steps'] if step['id']=='switch_clearance')
         self.assertEqual(envelope['inputs']['second'],'customer_input_1')
         self.assertEqual(envelope['parameters']['second_binding'],'开关包络')
-        self.assertEqual(compiled['steps'][1:], [
-            step if step['id']!='switch_clearance' else envelope for step in original['steps'][1:]])
+        from copy import deepcopy
+        expected=deepcopy(original['steps'][1:])
+        for item in expected:
+            if item['id'] in ('spoke_locators','switch_clearance'):
+                port='switch' if item['id']=='spoke_locators' else 'second'
+                item['inputs'][port]='customer_input_1'
+                item['parameters'][port+'_binding']='开关包络'
+        self.assertEqual(compiled['steps'][1:],expected)
         verify(compiled['input_snapshot'])
 
     def test_current_input_guide_selection_changes_only_edges_and_is_frozen(self):

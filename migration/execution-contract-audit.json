@@ -792,7 +792,8 @@
       "id": "spoke_locators",
       "operation": "reference_spoke_locators",
       "inputs": {
-        "source": "step3_part"
+        "source": "step3_part",
+        "switch": "switch_environment"
       },
       "output": "locator_part",
       "checks": [
@@ -4410,7 +4411,7 @@
   ],
   "basic_steps_source": {
     "path": "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json",
-    "sha256": "7345acaca2de971cbe4c1bd43f8203a76eeeb15717d3aab4d4d70d713791ba9e",
+    "sha256": "eee1adc7b935c828ba5fcf708aae1adb148f78b9fc6e4707308313c28fee112a",
     "scope": "按现行流程校对工序输入、输出、检查、规则与确认。原审查提交保留为历史基线。"
   }
 }

@@ -179,11 +179,15 @@ def summary_lines(report):
 def observation_lines(observations):
     lines = []
     for item in observations:
+        if item.get('status')=='not_executed':
+            lines.append(f"{item['name']} 未测得。{item['reason']}")
+            continue
         value = f"{item['actual_mm2']:.9g} mm²" if 'actual_mm2' in item else f"{item['actual_mm']} mm"
         status = '。' if item.get('group')=='rim_process' else '，待判定。'
         lines.append(f"{item['name']} {value}{status}{item['reason']}")
         if 'first_point_mm' in item and 'second_point_mm' in item:
-            for name, key in [('骨架','first_point_mm'),('开关包络','second_point_mm')]:
+            labels = item.get('point_labels',['骨架','开关包络'])
+            for name, key in zip(labels,('first_point_mm','second_point_mm'),strict=True):
                 xyz = ', '.join(f'{v:.9g}' for v in item[key])
                 lines.append(f'{name}最近点（设计全局 XYZ，mm） ({xyz})')
     return lines
