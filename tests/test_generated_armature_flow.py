@@ -852,6 +852,40 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
 
+    def test_middle_limits_are_user_owned_and_gate_the_locator_output(self):
+        import copy
+        from ai_cad.proposal_service import _trial_basis
+        from ai_cad.parameter_intent import middle_limits
+        from ai_cad.steering_wheel import design_parameters,checks,middle_search
+        text='创建骨架，中间段到 A 面最小间距为 0.9 毫米；辐条中间段与开关包络的间距至少0.02mm。'
+        record=dict(request=dict(requirement=text),purpose='start',input_snapshot={},
+                    review_history=[],proposal=dict(decision='propose',parameters={},reason='模型建议0.01'))
+        basis=_trial_basis(record,self.definition)
+        limits=basis['middle_limits_mm']
+        self.assertEqual(limits,{'A面':0.9,'开关包络':0.02})
+        for invalid in ['中间段到A面间距0.9毫米','中间段到A面最小间距为0毫米',
+                        text+'中间段到A面最小间距为1毫米','不要中间段到A面最小间距为1毫米']:
+            with self.assertRaises(flow.ParameterPolicyError):
+                middle_limits(invalid)
+        changed=copy.deepcopy(self.definition)
+        design_parameters.configure_design(self.definition,changed,basis)
+        self.assertEqual(changed['design_policy']['explicit_trials'],{})
+        step=next(s for s in changed['steps'] if s['id']=='spoke_locators')
+        measurements=dict(up_to_date=1,draft_parameter_mismatches=0,middle_a_gap_mm=1,
+                          middle_switch_gap_mm=0)
+        self.assertEqual([r['measurement'] for r in checks.evaluate(step,measurements)
+                          if not r['passed']],['middle_switch_gap_mm'])
+        measurements['middle_switch_gap_mm']=0.02
+        self.assertTrue(all(r['passed'] for r in checks.evaluate(step,measurements)))
+        self.assertTrue(middle_search.meets_limits(limits,limits))
+        self.assertFalse(middle_search.meets_limits(limits,{'A面':0.9}))
+        self.assertFalse(middle_search.meets_limits({'A面':0.89,'开关包络':1},limits))
+        record['review_history']=[{'feedback':'中间段到A面最小间距为1毫米'}]
+        self.assertEqual(_trial_basis(record,self.definition)['middle_limits_mm'],{'A面':1,'开关包络':0.02})
+        record['request']['task_id']='running'
+        with self.assertRaises(flow.ParameterPolicyError):
+            _trial_basis(record,self.definition)
+
     def test_middle_estimates_seed_trials_and_follow_the_current_basis(self):
         import copy
         from ai_cad.steering_wheel import design_parameters as dp

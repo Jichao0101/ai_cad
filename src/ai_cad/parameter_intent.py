@@ -56,3 +56,24 @@ def trial_basis(workflow, proposal, requirement, *, initial):
         if target is not None:
             basis[name] = {'basis':'explicit_trial', 'value':value, 'unit':spec['unit']}
     return basis
+
+
+def middle_limits(text):
+    """只认完整的中间段最小间距指令，避免将其他部位或示例数字当作约束。"""
+    clauses = re.split(r'[,。;\n、]',unicodedata.normalize('NFKC',text).lower())
+    limits = {}
+    for clause in clauses:
+        clause = re.sub(r'[ \t]+','',clause)
+        if '中间段' not in clause or not re.search('间距|间隙|距离',clause):
+            continue
+        match = re.fullmatch(r'(?:请)?(?:辐条)?中间段(?:到|与|距)(a面|开关包络)(?:的)?'
+                             r'(?:最小(?:间距|间隙|距离)(?:为|至少|不小于|>=|≥)?|'
+                             r'(?:间距|间隙|距离)(?:至少|不小于|>=|≥))'
+                             r'([0-9]+(?:\.[0-9]+)?)(?:mm|毫米)',clause)
+        if not match:
+            raise ParameterPolicyError('请单独写“中间段到A面最小间距为数值毫米”或“中间段到开关包络最小间距为数值毫米”。')
+        target = 'A面' if match[1]=='a面' else '开关包络'
+        value = float(match[2])
+        if not 0 < value < float('inf') or limits.setdefault(target,value)!=value:
+            raise ParameterPolicyError('中间段最小间距须为唯一的正数，单位为毫米。')
+    return limits

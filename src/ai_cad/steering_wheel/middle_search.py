@@ -63,7 +63,9 @@ def evaluate(app, path, folder, inputs, params, measured):
     if any(row['status']!='measured' for row in targets.values()):
         return dict(result,status='missing_measurement')
     switch=targets['开关包络']
-    if switch['minimum_distance_mm']!=0:
+    limits = params.get('middle_limits_mm',{})
+    result['limits_mm'] = limits
+    if switch['minimum_distance_mm']>0 and switch['minimum_distance_mm']>=limits.get('开关包络',0):
         return result
     spec=params['middle']
     with acquire_document(app,'NewFrom',path.resolve()) as doc:
@@ -92,9 +94,44 @@ def evaluate(app, path, folder, inputs, params, measured):
                         pair=clearance.measure_open((doc,target),(ref['first_object']['path'],ref['second_object']['path']))
                         row[label]=pair['minimum_distance_mm']
                     result['trials'].append(row)
-                    if min(row['A面'],row['开关包络'])>0:
+                    if meets_limits(row,limits):
+                        return dict(result,status='eligible',selected=row)
+                    if not limits and min(row['A面'],row['开关包络'])>0:
                         return dict(result,status='positive_pair')
-                    result['status']='no_positive_pair'
+                    result['status']='limits_not_met' if limits else 'no_positive_pair'
             except Exception as error:
                 return dict(result,status='technical_error',reason=type(error).__name__+': '+str(error))
     return result
+
+
+def meets_limits(row,limits):
+    return set(limits)=={'A面','开关包络'} and all(
+        type(limits[k]) in (int,float) and 0<limits[k]<math.inf
+        and math.isfinite(row[k]) and row[k]>=limits[k] for k in limits)
+
+
+def apply_selected(app,path,search,parameters):
+    """只更新本步工作文件，失败沿用执行器的不确定结果隔离。"""
+    import hashlib
+    from .cad_documents import save_document
+    chosen=search['selected']
+    if not meets_limits(chosen,parameters['middle_limits_mm']) or not parameters['search_middle_position']:
+        raise ValueError('中间段候选缺少双侧间距依据')
+    digest=hashlib.sha256(path.read_bytes()).digest()
+    with acquire_document(app,'Open',path) as doc:
+        cs=_sketch(doc).Constraints
+        cs.Item('方向盘9点位置半径的70%').Dimension.Value=chosen['u_mm']
+        cs.Item('方向盘高度的60%').Dimension.Value=chosen['v_mm']
+        doc.Part.Update()
+        verify_position(doc,chosen,parameters['middle'])
+        save_document(doc,path,previous_sha256=digest)
+
+
+def verify_position(doc,chosen,spec):
+    sketch=_sketch(doc)
+    start,end=_line(sketch)
+    expected=[-chosen['u_mm'],chosen['v_mm']]
+    tip=[x+b-a for x,a,b in zip(expected,spec['start_mm'],spec['end_mm'],strict=True)]
+    if (math.dist(start,expected)>1e-5 or math.dist(end,tip)>1e-5 or
+            any(sketch.Constraints.Item(i).Status!=0 for i in range(1,sketch.Constraints.Count+1))):
+        raise ValueError('中间段候选草图读回不一致')

@@ -30,8 +30,10 @@ class CheckTests(unittest.TestCase):
         targets={'A面':dict(status='measured',minimum_distance_mm=2),
                  '开关包络':dict(status='measured',minimum_distance_mm=1)}
         for status in ('not_applicable','missing_measurement'):
-            r=middle_search.evaluate(app,None,None,None,None,dict(targets=targets))
-            self.assertEqual(r,dict(status=status,applied=False,trials=[]))
+            r=middle_search.evaluate(app,None,None,None,{},dict(targets=targets))
+            self.assertEqual(r['status'],status)
+            self.assertFalse(r['applied'])
+            self.assertEqual(r['trials'],[])
             targets['A面']['status']='not_executed'
         self.assertFalse(app.mock_calls)
 

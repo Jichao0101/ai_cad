@@ -77,7 +77,17 @@ def _trial_basis(record, definition):
         return {}  # 此路径另行重算唯一的固定判据及当前版本。
     history = record['review_history']
     instruction = history[-1]['feedback'] if history else record['request']['requirement']
-    return trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
+    basis = trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
+    if definition.get('id')=='real-design-inputs-generated-armature':
+        from .parameter_intent import middle_limits
+        limits = {}
+        for text in [record['request']['requirement'], *(item['feedback'] for item in history)]:
+            limits.update(middle_limits(text))
+        if limits:
+            if 'task_id' in record['request'] or 'input_snapshot' not in record:
+                raise flow.ParameterPolicyError('中间段间距需要在选择设计输入后新建任务指定。')
+            basis['middle_limits_mm'] = limits
+    return basis
 
 
 class ProposalService:

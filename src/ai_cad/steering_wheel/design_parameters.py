@@ -35,7 +35,14 @@ def configure_design(registered, definition, basis):
                 for name,r in spec['input_roles'].items()}
     if registered.get('id') != 'real-design-inputs-generated-armature':
         return
+    basis = dict(basis)
+    limits = basis.pop('middle_limits_mm',{})
     for step in definition['steps']:
+        if step['operation']=='reference_spoke_locators' and limits:
+            for target, value in limits.items():
+                key = {'A面':'middle_a_gap_mm','开关包络':'middle_switch_gap_mm'}[target]
+                step.setdefault('checks',[]).append(dict(id=key,measurement=key,minimum=value,
+                    unit='mm',source='本次设计要求：辐条中间段到'+target+'最小间距',version='1'))
         if step['operation']=='rim_guides':
             for name in ('twelve','six'):
                 for suffix in ('_crossing_mm','_retained_mm'):
@@ -47,7 +54,7 @@ def configure_design(registered, definition, basis):
         'new_input': identity(registered) != identity(definition)
                      or any(a['parameters'] != b['parameters'] for a,b in
                             zip(registered['steps'], definition['steps']) if a['operation'] != 'design_inputs'),
-        'explicit_trials': dict(basis),
+        'explicit_trials': dict(basis), 'middle_limits_mm': limits,
     }
 
 
@@ -345,6 +352,10 @@ def prepare(step, values, state, inputs):
     if estimates:
         decision['middle_estimates'] = estimates
     if step['operation']=='reference_spoke_locators' and values.get('baffle',{}).get('wall_rule')=='half_baffle_thickness':
+        limits = state.get('flow',{}).get('design_policy',{}).get('middle_limits_mm')
+        if limits:
+            values = dict(values, middle_limits_mm=dict(limits))
+            decision['middle_limits_mm'] = dict(limits)
         h = state['parameters']['baffle_thickness_mm']
         if type(h) not in (float,int) or not math.isfinite(h) or h <= 0:
             raise ValueError('0078 辐板厚度无效')

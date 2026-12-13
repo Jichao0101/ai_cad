@@ -387,31 +387,61 @@ def execute(folder, step, parameters, inputs, path):
                 measured['tension_parameter_mismatches']=mismatches
             save_document(doc, path, previous_sha256=before_save_sha256)
         if step['operation']=='reference_spoke_locators':
-            with acquire_document(app,'Open',path) as reopened:
-                measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
-                measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
-                if change:
-                    sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
-                        '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
-                    width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
-                    if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
-                        raise ValueError('辐板宽度重开读回与本次确认不一致')
-                    measured['reopened_baffle_width_mm']=width
-                    specification=inputs['source']['design_decision']['baffle_recheck']
-                    try:
-                        body=reference_spoke.generated_baffle_body(reopened)
-                        observations=reference_baffle.measure_planes(reopened,body,specification)
-                        observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
-                        observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
-                        measured.update(observations)
-                    except Exception as error:
-                        measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
-                            'reason':'改宽后端面测量未完成：'+type(error).__name__}
-                        measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
-            if parameters.get('search_middle_position'):
-                from . import middle_search
-                measured['middle_search'] = middle_search.evaluate(
-                    app, path, folder, inputs, parameters, measured['middle_clearances'])
+            from . import middle_search
+            search = None
+            for attempt in range(2):
+                with acquire_document(app,'Open',path) as reopened:
+                    measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
+                    measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
+                    if change:
+                        sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
+                            '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+                        width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
+                        if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
+                            raise ValueError('辐板宽度重开读回与本次确认不一致')
+                        measured['reopened_baffle_width_mm']=width
+                        specification=inputs['source']['design_decision']['baffle_recheck']
+                        try:
+                            body=reference_spoke.generated_baffle_body(reopened)
+                            observations=reference_baffle.measure_planes(reopened,body,specification)
+                            observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
+                            observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
+                            measured.update(observations)
+                        except Exception as error:
+                            measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
+                                'reason':'改宽后端面测量未完成：'+type(error).__name__}
+                            measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
+                    if attempt:
+                        middle_search.verify_position(reopened,search['selected'],parameters['middle'])
+                        measured.update(reference_spoke.measure_locator_drafts(reopened,parameters))
+                        spa = reopened.GetWorkbench('SPAWorkbench')
+                        for i,name in enumerate(('辐条中间段','辐条辐板段','辐条轮圈段'),1):
+                            body = reopened.Part.Bodies.Item(name)
+                            if not reopened.Part.IsUpToDate(body):
+                                raise ValueError('候选定位体未更新')
+                            obj = spa.GetMeasurable(reopened.Part.CreateReferenceFromObject(body))
+                            measured[f'volume_{i}_mm3']=obj.Volume*1e9
+                            measured[f'area_{i}_mm2']=obj.Area*1e6
+                targets = measured['middle_clearances']['targets']
+                for label,field in [('A面','middle_a_gap_mm'),('开关包络','middle_switch_gap_mm')]:
+                    measured[field]=targets[label].get('minimum_distance_mm')
+                if attempt:
+                    for label in ('A面','开关包络'):
+                        if abs(targets[label]['minimum_distance_mm']-search['selected'][label])>1e-5:
+                            raise ValueError('候选间距重开读回不一致')
+                    actual = {k:v['minimum_distance_mm'] for k,v in targets.items()}
+                    if not middle_search.meets_limits(actual,parameters['middle_limits_mm']):
+                        raise ValueError('重开后的间距低于本次设计下限')
+                    search.update(applied=True,status='applied',reopened_mm=actual)
+                    break
+                if not parameters.get('search_middle_position'):
+                    break
+                search = middle_search.evaluate(app,path,folder,inputs,parameters,measured['middle_clearances'])
+                measured['middle_search']=search
+                if search['status']!='eligible':
+                    break
+                search['baseline']=measured['middle_clearances']
+                middle_search.apply_selected(app,path,search,parameters)
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')

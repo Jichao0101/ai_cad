@@ -1,0 +1,202 @@
+{
+  "scope": "标准 V5 PID 4436。G3 上游副本，第 20–23 步源码实测。技术试验下限由前次候选读数截取，非业务尺寸。启动和模型提案另测，未运行整包。",
+  "folder": "runs\\adopt0056-9n322j3c",
+  "limits_mm": {
+    "A面": 0.9,
+    "开关包络": 0.02
+  },
+  "locator_checks": [
+    {
+      "id": "locators_updated",
+      "measurement": "up_to_date",
+      "minimum": 1,
+      "maximum": 1,
+      "unit": "boolean-as-integer",
+      "source": "CATIA native update state; execution consistency, not business DS",
+      "version": "1",
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "spoke-locator-draft-readback",
+      "measurement": "draft_parameter_mismatches",
+      "minimum": 0,
+      "maximum": 0,
+      "unit": "count",
+      "source": "Technical requested versus actual six Draft angles; 1e-9 degree readback tolerance, not regional DS draft inspection",
+      "version": "1",
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "middle_a_gap_mm",
+      "measurement": "middle_a_gap_mm",
+      "minimum": 0.9,
+      "unit": "mm",
+      "source": "本次设计要求：辐条中间段到A面最小间距",
+      "version": "1",
+      "actual": 0.9036166773561992,
+      "passed": true
+    },
+    {
+      "id": "middle_switch_gap_mm",
+      "measurement": "middle_switch_gap_mm",
+      "minimum": 0.02,
+      "unit": "mm",
+      "source": "本次设计要求：辐条中间段到开关包络最小间距",
+      "version": "1",
+      "actual": 0.022981898292985012,
+      "passed": true
+    },
+    {
+      "id": "Q06.baffle_thickness",
+      "measurement": "q06_cap_separation_mm",
+      "minimum": 8.399999000000001,
+      "maximum": 8.400001,
+      "unit": "mm",
+      "source": "知识树骨架建模知识树V45辐板8.4 mm；1e-6仅为数值比较容差",
+      "version": "knowledge-tree-1124-V45",
+      "actual": 8.400000000000002,
+      "passed": true
+    }
+  ],
+  "search": {
+    "status": "applied",
+    "trials": [
+      {
+        "u_mm": 134.26470732132654,
+        "v_mm": 68.70910615473332,
+        "A面": 4.233555863526693,
+        "开关包络": 0.0
+      },
+      {
+        "u_mm": 135.19122823638318,
+        "v_mm": 67.76955740412738,
+        "A面": 3.1519002761253696,
+        "开关包络": 0.0
+      },
+      {
+        "u_mm": 136.11774915143982,
+        "v_mm": 66.83000865352146,
+        "A面": 2.040152932655471,
+        "开关包络": 0.0
+      },
+      {
+        "u_mm": 137.04427006649647,
+        "v_mm": 65.89045990291552,
+        "A面": 0.9036166773293585,
+        "开关包络": 0.02298189829299513
+      }
+    ],
+    "applied": true,
+    "limits_mm": {
+      "A面": 0.9,
+      "开关包络": 0.02
+    },
+    "location": {
+      "along_mm": 19.522447735178886,
+      "normal_mm": 3.9999999999999805,
+      "length_mm": 25.000000000000004,
+      "plane_offset_mm": 7.143023350673721
+    },
+    "selected": {
+      "u_mm": 137.04427006649647,
+      "v_mm": 65.89045990291552,
+      "A面": 0.9036166773293585,
+      "开关包络": 0.02298189829299513
+    },
+    "baseline": {
+      "switch_sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+      "targets": {
+        "A面": {
+          "status": "measured",
+          "minimum_distance_mm": 5.278170684322461,
+          "first_point_mm": [
+            61.59768232097796,
+            -118.34614746928118,
+            -16.106786287495467
+          ],
+          "second_point_mm": [
+            58.39542117373062,
+            -120.92798679594698,
+            -19.414159113312518
+          ],
+          "first_object": {
+            "path": [
+              {
+                "collection": "Bodies",
+                "name": "辐条中间段"
+              }
+            ],
+            "feature": "辐条中间段"
+          },
+          "second_object": {
+            "path": [
+              {
+                "collection": "HybridBodies",
+                "name": "B00_DesignInputs"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "A面"
+              }
+            ],
+            "feature": "A面"
+          }
+        },
+        "开关包络": {
+          "status": "measured",
+          "minimum_distance_mm": 0.0,
+          "first_point_mm": [
+            71.14000996173593,
+            -116.62908292507196,
+            12.262333764831052
+          ],
+          "second_point_mm": [
+            71.14000996173593,
+            -116.62908292507196,
+            12.262333764831052
+          ],
+          "first_object": {
+            "path": [
+              {
+                "collection": "Bodies",
+                "name": "辐条中间段"
+              }
+            ],
+            "feature": "辐条中间段"
+          },
+          "second_object": {
+            "path": [
+              {
+                "collection": "HybridBodies",
+                "name": "输入"
+              },
+              {
+                "collection": "HybridBodies",
+                "name": "开关包络集合"
+              },
+              {
+                "collection": "HybridShapes",
+                "name": "开关包络"
+              }
+            ],
+            "feature": "开关包络"
+          }
+        }
+      }
+    }
+  },
+  "reopened_mm": {
+    "A面": 0.9036166773561992,
+    "开关包络": 0.022981898292985012
+  },
+  "whole_armature_switch_mm": 0.022981898292985012,
+  "hashes": {
+    "input-8eab4747aaaa4293afa8ec37b659b504.CATPart": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+    "Locators.CATPart": "a6564ffeb487cef71d12e83a683b28d0e10018f44add47a9b198de5886a16a1b",
+    "Source.CATPart": "464cf022293d413b9a1f0a21e099216e9337c213682ea7a9af6e5264a57b96e0",
+    "spoke_assembly.CATPart": "b59e2b6419e8379a96ac891d9c71c93d3f556da10dd1635ab48dcb29f33bc3c9",
+    "spoke_bridges.CATPart": "79841b7fb96cce0a429675a589622107697e32cf353f53ddc5dce5c8ca77e1a6"
+  }
+}
