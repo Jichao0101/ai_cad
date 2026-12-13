@@ -80,3 +80,26 @@ class DesignTasks(unittest.TestCase):
         self.assertCountEqual(loose, sample["unpaired"])
         self.assertAlmostEqual(math.dist(*(points[key] for key in loose)), sample["gap_mm"])
         self.assertAlmostEqual(sample["gap_mm"], 3.030018, places=6)
+
+        # Walk the entire measured component, without assuming CATIA edge order.
+        full = sample["full_intersection"]
+        for clock, size in (("12", 6), ("6", 7)):
+            group = full[clock]
+            segments = group["endpoints_mm"]
+            self.assertEqual(len(segments), size)
+            selected = {str(i) for i in group["selected"].values()}
+            self.assertEqual(len(selected), 5)
+            self.assertEqual(set(segments) - selected, set(group["extra_lengths_mm"]))
+            start = next(iter(selected))
+            current, end = start, 1
+            visited = set()
+            while current not in visited:
+                visited.add(current)
+                point = segments[current][end]
+                hits = [(key, i) for key, pair in segments.items() if key != current
+                        for i, p in enumerate(pair) if math.dist(point, p) <= sample["endpoint_tolerance_mm"]]
+                self.assertEqual(len(hits), 1)
+                current, entry = hits[0]
+                end = 1 - entry
+            self.assertEqual((current, end), (start, 1))
+            self.assertEqual(visited, set(segments))
