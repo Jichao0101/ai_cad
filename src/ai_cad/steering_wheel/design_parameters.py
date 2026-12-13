@@ -81,7 +81,7 @@ def embedded_fields(step):
                 if name == 'nine':
                     prompt = f'9 点从靠 12 点端起算的第 {i+1} 个分割比例（保留两点之间，第 1 个小于第 2 个）'
                 else:
-                    prompt = f'{label}从跨面端起算的保留比例（按外推后全长，0 到 1 之间）'
+                    prompt = f'{label}从跨面端起算的保留比例（按原始选边弧长，0 到 1 之间）'
                 yield f'{name}_cut_{i+1}',prompt,'ratio',('guides',name,'cuts',i,'ratio')
     elif operation=='section_pair_offsets' and step['parameters']['clock']=='6':
         for i in range(5):
@@ -194,6 +194,17 @@ def _estimated_values(estimates):
     return {key: item['estimate_mm'] for key,item in estimates.items()}
 
 
+def guide_seeds(state, step):
+    # 0041–0044 只给出样件比例，按本件原始弧长试算，分缝设计仍待验证。
+    if step['operation'] != 'rim_guides' or not state['flow'].get('design_policy',{}).get('new_input'):
+        return {}
+    basis = state.get('outputs',{}).get(step['inputs'].get('source'),{}).get('measurements',{})
+    if not {'origin_mm','y'} <= basis.keys():
+        return {}
+    return {key:step['parameters']['guides'][path[1]]['cuts'][path[3]]['ratio']
+            for key,_,_,path in embedded_fields(step)}
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
@@ -208,7 +219,7 @@ def missing_trial(state, step):
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
-    estimates = middle_estimates(state,step)
+    estimates = {**middle_estimates(state,step),**guide_seeds(state,step)}
     for key,label,unit,_ in embedded_fields(step):
         if key not in state.get('embedded_trials',{}) and key not in estimates:
             request = {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
@@ -389,8 +400,11 @@ def prepare(step, values, state, inputs):
         decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
         decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
     trials = state.get('embedded_trials',{})
-    if trials or estimates:
-        records=apply_embedded(step,values,{**_estimated_values(estimates),**trials})
+    seeds = guide_seeds(state,step)
+    if trials or estimates or seeds:
+        records=apply_embedded(step,values,{**seeds,**_estimated_values(estimates),**trials})
+        for key in seeds.keys() - trials.keys():
+            records[key]['origin']='guide_seed'
         if {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys() - trials.keys():
             values['search_middle_position'] = True
             values['middle_supports'] = [point for consumer in state['flow']['steps']
@@ -405,6 +419,7 @@ def prepare(step, values, state, inputs):
     if step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input'):
         basis = inputs.get('source',{}).get('measurements',{})
         if 'origin_mm' in basis and 'y' in basis:
+            values['trim_on_source'] = True
             decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
             decision['basis_sha256'] = inputs['source']['sha256']
     if step['operation']=='reference_baffle_assembly' and state['flow'].get('id')=='real-design-inputs-generated-armature':
@@ -477,6 +492,6 @@ def current_records(state):
                 measured = record['measurements']
                 if measured.get('reopened_verified'):
                     row['trim_readback'] = {name:{key:guide[key] for key in
-                        ('extended_length_mm','trimmed_length_mm','retained_interval')}
+                        ('extended_length_mm','trimmed_length_mm','retained_interval','raw_length_mm','trim_reference') if key in guide}
                         for name,guide in measured['guides'].items()}
             yield row

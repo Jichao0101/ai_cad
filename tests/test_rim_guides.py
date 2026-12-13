@@ -49,14 +49,19 @@ class RimGuideTests(unittest.TestCase):
         key='guide_extension_mm'
         state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
                    parameters={key:5},parameter_sources={key:'default'})
-        self.assertEqual(dp.missing_trial(state,step)['parameter'],'twelve_cut_1')
+        self.assertIsNone(dp.missing_trial(state,step))
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
         self.assertIsNone(params['crossing_plan']['margin_mm'])
         self.assertNotIn(key,decision['bindings'])
         self.assertNotIn('guide_margin_mm',decision['bindings'])
-        state['embedded_trials']={'guide_margin_mm':3.}
-        self.assertEqual(dp.missing_trial(state,step)['parameter'],'twelve_cut_1')
+        self.assertTrue(params['trim_on_source'])
+        self.assertEqual([v['origin'] for v in decision['bindings'].values()],['guide_seed']*4)
+        self.assertIn('分缝待核',''.join(design_lines([decision])))
+        state['embedded_trials']={'guide_margin_mm':3.,'six_cut_1':.53}
+        self.assertIsNone(dp.missing_trial(state,step))
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+        self.assertEqual(params['guides']['six']['cuts'][0]['ratio'],.53)
+        self.assertEqual(decision['bindings']['six_cut_1']['origin'],'explicit_trial')
         plan=params.pop('crossing_plan')
         self.assertEqual(plan['margin_mm'],3.)
         self.assertNotIn(key,decision['bindings'])
@@ -68,6 +73,14 @@ class RimGuideTests(unittest.TestCase):
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
         self.assertNotIn('crossing_plan',params)
         self.assertEqual(decision['bindings'][key]['value'],5)
+
+    def test_source_trim_leaves_split_at_same_arc_when_extension_changes(self):
+        for length in (100.004, 105., 120.):
+            for end,lo,hi in [(0,0,.6),(1,.4,1)]:
+                retained=rim_guides.source_trim_length(100.,length,{'boundary_end':end},lo,hi)
+                self.assertAlmostEqual(length-retained,40)
+        with self.assertRaises(ValueError):
+            rim_guides.source_trim_length(100.,105.,{'boundary_end':1},0,.6)
 
     def test_margin_and_explicit_total_have_distinct_retry_identity(self):
         key='guide_extension_mm'
@@ -125,6 +138,10 @@ class RimGuideTests(unittest.TestCase):
         self.assertIn('从跨面端起算',lines[0])
         self.assertIn('0 至 60 mm',lines[0])
         self.assertIn('24 至 64 mm',lines[1])
+        guides['six'].update(raw_length_mm=95,trim_reference='source',trimmed_length_mm=62)
+        text=next(design_lines(current_records(state)))
+        for phrase in ('0 至 57 mm','另含外推 5 mm','重开实测段长 62 mm'):
+            self.assertIn(phrase,text)
         out['measurements']['reopened_verified']=False
         self.assertFalse(list(design_lines(current_records(state))))
 

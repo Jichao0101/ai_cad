@@ -44,7 +44,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算'}
+    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
         for hint in row.get('middle_estimates', {}).values():
@@ -72,6 +72,12 @@ def design_lines(records):
             lo,hi = trim['retained_interval']
             if start:
                 lo,hi = 1-hi,1-lo
+            if trim.get('trim_reference') == 'source':
+                length = trim['raw_length_mm']
+                yield (f"{clock} 点原始选边弧长 {length:.7g} mm，按原线保留 {lo*length:.7g} 至 "
+                       f"{hi*length:.7g} mm，另含外推 {trim['extended_length_mm']-length:.7g} mm，"
+                       f"重开实测段长 {trim['trimmed_length_mm']:.7g} mm。")
+                continue
             length = trim['extended_length_mm']
             end = '靠 12 点端' if name=='nine' else '跨面端'
             yield (f"{clock} 点从{end}起算，全长 {length:.7g} mm，按比例换算保留弧长区间 "

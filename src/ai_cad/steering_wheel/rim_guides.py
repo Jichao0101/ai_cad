@@ -53,7 +53,9 @@ def validate(parameters, *, solve_crossing=False):
         if not isinstance(groups,dict) or set(groups) != {'middle','baffle'} or any(
                 not isinstance(edges,list) or len(edges)!=2 for edges in groups.values()):
             raise ValueError('辐条预检需要中间段和辐板段各两条源边')
-    if set(parameters)-{'boundary_checks'} != {'surface_path', 'guides'} or not isinstance(parameters['guides'], dict) or not parameters['guides']:
+    if type(parameters.get('trim_on_source',False)) is not bool:
+        raise ValueError('Invalid guide trim reference')
+    if set(parameters)-{'boundary_checks','trim_on_source'} != {'surface_path', 'guides'} or not isinstance(parameters['guides'], dict) or not parameters['guides']:
         raise ValueError('Rim guides require surface_path and named guide definitions')
     for name, spec in parameters['guides'].items():
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*', name) or set(spec) != {'edges', 'constraint', 'extension', 'cuts'}:
@@ -314,6 +316,7 @@ def create(doc, parameters, *, crossing_plan=None):
         raw = multi_extract.create(doc, support, name, references, spec['constraint'])
         _, tips = chain_geometry(spec['edges'])
         curve, _ = _oriented(doc, support, name, raw, tips, create=True)
+        source_curve = curve
         if spec['extension'] is not None:
             if crossing_plan and name in ('six','twelve'):
                 settings = spec['extension']
@@ -322,9 +325,10 @@ def create(doc, parameters, *, crossing_plan=None):
                 spec['extension'] = dict(settings,length_mm=record['length_mm']) if record['length_mm'] else None
             else:
                 curve = _extend(doc, support, name, curve, spec['extension'])
+        cut_curve = source_curve if parameters.get('trim_on_source') else curve
         points = []
         for index, cut in enumerate(spec['cuts'], 1):
-            point = factory.AddNewPointOnCurveFromPercent(reference(curve), float(cut['ratio']), cut['reverse'])
+            point = factory.AddNewPointOnCurveFromPercent(reference(cut_curve), float(cut['ratio']), cut['reverse'])
             point.Name = name+'_Cut'+str(index)
             support.AppendHybridShape(point)
             part.UpdateObject(point)
@@ -356,12 +360,19 @@ def verify_reopened(before, after):
         for key in ('raw_length_mm', 'extended_length_mm', 'trimmed_length_mm'):
             if not math.isclose(initial[key], current[key], rel_tol=0, abs_tol=.001):
                 raise ValueError(name+' 重开后引导线长度改变')
-        for key in ('cut_ratios','retained_interval'):
+        for key in ('cut_ratios','retained_interval','trim_reference'):
             if initial.get(key) != current.get(key):
                 raise ValueError(name+' 重开后分段比例或保留区间改变')
         if current['inverted'] != initial['inverted'] or _orientation(
                 current['samples_mm'], [initial['samples_mm'][:3], initial['samples_mm'][6:]]) != 1:
             raise ValueError(name+' 重开后引导线方向改变')
+
+
+def source_trim_length(raw_length, length, extension, low, high):
+    # 分割点依附原曲线，外推只增加跨面端的保留长度。
+    if extension and (low if extension['boundary_end']==0 else 1-high) != 0:
+        raise ValueError('原曲线分割后未保留外推端')
+    return raw_length*(high-low) + (length-raw_length if extension else 0.)
 
 
 def measure(doc, parameters):
@@ -409,7 +420,11 @@ def measure(doc, parameters):
         if _orientation(final_samples, [points[low], points[high]]) != 1:
             raise ValueError(name+' 裁剪段方向与保留区间不一致')
         trimmed = float(measured.Length)
-        if abs(trimmed-length*(high-low)) > .001:
+        source_trim = parameters.get('trim_on_source',False)
+        expected = length*(high-low)
+        if source_trim:
+            expected = source_trim_length(raw_length, length, spec['extension'], low, high)
+        if abs(trimmed-expected) > .001:
             raise ValueError('Trimmed length differs from declared retained interval')
         if spec['extension'] is not None:
             extension = float(curve.GetLength(1).Value)
@@ -420,6 +435,7 @@ def measure(doc, parameters):
         result['guides'][name] = {'raw_length_mm': raw_length, 'extended_length_mm': length,
             'trimmed_length_mm': trimmed, 'samples_mm': final_samples,
             'inverted': inverted, 'source_endpoints_mm': tips, 'trim_endpoints_mm': [points[low], points[high]],
+            'trim_reference': 'source' if source_trim else 'extended',
             'cut_ratios': [c['ratio'] for c in cuts], 'retained_interval': [low, high],
             'constraint_count': raw.GetNbConstraints(), 'cutting_elements': final.GetNbCuttingElem()}
         result['up_to_date'] &= int(part.IsUpToDate(final))
