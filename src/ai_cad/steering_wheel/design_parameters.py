@@ -281,7 +281,7 @@ def missing_trial(state, step):
         for key in section_placement.required(observation):
             if key not in state.get('embedded_trials',{}):
                 if key.startswith('center12_'):
-                    reason = '12 点未识别出唯一完整圆边，椭圆或非标准轮廓的中心待定。'
+                    reason = '12 点未识别出由一条或多条圆弧组成的唯一整圆，椭圆或非标准轮廓的中心待定。'
                 elif key=='seam_drop_mm':
                     reason = '分缝配置未提供，确认本次采用的下移量。'
                 else:

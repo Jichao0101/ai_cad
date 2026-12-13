@@ -72,6 +72,33 @@ class SectionPlacement(unittest.TestCase):
             with self.assertRaises(ValueError):
                 placement.position_spec(spec,clock,[-target[0],target[1]])
 
+    def test_split_circle_uses_coverage_independent_of_order_and_direction(self):
+        doc = Mock()
+        doc.GetWorkbench.return_value.GetMeasurable.side_effect = lambda ref: ref
+        def arc(lo,hi,y=0):
+            edge = Mock(Radius=3.,Length=abs(hi-lo)*3)
+            edge.center = [-177,y,96]
+            edge.points = [v for angle in (lo,(lo+hi)/2,hi)
+                           for v in [-177+3*math.cos(angle),y,96+3*math.sin(angle)]]
+            return edge
+        def values(edge,method,count):
+            return edge.center if method=='GetCenter' else edge.points
+        with patch('ai_cad.steering_wheel.rim_guides._topology') as edges, patch(
+                'ai_cad.steering_wheel.rim_guides._values',side_effect=values):
+            args = doc,Mock(),[0,0,0],[1,0,0],[0,0,1],[-180,96]
+            edges.return_value = [arc(4,1),arc(4,math.tau+.5),arc(.5,1)]
+            self.obs['circle12_uv_mm'] = placement.circle_center(*args)
+            self.assertEqual(self.obs['circle12_uv_mm'],[-177,96])
+            self.assertEqual(placement.required(self.obs),['center9_v_mm','center6_v_mm','seam_drop_mm'])
+            derived = placement.derive(self.obs,dict(center9_v_mm=100,center6_v_mm=100,seam_drop_mm=0))
+            self.assertEqual(derived['length_mm'],3)
+            for invalid in ([arc(0,math.pi),arc(math.pi,0)],
+                            [arc(0,math.pi),arc(math.pi+.1,math.tau+.1)],
+                            [arc(0,math.pi),arc(math.pi,math.tau,1)],
+                            [arc(0,math.pi)]):
+                edges.return_value = invalid
+                self.assertIsNone(placement.circle_center(*args))
+
     def test_open_edge_and_ambiguous_circle(self):
         doc,curve=Mock(),Mock()
         edge=doc.GetWorkbench.return_value.GetMeasurable.return_value

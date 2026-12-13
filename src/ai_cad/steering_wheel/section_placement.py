@@ -52,27 +52,66 @@ def observe(doc, surface_path, frame):
                 center = circle_center(doc,curve,origin,x,z,extremes['12'])
     return dict(circle12_uv_mm=center,frame9=frame,extremes_uv_mm=extremes,plane_residual_mm=residuals)
 
+def _covers_circle(arcs, radius, tol):
+    """把各弧统一为逆时针区间。中点区分互补弧，逐个接缝排除重叠和缺口。"""
+    intervals = []
+    for angles, length in arcs:
+        start, mid, end = angles
+        span = length / radius
+        if not tol < length <= math.tau*radius+tol:
+            return False
+        def near(a, b):
+            return abs(math.remainder(a-b, math.tau))*radius <= tol
+        if not near(start+span/2, mid):
+            start, end = end, start
+        if not near(start+span/2, mid) or not near(start+span, end):
+            return False
+        intervals.append((start % math.tau, span))
+    intervals.sort()
+    for i,(start,span) in enumerate(intervals):
+        following = intervals[i+1][0] if i+1<len(intervals) else intervals[0][0]+math.tau
+        if abs(start+span-following)*radius > tol:
+            return False
+    return bool(intervals) and abs(math.fsum(n for _,n in intervals)-math.tau)*radius <= tol
+
+
 def circle_center(doc, curve, origin, x, z, extreme):
-    """仅认 CATIA 可读半径、整圆弧长、闭合且含外侧极值的唯一圆边。"""
+    """在截面内验证原生圆弧共心、等径且恰好覆盖一圈，不拟合非圆轮廓。"""
     from .rim_guides import _topology, _values
     spa = doc.GetWorkbench('SPAWorkbench')
-    matches = []
+    tol = 1e-5
+    arcs = []
+    center = None
     for ref in _topology(doc,curve,'CGMEdge'):
         edge = spa.GetMeasurable(ref)
-        xyz = _values(edge,'GetPointsOnCurve',9)
-        if math.dist(xyz[:3],xyz[-3:])>1e-5:
-            continue
         try:
             radius = float(edge.Radius)
         except Exception:
             continue
-        if not (radius>0 and abs(float(edge.Length)-2*math.pi*radius)<1e-5):
+        if not math.isfinite(radius) or radius <= tol:
             continue
-        delta = [a-b for a,b in zip(_values(edge,'GetCenter',3),origin)]
+        xyz = _values(edge,'GetCenter',3)
+        delta = [a-b for a,b in zip(xyz,origin)]
         u,v = dot(delta,x),dot(delta,z)
-        if u<0 and math.dist([u-radius,v],extreme)<.001:
-            matches.append([u,v])
-    return matches[0] if len(matches)==1 else None
+        if u >= 0 or math.dist([u-radius,v],extreme) >= .001:
+            continue
+        projected = [u*a+v*b for a,b in zip(x,z)]
+        if math.dist(delta,projected)>tol:
+            return None
+        if center is None:
+            center, r = [u,v], radius
+        if math.dist(center,[u,v]) > tol or abs(radius-r) > tol:
+            return None
+        samples = _values(edge,'GetPointsOnCurve',9)
+        angles = []
+        for i in (0,3,6):
+            offset = [a-b for a,b in zip(samples[i:i+3],origin)]
+            du,dv = dot(offset,x)-center[0],dot(offset,z)-center[1]
+            if abs(math.hypot(du,dv)-r) > tol:
+                return None
+            angles.append(math.atan2(dv,du))
+        arcs.append((angles,float(edge.Length)))
+    return center if center and _covers_circle(arcs,r,tol) else None
 
 
 TRIALS = {
