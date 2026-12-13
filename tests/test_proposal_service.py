@@ -332,6 +332,7 @@ class ProposalTests(unittest.TestCase):
         self.app.submit=Mock()
         for text,key in [('在６点钟方向增加一根辐条','six_oclock_spoke'),('改成三辐式','alternative_layout'),
                          ('不要取消下辐条','six_oclock_spoke'),
+                         ('该平台不允许镜像','independent_sides'),('禁止使用左右镜像','independent_sides'),
                          ('左右辐条独立设计','independent_sides'),('需要非对称骨架','independent_sides'),
                          ('生成时钟弹簧安装孔','clock_spring_mount'),('补底罩固定柱','cover_mount'),
                          ('按平台选择 Hub','hub_interface')]:

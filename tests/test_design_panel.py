@@ -146,6 +146,11 @@ class PanelInteractionTests(unittest.TestCase):
 
     def test_notice_tracks_available_stage_actions_in_both_languages(self):
         state = dict(run_id='a', revision=2, status='waiting_confirmation', pending_confirmation={'step':'rim'})
+        scoped = dict(state,pending_confirmation={'step':'origin','scope':'sample_trial'})
+        for mode in ('ai','demo'):
+            notice = panel.stage_notice(mode,scoped,[])
+            self.assertIn('本次只确认样件试验',notice)
+            self.assertIn('Sample trial only',notice)
         demo = panel.stage_notice('demo', state, [])
         self.assertIn('继续下一步', demo)
         self.assertIn('To approve', demo)

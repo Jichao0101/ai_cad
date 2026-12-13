@@ -6,7 +6,7 @@
 import math
 
 from . import symmetry_points
-from .datum import dot, unit
+from .datum import dot, unit, vector
 from .inputs import resolve_object
 
 
@@ -120,7 +120,47 @@ def measure(doc, positive_normal):
     if midpoint_error > 1e-6 or plane_error > 1e-6 or normal_error > 1e-8:
         raise ValueError('Native symmetry features disagree with their input geometry')
     return {'point_mm': midpoints[0], 'normal': normal, 'midpoints_mm': midpoints,
+            'pairs_mm': pairs, 'pair_mirror_deviations_mm': geometry['pair_mirror_deviations_mm'],
             'maximum_pair_deviation_mm': geometry['maximum_pair_deviation_mm'],
             'midpoint_error_mm': midpoint_error, 'plane_error_mm': plane_error,
             'normal_error': normal_error, 'up_to_date': int(part.IsUpToDate(plane)),
             'plane_parents': [plane.First.DisplayName, plane.Second.DisplayName]}
+
+
+def verify_basis(expected, actual, origin, y):
+    """同一运行的点对允许曲线反向，轴系正 Y 必须保持 02 的取向。"""
+    n = unit(expected['normal'])
+    if not actual['up_to_date'] or not expected['up_to_date']:
+        raise ValueError('02 对称基准未更新')
+    errors = []
+    for i in range(2):
+        pair = [vector(p) for p in expected['pairs_mm'][i]]
+        current = [vector(p) for p in actual['pairs_mm'][i]]
+        errors.append(min(max(math.dist(a,b) for a,b in zip(pair,order,strict=True))
+                          for order in (current,current[::-1])))
+    offset = abs(dot([a-b for a,b in zip(vector(origin),vector(expected['point_mm']))],n))
+    direction = max(math.dist(n, unit(y)),math.dist(n, unit(actual['normal'])))
+    if max(errors) > 1e-6 or offset > 1e-6 or direction > 1e-8:
+        raise ValueError('镜像点对、原点或轴向与本运行 02 不一致')
+    return dict(pair_drift_mm=errors, origin_plane_error_mm=offset, direction_error=direction,
+                maximum_pair_deviation_mm=actual['maximum_pair_deviation_mm'],
+                scope='two_pairs_and_column', surface_symmetry='not_evaluated',
+                platform_mirror_approval='not_evaluated')
+
+
+def verify_mirror(doc, basis, stage):
+    from . import rim_finish, reference_rim
+    part = doc.Part
+    actual = measure(doc,basis['normal'])
+    plane, _, origin, y = rim_finish._plane(doc)
+    result = verify_basis(basis,actual,origin,y)
+    if stage == 'rim_finish':
+        return result
+    if stage == 'reference_baffle_assembly':
+        mirror = part.Bodies.Item(reference_rim.BODY).Shapes.Item('RimXOZMirror')
+    else:
+        mirror = part.MainBody.Shapes.Item('使用XOZ平面镜像轮圈实体')
+    if (part.IsInactive(mirror) or not part.IsUpToDate(mirror)
+            or mirror.MirroringPlane.DisplayName != plane.DisplayName):
+        raise ValueError('当前镜像未生效或已脱离轴系支撑面')
+    return result

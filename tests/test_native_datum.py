@@ -13,6 +13,17 @@ class NativeDatumTests(unittest.TestCase):
         self.parameters.update(line_limits_mm=[-50, 50], allow_non_coplanar=False,
                                positive_y=[0, 1, 0], positive_z=[0, 0, 1])
 
+    def test_frozen_extension_is_not_replaced_by_auto_search(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        step=dict(operation='rim_guides',inputs={'source':'basis'})
+        spec={}
+        state=dict(flow=dict(parameters={'guide_extension_mm':spec},design_policy={'new_input':True}),
+                   outputs={'basis':{'measurements':dict(origin_mm=[0,0,0],y=[0,1,0])}},
+                   parameter_sources={'guide_extension_mm':'default'})
+        self.assertTrue(dp._use_margin(state,step))
+        spec['freeze']=dict(at='start',source='fixture')
+        self.assertFalse(dp._use_margin(state,step))
+
     def test_search_offset_follows_selected_edges_and_preserves_explicit_override(self):
         from ai_cad.steering_wheel import design_parameters as dp
         from ai_cad.engineering_report import design_lines
@@ -30,6 +41,15 @@ class NativeDatumTests(unittest.TestCase):
             return dp.prepare(step,dict(offset_mm=state['parameters'][key]),state,{'source':source})
         params,record = prepare()
         self.assertEqual(params['offset_mm'],62)
+        spec=state['flow']['parameters'][key]
+        spec.update(default=300,freeze={'at':'default','source':'fixture'})
+        self.assertIsNone(dp.missing_trial(state,step))
+        self.assertEqual(prepare()[0]['offset_mm'],300)
+        spec.pop('freeze')
+        spec['min']=63
+        with self.assertRaises(ValueError):
+            prepare()
+        spec.pop('min')
         self.assertEqual(record['bindings'][key]['value'],62)
         self.assertEqual(record['derived']['symmetry_sha256'],source['sha256'])
         self.assertIn('本件几何推导',''.join(design_lines([record])))

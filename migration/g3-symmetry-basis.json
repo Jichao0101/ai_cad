@@ -1,0 +1,71 @@
+{
+  "scope": "Standard CATIA V5 PID 15664, G3 isolated replay of 02, 16, 19 and 22 on separate historical stage inputs. All compared to the rebuilt 02 basis. Not an end-to-end run, platform authorization or DS acceptance.",
+  "local_file": "runs/g3-symmetry-oi5f_zi3/results.json",
+  "sha256": "6fcba3c71dc21475f827f9085c80294069ca95d8e1b71ac1e2a284628f032c19",
+  "stages": {
+    "symmetry": {
+      "source_sha256": "9e133dc3ef5e2b30811dd6722209e93611962165b438071ec29250e97d129383",
+      "output_sha256": "41af4b4893cb2eeb412a0600154fe3cdfbcc36ac81fe30ae39e579a0c140467e",
+      "check": {
+        "pair_drift_mm": [
+          0.0,
+          0.0
+        ],
+        "origin_plane_error_mm": 0.0,
+        "direction_error": 0.0,
+        "maximum_pair_deviation_mm": 4.218125129590144e-08,
+        "scope": "two_pairs_and_column",
+        "surface_symmetry": "not_evaluated",
+        "platform_mirror_approval": "not_evaluated"
+      }
+    },
+    "rim_finish": {
+      "source_sha256": "b7b3d8761d3ee56d78cbcf0aefdff9d683bdfd5243dbbf4b4a112765926870ed",
+      "output_sha256": "10892dac6109d1fe8f52f53239d7071dd594446d3c578674276b39c3c0f85711",
+      "check": {
+        "pair_drift_mm": [
+          0.0,
+          0.0
+        ],
+        "origin_plane_error_mm": 5.221933250653932e-09,
+        "direction_error": 6.462348535570529e-27,
+        "maximum_pair_deviation_mm": 4.218125129590144e-08,
+        "scope": "two_pairs_and_column",
+        "surface_symmetry": "not_evaluated",
+        "platform_mirror_approval": "not_evaluated"
+      }
+    },
+    "baffle_assembly": {
+      "source_sha256": "61312d6f77a7a5a32ef653190f1b16289bef7075c7fb75874628a394e2f976d4",
+      "output_sha256": "1d466751f98c2669489d208b1e66e7812b69d23c74087782f1f4653bd830b796",
+      "check": {
+        "pair_drift_mm": [
+          0.0,
+          0.0
+        ],
+        "origin_plane_error_mm": 5.221933250653932e-09,
+        "direction_error": 6.462348535570529e-27,
+        "maximum_pair_deviation_mm": 4.218125129590144e-08,
+        "scope": "two_pairs_and_column",
+        "surface_symmetry": "not_evaluated",
+        "platform_mirror_approval": "not_evaluated"
+      }
+    },
+    "spoke_assembly": {
+      "source_sha256": "1fb9d01cf8431e1fa9a4e896a1a72454ea2610df3bea2b08387c06b0886ed2e7",
+      "output_sha256": "00e422a9c4e12cb4567243da108ec40b11e0ac21c9b20aa8768cf9df1bf95969",
+      "check": {
+        "pair_drift_mm": [
+          0.0,
+          0.0
+        ],
+        "origin_plane_error_mm": 5.221933250653932e-09,
+        "direction_error": 6.462348535570529e-27,
+        "maximum_pair_deviation_mm": 4.218125129590144e-08,
+        "scope": "two_pairs_and_column",
+        "surface_symmetry": "not_evaluated",
+        "platform_mirror_approval": "not_evaluated"
+      }
+    }
+  }
+}

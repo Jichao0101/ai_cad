@@ -52,6 +52,12 @@ def execute(folder, step, parameters, inputs, path):
     declare_stage_scope(folder, path, inputs)
     import win32com.client
     app = None
+    op = step['operation']
+    basis02 = parameters.get('mirror_basis') if op in (
+        'rim_finish','reference_baffle_assembly','reference_spoke_assembly') else None
+    if basis02 is not None:
+        parameters = dict(parameters)
+        parameters.pop('mirror_basis')
     if step['operation']=='datum':
         if 'column' in inputs:
             if 'column_point' in parameters or 'column_direction' in parameters:raise ValueError('Choose CAD column input or explicit column coordinates, not both')
@@ -193,6 +199,8 @@ def execute(folder, step, parameters, inputs, path):
                     raise ValueError('桥接需要本运行已重开核对的端面')
                 measured=reference_rim_bridges.create(doc,source['measurements']['end_sections'])
             elif step['operation'] in _RIM_OPERATIONS:
+                if basis02:
+                    native_symmetry.verify_mirror(doc,basis02,op)
                 measured=_RIM_OPERATIONS[step['operation']].create(doc)
             else:
                 measured=native_datum.create_reference_distance(doc,parameters)
@@ -200,9 +208,16 @@ def execute(folder, step, parameters, inputs, path):
                     measured['width_mm'], parameters['width_mm'], rel_tol=0, abs_tol=1e-7):
                 raise ValueError('截面宽度读回与本次请求不符：'+step['id'])
             save_document(doc, path, previous_sha256=before_save_sha256)
-        if step['operation'] in clearance.RIM_STAGES:
+        if op=='native_symmetry':
+            with acquire_document(app,'Open',path) as reopened:
+                actual = native_symmetry.measure(reopened,parameters['positive_normal'])
+                check = native_symmetry.verify_basis(measured,actual,actual['point_mm'],actual['normal'])
+                measured = dict(actual,reopened_verified=True,symmetry_check=check)
+        elif step['operation'] in clearance.RIM_STAGES:
             with acquire_document(app,'Open',path) as reopened:
                 actual = _RIM_OPERATIONS[step['operation']].measure(reopened)
+                if basis02:
+                    actual['symmetry_check']=native_symmetry.verify_mirror(reopened,basis02,op)
                 for key in ('volume_mm3','area_mm2'):
                     if not math.isclose(measured[key],actual[key],rel_tol=1e-6,abs_tol=1e-5):
                         raise ValueError('轮圈重开前后实体测量不一致：'+key)
@@ -365,6 +380,8 @@ def execute(folder, step, parameters, inputs, path):
                         inputs['source']['measurements'], reference_baffle.measure_profile(doc, sketch, parameters))
                     reference_baffle.create_solid(doc,sketch,parameters)
                 else:
+                    if basis02:
+                        native_symmetry.verify_mirror(doc,basis02,op)
                     reference_baffle.assemble_and_mirror(doc,part.Bodies.Item('辐板'),parameters['upstream_bindings'])
                     publications.prepare_display(doc)
                     measured = _body_metrics(doc, part.MainBody)
@@ -428,6 +445,8 @@ def execute(folder, step, parameters, inputs, path):
                     reference_spoke_bridges.create_fills(doc,group)
                     bodies.append(reference_spoke_bridges.close_bridge(doc,group))
             else:
+                if basis02:
+                    native_symmetry.verify_mirror(doc,basis02,op)
                 reference_spoke.assemble_spokes(doc)
                 publications.prepare_display(doc)
                 bodies=[part.MainBody]
@@ -619,6 +638,9 @@ def execute(folder, step, parameters, inputs, path):
                                     mode='subtract' if step['operation']=='subtract' else 'union')
             save_document(doc, path, save_as=True)
     else:raise ValueError('Operation not implemented: '+step['operation'])
+    if basis02 and op!='rim_finish':
+        with acquire_document(app,'Open',path) as reopened:
+            measured['symmetry_check']=native_symmetry.verify_mirror(reopened,basis02,'assembled')
     return path, measured
 
 

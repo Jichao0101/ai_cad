@@ -21,6 +21,22 @@ class SymmetryTests(unittest.TestCase):
             with self.subTest(pairs=pairs),self.assertRaisesRegex(ValueError,'common symmetry plane'):
                 symmetry_points.solve(pairs,[0,1,0])
 
+    def test_mirror_basis_preserves_physical_pairs_and_directed_axis(self):
+        from ai_cad.steering_wheel.native_symmetry import verify_basis
+        pairs=[[[0,-1,0],[0,1,0]],[[1,-2,0],[1,2,0]]]
+        y=[0,1,0]
+        original=dict(symmetry_points.solve(pairs,y),up_to_date=1)
+        reversed_pair=dict(original,pairs_mm=[pairs[0][::-1],pairs[1]])
+        result=verify_basis(original,reversed_pair,[10,0,1],y)
+        self.assertEqual(result['pair_drift_mm'],[0,0])
+        self.assertEqual(result['platform_mirror_approval'],'not_evaluated')
+        for current,origin,axis in (
+                (dict(original,pairs_mm=pairs[::-1]),[0,0,0],y),
+                (original,[0,.1,0],y),(original,[0,0,0],[0,-1,0]),
+                (dict(original,up_to_date=0),[0,0,0],y)):
+            with self.assertRaises(ValueError):
+                verify_basis(original,current,origin,axis)
+
     def test_degenerate_or_ambiguous_inputs_rejected(self):
         cases=[([[[0,0,0],[0,0,0]],[[1,-1,0],[1,1,0]]],[0,1,0]),
                ([[[0,-1,0],[0,1,0]],[[0,-2,0],[0,2,0]]],[0,1,0]),

@@ -277,6 +277,10 @@ def stage_notice(mode, state, reports, proposal=None):
         if flags['continue']:
             zh += '确认结果后点“继续下一步”。'
             en += ' To approve this result, select 继续下一步.'
+    if (status == 'waiting_confirmation' and not issue and action != 'present'
+            and (state.get('pending_confirmation') or {}).get('scope') == 'sample_trial'):
+        zh += '本次只确认样件试验。平台、冻结区域及整面镜像条件尚未验证。'
+        en += ' Sample trial only. Platform, frozen regions and full-surface symmetry remain unverified.'
     if not issue and action != 'present' and status != 'completed':
         if remaining == 0:
             zh += '重试次数已用完。'

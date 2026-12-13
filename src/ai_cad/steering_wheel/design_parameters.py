@@ -197,6 +197,7 @@ def validate_embedded(state, changes):
 
 def _use_margin(state, step):
     if (step['operation']!='rim_guides' or not state['flow'].get('design_policy',{}).get('new_input')
+            or 'freeze' in state['flow'].get('parameters',{}).get('guide_extension_mm',{})
             or state['parameter_sources'].get('guide_extension_mm') in ('explicit_trial','revision')):
         return False
     basis=state.get('outputs',{}).get(step['inputs'].get('source'),{}).get('measurements',{})
@@ -265,6 +266,8 @@ def missing_trial(state, step):
     for key,_ in flow._binding_paths(step['parameters']):
         if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45'):
             continue
+        if 'freeze' in definition['parameters'][key]:
+            continue
         if key == 'guide_extension_mm' and _use_margin(state, step):
             continue
         if key == 'reference_offset_mm' and _search_edges(state, step):
@@ -325,6 +328,7 @@ def _search_edges(state, step):
     definition = state['flow']
     if (step['operation'] != 'native_reference_distance'
             or not definition.get('design_policy', {}).get('new_input')
+            or 'freeze' in definition.get('parameters',{}).get('reference_offset_mm',{})
             or state['parameter_sources'].get('reference_offset_mm') in ('explicit_trial','revision')):
         return None
     source = state.get('outputs', {}).get(step['inputs'].get('source'), {})
@@ -444,6 +448,17 @@ def guide_trim_plan(basis, guides):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    if step['operation'] in ('rim_finish','reference_baffle_assembly','reference_spoke_assembly'):
+        sources = [s for s in state['flow'].get('steps',[]) if s['operation']=='native_symmetry']
+        if sources:
+            source, = sources
+            record = state['outputs'][source['output']]
+            measured = record['measurements']
+            if not measured.get('reopened_verified'):
+                raise ValueError('镜像前须核对本运行 02 保存重开结果')
+            values = dict(values,mirror_basis={k: measured[k] for k in
+                          ('point_mm','normal','pairs_mm','up_to_date')})
+            decision['mirror_basis'] = dict(symmetry_sha256=record['sha256'],scope='two_pairs_and_column')
     if state['flow'].get('design_policy',{}).get('new_input'):
         if step['id']=='section_sources':
             record = inputs['source']
@@ -534,6 +549,8 @@ def prepare(step, values, state, inputs):
         symmetry = inputs['source']
         guides = next(s['parameters']['guides'] for s in state['flow']['steps'] if s['operation']=='rim_guides')
         rule = search_offset(symmetry['measurements'], edges, shared_contour(guides))
+        flow.validate_parameter('reference_offset_mm',state['flow']['parameters']['reference_offset_mm'],
+                                rule['value_mm'])
         values = dict(values, offset_mm=rule['value_mm'])
         decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
         decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])

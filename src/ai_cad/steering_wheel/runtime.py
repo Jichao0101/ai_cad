@@ -147,6 +147,9 @@ def confirmation_report(state,step):
              'output':state['outputs'][step['output']],
              'checks':checks.evaluate(step,state['outputs'][step['output']]['measurements']),
              'ds_status':state['ds_status']}
+    scope = checks.design_scope(state,step['id'])
+    if scope:
+        payload['design_scope'] = scope
     return json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2).encode('utf-8')
 
 
@@ -161,6 +164,8 @@ def stage_gate(folder,state,step):
     state['pending_confirmation']={'step':step['id'],'fingerprint':fingerprint,'report':name}
     transition=state['outputs'][step['output']].get('design_decision',{}).get('width_change')
     if transition:state['pending_confirmation']['width_change']=transition
+    if checks.design_scope(state,step['id']):
+        state['pending_confirmation']['scope']='sample_trial'
     state['status']='waiting_confirmation'
     publish(folder,state)
     return False

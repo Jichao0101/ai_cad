@@ -72,6 +72,35 @@ def _section_observations(step, record):
                    'status': 'observed', 'reason': '仅供轮圈工序复核，Q02 辐条截面积另行检查。'}
 
 
+def design_scope(state, through=None):
+    """只从本次工序产物取证。客户平台规则缺失时，仅能确认样件路线。"""
+    definition = state['flow']
+    if definition.get('id') != 'real-design-inputs-generated-armature':
+        return None
+    outputs = state.get('outputs', {})
+    scope = dict(mode='sample_trial', platform_selection='not_evaluated',
+                 frozen_regions='not_evaluated', surface_symmetry='not_evaluated',
+                 platform_mirror_approval='not_evaluated', mirror_side='negative_y',
+                 parameter_locks={name: spec['freeze'] for name, spec in definition['parameters'].items()
+                                  if 'freeze' in spec}, basis_checks={})
+    for step in definition['steps']:
+        record = outputs.get(step['output'], {})
+        measured = record.get('measurements', {})
+        op = step['operation']
+        if op == 'design_inputs' and record:
+            scope['input_sha256'] = record['sha256']
+            scope['copied_roles'] = sorted(measured.get('geometry', {}))
+        check = measured.get('symmetry_check')
+        if check and check.get('scope') == 'two_pairs_and_column':
+            scope['basis_checks'][step['id']] = dict(
+                sha256=record['sha256'], maximum_pair_deviation_mm=check['maximum_pair_deviation_mm'],
+                origin_plane_error_mm=check['origin_plane_error_mm'],
+                pair_drift_mm=check['pair_drift_mm'], direction_error=check['direction_error'])
+        if step['id'] == through:
+            break
+    return scope
+
+
 def engineering_report(state):
     """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
     identities = state.get('flow', {}).get('engineering_checks', [])
@@ -232,7 +261,7 @@ def engineering_report(state):
     from ai_cad.input_bindings import selection_evidence
     from .design_parameters import current_records
     from .material_sections import audit
-    return {'tree_audit':audit(results), **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+    return {'design_scope':design_scope(state), 'tree_audit':audit(results), **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',

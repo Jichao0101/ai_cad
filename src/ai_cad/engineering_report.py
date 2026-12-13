@@ -200,6 +200,16 @@ def summary_lines(report):
         f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
         f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
         "子规则通过仅表示对应测量满足已登记判据。"]
+    scope = report.get('design_scope')
+    if scope:
+        locks = '、'.join(sorted(scope['parameter_locks'])) or '无'
+        lines.append('样件路线试验。平台选型、冻结区域、整面对称性和平台镜像许可均未判定。'
+                     '阶段确认仅允许按样件路线继续，镜像保留设计负 Y 侧。')
+        lines.append(f"已复制输入角色 {len(scope.get('copied_roles', []))} 项。登记冻结参数：{locks}。")
+        for step, check in scope['basis_checks'].items():
+            lines.append(f"{step} 两对点与管柱基准核对，最大点对镜像残差 "
+                         f"{check['maximum_pair_deviation_mm']:.6g} mm，"
+                         f"最大端点漂移 {max(check['pair_drift_mm']):.6g} mm。")
     for item in report.get('tree_audit',[]):
         key=item['id']
         lines.append(f"{key} 知识树第 {item['row']} 行，跳过未定义的验收部分。{item['skipped_decision']}")

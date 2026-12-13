@@ -311,6 +311,36 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(state['status'], 'check_failed')
         self.assertEqual(called, [step['id']])
 
+    def test_scope_uses_current_stage_only_and_cannot_approve_platform(self):
+        from ai_cad.steering_wheel import checks, runtime
+        from ai_cad.engineering_report import summary_lines
+        import copy
+        definition=copy.deepcopy(self.definition)
+        steps=definition['steps']
+        definition['parameters']['reference_offset_mm']['freeze']={'at':'start','source':'fixture'}
+        state=dict(flow=definition,run_id='fixture',revision=1,outputs={},ds_status='not_evaluated',
+                   parameters={k:v['default'] for k,v in definition['parameters'].items()})
+        outputs=state['outputs']
+        for step in steps[:4]:
+            outputs[step['output']]=dict(sha256='a'*64,measurements={})
+        outputs[steps[0]['output']]['measurements']['geometry']={'A面':{}}
+        check=dict(scope='two_pairs_and_column',maximum_pair_deviation_mm=0.,
+                   origin_plane_error_mm=0.,pair_drift_mm=[0.,0.],direction_error=0.)
+        outputs[steps[1]['output']]['measurements']['symmetry_check']=check
+        report=checks.engineering_report(state)
+        scope=report['design_scope']
+        self.assertEqual(scope['copied_roles'],['A面'])
+        self.assertEqual(scope['parameter_locks']['reference_offset_mm']['at'],'start')
+        self.assertEqual(scope['frozen_regions'],'not_evaluated')
+        self.assertEqual(scope['platform_mirror_approval'],'not_evaluated')
+        self.assertIn('样件路线试验',''.join(summary_lines(report)))
+        with patch.object(checks,'evaluate',return_value=[]):
+            first=runtime.confirmation_report(state,steps[3])
+            outputs[steps[15]['output']]=dict(sha256='b'*64,measurements={'symmetry_check':check})
+            self.assertEqual(first,runtime.confirmation_report(state,steps[3]))
+            outputs[steps[1]['output']]['sha256']='c'*64
+            self.assertNotEqual(first,runtime.confirmation_report(state,steps[3]))
+
     def test_sor_environment_gaps_are_reported_separately_from_tree_checks(self):
         from ai_cad.steering_wheel import checks
         report=checks.engineering_report({'flow':self.definition,'run_id':'fixture','revision':1})
