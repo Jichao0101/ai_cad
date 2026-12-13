@@ -435,12 +435,19 @@ def execute(folder, step, parameters, inputs, path):
                     actual = {k:v['minimum_distance_mm'] for k,v in targets.items()}
                     if not middle_search.meets_limits(actual,parameters['middle_limits_mm']):
                         raise ValueError('重开后的间距低于本次设计下限')
+                    if 'volume_mm3' in search['selected']:
+                        volume=measured['volume_1_mm3']
+                        if not math.isclose(volume,search['selected']['volume_mm3'],rel_tol=1e-8,abs_tol=1e-5):
+                            raise ValueError('中间段体积重开读回不一致')
+                        search['reopened_volume_mm3']=volume
                     search.update(applied=True,status='applied',reopened_mm=actual)
                     break
                 if not parameters.get('search_middle_position'):
                     break
                 search = middle_search.evaluate(app,path,folder,inputs,parameters,measured['middle_clearances'])
                 measured['middle_search']=search
+                if parameters.get('middle_limits_mm') and search['status']=='technical_error':
+                    raise ValueError('中间段试算技术错误：'+search['reason'])
                 if search['status']!='eligible':
                     break
                 search['baseline']=measured['middle_clearances']

@@ -66,12 +66,15 @@ def middle_requirements(text):
     for clause in clauses:
         clause = re.sub(r'[ \t]+','',clause)
         prefer = re.fullmatch(r'(?:请)?优先增大(?:辐条)?中间段(?:到|与)(a面|开关包络)(?:的)?最小间距', clause)
-        if prefer:
-            target = 'A面' if prefer[1]=='a面' else '开关包络'
+        fill = re.fullmatch(r'(?:请)?(?:辐条)?中间段(?:尽量|尽可能)填(?:充)?满',clause)
+        if prefer or fill:
+            target = 'volume_mm3' if fill else ('A面' if prefer[1]=='a面' else '开关包络')
             if preference and preference!=target:
-                raise ParameterPolicyError('请只选择一个优先增大的最小间距。')
+                raise ParameterPolicyError('请只选择一个中间段优化目标。')
             preference = target
             continue
+        if '填满' in clause or '填充满' in clause:
+            raise ParameterPolicyError('请明确填充区域。当前支持“中间段尽可能填满”，仅比较中间段实体体积。')
         if '中间段' not in clause or not re.search('间距|间隙|距离',clause):
             continue
         match = re.fullmatch(r'(?:请)?(?:辐条)?中间段(?:到|与|距)(a面|开关包络)(?:的)?'

@@ -852,6 +852,42 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
 
+    def test_local_fill_uses_user_limits_and_distinct_technical_guards(self):
+        import copy
+        from ai_cad.proposal_service import _trial_basis
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.engineering_report import design_lines
+        record=dict(request=dict(requirement='中间段到A面最小间距为0.9毫米，中间段尽可能填充满'),
+                    purpose='start',input_snapshot={},review_history=[],
+                    proposal=dict(decision='propose',parameters={},reason='开关间距改成4毫米'))
+        basis=_trial_basis(record,self.definition)
+        self.assertEqual(basis,dict(middle_priority='volume_mm3',middle_limits_mm={'A面':.9}))
+        changed=copy.deepcopy(self.definition)
+        dp.configure_design(self.definition,changed,basis)
+        policy=changed['design_policy']
+        self.assertFalse(policy['new_input'])
+        self.assertEqual(policy['middle_guards_mm'],{'开关包络':1e-5})
+        step=changed['steps'][19]
+        self.assertIn('技术分离',step['checks'][-1]['source'])
+        datum=dict(sha256='basis',measurements=dict(reopened_verified=True,
+            middle_height=dict(status='measured',height_mm=110)),
+            design_decision=dict(derived=dict(target='line_limits_mm',operands_mm=dict(signed_seed=-190))))
+        state=dict(flow=changed,outputs={self.steps[3]['output']:datum},parameters={'baffle_thickness_mm':8.4})
+        params,decision=dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part'}})
+        self.assertTrue(params['search_middle_position'])
+        self.assertEqual(params['middle_limits_mm'],{'A面':.9,'开关包络':1e-5})
+        self.assertEqual(decision['bindings']['middle_angle_deg']['origin'],'angle_seed')
+        text=''.join(design_lines([decision]))
+        for label in ('技术分离','实体体积','底罩取角依据待核'):
+            self.assertIn(label,text)
+        state['embedded_trials']={'middle_position_u_mm':130}
+        with self.assertRaisesRegex(ValueError,'位置已锁定'):
+            dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part'}})
+        for invalid in ('尽可能填满','中间段尽可能填满，优先增大中间段到A面的最小间距'):
+            record['request']['requirement']=invalid
+            with self.assertRaises(flow.ParameterPolicyError):
+                _trial_basis(record,self.definition)
+
     def test_middle_limits_are_user_owned_and_gate_the_locator_output(self):
         import copy
         from ai_cad.proposal_service import _trial_basis

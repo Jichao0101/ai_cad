@@ -7,6 +7,19 @@ from ai_cad.steering_wheel import section_pair_offsets
 
 
 class CheckTests(unittest.TestCase):
+    def test_local_growth_changes_length_and_filters_infeasible_volume(self):
+        from ai_cad.steering_wheel.middle_search import growth_candidates,select_position
+        limits={'A面':.9,'开关包络':1e-5}
+        anchor=dict(u_mm=130,v_mm=64,A面=1.,开关包络=.2,volume_mm3=100.)
+        spec=dict(length_mm=25.,angle_deg=45.,wall_1_mm=4.,wall_2_mm=4.)
+        candidates=list(growth_candidates(anchor,spec))
+        self.assertEqual(len(candidates),8)
+        self.assertEqual(candidates[0][:2],(130.,64.))
+        self.assertEqual(max(c[-1] for c in candidates),29.)
+        good=dict(anchor,volume_mm3=101.,bridge_supports='verified')
+        bad=[dict(good,volume_mm3=102.,开关包络=0),dict(good,volume_mm3=105.,bridge_supports='unavailable')]
+        self.assertIs(select_position(anchor,[good,*bad],limits,'volume_mm3'),good)
+
     def test_middle_priority_never_overrides_lower_bounds_or_bridge_references(self):
         from ai_cad.steering_wheel.middle_search import select_position
         from ai_cad.parameter_intent import middle_requirements

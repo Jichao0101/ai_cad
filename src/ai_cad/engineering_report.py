@@ -44,7 +44,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
+    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
         for hint in row.get('middle_estimates', {}).values():
@@ -84,10 +84,20 @@ def design_lines(records):
                    f"{lo*length:.7g} 至 {hi*length:.7g} mm，重开实测段长 {trim['trimmed_length_mm']:.7g} mm。")
         for target,limit in row.get('middle_limits_mm',{}).items():
             yield f"本次要求中间段到{target}的最小间距至少为 {limit:.9g} mm。"
-        if row.get('middle_priority'):
+        for target,limit in row.get('middle_guards_mm',{}).items():
+            yield f"{target}仅检查技术分离（{limit:g} mm），该侧工程间距待定。"
+        if row.get('middle_priority')=='volume_mm3':
+            yield "中间段在满足间距的试算位置中优先选取实体体积较大者。仅比较局部体积，整轮填充率未测。"
+        elif row.get('middle_priority'):
             yield f"在满足双侧下限的试算位置中，优先增大中间段到{row['middle_priority']}的最小间距。"
         search = row.get('middle_search')
         if search and search['status']!='not_applicable':
+            if 'volume_mm3' in search.get('initial',{}):
+                yield f"中间段初始体积 {search['initial']['volume_mm3']:.9g} mm³。"
+                if 'reopened_volume_mm3' in search:
+                    yield (f"中间段长度由 {search['initial']['length_mm']:.9g} 调整至 "
+                           f"{search['selected']['length_mm']:.9g} mm，采用后重开体积 "
+                           f"{search['reopened_volume_mm3']:.9g} mm³。")
             if search['applied']:
                 selected = search['selected']
                 yield (f"中间段已采用起点距离 {selected['u_mm']:.9g}、{selected['v_mm']:.9g} mm，"

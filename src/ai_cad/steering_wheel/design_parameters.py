@@ -38,14 +38,19 @@ def configure_design(registered, definition, basis):
     basis = dict(basis)
     limits = basis.pop('middle_limits_mm',{})
     priority = basis.pop('middle_priority',None)
-    if priority and (len(limits)!=2 or priority not in limits):
-        raise ValueError('间距优化需要双侧下限和明确目标')
+    targets = ('A面','开关包络')
+    if (priority not in (*targets,'volume_mm3',None) or set(limits)-set(targets)
+            or any(type(v) not in (float,int) or not 0 < v < math.inf for v in limits.values())):
+        raise ValueError('中间段优化目标或间距下限无效')
+    # 未指定一侧仅检查数值分离，不能将此技术容差当作用户要求。
+    guards = {k:1e-5 for k in targets if k not in limits} if limits or priority else {}
     for step in definition['steps']:
-        if step['operation']=='reference_spoke_locators' and limits:
-            for target, value in limits.items():
+        if step['operation']=='reference_spoke_locators' and (limits or guards):
+            for target, value in {**limits,**guards}.items():
                 key = {'A面':'middle_a_gap_mm','开关包络':'middle_switch_gap_mm'}[target]
                 step.setdefault('checks',[]).append(dict(id=key,measurement=key,minimum=value,
-                    unit='mm',source='本次设计要求：辐条中间段到'+target+'最小间距',version='1'))
+                    unit='mm',source=('技术分离容差，非 DS 或用户下限' if target in guards else
+                                      '本次设计要求：辐条中间段到'+target+'最小间距'),version='1'))
         if step['operation']=='rim_guides':
             for name in ('twelve','six'):
                 for suffix in ('_crossing_mm','_retained_mm'):
@@ -54,6 +59,7 @@ def configure_design(registered, definition, basis):
                         'id':'guide_'+field,'measurement':field,'minimum':1e-5,'unit':'mm',
                         'source':'0039–0044 保留段两端跨越对称面，1e-5 仅为数值容差','version':'1'})
     definition['design_policy'] = {
+        'middle_guards_mm':guards,
         'new_input': identity(registered) != identity(definition)
                      or any(a['parameters'] != b['parameters'] for a,b in
                             zip(registered['steps'], definition['steps']) if a['operation'] != 'design_inputs'),
@@ -161,8 +167,9 @@ def _use_margin(state, step):
 
 def middle_estimates(state, step):
     """0056 的经验起点，仅供试算。实测基准与采用值分别留存。"""
+    policy=state['flow'].get('design_policy',{})
     if (step['operation'] != 'reference_spoke_locators'
-            or not state['flow'].get('design_policy',{}).get('new_input')
+            or not (policy.get('new_input') or policy.get('middle_limits_mm') or policy.get('middle_priority'))
             or step['parameters'].get('middle',{}).get('support_binding',{}).get('frame_axes') != ['y','z']):
         return {}
     datums = [s for s in state['flow']['steps'] if s['operation']=='native_datum']
@@ -205,6 +212,14 @@ def guide_seeds(state, step):
             for key,_,_,path in embedded_fields(step)}
 
 
+def angle_seed(state,step,estimates):
+    policy=state['flow'].get('design_policy',{})
+    if (step['operation']=='reference_spoke_locators' and (policy.get('middle_limits_mm') or policy.get('middle_priority'))
+            and {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys()):
+        return {'middle_angle_deg':step['parameters']['middle']['angle_deg']}
+    return {}
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
@@ -220,6 +235,7 @@ def missing_trial(state, step):
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
     estimates = {**middle_estimates(state,step),**guide_seeds(state,step)}
+    estimates.update(angle_seed(state,step,estimates))
     for key,label,unit,_ in embedded_fields(step):
         if key not in state.get('embedded_trials',{}) and key not in estimates:
             request = {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
@@ -363,9 +379,11 @@ def prepare(step, values, state, inputs):
         decision['middle_estimates'] = estimates
     if step['operation']=='reference_spoke_locators' and values.get('baffle',{}).get('wall_rule')=='half_baffle_thickness':
         limits = state.get('flow',{}).get('design_policy',{}).get('middle_limits_mm')
-        if limits:
-            values = dict(values, middle_limits_mm=dict(limits))
+        guards = state['flow'].get('design_policy',{}).get('middle_guards_mm',{})
+        if limits or guards:
+            values = dict(values, middle_limits_mm={**guards,**limits})
             decision['middle_limits_mm'] = dict(limits)
+            decision['middle_guards_mm'] = dict(guards)
             priority = state['flow']['design_policy'].get('middle_priority')
             if priority:
                 values['middle_priority']=decision['middle_priority']=priority
@@ -400,11 +418,11 @@ def prepare(step, values, state, inputs):
         decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
         decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
     trials = state.get('embedded_trials',{})
-    seeds = guide_seeds(state,step)
+    seeds = {**guide_seeds(state,step),**angle_seed(state,step,estimates)}
     if trials or estimates or seeds:
         records=apply_embedded(step,values,{**seeds,**_estimated_values(estimates),**trials})
         for key in seeds.keys() - trials.keys():
-            records[key]['origin']='guide_seed'
+            records[key]['origin']='angle_seed' if key=='middle_angle_deg' else 'guide_seed'
         if {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys() - trials.keys():
             values['search_middle_position'] = True
             values['middle_supports'] = [point for consumer in state['flow']['steps']
@@ -445,6 +463,8 @@ def prepare(step, values, state, inputs):
         rule = origin_span(symmetry['measurements'],distance['measurements'],edges)
         decision['derived'] = dict(rule,symmetry_sha256=symmetry['sha256'],distance_sha256=distance['sha256'])
         values = dict(values,line_limits_mm=rule['value_mm'])
+    if step['operation']=='reference_spoke_locators' and values.get('middle_priority') and not values.get('search_middle_position'):
+        raise ValueError('中间段位置已锁定或缺少当前几何估算依据，无法执行自动优化')
     return values,decision
 
 

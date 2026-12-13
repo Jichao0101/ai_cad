@@ -1,0 +1,136 @@
+{
+  "scope": "Standard CATIA V5 PID 4436. Direct execution steps 20-23 with G3 step3 copy, G3 datum height remeasurement, original G3 downstream trial values, current wall rule and switch binding. Request parsed with empty model proposal. No UI, HTTP, new customer part, full wheel fill rate or DS acceptance.",
+  "request": "中间段到A面最小间距为0.90毫米，中间段尽可能填满",
+  "folder": "runs\\goal0056-9tike5j5",
+  "source_sha256": "464cf022293d413b9a1f0a21e099216e9337c213682ea7a9af6e5264a57b96e0",
+  "switch_sha256": "40fe20d342e560cdfa6a6b6f427d912a63d378878ef71bd2d10934d04f4a8417",
+  "records": {
+    "spoke_locators": {
+      "file": "spoke_locators.CATPart",
+      "sha256": "bd671fe3161bb03ba45e90cb125dfa4c104cfbdc9483337e37ef73b9b477af57",
+      "evidence_sha256": "df771b5f0514f2b50cb1b4e189cdf8e2c2d7f2fb28924734744702310f3de9ce",
+      "checks": [
+        "locators_updated",
+        "spoke-locator-draft-readback",
+        "middle_a_gap_mm",
+        "middle_switch_gap_mm",
+        "Q06.baffle_thickness"
+      ]
+    },
+    "spoke_bridges": {
+      "file": "spoke_bridges.CATPart",
+      "sha256": "ab75fd4538bebafb32c8c87920eb50df4413c0d66db491f95453230b91267b5a",
+      "evidence_sha256": "906172c7b9730d2e4a1fbd835a060ae4f04c35a875977c6999c862b9d49b6889",
+      "checks": [
+        "bridges_updated",
+        "tensions_applied"
+      ]
+    },
+    "spoke_assembly": {
+      "file": "spoke_assembly.CATPart",
+      "sha256": "1b2d3023f334e91f1bb0453c650341e9da2c2629e6ac03cb4baa7c6c6133631e",
+      "evidence_sha256": "b34efb10e6eb1bf95da3680ab46828b3b4875a8fbe02a03fc6a84c05ec17420a",
+      "checks": [
+        "assembly_updated"
+      ]
+    },
+    "switch_clearance": {
+      "file": "switch_clearance.json",
+      "sha256": "1b2206a7de388b8e9d156f35747bfb477066d7a82c513eadfa8940892da3b2e5",
+      "evidence_sha256": "ac67ea1a17467f33bbd08634150a78b8a3be20c500690015dde44f137e16f16b",
+      "checks": []
+    }
+  },
+  "decision": {
+    "middle_estimates": {
+      "middle_position_u_mm": {
+        "label": "9 点侧极值到对称面",
+        "basis_sha256": "143339efed9953c9cfa4bec95070eb43dc168748c07f92cca2bbae1b44ce3b3f",
+        "length_mm": 190.48312343752843,
+        "ratio": 0.7,
+        "estimate_mm": 133.3381864062699
+      },
+      "middle_position_v_mm": {
+        "label": "基准面至 A 面沿轴向最高点",
+        "basis_sha256": "143339efed9953c9cfa4bec95070eb43dc168748c07f92cca2bbae1b44ce3b3f",
+        "length_mm": 116.08109150889875,
+        "ratio": 0.6,
+        "estimate_mm": 69.64865490533924
+      }
+    },
+    "middle_limits_mm": {
+      "A面": 0.9
+    },
+    "middle_guards_mm": {
+      "开关包络": 1e-05
+    },
+    "middle_priority": "volume_mm3",
+    "derived": {
+      "target": "baffle_wall_pair_mm",
+      "source": "0078",
+      "rule": "half_baffle_thickness",
+      "operands_mm": {
+        "baffle_thickness_mm": 8.4
+      },
+      "value_mm": [
+        4.2,
+        4.2
+      ],
+      "basis_sha256": "464cf022293d413b9a1f0a21e099216e9337c213682ea7a9af6e5264a57b96e0"
+    },
+    "bindings": {
+      "middle_position_u_mm": {
+        "value": 133.3381864062699,
+        "unit": "mm",
+        "label": "中间段起点到竖轴距离",
+        "origin": "estimated_trial",
+        "targets": [
+          "/middle/position_u_mm"
+        ]
+      },
+      "middle_position_v_mm": {
+        "value": 69.64865490533924,
+        "unit": "mm",
+        "label": "中间段起点到横轴距离",
+        "origin": "estimated_trial",
+        "targets": [
+          "/middle/position_v_mm"
+        ]
+      },
+      "middle_angle_deg": {
+        "value": 44.6,
+        "unit": "deg",
+        "label": "中间段直线与草图横轴夹角",
+        "origin": "angle_seed",
+        "targets": [
+          "/middle/angle_deg"
+        ]
+      }
+    }
+  },
+  "initial": {
+    "u_mm": 133.3381864062699,
+    "v_mm": 69.64865490533924,
+    "A面": 5.278170684322461,
+    "开关包络": 0.0,
+    "volume_mm3": 5875.004246127062,
+    "length_mm": 25.0
+  },
+  "trial_count": 28,
+  "eligible_count": 6,
+  "selected": {
+    "u_mm": 137.04427006649647,
+    "v_mm": 65.89045990291552,
+    "A面": 0.9000286126664554,
+    "开关包络": 0.022981898292985012,
+    "volume_mm3": 5889.691756747637,
+    "length_mm": 25.06250000000001,
+    "bridge_supports": "verified"
+  },
+  "reopened_volume_mm3": 5889.691756746012,
+  "reopened_mm": {
+    "A面": 0.9000286126668325,
+    "开关包络": 0.02298189829296506
+  },
+  "assembly_switch_mm": 0.02298189829296506
+}

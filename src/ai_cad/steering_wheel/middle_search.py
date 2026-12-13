@@ -1,4 +1,4 @@
-"""0056 位移试算。只在临时文档修改两项未锁定的起点约束。"""
+"""0056 在工作副本求解中间段位置，局部填充目标另试算线长。"""
 import math
 
 from . import cad_frame, clearance
@@ -89,6 +89,27 @@ def refinements(anchor, location, spec, objective):
         yield u,v
 
 
+def growth_candidates(anchor, spec):
+    # 一次局部搜索限制在现有单侧壁厚内。分别固定起点和终点，不改变方向或壁厚。
+    span=min(spec['wall_1_mm'],spec['wall_2_mm'],spec['length_mm']/2)
+    angle=math.radians(spec['angle_deg'])
+    for fraction in (1/64,1/16,1/4,1):
+        extra=span*fraction
+        for move in (0.,extra):
+            yield (anchor['u_mm']+move*math.cos(angle),anchor['v_mm']+move*math.sin(angle),
+                   spec['length_mm']+extra)
+
+
+def middle_volume(doc):
+    part=doc.Part
+    body=part.Bodies.Item('辐条中间段')
+    obj=doc.GetWorkbench('SPAWorkbench').GetMeasurable(part.CreateReferenceFromObject(body))
+    volume=float(obj.Volume)*1e9
+    if not math.isfinite(volume) or volume<=0:
+        raise ValueError('中间段实体体积无效')
+    return volume
+
+
 def evaluate(app, path, folder, inputs, params, measured):
     targets=measured['targets']
     result=dict(status='not_applicable', trials=[], applied=False)
@@ -115,19 +136,27 @@ def evaluate(app, path, folder, inputs, params, measured):
                 body=doc.Part.Bodies.Item('辐条中间段')
                 cs=sketch.Constraints
                 initial=dict(u_mm=-start[0],v_mm=start[1],**{k:r['minimum_distance_mm'] for k,r in targets.items()})
+                if priority=='volume_mm3':
+                    initial['volume_mm3']=middle_volume(doc)
+                    initial['length_mm']=spec['length_mm']
                 result['initial']=initial
                 locations={}
-                def trial(u,v):
-                    if abs(v-initial['v_mm'])+abs(u-initial['u_mm'])<1e-7:
+                def trial(u,v,length=None):
+                    if length is None and abs(v-initial['v_mm'])+abs(u-initial['u_mm'])<1e-7:
+                        return
+                    if length is None and (u,v) in locations:
                         return
                     positions={}
                     cs.Item('方向盘9点位置半径的70%').Dimension.Value=u
                     cs.Item('方向盘高度的60%').Dimension.Value=v
+                    if length is not None:
+                        cs.Item('长度.433').Dimension.Value=length
                     doc.Part.Update()
                     if not doc.Part.IsUpToDate(body) or any(cs.Item(i).Status!=0 for i in range(1,cs.Count+1)):
                         raise ValueError('中间段更新失败')
                     a,b=_line(sketch)
-                    if max(math.dist(a,[-u,v]),math.dist(b,[end[0]-start[0]-u,end[1]-start[1]+v]))>1e-5:
+                    scale=(length or spec['length_mm'])/spec['length_mm']
+                    if max(math.dist(a,[-u,v]),math.dist(b,[(end[0]-start[0])*scale-u,(end[1]-start[1])*scale+v]))>1e-5:
                         raise ValueError('试算位置读回不一致')
                     row=dict(u_mm=u,v_mm=v)
                     for label,target in [('A面',doc),('开关包络',other)]:
@@ -135,6 +164,9 @@ def evaluate(app, path, folder, inputs, params, measured):
                         pair=clearance.measure_open((doc,target),(ref['first_object']['path'],ref['second_object']['path']))
                         row[label]=pair['minimum_distance_mm']
                         positions[label]=pair['first_point_mm']
+                    if priority=='volume_mm3':
+                        row['volume_mm3']=middle_volume(doc)
+                        row['length_mm']=math.dist(a,b)
                     if meets_limits(row,limits):
                         from .reference_spoke_bridges import verify_middle_supports
                         try:
@@ -161,14 +193,24 @@ def evaluate(app, path, folder, inputs, params, measured):
                         anchor=max([initial,*trials],key=lambda r:(r['开关包络'],r['A面']))
                     objective='A面' if anchor['A面']<limits['A面'] else (
                         '开关包络' if anchor['开关包络']<limits['开关包络'] else priority)
-                    if objective:
+                    # 体积目标下，双侧间距都满足后再沿局部切向和法向试探。
+                    directions = ('A面','开关包络') if objective=='volume_mm3' else ((objective,) if objective else ())
+                    for objective in directions:
                         a,b,points=locations.get((anchor['u_mm'],anchor['v_mm']),
                             (start,end,{k:t['first_point_mm'] for k,t in targets.items()}))
                         hit=wall_location(cad_frame.read(sketch),points[objective],a,b)
-                        result['refinement']=dict(objective=objective,location=hit)
+                        result.setdefault('refinements',[]).append(dict(objective=objective,location=hit))
                         for u,v in refinements(anchor,hit,spec,objective):
                             trial(u,v)
+                            if priority=='volume_mm3':
+                                x,y=2*anchor['u_mm']-u,2*anchor['v_mm']-v
+                                if min(x,y)>0:
+                                    trial(x,y)
                     best=select_position(initial,trials,limits,priority)
+                    if priority=='volume_mm3' and best is not None:
+                        for u,v,length in growth_candidates(best,spec):
+                            trial(u,v,length)
+                        best=select_position(initial,trials,limits,priority)
                     if best is initial:
                         return dict(result,status='retained')
                     if best is not None:
@@ -198,6 +240,10 @@ def apply_selected(app,path,search,parameters):
         cs=_sketch(doc).Constraints
         cs.Item('方向盘9点位置半径的70%').Dimension.Value=chosen['u_mm']
         cs.Item('方向盘高度的60%').Dimension.Value=chosen['v_mm']
+        if 'length_mm' in chosen:
+            if parameters.get('middle_priority')!='volume_mm3':
+                raise ValueError('仅局部填充目标允许调整中间段长度')
+            cs.Item('长度.433').Dimension.Value=chosen['length_mm']
         doc.Part.Update()
         verify_position(doc,chosen,parameters['middle'])
         save_document(doc,path,previous_sha256=digest)
@@ -207,7 +253,8 @@ def verify_position(doc,chosen,spec):
     sketch=_sketch(doc)
     start,end=_line(sketch)
     expected=[-chosen['u_mm'],chosen['v_mm']]
-    tip=[x+b-a for x,a,b in zip(expected,spec['start_mm'],spec['end_mm'],strict=True)]
+    scale=chosen.get('length_mm',spec['length_mm'])/spec['length_mm']
+    tip=[x+(b-a)*scale for x,a,b in zip(expected,spec['start_mm'],spec['end_mm'],strict=True)]
     if (math.dist(start,expected)>1e-5 or math.dist(end,tip)>1e-5 or
             any(sketch.Constraints.Item(i).Status!=0 for i in range(1,sketch.Constraints.Count+1))):
         raise ValueError('中间段候选草图读回不一致')

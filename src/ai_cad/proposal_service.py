@@ -87,10 +87,8 @@ def _trial_basis(record, definition):
             limits.update(current)
             preference = priority or preference
         if preference:
-            if len(limits)!=2:
-                raise flow.ParameterPolicyError('指定中间段优化偏好时请同时给出 A 面与开关包络的最小间距下限。')
             basis['middle_priority'] = preference
-        if limits:
+        if limits or preference:
             if 'task_id' in record['request'] or 'input_snapshot' not in record:
                 raise flow.ParameterPolicyError('中间段间距需要在选择设计输入后新建任务指定。')
             basis['middle_limits_mm'] = limits
