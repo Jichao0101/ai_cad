@@ -75,6 +75,16 @@ class RimGuideTests(unittest.TestCase):
         self.assertNotIn('crossing_plan',params)
         self.assertEqual(decision['bindings'][key]['value'],5)
 
+    def test_station_half_axis_identifies_opposite_roots_on_same_section(self):
+        plan = dict(origin_mm=[11,7,9], normal=[0,0,-1], toward_nine=[0,-1,0])
+        for name,point in [('twelve',[11,7,19]),('six',[11,7,-1]),('nine',[11,-3,9])]:
+            opposite = [2*x-y for x,y in zip(plan['origin_mm'],point)]
+            self.assertEqual(rim_guides._station_projection(opposite,plan,name),0)
+            self.assertEqual(rim_guides._station_radius(point,plan,name),10)
+            for wrong in (opposite, plan['origin_mm']):
+                with self.assertRaisesRegex(rim_guides.InputSelectionError,'局部轴向'):
+                    rim_guides._station_radius(wrong,plan,name)
+
     def test_station_uses_measured_arc_and_overrides_only_one_side(self):
         root = rim_guides.solve_station(120., lambda r: 60*(r-.46)+10*(r-.46)**3,'nine')
         self.assertAlmostEqual(root,.46,places=6)

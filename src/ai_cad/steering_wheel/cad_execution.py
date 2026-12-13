@@ -239,7 +239,9 @@ def execute(folder, step, parameters, inputs, path):
                 if station_plan:
                     stations = rim_guides.read_stations(reopened,station_plan,readback)
                     for name,station in stations.items():
-                        if abs(station['station_ratio']-measured['stations'][name]['station_ratio']) > 1e-9:
+                        before = measured['stations'][name]
+                        if (abs(station['station_ratio']-before['station_ratio']) > 1e-9
+                                or math.dist(station['point_mm'],before['point_mm']) > 1e-5):
                             raise ValueError(name+' 重开后引导站位发生变化')
                     readback['stations'] = stations
                 if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):

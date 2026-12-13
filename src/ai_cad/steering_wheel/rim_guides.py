@@ -381,6 +381,17 @@ def _station_projection(point, plan, name):
     return dot([a-b for a,b in zip(point,plan['origin_mm'])], normal)
 
 
+def _station_radius(point, plan, name):
+    """到截面距离为零时，仍须区分同一直径上的两个交点。"""
+    from .datum import dot
+    delta = [a-b for a,b in zip(point, plan['origin_mm'])]
+    axis = plan['toward_nine'] if name == 'nine' else plan['normal']
+    radius = dot(delta, axis) * (-1 if name == 'twelve' else 1)
+    if not math.isfinite(radius) or radius <= 1e-5:
+        raise InputSelectionError(name, '站位与局部轴向不符，请复核 12 点负 X、6 点正 X 和 9 点选边方向')
+    return radius
+
+
 def _create_station(doc, support, name, curve, source, spec, plan):
     part = doc.Part
     ref = part.CreateReferenceFromObject
@@ -406,6 +417,7 @@ def _create_station(doc, support, name, curve, source, spec, plan):
     # 整条半圈在两端都靠近对称面。仅在本站保留段内求交，排除另一端。
     limit = .15 if plan.get('shared') and name != 'nine' else 1.
     ratio = solve_station(length, project, name, limit)
+    _station_radius(_values(spa.GetMeasurable(ref(feature)), 'GetPoint', 3), plan, name)
     station_mm = ratio*length - (length-raw)
     for cut, value in zip(spec['cuts'], cut_ratios(name,station_mm,raw,plan)):
         cut['ratio'] = value
@@ -419,6 +431,7 @@ def read_stations(doc, plan, measured):
     for name,guide in measured['guides'].items():
         point = shapes.Item(name+'_Station')
         xyz = _values(spa.GetMeasurable(part.CreateReferenceFromObject(point)), 'GetPoint', 3)
+        radius = _station_radius(xyz, plan, name)
         residual = _station_projection(xyz, plan, name)
         raw, length = guide['raw_length_mm'], guide['extended_length_mm']
         station_mm = float(point.Ratio.Value)*length - (length-raw)
@@ -426,7 +439,7 @@ def read_stations(doc, plan, measured):
         if (not part.IsUpToDate(point) or abs(residual) > 1e-5
                 or math.dist(expected,guide['cut_ratios'])*raw > .001):
             raise ValueError(name+' 站位或分割弧长与设计截面不一致')
-        result[name] = dict(station_ratio=station_mm/raw, point_mm=xyz, residual_mm=residual,
+        result[name] = dict(station_ratio=station_mm/raw, point_mm=xyz, residual_mm=residual, radius_mm=radius,
                             source_length_mm=raw, cut_ratios=guide['cut_ratios'],
                             continuous_mm=raw if plan.get('shared') else plan['continuous_mm'],
                             overrides=plan['overrides'])

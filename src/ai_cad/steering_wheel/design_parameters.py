@@ -608,6 +608,9 @@ def prepare(step, values, state, inputs):
         from .rim_guides import trim_topology
         y = unit(basis['y'])
         _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=y), values['guides']['nine']['edges'],shared_contour(values['guides']))
+        if basis.get('local_basis') and side != -1:
+            from .inputs import InputSelectionError
+            raise InputSelectionError('nine','9 点选边与本次局部负 Y 方向不一致')
         values['station_plan'] = {
             'toward_nine':[side*v for v in y], 'continuous_mm':trim_topology(values['guides']),
             'origin_mm':vector(basis['origin_mm']), 'normal':normal,
