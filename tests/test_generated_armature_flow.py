@@ -852,6 +852,63 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
 
+    def test_whole_fill_uses_assembled_volume_and_propagates_dependencies(self):
+        import copy
+        from ai_cad.proposal_service import _trial_basis
+        from ai_cad.steering_wheel import design_parameters as dp, wheel_search, checks
+        from ai_cad.engineering_report import design_lines
+        record=dict(request=dict(requirement='整轮骨架尽可能填满，整轮到A面最小间距为0.5毫米，中间段到A面最小间距为0.9毫米'),
+                    purpose='start',input_snapshot={},review_history=[],proposal=dict(decision='propose',parameters={}))
+        basis=_trial_basis(record,self.definition)
+        changed=copy.deepcopy(self.definition)
+        dp.configure_design(self.definition,changed,basis)
+        policy=changed['design_policy']
+        self.assertFalse(policy['new_input'])
+        self.assertEqual(policy['wheel_limits_mm'],{'A面':.5})
+        self.assertEqual(policy['middle_limits_mm'],{'A面':.9})
+        steps=changed['steps']
+        plan=flow.rebuild_plan(changed,{'first_spline_start_tension'},[s['id'] for s in steps])
+        self.assertEqual(plan['invalidated'][0],'spoke_locators')
+        self.assertEqual(checks.rules_for(steps[19])[-1]['measurement'],'wheel_feasible')
+        limits={'A面':.5,'开关包络':.02}
+        first=dict(volume_mm3=10,wheel=dict(volume_mm3=20,A面=.6,开关包络=.1))
+        best=dict(volume_mm3=9,wheel=dict(volume_mm3=21,A面=.5,开关包络=.02))
+        bad=dict(volume_mm3=11,wheel=dict(volume_mm3=25,A面=.49,开关包络=.1))
+        self.assertIs(wheel_search.select([first,best,bad,{}],limits),best)
+        self.assertIsNone(wheel_search.select([bad],limits))
+        with self.assertRaises(ValueError):
+            wheel_search.verify(first['wheel'],best['wheel'],limits)
+        search=dict(status='wheel_limits_not_met',applied=False,trials=[],wheel_trials=[bad])
+        self.assertIn('未采用',''.join(design_lines([dict(wheel_limits_mm=limits,middle_search=search)])))
+        for invalid in ('整轮尽可能填满，中间段尽可能填满','整轮到A面最小间距为1毫米'):
+            record['request']['requirement']=invalid
+            with self.assertRaises(flow.ParameterPolicyError):
+                _trial_basis(record,self.definition)
+
+    def test_material_sources_and_six_direction_conflict_stay_separate(self):
+        import copy
+        from ai_cad.steering_wheel import design_parameters as dp,material_sections as ms
+        definition=copy.deepcopy(self.definition)
+        definition['design_policy']={'new_input':True}
+        values={k:v['default'] for k,v in definition['parameters'].items()}
+        sources=dp.initial_sources(definition,{},values)
+        self.assertEqual(sources['section12_mat_mm'],'tree_v42')
+        self.assertEqual(sources['baffle_thickness_mm'],'tree_v45')
+        state=dict(flow=definition,parameter_sources=sources,parameters=values)
+        self.assertIsNone(dp.missing_trial(state,self.steps[8]))
+        self.assertEqual(dp.missing_trial(state,self.steps[10])['parameter'],'section6_signed_1')
+        values['section12_mat_mm']=3.
+        self.assertEqual(dp.initial_sources(definition,{},values)['section12_mat_mm'],'default')
+        self.assertEqual(ms.stack('V44')['total_mm'],6.2)
+        self.assertEqual(ms.stack('V83')['total_mm'],6.2)
+        evidence=dict(signed_offsets_mm=[-6.2,6.2,-6.2,6.2,-6.5],reopened_verified=True)
+        row=ms.audit([dict(id='Q05',offset_evidence=[evidence])])[0]
+        self.assertEqual(len(row['construction']),5)
+        self.assertFalse(row['construction'][-1]['consistent'])
+        self.assertIn('冲突',row['skipped_decision'])
+        evidence['reopened_verified']=False
+        self.assertFalse(ms.construction_checks(dict(id='Q05',offset_evidence=[evidence])))
+
     def test_local_fill_uses_user_limits_and_distinct_technical_guards(self):
         import copy
         from ai_cad.proposal_service import _trial_basis

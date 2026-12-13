@@ -228,7 +228,8 @@ def engineering_report(state):
             observations.append({'step':step['id'],'sha256':record['sha256'],**observation})
     from ai_cad.input_bindings import selection_evidence
     from .design_parameters import current_records
-    return {**selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+    from .material_sections import audit
+    return {'tree_audit':audit(results), **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',

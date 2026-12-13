@@ -445,6 +445,10 @@ def execute(folder, step, parameters, inputs, path):
                 if not parameters.get('search_middle_position'):
                     break
                 search = middle_search.evaluate(app,path,folder,inputs,parameters,measured['middle_clearances'])
+                if 'wheel_limits_mm' in parameters:
+                    from . import wheel_search
+                    search=wheel_search.evaluate(app,path,folder,inputs,parameters,search)
+                    measured['wheel_feasible']=int(search['status']=='eligible')
                 measured['middle_search']=search
                 if parameters.get('middle_limits_mm') and search['status']=='technical_error':
                     raise ValueError('中间段试算技术错误：'+search['reason'])
@@ -466,6 +470,13 @@ def execute(folder, step, parameters, inputs, path):
         object_paths=[inputs[role]['input_manifest']['objects'][parameters[role+'_binding']]
                       if role+'_binding' in parameters else None for role in ['first','second']]
         measured=clearance.measure(app,folder/inputs['first']['file'],folder/inputs['second']['file'],object_paths)
+        if 'wheel_expected' in parameters:
+            from . import wheel_search
+            with acquire_document(app,'NewFrom',(folder/inputs['first']['file']).resolve()) as doc:
+                with acquire_document(app,'NewFrom',(folder/inputs['second']['file']).resolve()) as other:
+                    actual=wheel_search.measure(doc,other,parameters['face_path'],object_paths[1])
+            wheel_search.verify(actual,parameters['wheel_expected'],parameters['wheel_limits_mm'])
+            measured['wheel_readback']=actual
         path=path.with_suffix('.json')
         path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')
     elif step['operation']=='surface_spoke':

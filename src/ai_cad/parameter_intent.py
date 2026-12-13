@@ -74,7 +74,7 @@ def middle_requirements(text):
             preference = target
             continue
         if '填满' in clause or '填充满' in clause:
-            raise ParameterPolicyError('请明确填充区域。当前支持“中间段尽可能填满”，仅比较中间段实体体积。')
+            raise ParameterPolicyError('请明确填充区域。可指定“中间段尽可能填满”或“整轮骨架尽可能填满”。')
         if '中间段' not in clause or not re.search('间距|间隙|距离',clause):
             continue
         match = re.fullmatch(r'(?:请)?(?:辐条)?中间段(?:到|与|距)(a面|开关包络)(?:的)?'
@@ -88,6 +88,22 @@ def middle_requirements(text):
         if not 0 < value < float('inf') or limits.setdefault(target,value)!=value:
             raise ParameterPolicyError('中间段最小间距须为唯一的正数，单位为毫米。')
     return limits,preference
+
+
+def design_objectives(text):
+    clauses=re.split(r'[,。;\n、]',unicodedata.normalize('NFKC',text))
+    wheel=[]
+    middle=[]
+    for clause in clauses:
+        if '整轮' in clause and re.search('填满|填充满|间距|间隙|距离',clause):
+            wheel.append(re.sub('整轮(?:骨架)?','中间段',clause))
+        else:
+            middle.append(clause)
+    limits,priority=middle_requirements(','.join(middle))
+    whole,goal=middle_requirements(','.join(wheel))
+    if goal not in (None,'volume_mm3'):
+        raise ParameterPolicyError('整轮优化当前只支持“整轮骨架尽可能填满”与最小间距下限。')
+    return limits,priority,whole,goal
 
 
 def middle_limits(text):

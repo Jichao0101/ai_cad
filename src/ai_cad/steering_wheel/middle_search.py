@@ -237,16 +237,20 @@ def apply_selected(app,path,search,parameters):
         raise ValueError('中间段候选缺少双侧间距依据')
     digest=hashlib.sha256(path.read_bytes()).digest()
     with acquire_document(app,'Open',path) as doc:
-        cs=_sketch(doc).Constraints
-        cs.Item('方向盘9点位置半径的70%').Dimension.Value=chosen['u_mm']
-        cs.Item('方向盘高度的60%').Dimension.Value=chosen['v_mm']
-        if 'length_mm' in chosen:
-            if parameters.get('middle_priority')!='volume_mm3':
-                raise ValueError('仅局部填充目标允许调整中间段长度')
-            cs.Item('长度.433').Dimension.Value=chosen['length_mm']
-        doc.Part.Update()
-        verify_position(doc,chosen,parameters['middle'])
+        set_position(doc,chosen,parameters)
         save_document(doc,path,previous_sha256=digest)
+
+
+def set_position(doc,chosen,parameters):
+    cs=_sketch(doc).Constraints
+    cs.Item('方向盘9点位置半径的70%').Dimension.Value=chosen['u_mm']
+    cs.Item('方向盘高度的60%').Dimension.Value=chosen['v_mm']
+    if 'length_mm' in chosen:
+        if parameters.get('middle_priority')!='volume_mm3':
+            raise ValueError('仅局部填充目标允许调整中间段长度')
+        cs.Item('长度.433').Dimension.Value=chosen['length_mm']
+    doc.Part.Update()
+    verify_position(doc,chosen,parameters['middle'])
 
 
 def verify_position(doc,chosen,spec):

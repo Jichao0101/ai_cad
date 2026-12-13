@@ -39,6 +39,15 @@ def configure_design(registered, definition, basis):
     limits = basis.pop('middle_limits_mm',{})
     priority = basis.pop('middle_priority',None)
     targets = ('A面','开关包络')
+    wheel=basis.pop('wheel_limits_mm',None)
+    if wheel is not None:
+        if (priority or set(wheel)-set(targets) or
+                any(type(v) not in (float,int) or not 0<v<math.inf for v in wheel.values())):
+            raise ValueError('整轮填充目标或下限无效')
+        if set(limits)-set(targets) or any(type(v) not in (float,int) or not 0<v<math.inf for v in limits.values()):
+            raise ValueError('中间段约束无效')
+        priority='volume_mm3'
+        limits={k:max(limits.get(k,0),wheel.get(k,0)) for k in targets if k in limits or k in wheel}
     if (priority not in (*targets,'volume_mm3',None) or set(limits)-set(targets)
             or any(type(v) not in (float,int) or not 0 < v < math.inf for v in limits.values())):
         raise ValueError('中间段优化目标或间距下限无效')
@@ -58,11 +67,19 @@ def configure_design(registered, definition, basis):
                     step.setdefault('checks',[]).append({
                         'id':'guide_'+field,'measurement':field,'minimum':1e-5,'unit':'mm',
                         'source':'0039–0044 保留段两端跨越对称面，1e-5 仅为数值容差','version':'1'})
+    new_input = identity(registered) != identity(definition) or any(
+        a['parameters'] != b['parameters'] for a,b in zip(registered['steps'],definition['steps'])
+        if a['operation'] != 'design_inputs')
+    if wheel is not None:
+        by_id={step['id']:step for step in definition['steps']}
+        locator=by_id['spoke_locators']
+        # 声明实际消费关系，张力改动时从整轮候选比较重新执行。
+        locator['parameters']['wheel_groups']=by_id['spoke_bridges']['parameters']['groups']
+        locator['checks'].append(dict(id='wheel_feasible',measurement='wheel_feasible',minimum=1,
+            unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
     definition['design_policy'] = {
-        'middle_guards_mm':guards,
-        'new_input': identity(registered) != identity(definition)
-                     or any(a['parameters'] != b['parameters'] for a,b in
-                            zip(registered['steps'], definition['steps']) if a['operation'] != 'design_inputs'),
+        'middle_guards_mm':guards,'wheel_limits_mm':wheel,
+        'new_input': new_input,
         'explicit_trials': dict(basis), 'middle_limits_mm': limits, 'middle_priority':priority,
     }
 
@@ -70,6 +87,18 @@ def configure_design(registered, definition, basis):
 def initial_sources(definition, submitted, values):
     sources = {n:'submitted' if n in submitted else 'default' for n in values}
     policy = definition.get('design_policy', {})
+    if policy.get('new_input') and definition.get('id')=='real-design-inputs-generated-armature':
+        from .material_sections import stack
+        # 仅接受登记流程与知识树完全相符的材料试算配方。明示输入优先。
+        recipe={}
+        checks=definition.get('engineering_checks',[])
+        if 'Q04' in checks:
+            recipe.update({f'section12_{k}_mm':v for k,v in stack('V42')['layers_mm'].items()})
+        if 'Q06' in checks:
+            recipe['baffle_thickness_mm']=8.4
+        for key,target in recipe.items():
+            if sources.get(key)=='default' and values[key]==target and definition['parameters'][key]['default']==target:
+                sources[key]='tree_v45' if key=='baffle_thickness_mm' else 'tree_v42'
     for key, row in policy.get('explicit_trials', {}).items():
         if (key not in flow.TRIAL_NAMES or row.get('basis') != 'explicit_trial'
                 or row.get('unit') != definition['parameters'][key]['unit'] or row['value'] != values[key]):
@@ -225,7 +254,7 @@ def missing_trial(state, step):
     if not definition.get('design_policy', {}).get('new_input'):
         return None
     for key,_ in flow._binding_paths(step['parameters']):
-        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision'):
+        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45'):
             continue
         if key == 'guide_extension_mm' and _use_margin(state, step):
             continue
@@ -384,6 +413,10 @@ def prepare(step, values, state, inputs):
             values = dict(values, middle_limits_mm={**guards,**limits})
             decision['middle_limits_mm'] = dict(limits)
             decision['middle_guards_mm'] = dict(guards)
+            wheel=state['flow']['design_policy'].get('wheel_limits_mm')
+            if wheel is not None:
+                values['wheel_limits_mm']={k:wheel.get(k,1e-5) for k in ('A面','开关包络')}
+                decision['wheel_limits_mm']=dict(wheel)
             priority = state['flow']['design_policy'].get('middle_priority')
             if priority:
                 values['middle_priority']=decision['middle_priority']=priority
@@ -440,6 +473,12 @@ def prepare(step, values, state, inputs):
             values['trim_on_source'] = True
             decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
             decision['basis_sha256'] = inputs['source']['sha256']
+    if step.get('id')=='switch_clearance' and state['flow'].get('design_policy',{}).get('wheel_limits_mm') is not None:
+        locator=next(s for s in state['flow']['steps'] if s['id']=='spoke_locators')
+        trial=state['outputs'][locator['output']]['measurements']['middle_search']
+        values=dict(values,wheel_expected=trial['selected']['wheel'],wheel_limits_mm=trial['wheel_limits_mm'],
+                    face_path=locator['parameters']['middle']['boundary']['surface_path'])
+        decision['wheel_expected']=trial['selected']['wheel']
     if step['operation']=='reference_baffle_assembly' and state['flow'].get('id')=='real-design-inputs-generated-armature':
         steps = {s['operation']:s for s in state['flow']['steps']}
         profile = state['outputs'][steps['reference_baffle_profile']['output']]
@@ -496,6 +535,11 @@ def trace(step, values, state):
         result['derived'] = {'target':'section12_offsets_mm', 'rule':'sum_layers_sample_signs',
                              'source':'H42/V42/W42', 'operands_mm':dict(layers),
                              'value_mm':wrap_offsets(layers)}
+    elif op=='section_pair_offsets' and values.get('clock')=='6':
+        from .material_sections import stack
+        recipe=stack('V44')
+        result['section6_recipe']={**recipe,'actual_magnitudes_mm':[abs(v) for v in values['offsets_mm']],
+                                   'direction_status':'C07_pending'}
     return result
 
 
@@ -504,6 +548,8 @@ def current_records(state):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
             row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'wheel_readback' in record.get('measurements',{}):
+                row['wheel_readback']=record['measurements']['wheel_readback']
             if 'middle_search' in record.get('measurements',{}):
                 row['middle_search'] = record['measurements']['middle_search']
             if 'reopened_locator_walls_mm' in record.get('measurements',{}):

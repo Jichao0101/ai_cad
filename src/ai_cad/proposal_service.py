@@ -79,18 +79,28 @@ def _trial_basis(record, definition):
     instruction = history[-1]['feedback'] if history else record['request']['requirement']
     basis = trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
     if definition.get('id')=='real-design-inputs-generated-armature':
-        from .parameter_intent import middle_requirements
+        from .parameter_intent import design_objectives
+        wheel_limits={}
+        wheel_goal=None
         limits = {}
         preference = None
         for text in [record['request']['requirement'], *(item['feedback'] for item in history)]:
-            current, priority = middle_requirements(text)
+            current, priority, whole, goal = design_objectives(text)
+            wheel_limits.update(whole)
+            wheel_goal=goal or wheel_goal
             limits.update(current)
             preference = priority or preference
+        if wheel_limits and not wheel_goal:
+            raise flow.ParameterPolicyError('请同时指定“整轮骨架尽可能填满”，以启用整轮候选比较。')
+        if wheel_goal:
+            if preference:
+                raise flow.ParameterPolicyError('整轮和中间段仅选择一个优化目标。')
+            basis['wheel_limits_mm']=wheel_limits
         if preference:
             basis['middle_priority'] = preference
-        if limits or preference:
+        if limits or preference or wheel_goal:
             if 'task_id' in record['request'] or 'input_snapshot' not in record:
-                raise flow.ParameterPolicyError('中间段间距需要在选择设计输入后新建任务指定。')
+                raise flow.ParameterPolicyError('间距与填充目标需在选择设计输入后新建任务指定。')
             basis['middle_limits_mm'] = limits
     return basis
 

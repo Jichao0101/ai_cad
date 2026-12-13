@@ -44,12 +44,16 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
+    origins = {'tree_v42':'知识树 V42 材料试算，平台适用性待核',
+               'tree_v45':'知识树 V45 辐板试算，平台适用性待核','geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
         for hint in row.get('middle_estimates', {}).values():
             yield (f"中间段比例估算依据 {hint['label']} {hint['length_mm']:.8g} mm"
                    f" × {hint['ratio']:.0%} ≈ {hint['estimate_mm']:.8g} mm。")
+        if row.get('section6_recipe'):
+            recipe=row['section6_recipe']
+            yield f"6 点 V44 材料叠层合计 {recipe['total_mm']:g} mm，C07 方向冲突，保持本次输入符号。"
         for name, item in row.get('bindings', {}).items():
             if name in seen:
                 continue
@@ -86,12 +90,27 @@ def design_lines(records):
             yield f"本次要求中间段到{target}的最小间距至少为 {limit:.9g} mm。"
         for target,limit in row.get('middle_guards_mm',{}).items():
             yield f"{target}仅检查技术分离（{limit:g} mm），该侧工程间距待定。"
-        if row.get('middle_priority')=='volume_mm3':
+        if 'wheel_readback' in row:
+            whole=row['wheel_readback']
+            yield (f"成品重开核对：整轮体积 {whole['volume_mm3']:.9g} mm³，"
+                   f"A 面间距 {whole['A面']:.8g} mm，开关间距 {whole['开关包络']:.8g} mm。")
+        if 'wheel_limits_mm' in row:
+            yield "整轮填充按完成桥接和镜像后的骨架实体体积择优，未定义可填充域，未计算填充率。"
+            for label,limit in row['wheel_limits_mm'].items():
+                yield f"整轮至{label}最小间距要求 {limit:.9g} mm。"
+        elif row.get('middle_priority')=='volume_mm3':
             yield "中间段在满足间距的试算位置中优先选取实体体积较大者。仅比较局部体积，整轮填充率未测。"
         elif row.get('middle_priority'):
             yield f"在满足双侧下限的试算位置中，优先增大中间段到{row['middle_priority']}的最小间距。"
         search = row.get('middle_search')
         if search and search['status']!='not_applicable':
+            if 'wheel_trials' in search:
+                yield f"整轮组合候选 {len(search['wheel_trials'])} 个。"
+                for candidate in search['wheel_trials']:
+                    whole=candidate.get('wheel')
+                    if whole:
+                        yield (f"整轮候选体积 {whole['volume_mm3']:.9g} mm³，"
+                               f"A 面间距 {whole['A面']:.8g} mm，开关间距 {whole['开关包络']:.8g} mm。")
             if 'volume_mm3' in search.get('initial',{}):
                 yield f"中间段初始体积 {search['initial']['volume_mm3']:.9g} mm³。"
                 if 'reopened_volume_mm3' in search:
@@ -111,7 +130,8 @@ def design_lines(records):
                     yield '该位置无法唯一确定桥接顶点或切向支撑，已排除。'
             yield {'retained':'保留满足下限的原位置，已测候选未提供更高的目标间距。',
                    'applied':'已保存并重开复核，仍需检查下游连接和整体间隙。',
-                   'limits_not_met':'没有可自动采用的候选，需两项明确下限且均满足。',
+                   'wheel_limits_not_met':'完整组合后没有候选满足整轮约束，未采用。',
+                   'limits_not_met':'没有候选同时满足间距和桥接要求。',
                    'positive_pair':'找到两处无向距离均为正的候选，工程间隙及下游连接待核。',
                    'no_positive_pair':'本轮未找到两处正间距，其他方向仍待评估。',
                    'missing_measurement':'距离测量不完整，未试算。',
@@ -159,6 +179,16 @@ def summary_lines(report):
         f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
         f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
         "子规则通过仅表示对应测量满足已登记判据。"]
+    for item in report.get('tree_audit',[]):
+        key=item['id']
+        lines.append(f"{key} 知识树第 {item['row']} 行，跳过未定义的验收部分。{item['skipped_decision']}")
+        if 'sample_stack' in item:
+            stack=item['sample_stack']
+            lines.append(f"{key} {stack['cell']} 样件皮革、垫层、发泡合计 {stack['total_mm']:g} mm。")
+        for row in item['construction']:
+            conclusion='一致' if row['consistent'] else '有差异'
+            lines.append(f"{key} {row['name']}与样件{conclusion}，"
+                         f"读回 {row['actual_mm']:.8g} mm，偏差 {row['deviation_mm']:+.6g} mm。")
     budget = report.get('attempt_budget')
     if budget:
         lines.append(f"首次执行后最多重试 {budget['retry_limit']} 次。"
