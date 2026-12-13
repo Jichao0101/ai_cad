@@ -60,6 +60,11 @@ def design_lines(records):
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
             yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+        if 'local_basis' in row:
+            axes = row['local_basis']
+            yield (f"设计轴系按 9 点定向，极值 Y 为 {axes['nine_y_mm']:.6f} mm，"
+                   f"高度为 {axes['nine_z_mm']:.6f} mm。原点至三项支撑的最大残差 "
+                   f"{max(axes['support_residuals_mm'].values()):.6g} mm。底部区域和车辆正向待核。")
         if 'direction_readback' in row:
             side = row['direction_readback']
             kind = '最大' if side['extremum_type'] else '最小'

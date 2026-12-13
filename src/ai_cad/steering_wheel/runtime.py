@@ -140,6 +140,9 @@ def confirmation_report(state,step):
     derived=state['outputs'][step['output']].get('design_decision',{}).get('derived',{})
     if derived.get('target') in ('line_limits_mm','offset_mm'):
         actual[derived['target']]=derived['value_mm']
+    basis = state['outputs'][step['output']]['measurements']
+    if 'local_basis' in basis:
+        actual.update(positive_y=basis['y'],positive_z=basis['z'])
     payload={'run_id':state['run_id'],'step':step,
              'parameters':actual,
              'parameter_specs':{name:state['flow']['parameters'][name] for name in sorted(flow.parameter_names(step['parameters']))},

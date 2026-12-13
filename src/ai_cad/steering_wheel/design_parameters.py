@@ -221,7 +221,7 @@ def middle_estimates(state, step):
     rule = record.get('design_decision',{}).get('derived',{})
     if rule.get('target')!='line_limits_mm':
         return {}
-    radius = rule['operands_mm']['signed_seed']
+    radius = basis.get('local_basis',{}).get('nine_y_mm',rule['operands_mm']['signed_seed'])
     # 当前草图起点固定在负 Y 侧，正侧样件须另行确认映射。
     if not math.isfinite(radius) or radius >= 0:
         return {}
@@ -457,6 +457,16 @@ def prepare(step, values, state, inputs):
             values = dict(values,mirror_basis={k: measured[k] for k in
                           ('point_mm','normal','pairs_mm','up_to_date')})
             decision['mirror_basis'] = dict(symmetry_sha256=record['sha256'],scope='two_pairs_and_column')
+            if state['flow'].get('design_policy',{}).get('new_input'):
+                from .datum import unit,dot
+                datum, = [s for s in state['flow']['steps'] if s['operation']=='native_datum']
+                basis = state['outputs'][datum['output']]
+                axes = basis['measurements']
+                if not axes.get('reopened_verified') or not axes.get('local_basis'):
+                    raise ValueError('镜像前须核对本运行 04 的局部轴向')
+                if dot(unit(axes['y']),unit(measured['normal'])) < 0:
+                    values['mirror_basis']['normal'] = [-v for v in measured['normal']]
+                decision['mirror_basis']['axis_sha256'] = basis['sha256']
     if state['flow'].get('design_policy',{}).get('new_input'):
         if step['id']=='section_sources':
             record = inputs['source']
@@ -640,6 +650,21 @@ def prepare(step, values, state, inputs):
                            shared_contour(steps['rim_guides']['parameters']['guides']))
         decision['derived'] = dict(rule,symmetry_sha256=symmetry['sha256'],distance_sha256=distance['sha256'])
         values = dict(values,line_limits_mm=rule['value_mm'])
+        if state['flow']['design_policy'].get('new_input'):
+            from .datum import unit,vector
+            from .inputs import InputSelectionError
+            current = distance['measurements']
+            if not current.get('reopened_verified') or not current.get('search_direction'):
+                raise InputSelectionError('nine','缺少 03 重开的有向极值证据')
+            outward = unit(current['search_direction']['outward'])
+            side = math.copysign(1,rule['operands_mm']['signed_seed'])
+            expected = [side*n for n in unit(symmetry['measurements']['normal'])]
+            if math.dist(outward,expected)>1e-8:
+                raise InputSelectionError('nine','极值方向与当前 9 点选区不符')
+            values.pop('positive_z',None)
+            values.update(positive_y=[-x for x in outward],
+                          nine_seed_mm=vector(distance['measurements']['surface_point_mm']))
+            decision['local_axis_rule']='negative_y_nine_positive_height'
     if step['operation']=='reference_spoke_locators' and values.get('middle_priority') and not values.get('search_middle_position'):
         raise ValueError('中间段位置已锁定或缺少当前几何估算依据，无法执行自动优化')
     return values,decision
@@ -702,6 +727,8 @@ def current_records(state):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
             row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'local_basis' in record.get('measurements',{}):
+                row['local_basis'] = record['measurements']['local_basis']
             if 'search_direction' in record.get('measurements',{}):
                 row['direction_readback'] = record['measurements']['search_direction']
             if 'wheel_readback' in record.get('measurements',{}):

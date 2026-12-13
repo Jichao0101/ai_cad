@@ -142,6 +142,46 @@ class NativeDatumTests(unittest.TestCase):
         with self.assertRaises(InputSelectionError):
             origin_span(symmetry,dict(distance,minimum_distance_mm=45),edges)
 
+    def test_design_axes_follow_rigid_motion_and_column_reversal(self):
+        origin=[4,5,6]
+        seed=[5,-15,14]
+        y=[0,1,0]
+        for sign in (-1,1):
+            self.assertEqual(native_datum.local_senses(origin,seed,y,[0,0,sign]),[0,0,1])
+            rotate=lambda p:[p[2],p[0],p[1]]
+            move=lambda p:[x+offset for x,offset in zip(rotate(p),[30,5,-9])]
+            self.assertEqual(native_datum.local_senses(move(origin),move(seed),rotate(y),
+                                                       rotate([0,0,sign])),[1,0,0])
+        for bad in ([5,6,14],[5,-15,6],[5,5,14]):
+            with self.assertRaises(ValueError):
+                native_datum.local_senses(origin,bad,y,[0,0,1])
+
+    def test_new_axis_consumes_reopened_nine_and_ignores_template_hints(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.steering_wheel.inputs import InputSelectionError
+        spec=dict(self.parameters,positive_y=[0,-1,0],positive_z=[0,0,-1])
+        step=dict(id='origin',operation='native_datum',parameters=spec)
+        guides={name:dict(edges=[dict(samples_mm=[i,-20,1,i,-30,4,i,-50,1])])
+                for i,name in enumerate(('twelve','nine','six'))}
+        steps=[dict(operation='native_symmetry',output='sym'),step,
+               dict(operation='rim_guides',parameters=dict(guides=guides))]
+        sym=dict(point_mm=[3,10,8],normal=[0,-1,0])
+        state=dict(flow=dict(steps=steps,design_policy=dict(new_input=True)),
+                   outputs={'sym':dict(sha256='a'*64,measurements=sym)})
+        evidence=dict(surface_point_mm=[10,-50,4],plane_point_mm=[10,-90,4],
+                      minimum_distance_mm=40,offset_mm=100,reopened_verified=True,
+                      search_direction=dict(outward=[0,-1,0]))
+        inputs=dict(source=dict(sha256='b'*64,measurements=evidence))
+        params,decision=dp.prepare(step,spec,state,inputs)
+        self.assertEqual(params['positive_y'],[0,1,0])
+        self.assertNotIn('positive_z',params)
+        self.assertEqual(params['nine_seed_mm'],evidence['surface_point_mm'])
+        self.assertEqual(native_datum.validate(params),([0,1,0],None))
+        for change in (dict(reopened_verified=False),dict(search_direction=dict(outward=[0,1,0]))):
+            inputs['source']['measurements']=dict(evidence,**change)
+            with self.assertRaises(InputSelectionError):
+                dp.prepare(step,spec,state,inputs)
+
     def test_datum_saved_readback_must_preserve_origin_and_search(self):
         before=dict(origin_mm=[0,0,0],x=[1,0,0],y=[0,1,0],z=[0,0,1],up_to_date=1,line_limits_mm=[-50,50])
         native_datum.verify_reopened('native_datum',before,before,self.parameters)

@@ -17,6 +17,9 @@ def validate(parameters):
     """所有几何支撑和方向均须显式给定，容差只用于构造一致性。"""
     expected = {'symmetry_path', 'column_path', 'seed_path', 'bottom_path',
                 'line_limits_mm', 'allow_non_coplanar', 'positive_y', 'positive_z'}
+    if 'nine_seed_mm' in parameters:
+        expected = (expected-{'positive_z'}) | {'nine_seed_mm'}
+        vector(parameters['nine_seed_mm'])
     if set(parameters) != expected:
         raise ValueError('Native datum requires exactly: ' + ', '.join(sorted(expected)))
     limits = parameters['line_limits_mm']
@@ -26,6 +29,8 @@ def validate(parameters):
         raise ValueError('Line limits must be two increasing finite millimetre values')
     if type(parameters['allow_non_coplanar']) is not bool:
         raise ValueError('Noncoplanar policy must be explicit boolean')
+    if 'nine_seed_mm' in parameters:
+        return unit(parameters['positive_y']), None
     y, z = unit(parameters['positive_y']), unit(parameters['positive_z'])
     if abs(dot(y, z)) > 1e-8:
         raise ValueError('Expected Y/Z orientation references must be orthogonal')
@@ -81,6 +86,39 @@ def _minimum_candidate(doc, extremum, plane_measure, minimum):
     return matches[0]
 
 
+def local_senses(origin, seed, y, column):
+    """本路线的 9 点位于负 Y 且高于底部；局部方向不声明车辆坐标。"""
+    delta = [a-b for a,b in zip(vector(seed),vector(origin))]
+    y, z = unit(y), unit(column)
+    height = dot(delta,z)
+    if abs(dot(y,z)) > 1e-8 or dot(delta,y) >= -1e-5 or abs(height) <= 1e-5:
+        raise ValueError('9 点极值与底部交点不能确定局部轴向')
+    return z if height > 0 else [-v for v in z]
+
+
+def _origin_evidence(doc, parameters, support, origin, y, z):
+    part = doc.Part
+    ref = part.CreateReferenceFromObject
+    spa = doc.GetWorkbench('SPAWorkbench')
+    def bound(role):
+        return ref(resolve_object(part,parameters[role+'_path']))
+    point = spa.GetMeasurable(ref(support.HybridShapes.Item('OriginPoint')))
+    residuals = {role:float(point.GetMinimumDistance(target)) for role,target in (
+        ('symmetry',bound('symmetry')), ('bottom',bound('bottom')),
+        ('crossing',ref(support.HybridShapes.Item('OriginLine'))))}
+    if any(not math.isfinite(v) or not 0 <= v <= 1e-5 for v in residuals.values()):
+        raise ValueError('原点偏离对称面、底部支撑或相交线')
+    seed = _values(spa.GetMeasurable(bound('seed')), 'GetPoint', 3)
+    column = _values(spa.GetMeasurable(bound('column')), 'GetDirection', 3)
+    expected = local_senses(origin,seed,parameters['positive_y'],column)
+    if (math.dist(seed,parameters['nine_seed_mm']) > 1e-6 or math.dist(z,expected) > 1e-8
+            or math.dist(y,unit(parameters['positive_y'])) > 1e-8):
+        raise ValueError('轴系与本次 9 点极值或有向基准不一致')
+    delta = [a-b for a,b in zip(seed,origin)]
+    return dict(support_residuals_mm=residuals, nine_y_mm=dot(delta,y), nine_z_mm=dot(delta,z),
+                bottom_region='not_evaluated', vehicle_orientation='not_evaluated')
+
+
 def create(doc, parameters):
     """创建辅助线、两线平面、两次求交及原生轴系；不打开、保存或关闭文档。"""
     positive_y, positive_z = validate(parameters)
@@ -100,7 +138,7 @@ def create(doc, parameters):
     column_direction = unit(_values(spa.GetMeasurable(reference(supports['column'])), 'GetDirection', 3))
     if abs(dot(normal, column_direction)) > 1e-8:
         raise ValueError('Column direction must be parallel to symmetry plane')
-    if abs(dot(normal, positive_y)) < 1e-8 or abs(dot(column_direction, positive_z)) < 1e-8:
+    if abs(dot(normal, positive_y)) < 1e-8 or (positive_z is not None and abs(dot(column_direction, positive_z)) < 1e-8):
         raise ValueError('Orientation references do not select an axis sense')
 
     support = part.HybridBodies.Add()
@@ -130,7 +168,9 @@ def create(doc, parameters):
     origin.Name = 'OriginPoint'
     support.AppendHybridShape(origin)
     part.UpdateObject(origin)
-    _unique_point(doc, origin)
+    point = _unique_point(doc, origin)
+    if positive_z is None:
+        positive_z = local_senses(point,parameters['nine_seed_mm'],positive_y,column_direction)
 
     axis = part.AxisSystems.Add()
     axis.Name = AXIS
@@ -163,13 +203,16 @@ def measure(doc, parameters):
     orthogonality = max(abs(dot(x, y)), abs(dot(y, z)), abs(dot(z, x)), math.dist(cross, z))
     if origin_error > 1e-6 or orthogonality > 1e-8:
         raise ValueError('Associative axis disagrees with origin or right-handed orthogonal frame')
-    if dot(y, positive_y) <= 0 or dot(z, positive_z) <= 0:
+    details = {}
+    if positive_z is None:
+        details['local_basis'] = _origin_evidence(doc,parameters,support,origin,y,z)
+    elif dot(y, positive_y) <= 0 or dot(z, positive_z) <= 0:
         raise ValueError('Associative axis direction does not match explicit orientation')
     line = support.HybridShapes.Item('SeedNormal')
     limits = [float(line.BeginOffset.Value),float(line.EndOffset.Value)]
     if not all(math.isfinite(v) for v in limits):
         raise ValueError('Invalid native seed normal limits')
-    return {'line_limits_mm':limits, 'origin_mm': origin, 'x': x, 'y': y, 'z': z,
+    return {**details,'line_limits_mm':limits, 'origin_mm': origin, 'x': x, 'y': y, 'z': z,
             'origin_error_mm': origin_error, 'orthogonality_error': orthogonality,
             'up_to_date': int(part.IsUpToDate(axis)),
             'origin_reference': axis.OriginPoint.DisplayName,
