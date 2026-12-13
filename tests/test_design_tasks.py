@@ -19,7 +19,9 @@ class DesignTasks(unittest.TestCase):
         rows = [tuple(x.strip() for x in line.split("|")[1:-1])
                 for line in (MIG / "design-tasks.md").read_text("utf-8-sig").splitlines()
                 if line.startswith("| ") and line[2] in "0123456789KQ"]
-        steps = [r for r in rows if len(r) == 5]
+        steps = [r for r in rows if len(r) == 6]
+        for row in steps:
+            self.assertTrue(all(row), row)
         flow = json.loads((ROOT / "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json").read_text("utf8"))
         names = {r[2]: r[0] for r in steps}
         self.assertEqual([(r[0], r[2]) for r in steps],
@@ -49,7 +51,7 @@ class DesignTasks(unittest.TestCase):
                 seen.append(line)
                 src = sources[details[line][1].split("步")[1]]
                 allowed = {names[s] for s in src["related_steps"]} or {src["audit_target"]}
-                self.assertTrue(targets & allowed, (line, targets, allowed))
+                self.assertEqual(len(targets & allowed), 1, (line, targets, allowed))
                 matched.update(targets & allowed)
             self.assertEqual(targets, matched, spec)
         self.assertCountEqual(seen, list(details))
