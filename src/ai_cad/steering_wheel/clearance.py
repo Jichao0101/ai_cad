@@ -63,6 +63,114 @@ def measure_open(documents, object_paths):
             'first_object':objects[0],'second_object':objects[1]}
 
 
+RIM_STAGES = {
+    'reference_rim':'三段扫掠后',
+    'reference_rim_bridges':'两处桥接后',
+    'rim_finish':'裁剪镜像后',
+}
+
+
+RIM_PARTS = {
+    'reference_rim': ('Rim12','Rim9','Rim6'),
+    'reference_rim_bridges': ('Rim12','Rim9','Rim6','Bridge12To9','Bridge9To6'),
+    'rim_finish': ('RimXOZSplit','RimXOZMirror'),
+}
+RIM_LABELS = {'Rim12':'12 点扫掠段','Rim9':'9 点扫掠段','Rim6':'6 点扫掠段',
+              'Bridge12To9':'12 至 9 点桥接','Bridge9To6':'9 至 6 点桥接',
+              'RimXOZSplit':'裁剪保留半圈','RimXOZMirror':'镜像半圈'}
+
+
+def verify_rim_parts(operation, total_volume, distance, parts):
+    """核对增量特征是否与本阶段整体相符，避免把累计实体当作局部几何。"""
+    if set(parts)!=set(RIM_PARTS[operation]):
+        raise ValueError('轮圈分区缺失或与阶段不符')
+    for item in parts.values():
+        volume=item['volume_mm3']
+        if not math.isfinite(volume) or volume<=0:
+            raise ValueError('分区体积无效')
+        closest_pair(item['minimum_distance_mm'],item['first_point_mm'],item['second_point_mm'])
+    volume_sum=math.fsum(row['volume_mm3'] for row in parts.values())
+    minimum=min(row['minimum_distance_mm'] for row in parts.values())
+    if not math.isclose(volume_sum,total_volume,rel_tol=1e-6,abs_tol=1e-5):
+        raise ValueError('分区体积和与整体不一致')
+    if not abs(minimum-distance)<=.001:
+        raise ValueError('分区最小距离与整体不一致')
+    return dict(volume_error_mm3=volume_sum-total_volume,distance_error_mm=minimum-distance)
+
+
+def rim_clearance(doc,operation,total_volume):
+    """同一重开件中的完整轮圈 Body 和导入 A 面，避免只测末特征。"""
+    from . import design_inputs, reference_rim
+    body = [{'collection':'Bodies','name':reference_rim.BODY}]
+    surface = [{'collection':'HybridBodies','name':design_inputs.CONTAINER},
+               {'collection':'HybridShapes','name':'A面'}]
+    try:
+        data = measure_open((doc,doc),(body,surface))
+    except Exception as error:
+        return dict(status='not_executed',reason=type(error).__name__+': '+str(error))
+    parts = {}
+    try:
+        spa=doc.GetWorkbench('SPAWorkbench')
+        for name in RIM_PARTS[operation]:
+            path=body+[{'collection':'Shapes','name':name}]
+            feature=resolve_object(doc.Part,path)
+            if not doc.Part.IsUpToDate(feature):
+                raise ValueError(name+' 未更新')
+            volume=spa.GetMeasurable(doc.Part.CreateReferenceFromObject(feature)).Volume*1e9
+            parts[name]=dict(measure_open((doc,doc),(path,surface)),volume_mm3=volume)
+        check=verify_rim_parts(operation,total_volume,data['minimum_distance_mm'],parts)
+        partition=dict(status='measured',parts=parts,**check)
+    except Exception as error:
+        partition=dict(status='not_executed',reason=type(error).__name__+': '+str(error))
+    return dict(status='measured',scope='whole_rim_body_to_input_surface',partition=partition,**data)
+
+
+def rim_observations(step,record):
+    """工序实测独立于截面和 DS 判定，记录不完整时不显示距离。"""
+    if not record.get('file') or not record.get('sha256'):
+        return
+    measured = record.get('measurements',{})
+    data = measured.get('rim_clearance',{})
+    row = dict(step=step['id'],name=RIM_STAGES[step['operation']]+'轮圈实体到 A 面的无向最小距离',
+               group='rim_clearance',file=record['file'],sha256=record['sha256'])
+    distance = data.get('minimum_distance_mm')
+    if (not measured.get('reopened_verified') or data.get('status')!='measured'
+            or data.get('scope')!='whole_rim_body_to_input_surface'):
+        yield dict(row,status='not_executed',reason=data.get('reason') or '缺少重开后完整轮圈实体与 A 面的测量。')
+        return
+    try:
+        pair = closest_pair(distance,data.get('first_point_mm'),data.get('second_point_mm'))
+    except ValueError:
+        yield dict(row,status='not_executed',reason='最近点坐标与距离不一致，需重新测量。')
+        return
+    reason = '保存重开后测量整个阶段实体。包覆方向及工程判据待核。'
+    if distance == 0:
+        reason += '零距离无法区分接触和穿透。'
+    yield dict(row,**pair,point_labels=['轮圈实体','A 面'],status='pending',actual_mm=distance,reason=reason)
+
+
+    partition=data.get('partition',{})
+    operation=step['operation']
+    label=RIM_STAGES[operation]
+    try:
+        if partition.get('status')!='measured':
+            raise ValueError(partition.get('reason') or '缺少分区测量')
+        parts=partition['parts']
+        verify_rim_parts(operation,measured['volume_mm3'],distance,parts)
+    except (KeyError,TypeError,ValueError) as exc:
+        yield dict(row,name=label+'分区间距',status='not_executed',reason=str(exc))
+        return
+    for name in RIM_PARTS[operation]:
+        item=parts[name]
+        title=RIM_LABELS[name]
+        reason='分区实体的无向距离，工程判据待核。'
+        if item['minimum_distance_mm']==0:
+            reason+='零距离无法区分接触和穿透。'
+        yield dict(row,name=label+title+'到 A 面的最小距离',status='pending',reason=reason,
+                   point_labels=[title,'A 面'],actual_mm=item['minimum_distance_mm'],
+                   first_point_mm=item['first_point_mm'],second_point_mm=item['second_point_mm'])
+
+
 def middle_clearances(app, doc, folder, inputs, parameters):
     """只读已重开的中间段。外部开关沿用输入角色绑定，在同一全局坐标下测量。"""
     switch = inputs['switch']

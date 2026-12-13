@@ -196,7 +196,15 @@ def execute(folder, step, parameters, inputs, path):
                     measured['width_mm'], parameters['width_mm'], rel_tol=0, abs_tol=1e-7):
                 raise ValueError('截面宽度读回与本次请求不符：'+step['id'])
             save_document(doc, path, previous_sha256=before_save_sha256)
-        if step['operation'] in ('native_reference_distance','native_datum'):
+        if step['operation'] in clearance.RIM_STAGES:
+            with acquire_document(app,'Open',path) as reopened:
+                actual = _RIM_OPERATIONS[step['operation']].measure(reopened)
+                for key in ('volume_mm3','area_mm2'):
+                    if not math.isclose(measured[key],actual[key],rel_tol=1e-6,abs_tol=1e-5):
+                        raise ValueError('轮圈重开前后实体测量不一致：'+key)
+                measured = {**measured,**actual,'reopened_verified':True,
+                            'rim_clearance':clearance.rim_clearance(reopened,step['operation'],actual['volume_mm3'])}
+        elif step['operation'] in ('native_reference_distance','native_datum'):
             reader = (native_datum.measure_reference_distance if step['operation']=='native_reference_distance'
                       else native_datum.measure)
             with acquire_document(app, 'Open', path) as reopened:

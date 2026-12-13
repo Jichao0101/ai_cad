@@ -250,7 +250,7 @@ class CadPersistenceTests(unittest.TestCase):
                     self.assertEqual(result['q06_measurement']['source'],'reopened_catpart')
                 self.assertEqual(events,['Open','save','Open'])
 
-    def run_step(self, save_effect):
+    def run_step(self, save_effect, volume=42):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             source = folder / 'source.CATPart'
@@ -261,18 +261,28 @@ class CadPersistenceTests(unittest.TestCase):
             doc.Saved = True
             doc.Save.side_effect = lambda: save_effect(output)
             app = Mock()
-            app.Documents.Open.return_value = doc
+            reopened = Mock(FullName=str(output))
+            app.Documents.Open.side_effect = [doc,reopened]
+            metrics = {'volume_mm3':42, 'area_mm2':12}
+            observation = {'status':'not_executed','reason':'no surface'}
             with patch.object(cad_execution.cad_session, 'connect', return_value=app), patch.object(
-                cad_execution.reference_rim, 'create', return_value={'volume_mm3': 42}
-            ) as create:
+                cad_execution.reference_rim, 'create', return_value=metrics
+            ) as create, patch.object(cad_execution.reference_rim,'measure',return_value=dict(metrics,volume_mm3=volume)
+            ) as measure, patch.object(cad_execution.clearance,'rim_clearance',return_value=observation) as clearance:
                 try:
                     result = cad_execution.execute(folder, {'operation': 'reference_rim'}, {},
                                                    {'source': {'file': source.name, 'sha256': hashlib.sha256((source).read_bytes()).hexdigest()}}, output)
-                    self.assertEqual(result, (output, {'volume_mm3': 42}))
+                    self.assertEqual(result, (output,dict(metrics,reopened_verified=True,rim_clearance=observation)))
+                    measure.assert_called_once_with(reopened)
+                    clearance.assert_called_once_with(reopened,'reference_rim',42)
                 finally:
                     doc.Save.assert_called_once()
                     doc.SaveAs.assert_not_called()
                     doc.Close.assert_called_once()
+                    if measure.called:
+                        reopened.Close.assert_called_once()
+                    else:
+                        clearance.assert_not_called()
                     create.assert_called_once_with(doc,{'source':{'file':source.name,
                         'sha256':hashlib.sha256(source.read_bytes()).hexdigest()}})
                     self.assertEqual(source.read_bytes(), b'upstream')
@@ -281,7 +291,11 @@ class CadPersistenceTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'did not persist new features'):
             self.run_step(lambda output: None)
 
-    def test_changed_file_allows_existing_result_contract(self):
+    def test_rim_reopen_volume_drift_stops_the_stage(self):
+        with self.assertRaisesRegex(ValueError,'实体测量不一致'):
+            self.run_step(lambda output: output.write_bytes(b'new geometry'),volume=43)
+
+    def test_changed_file_requires_reopen_and_clearance_observation(self):
         self.run_step(lambda output: output.write_bytes(b'upstream plus new features'))
 
     def test_save_exception_is_preserved_without_retry(self):

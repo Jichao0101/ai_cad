@@ -211,8 +211,11 @@ def engineering_report(state):
                    for status in ('passed','failed','not_executed')}
     group_counts = {status:sum(group['status']==status for group in results)
                     for status in ('passed','failed','partial','not_executed','not_implemented')}
+    from .clearance import RIM_STAGES, rim_observations
     observations = []
     for step in state['flow'].get('steps', []):
+        if step.get('operation') in RIM_STAGES:
+            observations.extend(rim_observations(step,state.get('outputs',{}).get(step['output'],{})))
         if step.get('operation') in ('section_profile','section_pair_profiles','rim_end_sections'):
             record = state.get('outputs', {}).get(step['output'], {})
             observations.extend(_section_observations(step, record))
