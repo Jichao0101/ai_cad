@@ -181,9 +181,14 @@ def design_lines(records):
                     a,b = row['wall_readback'][role]
                     yield f"{label}两侧壁厚重开读回 {a:.9g}、{b:.9g} mm。"
         elif rule['target'] == 'section12_offsets_mm':
+            if value is None:
+                yield '12 点材料已登记，等待本件偏置试算及重开复测。'
+                continue
+            direction = ('按本件截面中心试算并重开复核' if rule.get('rule')=='sum_layers_center_trial'
+                         else '按样件方向')
             offsets = '、'.join(f'{v:.9g}' for v in value)
             yield (f"12 点材料合计 {inputs['leather']:g} + {inputs['mat']:g} + {inputs['foam']:g}"
-                   f" = {value[-1]:.9g} mm，按样件方向偏置 {offsets} mm")
+                   f" = {abs(value[-1]):.9g} mm，{direction}偏置 {offsets} mm")
 
 
 def summary_lines(report):

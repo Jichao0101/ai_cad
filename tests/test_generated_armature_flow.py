@@ -389,6 +389,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             item=dict(s,inputs={},engineering_rules=[])
             item.pop('checks')
             steps.append(item)
+        # 仅验证首次使用前补值。模拟材料输入没有 07 轮廓或 08 截线，不充当真实 09 工序。
+        steps[1].update(id='material_trial',operation='datum')
         definition.update(steps=steps,input_roles={},external_objects={},engineering_checks=['Q02'])
         def simulate(folder,step,parameters,inputs,path):
             path.write_text(step['id'])

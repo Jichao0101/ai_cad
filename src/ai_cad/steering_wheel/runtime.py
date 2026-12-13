@@ -226,6 +226,10 @@ def drive(folder,state):
             publish(folder,state)
             with observe_effects(record_effect):
                 path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
+            q04 = measured.get('q04_measurement',{})
+            if q04.get('direction_search'):
+                decision['derived']['value_mm']=q04['signed_offsets_mm']
+                decision['derived']['selected_signs']=q04['direction_search']['selected_signs']
             if 'stations' in measured:
                 from .design_parameters import register_stations
                 register_stations(decision,measured['stations'])

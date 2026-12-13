@@ -16,13 +16,18 @@ def baffle_dimensions(spec):
     return {'neutral_offset_mm': t+h/2, 'half_thickness_mm': h/2}
 
 
-def wrap_offsets(layers):
+def wrap_total(layers):
     if (not isinstance(layers, dict) or set(layers) != {'leather', 'mat', 'foam'}
             or any(type(v) not in (int,float) or not math.isfinite(v) or v < 0 for v in layers.values())):
         raise ValueError('Wrap layers require three nonnegative finite thicknesses in mm')
     total = sum(layers[key] for key in ('leather','mat','foam'))
     if not math.isfinite(total) or total <= 0:
         raise ValueError('Wrap total must be positive finite mm')
+    return total
+
+
+def wrap_offsets(layers):
+    total = wrap_total(layers)
     # 知识树 H42/W42 的样件方向，不能推广为任意输入的向内法向。
     return [-total, -total, -total, -total, total]
 
@@ -440,6 +445,18 @@ def guide_trim_plan(basis, guides):
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
     if state['flow'].get('design_policy',{}).get('new_input'):
+        if step['id']=='section12_offsets':
+            previous = next(s for s in state['flow']['steps'] if s['id']=='section9_profile')
+            record = state['outputs'][previous['output']]
+            placement = record['design_decision']['section_placement']
+            if not record['measurements'].get('reopened_verified'):
+                raise ValueError('12 点定向须先核对本运行的截面定位')
+            origin,x,_,z = section_placement.frame_axes(placement['observation']['frame9'])
+            target = dict(center_uv_mm=placement['targets_uv_mm']['12'],frame=origin+x+z,
+                          placement_sha256=record['sha256'])
+            values = dict(values,direction_target=target)
+            decision['derived'].update(rule='sum_layers_center_trial',source='V42 + F13–16',
+                                       direction_target=target,value_mm=None)
         if step['id']=='section9_offset':
             values = dict(values,observe_placement=True)
         if step['id'] in ('section9_profile','section12_profile','section6_profile'):

@@ -136,6 +136,9 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='section_sources':
             section_sources.validate(parameters)
         elif step['operation']=='section_pair_offsets':
+            parameters = dict(parameters)
+            direction_target = parameters.pop('direction_target',None)
+            sign_options = {}
             section_pair_offsets.validate(parameters)
             section_record = source if parameters['clock']=='12' else inputs['section_sources']
             expected_curves = section_sources.source_snapshot(section_record)
@@ -151,6 +154,16 @@ def execute(folder, step, parameters, inputs, path):
             native_datum.validate_reference_distance(parameters)
         path=path.with_suffix('.CATPart')
         before_save_sha256=_copy_part(folder, source, path)
+        if step['operation']=='section_pair_offsets' and direction_target is not None:
+            # 只在阶段副本上试算一次。未保存且正常关闭，复核磁盘后重新打开建立正式偏置。
+            with acquire_document(app,'Open',path) as trial:
+                candidate = section_pair_offsets.create(trial,parameters,path.with_suffix('.native')/'trial',
+                                                        expected_curves,signs=[-1]*5)
+                observed = section_pair_offsets.center_sides(trial,candidate,direction_target,verify=False)
+                total = candidate['q04_measurement']['configuration']['total_mm']
+                sign_options['signs'] = section_pair_offsets.choose_signs(observed,total)
+            if hashlib.sha256(path.read_bytes()).digest()!=before_save_sha256:
+                raise ValueError('偏置试算已改变阶段文件，停止重建')
         with acquire_document(app, 'Open', path) as doc:
             if step['operation']=='native_symmetry':
                 measured=native_symmetry.create(doc,pairs,column,parameters['positive_normal'])
@@ -165,7 +178,9 @@ def execute(folder, step, parameters, inputs, path):
             elif step['operation']=='section_sources':
                 measured=section_sources.create(doc,parameters)
             elif step['operation']=='section_pair_offsets':
-                measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves)
+                measured=section_pair_offsets.create(doc,parameters,path.with_suffix('.native'),expected_curves,**sign_options)
+                if direction_target is not None:
+                    section_pair_offsets.center_sides(doc,measured,direction_target,verify=True)
             elif step['operation']=='section_pair_profiles':
                 measured=section_pair_profiles.create(doc,parameters['clock'],parameters['width_mm'],parameters.get('center_uv_mm'))
             elif step['operation']=='reference_rim':
@@ -241,7 +256,12 @@ def execute(folder, step, parameters, inputs, path):
         elif step['operation']=='section_pair_offsets':
             with acquire_document(app, 'Open', path) as reopened:
                 measured = section_pair_offsets.read_reopened(
-                    reopened, parameters, path.with_suffix('.native')/'reopened', expected_curves, measured)
+                    reopened, parameters, path.with_suffix('.native')/'reopened', expected_curves, measured, **sign_options)
+                if direction_target is not None:
+                    actual = section_pair_offsets.center_sides(reopened,measured,direction_target,verify=True)
+                    measured['q04_measurement']['direction_search'] = dict(
+                        target=direction_target,trial_signs=[-1]*5,trial=observed,
+                        selected_signs=sign_options['signs'],reopened=actual)
                 measured['section_sources_sha256'] = section_record['sha256']
     elif step['operation']=='symmetry_points':
         if app is None:app=cad_session.connect()

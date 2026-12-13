@@ -5,10 +5,10 @@ from pathlib import Path
 from ai_cad import native_bridge
 from .inputs import resolve_object
 from . import cad_frame, section_sources
-from .design_parameters import wrap_offsets
+from .design_parameters import wrap_offsets, wrap_total
 
 
-def validate(parameters):
+def validate(parameters, *, signs=None):
     clock = parameters.get('clock')
     configuration = 'wrap_layers_mm' if clock == '12' else 'offsets_mm'
     if set(parameters) != {'clock', 'axis_path', configuration} or clock not in ('12','6'):
@@ -16,7 +16,14 @@ def validate(parameters):
     if not isinstance(parameters['axis_path'], list) or not parameters['axis_path']:
         raise ValueError('Explicit section axis path required')
     if clock == '12':
-        return wrap_offsets(parameters['wrap_layers_mm'])
+        if signs is None:
+            return wrap_offsets(parameters['wrap_layers_mm'])
+        if len(signs)!=5 or any(type(s) is not int or s not in (-1,1) for s in signs):
+            raise ValueError('12 点试算必须给出五个独立方向')
+        total = wrap_total(parameters['wrap_layers_mm'])
+        return [s*total for s in signs]
+    if signs is not None:
+        raise ValueError('6 点方向冲突须保留本次显式输入')
     values = parameters['offsets_mm']
     if (not isinstance(values, list) or len(values) != 5
             or any(type(v) not in (int,float) or not math.isfinite(v) or v == 0 for v in values)):
@@ -24,8 +31,8 @@ def validate(parameters):
     return values
 
 
-def create(document, parameters, report_dir, expected_curves):
-    signed_offsets = validate(parameters)
+def create(document, parameters, report_dir, expected_curves, *, signs=None):
+    signed_offsets = validate(parameters,signs=signs)
     part = document.Part
     clock = parameters['clock']
     axis = resolve_object(part, parameters['axis_path'])
@@ -41,7 +48,7 @@ def create(document, parameters, report_dir, expected_curves):
         rows = native_bridge.create_internal_section_offset(document,Path(report_dir)/str(index),
             sketch=sketch.Name,source=source.Name,axis=axis.Name,offset_mm=value)
     part.UpdateObject(sketch)
-    return _measure(document, sketch, rows, parameters, actual)
+    return _measure(document, sketch, rows, parameters, actual,signs=signs)
 
 
 def _sources(document, clock, expected_curves):
@@ -77,10 +84,10 @@ def _ordered_offsets(rows, clock, signed_offsets):
     return ordered
 
 
-def _measure(document, sketch, rows, parameters, actual):
+def _measure(document, sketch, rows, parameters, actual, *, signs=None):
     part = document.Part
     clock = parameters['clock']
-    signed_offsets = validate(parameters)
+    signed_offsets = validate(parameters,signs=signs)
     offsets = _ordered_offsets(rows, clock, signed_offsets)
     spa = document.GetWorkbench('SPAWorkbench')
     curves = []
@@ -99,13 +106,13 @@ def _measure(document, sketch, rows, parameters, actual):
         result['q04_measurement'] = measure_distances(document, sketch, offsets)
         result['q04_measurement']['signed_offsets_mm'] = [row['readback_offset_mm'] for row in curves]
         result['q04_measurement']['configuration'] = {
-            'layers_mm': dict(parameters['wrap_layers_mm']), 'total_mm': signed_offsets[-1],
-            'signed_offsets_mm': signed_offsets, 'source_cells': 'H42,V42,W42',
+            'layers_mm': dict(parameters['wrap_layers_mm']), 'total_mm': abs(signed_offsets[-1]),
+            'signed_offsets_mm': signed_offsets, 'source_cells': 'H42,V42,W42' if signs is None else 'V42',
             'business_applicability': 'not_confirmed'}
     return result
 
 
-def read_reopened(document, parameters, report_dir, expected_curves, before):
+def read_reopened(document, parameters, report_dir, expected_curves, before, *, signs=None):
     """只读已保存件。构造不一致时停止，避免向轮廓工序传递未验证的偏置。"""
     clock = parameters['clock']
     sketch = resolve_object(document.Part, [
@@ -113,7 +120,7 @@ def read_reopened(document, parameters, report_dir, expected_curves, before):
         {'collection':'HybridSketches', 'name':'Section'+clock+'Offsets'}])
     _, actual = _sources(document, clock, expected_curves)
     rows = native_bridge.read_offsets(document, report_dir)
-    after = _measure(document, sketch, rows, parameters, actual)
+    after = _measure(document, sketch, rows, parameters, actual,signs=signs)
     if (len(after['frame']) != 9 or len(before['frame']) != 9
             or any(not math.isfinite(a-b) or abs(a-b)>1e-7
                    for a,b in zip(before['frame'], after['frame']))):
@@ -146,3 +153,31 @@ def measure_distances(document, sketch, offsets):
     return {'status': 'measured' if len(records) == 5 and all(r['status']=='measured' for r in records)
             else 'not_executed', 'curves': records,
             'scope': 'projected-to-offset minimum distances; not inward direction, constant-distance proof or final profile clearance'}
+
+
+def choose_signs(rows, total):
+    """只从本次负向试算中选符号，源编号与试算几何须一一对应。"""
+    if rows.get('status')!='measured' or len(rows['curves'])!=5:
+        raise ValueError('12 点方向试算缺少实测点对')
+    signs = []
+    for i,row in enumerate(rows['curves'],1):
+        if (row['source']!=f'Section12Source{i}' or row.get('status')!='measured'
+                or row.get('side') not in ('toward','away')
+                or not abs(row['minimum_distance_mm']-total)<=.001):
+            raise ValueError(f'12 点第 {i} 条曲线的方向或距离不确定')
+        signs.append(-1 if row['side']=='toward' else 1)
+    return signs
+
+
+def center_sides(document, measured, target, *, verify):
+    """投影与偏置最近点的连线相对本件 12 点中心判向，只用于构造。"""
+    from .section_pair_profiles import observe_offset_sides
+    if not math.dist(measured['frame'],target['frame'])<1e-5:
+        raise ValueError('12 点偏置草图与求解中心轴系不符')
+    observation = observe_offset_sides(document,'12',{'vertices_mm':[target['center_uv_mm']]},
+                                       measured['curves'],center_only=True)
+    total = measured['q04_measurement']['configuration']['total_mm']
+    directions = choose_signs(observation,total)
+    if verify and any(sign!= -1 for sign in directions):
+        raise ValueError('12 点偏置未朝向本件截面中心')
+    return observation
