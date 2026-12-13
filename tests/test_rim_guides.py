@@ -76,23 +76,23 @@ class RimGuideTests(unittest.TestCase):
         self.assertEqual(decision['bindings'][key]['value'],5)
 
     def test_station_uses_measured_arc_and_overrides_only_one_side(self):
-        root = rim_guides.nine_station(120., lambda r: 60*(r-.46)+10*(r-.46)**3)
+        root = rim_guides.solve_station(120., lambda r: 60*(r-.46)+10*(r-.46)**3,'nine')
         self.assertAlmostEqual(root,.46,places=6)
-        low, high = rim_guides.station_cuts(root,{})
+        low, high = rim_guides.station_cuts(root,{},.3)
         self.assertAlmostEqual(low,.16,places=6)
         self.assertAlmostEqual(high,.76,places=6)
-        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_2':.7}),(low,.7))
-        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_1':.22}),(.22,high))
-        self.assertEqual(rim_guides.nine_station(120.,lambda r:100*(r-.5)),.5)
+        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_2':.7},.3),(low,.7))
+        self.assertEqual(rim_guides.station_cuts(root,{'nine_cut_1':.22},.3),(.22,high))
+        self.assertEqual(rim_guides.solve_station(120.,lambda r:100*(r-.5),'nine'),.5)
 
     def test_station_rejects_reversed_ambiguous_missing_and_infeasible(self):
         for fn in (lambda r: 50-r*100, lambda r:r+1, lambda r:float("nan"),
                    lambda r:(r-.2)*(r-.5)*(r-.8),lambda r:150*(r-.5)):
             with self.assertRaises(ValueError):
-                rim_guides.nine_station(100.,fn)
+                rim_guides.solve_station(100.,fn,'nine')
         for ratio, trial in ((.2,{}),(.9,{}),(.45,{'nine_cut_1':.48}),(.5,{'nine_cut_2':.5})):
             with self.assertRaises(ValueError):
-                rim_guides.station_cuts(ratio,trial)
+                rim_guides.station_cuts(ratio,trial,.3)
 
     def test_station_decision_uses_actual_cuts_in_report(self):
         from ai_cad.steering_wheel import design_parameters as dp
@@ -105,9 +105,9 @@ class RimGuideTests(unittest.TestCase):
                    embedded_trials={'nine_cut_1':.21})
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
         self.assertEqual(params['station_plan'],dict(origin_mm=[0,0,0],normal=[1,0,0],
-                         overrides={'nine_cut_1':.21}))
-        dp.register_station(decision,dict(station_ratio=.47,source_length_mm=100,
-                            cut_ratios=[.21,.77],residual_mm=0,overrides={'nine_cut_1':.21}))
+                         continuous_mm=None,toward_nine=[0,-1,0],overrides={'nine_cut_1':.21}))
+        dp.register_stations(decision,dict(nine=dict(continuous_mm=None,station_ratio=.47,source_length_mm=100,
+                            cut_ratios=[.21,.77],residual_mm=0,overrides={'nine_cut_1':.21})))
         self.assertEqual(decision['bindings']['nine_cut_1']['origin'],'explicit_trial')
         self.assertEqual(decision['bindings']['nine_cut_2']['origin'],'geometry')
         self.assertEqual(decision['bindings']['nine_cut_2']['value'],.77)
@@ -116,6 +116,59 @@ class RimGuideTests(unittest.TestCase):
         del basis['measurements']['x']
         with self.assertRaisesRegex(ValueError, '设计 X'):
             dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+
+    def test_end_station_converts_extended_arc_to_original_cut(self):
+        from ai_cad.steering_wheel.design_parameters import register_stations
+        plan = dict(continuous_mm=None, overrides={})
+        for offset in (-2., 3., 0.):
+            for extension in (5., 9.):
+                length = 100. + extension
+                station = rim_guides.solve_station(length, lambda r: r*length-extension-offset, 'six')
+                mm = station*length-extension
+                self.assertAlmostEqual(mm, offset)
+                for name in ('twelve', 'six'):
+                    ratio, = rim_guides.cut_ratios(name, mm, 100., plan)
+                    self.assertAlmostEqual(ratio*100 - mm, 60.)
+        plan['overrides']['six_cut_1'] = .55
+        self.assertEqual(rim_guides.cut_ratios('six',3.,100.,plan), (.55,))
+        decision = dict(trim_plan={'six':dict(start_index=1)}, bindings={'six_cut_1':dict(origin='explicit_trial')})
+        register_stations(decision, {'six':dict(cut_ratios=[.55], overrides=plan['overrides'])})
+        self.assertAlmostEqual(decision['trim_plan']['six']['retained_interval'][0],.45)
+        self.assertEqual(decision['bindings']['six_cut_1']['origin'],'explicit_trial')
+
+    def test_continuous_guide_uses_full_arc_and_rejects_partial_or_cross_group_cuts(self):
+        def edge(a,b):
+            return dict(edges=[dict(length_mm=abs(a-b), samples_mm=[0,0,a,0,0,(a+b)/2,0,0,b])])
+        guides = dict(twelve=edge(100,80),nine=edge(20,80),six=edge(20,0))
+        full = rim_guides.trim_topology(guides)
+        self.assertEqual(full,100.)
+        plan = dict(continuous_mm=full, overrides={})
+        self.assertEqual(rim_guides.cut_ratios('twelve',0,20,plan), (.75,))
+        self.assertEqual(rim_guides.cut_ratios('six',1,20,plan), (.8,))
+        lo,hi = rim_guides.cut_ratios('nine',27,60,plan)
+        self.assertAlmostEqual(lo*60,7)
+        self.assertAlmostEqual(hi*60,47)
+        for role,position,length in [('nine',18,60),('six',0,12)]:
+            with self.assertRaises(ValueError):
+                rim_guides.cut_ratios(role,position,length,plan)
+        guides['six']=edge(19,0)
+        with self.assertRaisesRegex(ValueError,'一处'):
+            rim_guides.trim_topology(guides)
+        guides['twelve']=edge(100,81)
+        self.assertIsNone(rim_guides.trim_topology(guides))
+
+    def test_already_crossed_does_not_require_extension_feature(self):
+        from ai_cad.steering_wheel.design_parameters import crossing_measurements
+        parameters=self.parameters
+        for name in ('six','twelve'):
+            parameters['guides'][name]['extension']=None
+        basis=dict(origin_mm=[0,0,0],y=[0,1,0])
+        guides=dict(nine=dict(samples_mm=[0,-1,0]*3),
+                    twelve=dict(samples_mm=[0,2,0,0,-1,0,0,-4,0]),
+                    six=dict(samples_mm=[0,-3,0,0,-1,0,0,1,0]))
+        measured=crossing_measurements(basis,guides,parameters)
+        self.assertEqual(measured['six_crossing_mm'],1.)
+        self.assertEqual(measured['twelve_crossing_mm'],2.)
 
     def test_source_trim_leaves_split_at_same_arc_when_extension_changes(self):
         for length in (100.004, 105., 120.):

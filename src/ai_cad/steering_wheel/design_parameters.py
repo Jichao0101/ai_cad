@@ -288,7 +288,7 @@ def crossing_measurements(basis, guides, parameters):
     sign = 1 if min(sides)>0 else -1
     result = {}
     for name in ('twelve','six'):
-        index = parameters['guides'][name]['extension']['boundary_end']
+        index = int(parameters['guides'][name]['cuts'][0]['reverse'])
         samples = guides[name]['samples_mm']
         ends = [sign*signed(samples[:3]),sign*signed(samples[6:])]
         if not all(math.isfinite(v) for v in ends):
@@ -479,9 +479,13 @@ def prepare(step, values, state, inputs):
             raise ValueError('引导分段的设计 X、Y 方向不正交')
         values['trim_on_source'] = True
         decision['trim_plan'] = guide_trim_plan(basis,values['guides'])
+        from .rim_guides import trim_topology
+        y = unit(basis['y'])
+        _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=y), values['guides']['nine']['edges'])
         values['station_plan'] = {
+            'toward_nine':[side*v for v in y], 'continuous_mm':trim_topology(values['guides']),
             'origin_mm':vector(basis['origin_mm']), 'normal':normal,
-            'overrides':{k:trials[k] for k in ('nine_cut_1','nine_cut_2') if k in trials}}
+            'overrides':{k:trials[k] for k,*_ in embedded_fields(step) if k in trials}}
         decision['basis_sha256'] = inputs['source']['sha256']
     if step.get('id')=='switch_clearance' and state['flow'].get('design_policy',{}).get('wheel_limits_mm') is not None:
         locator=next(s for s in state['flow']['steps'] if s['id']=='spoke_locators')
@@ -553,16 +557,20 @@ def trace(step, values, state):
     return result
 
 
-def register_station(decision, station):
-    """把 CAD 求解结果写回决定，保留明确的单侧试验来源。"""
-    decision['nine_station'] = station
-    plan = decision['trim_plan']['nine']
-    plan['retained_interval'] = list(station['cut_ratios'])
-    for i, value in enumerate(station['cut_ratios'],1):
-        key = f'nine_cut_{i}'
-        item = decision['bindings'][key]
-        if key not in station['overrides']:
-            item.update(value=value,origin='geometry')
+def register_stations(decision, stations):
+    """记录重开后的站位和实际分割比例，保留显式试验来源。"""
+    for name, station in stations.items():
+        plan = decision['trim_plan'][name]
+        ratios = station['cut_ratios']
+        if name == 'nine':
+            plan['retained_interval'] = list(ratios)
+        else:
+            plan['retained_interval'] = [1-ratios[0],1.] if plan['start_index'] else [0.,ratios[0]]
+        for i, value in enumerate(ratios,1):
+            key = f'{name}_cut_{i}'
+            if key not in station['overrides']:
+                decision['bindings'][key].update(value=value,origin='geometry')
+    decision['stations'] = stations
 
 
 def current_records(state):

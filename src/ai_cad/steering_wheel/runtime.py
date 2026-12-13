@@ -226,9 +226,9 @@ def drive(folder,state):
             publish(folder,state)
             with observe_effects(record_effect):
                 path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
-            if 'nine_station' in measured:
-                from .design_parameters import register_station
-                register_station(decision,measured['nine_station'])
+            if 'stations' in measured:
+                from .design_parameters import register_stations
+                register_stations(decision,measured['stations'])
             if 'extension_solutions' in measured:
                 decision['extension_solutions']=measured['extension_solutions']
             execution.update(phase='returned',file=path.name)

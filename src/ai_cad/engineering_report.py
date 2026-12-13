@@ -60,14 +60,15 @@ def design_lines(records):
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
             yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
-        if 'nine_station' in row:
-            station = row['nine_station']
+        for name, station in row.get('stations',{}).items():
+            clock = {'twelve':'12','nine':'9','six':'6'}[name]
             ratio = station['station_ratio']
-            lo, hi = station['cut_ratios']
             length = station['source_length_mm']
-            yield (f"9 点三段引导线，YZ 截面站位距原线起点 {ratio*length:.7g} mm，"
-                   f"至两切口弧长 {(ratio-lo)*length:.7g} / {(hi-ratio)*length:.7g} mm，"
-                   f"截面残差 {station['residual_mm']:.4g} mm。")
+            total = station['continuous_mm']
+            basis = f"整段 {total:.7g} mm" if total is not None else f"本段 {length:.7g} mm"
+            spans = ' / '.join(f"{abs(cut-ratio)*length:.7g}" for cut in station['cut_ratios'])
+            yield (f"{clock} 点比例基准为{basis}，站位距原线起算端 {ratio*length:.7g} mm，"
+                   f"至切口弧长 {spans} mm，截面残差 {station['residual_mm']:.4g} mm。")
         for name, result in row.get('extension_solutions',{}).items():
             clock = {'twelve':'12','six':'6'}[name]
             if result.get('automatic'):

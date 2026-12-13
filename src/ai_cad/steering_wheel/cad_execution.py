@@ -190,10 +190,11 @@ def execute(folder, step, parameters, inputs, path):
                 readback = rim_guides.measure(reopened, parameters)
                 rim_guides.verify_reopened(measured, readback)
                 if station_plan:
-                    station = rim_guides.read_station(reopened,station_plan,readback)
-                    if abs(station['station_ratio']-measured['nine_station']['station_ratio']) > 1e-9:
-                        raise ValueError('重开后 9 点站位发生变化')
-                    readback['nine_station'] = station
+                    stations = rim_guides.read_stations(reopened,station_plan,readback)
+                    for name,station in stations.items():
+                        if abs(station['station_ratio']-measured['stations'][name]['station_ratio']) > 1e-9:
+                            raise ValueError(name+' 重开后引导站位发生变化')
+                    readback['stations'] = stations
                 if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
                     from .design_parameters import crossing_measurements
                     readback.update(crossing_measurements(source['measurements'],readback['guides'],parameters))
