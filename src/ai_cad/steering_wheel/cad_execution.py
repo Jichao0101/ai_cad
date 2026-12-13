@@ -188,6 +188,10 @@ def execute(folder, step, parameters, inputs, path):
                     parameters.get('center_uv_mm'),parameters.get('reference_endpoint',0))
             elif step['operation']=='reference_rim':
                 measured=reference_rim.create(doc,inputs)
+            elif step['operation']=='reference_rim_bridges':
+                if not source['measurements'].get('reopened_verified'):
+                    raise ValueError('桥接需要本运行已重开核对的端面')
+                measured=reference_rim_bridges.create(doc,source['measurements']['end_sections'])
             elif step['operation'] in _RIM_OPERATIONS:
                 measured=_RIM_OPERATIONS[step['operation']].create(doc)
             else:

@@ -1,0 +1,150 @@
+{
+  "scope": "标准 V5 PID 15664，从已有 G3 七项输入执行 13–16。12/6 点高 U 侧作为当前十顶点轮廓的起角约定，9 点按本件端点配对。未验证新拓扑和 DS。",
+  "run": "g3-rim-pair-3jbnvxs1",
+  "state_sha256": "e8e0182ed3f7e25c3e9ffea0f28ed846ecfc356bc5cc0cb200dff2e87fb32a76",
+  "status": "waiting_confirmation",
+  "previous": "g3-rim-clearance-k_efs826",
+  "ends": {
+    "Rim12_end": {
+      "area_mm2": 87.48132344384199,
+      "perimeter_mm": 56.86869951733484,
+      "closure_error_mm": 0.0,
+      "guide_endpoint_mm": [
+        109.30106908030584,
+        -89.28197386364813,
+        177.90946217041815
+      ],
+      "face_center_mm": [
+        109.55707219892402,
+        -83.36662647186192,
+        162.8550787714942
+      ],
+      "plane_normal": [
+        -4.783661691745871e-06,
+        -0.9307252634438896,
+        -0.3657191326201285
+      ],
+      "plane_residual_mm": 0.00011155457069418964,
+      "up_to_date": true
+    },
+    "Rim9_start": {
+      "area_mm2": 87.48132344383461,
+      "perimeter_mm": 56.86869951733358,
+      "closure_error_mm": 0.0,
+      "guide_endpoint_mm": [
+        109.29956903060948,
+        -178.37322522045278,
+        74.48375267907184
+      ],
+      "face_center_mm": [
+        109.55788240437607,
+        -163.13962890663552,
+        69.02197013432144
+      ],
+      "plane_normal": [
+        -2.470785622729791e-07,
+        -0.33749979109041395,
+        -0.9413256030799683
+      ],
+      "plane_residual_mm": 1.9889463899321045e-05,
+      "up_to_date": true
+    },
+    "Rim9_end": {
+      "area_mm2": 87.48132344383461,
+      "perimeter_mm": 56.86869951733358,
+      "closure_error_mm": 0.0,
+      "guide_endpoint_mm": [
+        109.29756139452353,
+        -178.61198450998685,
+        -64.29621325809804
+      ],
+      "face_center_mm": [
+        109.55603155691843,
+        -163.34019374802995,
+        -58.9421632848805
+      ],
+      "plane_normal": [
+        -5.113248477569676e-07,
+        0.3308404436308647,
+        -0.9436867069413829
+      ],
+      "plane_residual_mm": 1.988946389549196e-05,
+      "up_to_date": true
+    },
+    "Rim6_start": {
+      "area_mm2": 87.48132344383735,
+      "perimeter_mm": 56.86869951733392,
+      "closure_error_mm": 0.0,
+      "guide_endpoint_mm": [
+        109.29609781800204,
+        -89.56501565293652,
+        -165.6483434130354
+      ],
+      "face_center_mm": [
+        109.55686130722808,
+        -84.67731520745664,
+        -150.23625543810292
+      ],
+      "plane_normal": [
+        4.306933950593351e-06,
+        -0.9532138921618114,
+        0.3022966684751604
+      ],
+      "plane_residual_mm": 6.80240466651447e-09,
+      "up_to_date": true
+    }
+  },
+  "corner_pairs": {
+    "Bridge12To9": {
+      "selected": {
+        "Rim12_end": "high_u",
+        "Rim9_start": "high_u"
+      },
+      "nearest_guide": {
+        "Rim12_end": "low_u",
+        "Rim9_start": "low_u"
+      },
+      "alignment": 0.6583803650487756
+    },
+    "Bridge9To6": {
+      "selected": {
+        "Rim6_start": "high_u",
+        "Rim9_end": "low_u"
+      },
+      "nearest_guide": {
+        "Rim9_end": "low_u",
+        "Rim6_start": "high_u"
+      },
+      "alignment": 0.6006350545523343
+    }
+  },
+  "closing_points_mm": {
+    "Rim12_end": [
+      114.85109742955501,
+      -81.92125099298538,
+      159.17664721517818
+    ],
+    "Rim9_start": [
+      114.85189003156003,
+      -159.41929008201532,
+      67.6880906774976
+    ],
+    "Rim9_end": [
+      114.85003951309368,
+      -167.06986333816556,
+      -60.24972461819012
+    ],
+    "Rim6_start": [
+      114.8508857961452,
+      -85.8720338849092,
+      -154.00356537020144
+    ]
+  },
+  "volume_mm3": 96424.48506119104,
+  "minimum_distance_mm": 6.161714749160242,
+  "confirmation": {
+    "step": "rim_finish",
+    "fingerprint": "d66cb6701c920978d1694ce185f14a970541442dd11ffc5c7560b12111a7101e",
+    "report": "confirmation-rim_finish-d66cb6701c920978d1694ce185f14a970541442dd11ffc5c7560b12111a7101e.json"
+  }
+}

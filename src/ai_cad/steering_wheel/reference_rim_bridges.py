@@ -14,10 +14,10 @@ def _specification():
     return json.loads(files(__package__).joinpath('reference_rim_bridges.json').read_text(encoding='utf-8'))['bridges']
 
 
-def corner_index(vertices, frame, points, side):
+def corner_indices(vertices, frame, points):
     """用本件十边形的两条轴向和点间距离识别闭合角。仅支持保持截面形状的扫掠。"""
     tol = .001  # mm，拓扑匹配精度
-    if (side not in ('low_u', 'high_u') or len(vertices) != 10 or len(points) != 10
+    if (len(vertices) != 10 or len(points) != 10
             or len(frame) != 9 or not all(map(math.isfinite, frame))
             or any(len(p) != dim or not all(map(math.isfinite, p))
                    for group, dim in ((vertices, 2), (points, 3)) for p in group)):
@@ -55,13 +55,13 @@ def corner_index(vertices, frame, points, side):
                 continue
             if all(abs(math.dist(p,q)-math.dist(x,y)) <= tol
                    for p,x in zip(vertices,ordered) for q,y in zip(vertices,ordered)):
-                matches.append(i if side == 'low_u' else j)
+                matches.append(dict(low_u=i,high_u=j))
     if len(matches) != 1:
         raise ValueError('轮圈端面与本次截面不符或闭合点有多解')
     return matches[0]
 
 
-def _closing_vertex(document, boundary, end):
+def _corners(document, boundary, end):
     clock = end['name'][3:].split('_')[0]
     profile = (section_profile.measure(document) if clock == '9'
                else section_pair_profiles.measure(document, clock, include_clearance=False))
@@ -82,27 +82,72 @@ def _closing_vertex(document, boundary, end):
             candidates.append((point, reference))
     finally:
         selection.Clear()
-    index = corner_index(profile['vertices_mm'], frame, [p for p,_ in candidates], end['closing_side'])
-    return candidates[index]
+    indices = corner_indices(profile['vertices_mm'], frame, [p for p,_ in candidates])
+    return {side:candidates[index] for side,index in indices.items()}
 
 
-def create(document):
+def pair_corners(spec, corners, caps):
+    """保留 12 或 6 点起角约定。另端由两侧顶点与引导点的空间关系推导。"""
+    names = [e['name'] for e in spec['ends']]
+    fixed, = [e for e in spec['ends'] if 'closing_side' in e]
+    seed = fixed['name']
+    other, = [name for name in names if name!=seed]
+    sides = ('low_u','high_u')
+    if fixed['closing_side'] not in sides or not other.startswith('Rim9_'):
+        raise ValueError('桥接需要一个 12 或 6 点起角及一个 9 点配对端')
+    nearest = {}
+    for name in names:
+        tip = caps[name]['guide_endpoint_mm']
+        left,right = (math.dist(corners[name][side],tip) for side in sides)
+        if not abs(left-right)>.001:
+            raise ValueError('引导点无法区分两个闭合角：'+name)
+        nearest[name] = sides[int(right<left)]
+    chosen = {seed:fixed['closing_side']}
+    same = nearest[seed]==chosen[seed]
+    chosen[other] = next(side for side in sides if (side==nearest[other])==same)
+    # 同侧连线与交叉连线的平方和应有唯一较小解。差除以上边长积，得到无量纲余弦。
+    a,b = names
+    def ordered(name):
+        first = chosen[name]
+        return corners[name][first],corners[name][next(k for k in sides if k!=first)]
+    p,q = ordered(a)
+    r,s = ordered(b)
+    aligned = math.dist(p,r)**2 + math.dist(q,s)**2
+    crossed = math.dist(p,s)**2 + math.dist(q,r)**2
+    scale = 2*math.dist(p,q)*math.dist(r,s)
+    if not scale>0 or not (crossed-aligned)/scale>1e-6:
+        raise ValueError('闭合角配对相交或方向不唯一：'+spec['name'])
+    return dict(selected=chosen,nearest_guide=nearest,alignment=(crossed-aligned)/scale)
+
+
+def _pairing(document, shapes, spec, caps):
+    options = {end['name']:_corners(document, shapes.Item(end['name']+'_Boundary'), end)
+               for end in spec['ends']}
+    coords = {name:{k:v[0] for k,v in values.items()} for name,values in options.items()}
+    plan = pair_corners(spec,coords,caps)
+    return plan, {name:options[name][side] for name,side in plan['selected'].items()}
+
+
+def create(document, registered_caps=None):
     part = document.Part
     body = part.Bodies.Item(reference_rim.BODY)
     specs = _specification()
     names = {body.Shapes.Item(i).Name for i in range(1, body.Shapes.Count+1)}
     if any(spec['name'] in names for spec in specs):
         raise ValueError('Rim bridge already exists; inspect prior result before replay')
-    rim_end_sections.measure(document)
+    caps = rim_end_sections.measure(document)
+    if registered_caps is not None:
+        rim_end_sections.verify_reopened(registered_caps,caps)
     shapes = part.HybridBodies.Item(rim_end_sections.CONTAINER).HybridShapes
     inputs = []
     expected = {}
     for spec in specs:
         ends = []
+        _,chosen = _pairing(document,shapes,spec,caps)
         for end in spec['ends']:
             boundary = shapes.Item(end['name']+'_Boundary')
             face = shapes.Item(end['name']+'_Face')
-            expected[end['name']], vertex = _closing_vertex(document, boundary, end)
+            expected[end['name']], vertex = chosen[end['name']]
             ends.append((part.CreateReferenceFromObject(boundary), end['orientation'],
                          vertex, face.Elem, end['name']))
         inputs.append((spec['name'], ends))
@@ -165,13 +210,19 @@ def measure(document):
     shapes = part.HybridBodies.Item(rim_end_sections.CONTAINER).HybridShapes
     spa = document.GetWorkbench('SPAWorkbench')
     points = {}
+    caps = rim_end_sections.measure(document)
+    result['corner_pairs'] = {}
     for spec in _specification():
+        plan,chosen = _pairing(document,shapes,spec,caps)
+        result['corner_pairs'][spec['name']] = plan
         loft = _loft(body.Shapes.Item(spec['name']))
         for rank, end in enumerate(spec['ends'], 1):
             point = shapes.Item(end['name']+'_ClosingPoint')
             offsets = [point.X.Value, point.Y.Value, point.Z.Value]
             actual = _values(spa.GetMeasurable(part.CreateReferenceFromObject(point)), 'GetPoint', 3)
             source = _values(spa.GetMeasurable(point.PtRef), 'GetPoint', 3)
+            if math.dist(actual,chosen[end['name']][0])>1e-6:
+                raise ValueError('桥接闭合点不在本件推导的对应角：'+end['name'])
             if offsets != [0.0, 0.0, 0.0] or math.dist(actual, source) > 1e-6 or not part.IsUpToDate(point):
                 raise ValueError('Closing point is not associated at zero offset')
             curve = win32com.client.VARIANT(pythoncom.VT_BYREF | pythoncom.VT_DISPATCH, None)

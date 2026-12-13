@@ -4,7 +4,7 @@ from ai_cad.steering_wheel import rim_bridge
 
 class BridgeInputTests(unittest.TestCase):
     def test_rim_bridge_uses_current_profile_and_local_axes(self):
-        from ai_cad.steering_wheel.reference_rim_bridges import corner_index, _specification
+        from ai_cad.steering_wheel.reference_rim_bridges import corner_indices, _specification
         frame = [30,70,5, 0,0,-1, 1,0,0]
         for width in (13,14):
             profile = [(-4,11),(4,11),(width/2,4),(6,0),(3,0),(2,8),
@@ -14,15 +14,32 @@ class BridgeInputTests(unittest.TestCase):
             for bridge in _specification():
                 for end in bridge['ends']:
                     self.assertNotIn('corner_hint_mm', end)
-                    index = corner_index(profile, frame, points, end['closing_side'])
-                    self.assertEqual(index, 9 if end['name']=='Rim9_end' else 8)
+                    if end['name'].startswith('Rim9_'):
+                        self.assertNotIn('closing_side',end)
+                    else:
+                        self.assertEqual(end['closing_side'],'high_u')
+            self.assertEqual(corner_indices(profile,frame,points),dict(low_u=9,high_u=8))
             for invalid in (points[1:], points[:-1]+points[:1], points[:4]+[[300,650,90]]+points[5:]):
                 with self.assertRaises(ValueError):
-                    corner_index(profile, frame, invalid, 'high_u')
+                    corner_indices(profile,frame,invalid)
             with self.assertRaises(ValueError):
-                corner_index(profile, [0]*9, points, 'high_u')
-            with self.assertRaises(ValueError):
-                corner_index(profile, frame, points, 'unspecified')
+                corner_indices(profile,[0]*9,points)
+
+    def test_pairing_reacts_to_geometry_and_rejects_twist_or_tie(self):
+        from ai_cad.steering_wheel.reference_rim_bridges import pair_corners, _specification
+        for bridge in _specification():
+            seed, = [end['name'] for end in bridge['ends'] if 'closing_side' in end]
+            other, = [end['name'] for end in bridge['ends'] if end['name']!=seed]
+            corners={seed:dict(low_u=[0,0,0],high_u=[4,0,0]),
+                     other:dict(low_u=[0,0,20],high_u=[4,0,20])}
+            caps={seed:dict(guide_endpoint_mm=[10,0,0]),other:dict(guide_endpoint_mm=[10,0,20])}
+            self.assertEqual(pair_corners(bridge,corners,caps)['selected'][other],'high_u')
+            corners[other]=dict(low_u=[4,0,20],high_u=[0,0,20])
+            self.assertEqual(pair_corners(bridge,corners,caps)['selected'][other],'low_u')
+            for x in (2,-5):
+                caps[other]['guide_endpoint_mm']=[x,0,20]
+                with self.assertRaises(ValueError):
+                    pair_corners(bridge,corners,caps)
 
     def setUp(self):
         self.parameters={'section_kind':'rectangle','sections':[

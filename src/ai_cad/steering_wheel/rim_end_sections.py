@@ -3,6 +3,7 @@ import math
 
 from . import reference_rim, section_profile, section_pair_profiles
 from .rim_guides import _values
+from .datum import vector, unit, dot
 
 CONTAINER = 'B45_RimEndSections'
 ENDS = (('12', 'twelve', 'end'), ('9', 'nine', 'start'),
@@ -24,6 +25,16 @@ def _face_name(selected):
     raise ValueError('Unbalanced selected planar face reference')
 
 
+def plane_location(endpoint,plane):
+    """返回单位法向及引导端点的法向残差。参考面轴长不参与距离。"""
+    endpoint = vector(endpoint)
+    origin = vector(plane[:3])
+    x,y = unit(plane[3:6]),unit(plane[6:])
+    normal = unit([x[1]*y[2]-x[2]*y[1], x[2]*y[0]-x[0]*y[2], x[0]*y[1]-x[1]*y[0]])
+    distance = abs(dot([a-b for a,b in zip(endpoint,origin)],normal))
+    return normal,distance
+
+
 def _end_face(document, rib, guide, area, end):
     """按实际截面面积及引导端点所在平面唯一选端盖；不按搜索顺序猜测。"""
     part = document.Part
@@ -41,12 +52,9 @@ def _end_face(document, rib, guide, area, end):
     candidates = []
     for reference in references:
         measured = spa.GetMeasurable(reference)
-        if measured.GeometryName != 7 or abs(measured.Area*1e6-area) > 1e-5:
+        if measured.GeometryName != 7 or not abs(measured.Area*1e6-area) <= 1e-5:
             continue
-        plane = _values(measured, 'GetPlane', 9)
-        x, y = plane[3:6], plane[6:9]
-        normal = [x[1]*y[2]-x[2]*y[1], x[2]*y[0]-x[0]*y[2], x[0]*y[1]-x[1]*y[0]]
-        distance = abs(sum((a-b)*n for a,b,n in zip(endpoint,plane[:3],normal)))
+        _,distance = plane_location(endpoint,_values(measured, 'GetPlane', 9))
         # 样件定位草图/引导端面偏差约9e-5mm；这是身份匹配容差，不是DS间隙。
         if distance <= .001:
             candidates.append(reference)
@@ -103,6 +111,19 @@ def verify_reopened(before, after):
                     or row.get('up_to_date') is not True or ref != before[name]['face_reference']):
                 raise ValueError('轮圈端面引用重复、失效或变化：'+name)
             seen.add(ref)
+            for key in ('guide_endpoint_mm','face_center_mm','plane_normal'):
+                point = vector(row.get(key,[]))
+                previous = vector(before[name].get(key,[]))
+                delta = math.dist(point,previous)
+                if key=='plane_normal':
+                    if abs(math.hypot(*point)-1)>1e-7:
+                        raise ValueError('轮圈端面法向无效：'+name)
+                    delta = min(delta,math.dist(point,[-x for x in previous]))
+                if delta>1e-6:
+                    raise ValueError('轮圈端面空间身份变化：'+name+'/'+key)
+            delta = [a-b for a,b in zip(row['guide_endpoint_mm'],row['face_center_mm'])]
+            if abs(dot(delta,row['plane_normal']))>.001:
+                raise ValueError('引导端点偏离轮圈端面：'+name)
             for key in ('area_mm2', 'perimeter_mm', 'closure_error_mm'):
                 value = row.get(key)
                 if (type(value) not in (int, float) or not math.isfinite(value)
@@ -116,11 +137,20 @@ def measure(document):
     shapes = part.HybridBodies.Item(CONTAINER).HybridShapes
     spa = document.GetWorkbench('SPAWorkbench')
     records = {}
-    for clock, _, end in ENDS:
+    guides = part.HybridBodies.Item('B30_RimGuides').HybridShapes
+    for clock, role, end in ENDS:
         name = 'Rim'+clock+'_'+end
         face = shapes.Item(name+'_Face')
         boundary = shapes.Item(name+'_Boundary')
-        area = spa.GetMeasurable(part.CreateReferenceFromObject(face)).Area*1e6
+        surface = spa.GetMeasurable(part.CreateReferenceFromObject(face))
+        area = surface.Area*1e6
+        guide = guides.Item(role+'_Trimmed')
+        samples = _values(spa.GetMeasurable(part.CreateReferenceFromObject(guide)), 'GetPointsOnCurve', 9)
+        tip = samples[:3] if end=='start' else samples[6:]
+        normal,residual = plane_location(tip,_values(surface,'GetPlane',9))
+        center = _values(surface,'GetCOG',3)
+        if not part.IsUpToDate(guide) or residual>.001:
+            raise ValueError('轮圈端面与引导端点不一致：'+name)
         curve = spa.GetMeasurable(part.CreateReferenceFromObject(boundary))
         length = curve.Length
         points = _values(curve, 'GetPointsOnCurve', 9)
@@ -129,5 +159,7 @@ def measure(document):
                 or closure > 1e-6 or not part.IsUpToDate(face) or not part.IsUpToDate(boundary)):
             raise ValueError('Invalid or stale rim end section: '+name)
         records[name] = {'area_mm2': area, 'perimeter_mm': length, 'closure_error_mm': closure,
+                         'guide_endpoint_mm':tip, 'face_center_mm':center,
+                         'plane_normal':normal, 'plane_residual_mm':residual,
                          'face_reference': face.Elem.DisplayName, 'up_to_date': True}
     return records

@@ -43,18 +43,44 @@ class SectionProfileTests(unittest.TestCase):
             with patch.object(section_offset,'measure',return_value={**before,**change}),self.assertRaises(ValueError):
                 section_offset.read_reopened(None,-6.2,before)
 
+    def test_cap_selection_uses_guide_plane_even_at_equal_area(self):
+        from ai_cad.steering_wheel import rim_end_sections as ends
+        doc=Mock()
+        guide=SimpleNamespace(coords=[0,0,0,0,0,5,0,0,10])
+        def face(z,name):
+            return SimpleNamespace(GeometryName=7,Area=87.48e-6,DisplayName='Selection_RSur:(Face:('+name+'))',
+                                   coords=[0,0,z,.00001,0,0,0,.00001,0])
+        doc.Part.CreateReferenceFromObject.side_effect=lambda obj:obj
+        doc.GetWorkbench.return_value.GetMeasurable.side_effect=lambda obj:obj
+        pool=[face(10,'end'),face(0,'start')]
+        doc.Selection.Count2=2
+        doc.Selection.Item2.side_effect=lambda i:SimpleNamespace(Reference=pool[i-1])
+        rib=Mock(Name='Rim9')
+        with patch.object(ends,'_values',side_effect=lambda obj,*args:obj.coords):
+            for side in ('start','end'):
+                ends._end_face(doc,rib,guide,87.48,side)
+                self.assertIn('Face:('+side+')',doc.Part.CreateReferenceFromBRepName.call_args.args[0])
+            pool[0]=face(0,'other')
+            for side in ('start','end'):
+                with self.assertRaises(ValueError):
+                    ends._end_face(doc,rib,guide,87.48,side)
+
     def test_end_sections_compare_identity_even_for_equal_areas(self):
         from ai_cad.steering_wheel import rim_end_sections as ends
         before = {f'Rim{clock}_{end}': dict(area_mm2=87.48, perimeter_mm=56.86,
-                  face_reference=clock+end, closure_error_mm=0., up_to_date=True)
+                  face_reference=clock+end, closure_error_mm=0., up_to_date=True,
+                  guide_endpoint_mm=[1,2,0],face_center_mm=[3,2,0],plane_normal=[0,0,1])
                   for clock, _, end in ends.ENDS}
         after = copy.deepcopy(before)
+        after['Rim9_start']['plane_normal']=[0,0,-1]
         after['Rim9_start']['area_mm2'] += 1e-8
         ends.verify_reopened(before, after)
         after['Rim9_start'], after['Rim9_end'] = after['Rim9_end'], after['Rim9_start']
         with self.assertRaises(ValueError):
             ends.verify_reopened(before, after)
-        for key, value in [('up_to_date', False), ('area_mm2', 88), ('perimeter_mm', math.nan),
+        for key, value in [('face_center_mm',[9,2,0]),('guide_endpoint_mm',[1,2,3]),
+                           ('plane_normal',[1,0,0]),('plane_normal',[0,0,0]),
+                           ('up_to_date', False), ('area_mm2', 88), ('perimeter_mm', math.nan),
                            ('closure_error_mm', 2e-6), ('face_reference', '9start')]:
             with self.subTest(key=key):
                 after = copy.deepcopy(before)

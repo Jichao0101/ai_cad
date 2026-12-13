@@ -17,7 +17,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             root.mkdir()
             names = ['Rim12_end','Rim9_start','Rim9_end','Rim6_start']
             ends = {n:dict(face_reference=n,up_to_date=True,area_mm2=80,perimeter_mm=57,
-                           closure_error_mm=0) for n in names}
+                           closure_error_mm=0,guide_endpoint_mm=[0,0,i],plane_normal=[0,0,1],
+                           face_center_mm=[0,1,i]) for i,n in enumerate(names)}
             points = {n:dict(source_reference=n,loft_closing_reference=n+'_ClosingPoint',
                              coordinates_mm=[i,2,3],offset_mm=[0,0,0]) for i,n in enumerate(names)}
             outputs = {}
