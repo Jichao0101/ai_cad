@@ -852,6 +852,48 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertNotIn('check',step)
         self.assertNotIn('checks',step)
 
+    def test_middle_estimates_are_advisory_and_follow_the_current_basis(self):
+        import copy
+        from ai_cad.steering_wheel import design_parameters as dp
+        from ai_cad.engineering_report import design_lines
+        step = self.steps[19]
+        key = self.steps[3]['output']
+        basis = dict(reopened_verified=True,middle_height=dict(status='measured',height_mm=110))
+        operands = dict(signed_seed=-190)
+        record = dict(sha256='basis',measurements=basis,design_decision=dict(
+            derived=dict(target='line_limits_mm',operands_mm=operands)))
+        state = dict(flow=dict(self.definition,design_policy={'new_input':True}),
+                     outputs={key:record},parameters={'baffle_thickness_mm':8.4},embedded_trials={})
+        u,v = 'middle_position_u_mm','middle_position_v_mm'
+        request = dp.missing_trial(state,step)
+        self.assertEqual(request['parameter'],u)
+        self.assertEqual(request['estimate']['estimate_mm'],133)
+        self.assertEqual(state['embedded_trials'],{})
+        state['embedded_trials'][u]=130
+        self.assertEqual(dp.missing_trial(state,step)['estimate']['estimate_mm'],66)
+        state['embedded_trials'][v]=64
+        self.assertNotIn('estimate',dp.missing_trial(state,step))
+        state['embedded_trials']['middle_angle_deg']=44.6
+        self.assertIsNone(dp.missing_trial(state,step))
+        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        self.assertEqual(params['middle']['start_mm'],[-130,64])
+        self.assertEqual(decision['bindings'][u]['origin'],'explicit_trial')
+        self.assertIn('133 mm',''.join(design_lines([decision])))
+        record['sha256']='new'
+        basis['middle_height']['height_mm']=120
+        operands['signed_seed']=-200
+        hints=dp.middle_estimates(state,step)
+        self.assertEqual((hints[u]['estimate_mm'],hints[v]['estimate_mm'],hints[v]['basis_sha256']),(140,72,'new'))
+        basis['middle_height']['status']='not_executed'
+        self.assertEqual(list(dp.middle_estimates(state,step)),[u])
+        operands['signed_seed']=200
+        self.assertFalse(dp.middle_estimates(state,step))
+        operands['signed_seed']=-200
+        basis['reopened_verified']=False
+        self.assertFalse(dp.middle_estimates(state,step))
+        state['outputs'].clear()
+        self.assertFalse(dp.middle_estimates(state,step))
+
     def test_baffle_wall_pair_tracks_thickness_and_checks_reopened_formula(self):
         from ai_cad.steering_wheel import design_parameters, reference_spoke
         step = self.steps[19]

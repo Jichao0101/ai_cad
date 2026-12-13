@@ -1,0 +1,54 @@
+{
+  "source_sha256": "6db3395ddacd2c710ee22f6ab1cb5d505b3ac7d023b692a1538fd2b089a04600",
+  "file": "runs\\mid0056-sxxltc8t\\Basis.CATPart",
+  "height": {
+    "status": "measured",
+    "height_mm": 116.08109150889875,
+    "projections_mm": [
+      116.0810915088987,
+      116.08109150793321,
+      116.08109150889875
+    ]
+  },
+  "steps": [
+    {
+      "step": "spoke_locators",
+      "parameter": "middle_position_u_mm",
+      "label": "中间段起点到竖轴距离",
+      "unit": "mm",
+      "embedded": true,
+      "reason": "9 点侧极值到对称面 190.483 mm × 70% ≈ 133.338 mm。仅为经验初值，请指定本次试验值。",
+      "estimate": {
+        "label": "9 点侧极值到对称面",
+        "basis_sha256": "143339efed9953c9cfa4bec95070eb43dc168748c07f92cca2bbae1b44ce3b3f",
+        "length_mm": 190.48312343752843,
+        "ratio": 0.7,
+        "estimate_mm": 133.3381864062699
+      }
+    },
+    {
+      "step": "spoke_locators",
+      "parameter": "middle_position_v_mm",
+      "label": "中间段起点到横轴距离",
+      "unit": "mm",
+      "embedded": true,
+      "reason": "基准面至 A 面沿轴向最高点 116.081 mm × 60% ≈ 69.6487 mm。仅为经验初值，请指定本次试验值。",
+      "estimate": {
+        "label": "基准面至 A 面沿轴向最高点",
+        "basis_sha256": "143339efed9953c9cfa4bec95070eb43dc168748c07f92cca2bbae1b44ce3b3f",
+        "length_mm": 116.08109150889875,
+        "ratio": 0.6,
+        "estimate_mm": 69.64865490533924
+      }
+    },
+    {
+      "step": "spoke_locators",
+      "parameter": "middle_angle_deg",
+      "label": "中间段直线与草图横轴夹角",
+      "unit": "deg",
+      "embedded": true,
+      "reason": "底罩 A 面相对 XOY 的取角位置待定，请指定本次试验角度。"
+    }
+  ],
+  "scope": "标准 V5 PID 4436，G3 重新建立基准并重开测高。清空内存试验值后核对三次缺项提示，未用比例值生成定位体。"
+}

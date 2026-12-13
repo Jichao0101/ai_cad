@@ -178,6 +178,26 @@ def measure(doc, parameters):
             'y_type': axis.YAxisType, 'z_type': axis.ZAxisType}
 
 
+def observe_middle_height(doc, parameters, basis):
+    """只在重开校验完成的自有文档中临时求 A 面最高点，调用方随后关闭且不保存。"""
+    try:
+        part = doc.Part
+        surface = resolve_object(part, parameters['bottom_path'])
+        axis = unit(basis['z'])
+        factory = part.HybridShapeFactory
+        top = factory.AddNewExtremum(part.CreateReferenceFromObject(surface),
+                                     factory.AddNewDirectionByCoord(*axis), 1)
+        part.HybridBodies.Add().AppendHybridShape(top)
+        part.UpdateObject(top)
+        heights = [dot([p-o for p,o in zip(point,basis['origin_mm'],strict=True)],axis)
+                   for point,_ in _point_candidates(doc,top)]
+        if not heights or not all(map(math.isfinite, heights)) or max(heights)<=0:
+            raise ValueError('未取得有效的 A 面最高点')
+        return dict(status='measured', height_mm=max(heights), projections_mm=heights)
+    except Exception as exc:
+        return dict(status='not_executed', reason=type(exc).__name__+': '+str(exc))
+
+
 def verify_reopened(operation, before, after, parameters):
     """复核同一特征在保存重开前后的实测结果。"""
     if operation == 'native_reference_distance':

@@ -182,6 +182,8 @@ def execute(folder, step, parameters, inputs, path):
                 readback = reader(reopened,parameters)
                 native_datum.verify_reopened(step['operation'],measured,readback,parameters)
                 measured = {**readback,'reopened_verified':True}
+                if step['operation']=='native_datum' and step['id']=='origin':
+                    measured['middle_height'] = native_datum.observe_middle_height(reopened, parameters, readback)
         elif step['operation']=='rim_guides':
             with acquire_document(app, 'Open', path) as reopened:
                 readback = rim_guides.measure(reopened, parameters)

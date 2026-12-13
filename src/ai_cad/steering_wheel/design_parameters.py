@@ -149,6 +149,37 @@ def _use_margin(state, step):
     return 'origin_mm' in basis and 'y' in basis
 
 
+def middle_estimates(state, step):
+    """0056 的经验起点，仅供试算。实测基准和用户采用值分别留存。"""
+    if (step['operation'] != 'reference_spoke_locators'
+            or not state['flow'].get('design_policy',{}).get('new_input')
+            or step['parameters'].get('middle',{}).get('support_binding',{}).get('frame_axes') != ['y','z']):
+        return {}
+    datums = [s for s in state['flow']['steps'] if s['operation']=='native_datum']
+    if len(datums)!=1:
+        return {}
+    record = state.get('outputs',{}).get(datums[0]['output'],{})
+    basis = record.get('measurements',{})
+    if not basis.get('reopened_verified') or not record.get('sha256'):
+        return {}
+    rule = record.get('design_decision',{}).get('derived',{})
+    if rule.get('target')!='line_limits_mm':
+        return {}
+    radius = rule['operands_mm']['signed_seed']
+    # 当前草图起点固定在负 Y 侧，正侧样件须另行确认映射。
+    if not math.isfinite(radius) or radius >= 0:
+        return {}
+    def estimate(label, length, ratio):
+        return dict(label=label, basis_sha256=record['sha256'], length_mm=length,
+                    ratio=ratio, estimate_mm=length*ratio)
+    result = {'middle_position_u_mm':estimate('9 点侧极值到对称面', -radius, .7)}
+    height = basis.get('middle_height',{})
+    h = height.get('height_mm')
+    if height.get('status')=='measured' and type(h) in (int,float) and math.isfinite(h) and h>0:
+        result['middle_position_v_mm']=estimate('基准面至 A 面沿轴向最高点', h, .6)
+    return result
+
+
 def missing_trial(state, step):
     definition = state['flow']
     if not definition.get('design_policy', {}).get('new_input'):
@@ -169,8 +200,16 @@ def missing_trial(state, step):
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
     for key,label,unit,_ in embedded_fields(step):
         if key not in state.get('embedded_trials',{}):
-            return {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
-                    'reason':'当前缺少已确认的设计推导关系，仅记录本次试验，不判定 DS。'}
+            request = {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
+                       'reason':'当前缺少已确认的设计推导关系，仅记录本次试验，不判定 DS。'}
+            hint = middle_estimates(state,step).get(key)
+            if hint:
+                request['estimate'] = hint
+                request['reason'] = (f"{hint['label']} {hint['length_mm']:.6g} mm × {hint['ratio']:.0%}"
+                                     f" ≈ {hint['estimate_mm']:.6g} mm。仅为经验初值，请指定本次试验值。")
+            elif key=='middle_angle_deg':
+                request['reason'] = '底罩 A 面相对 XOY 的取角位置待定，请指定本次试验角度。'
+            return request
     return None
 
 def crossing_measurements(basis, guides, parameters):
@@ -302,6 +341,9 @@ def guide_trim_plan(basis, guides):
 
 def prepare(step, values, state, inputs):
     decision = trace(step,values,state)
+    estimates = middle_estimates(state,step)
+    if estimates:
+        decision['middle_estimates'] = estimates
     if step['operation']=='reference_spoke_locators' and values.get('baffle',{}).get('wall_rule')=='half_baffle_thickness':
         h = state['parameters']['baffle_thickness_mm']
         if type(h) not in (float,int) or not math.isfinite(h) or h <= 0:
