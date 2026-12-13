@@ -420,7 +420,9 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             item=dict(s,inputs={},engineering_rules=[])
             item.pop('checks')
             steps.append(item)
-        # 仅验证首次使用前补值。模拟材料输入没有 07 轮廓或 08 截线，不充当真实 09 工序。
+        # 仅测试补值与恢复；夹具没有 02 基准、05 选边和 07/08 几何。
+        steps[0]['operation']='datum'
+        definition['parameters']['reference_offset_mm']['min']=1e-6
         steps[1].update(id='material_trial',operation='datum')
         definition.update(steps=steps,input_roles={},external_objects={},engineering_checks=['Q02'])
         def simulate(folder,step,parameters,inputs,path):

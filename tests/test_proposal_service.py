@@ -145,12 +145,14 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(sent,{k:frozen[k] for k in ('sources','bindings')})
         self.assertNotIn('required_roles',sent)
 
-    def test_new_design_proposal_pauses_before_search_and_resumes_same_task(self):
+    def test_new_design_proposal_pauses_before_parameter_use_and_resumes_same_task(self):
         from unittest.mock import patch
         from ai_cad.steering_wheel import runtime
         request,asset=self.customer_request()
         definition=json.loads((Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text(encoding='utf-8'))
         definition['steps']=definition['steps'][:3]
+        # 只测提案到单值补录，虚拟步骤没有 9 点选边，不承担真实极值计算。
+        definition['steps'][2]['operation']='datum'
         for step in definition['steps']:
             step.pop('checks',None)
             step['engineering_rules']=[]

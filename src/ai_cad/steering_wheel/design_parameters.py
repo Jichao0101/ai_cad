@@ -324,12 +324,10 @@ def crossing_measurements(basis, guides, parameters):
 
 
 def _search_edges(state, step):
-    """只在新件具备本次 9 点选区和对称面时替代样件搜索距离。"""
+    """方向取自本次选边，即使偏距被冻结或由用户指定。"""
     definition = state['flow']
     if (step['operation'] != 'native_reference_distance'
-            or not definition.get('design_policy', {}).get('new_input')
-            or 'freeze' in definition.get('parameters',{}).get('reference_offset_mm',{})
-            or state['parameter_sources'].get('reference_offset_mm') in ('explicit_trial','revision')):
+            or not definition.get('design_policy', {}).get('new_input')):
         return None
     source = state.get('outputs', {}).get(step['inputs'].get('source'), {})
     if not source.get('measurements'):
@@ -548,12 +546,26 @@ def prepare(step, values, state, inputs):
     if edges:
         symmetry = inputs['source']
         guides = next(s['parameters']['guides'] for s in state['flow']['steps'] if s['operation']=='rim_guides')
+        from .datum import unit
         rule = search_offset(symmetry['measurements'], edges, shared_contour(guides))
-        flow.validate_parameter('reference_offset_mm',state['flow']['parameters']['reference_offset_mm'],
-                                rule['value_mm'])
-        values = dict(values, offset_mm=rule['value_mm'])
-        decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
-        decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
+        outward = [rule['side']*v for v in unit(symmetry['measurements']['normal'])]
+        values = dict(values, search_outward=outward)
+        values.pop('reverse_offset',None)
+        values.pop('extremum_type',None)
+        decision['search_direction'] = dict(outward=outward, symmetry_sha256=symmetry['sha256'])
+        spec = state['flow']['parameters']['reference_offset_mm']
+        if ('freeze' not in spec and state['parameter_sources'].get('reference_offset_mm')
+                not in ('explicit_trial','revision')):
+            flow.validate_parameter('reference_offset_mm',spec,rule['value_mm'])
+            values['offset_mm'] = rule['value_mm']
+            decision['bindings']['reference_offset_mm'].update(value=rule['value_mm'],origin='geometry')
+            decision['derived'] = dict(rule, symmetry_sha256=symmetry['sha256'])
+        elif values['offset_mm'] <= rule['operands_mm']['max_projection']:
+            from .inputs import InputSelectionError
+            raise InputSelectionError('nine','指定辅助面未越过 9 点选边，请核对偏距和冻结条件。')
+    elif step['operation']=='native_reference_distance' and state['flow'].get('design_policy',{}).get('new_input'):
+        from .inputs import InputSelectionError
+        raise InputSelectionError('nine','新件辅助面需要本次 9 点选边与对称基准。')
     trials = state.get('embedded_trials',{})
     seeds = {**guide_seeds(state,step),**angle_seed(state,step,estimates)}
     if trials or estimates or seeds:
@@ -690,6 +702,8 @@ def current_records(state):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
             row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'search_direction' in record.get('measurements',{}):
+                row['direction_readback'] = record['measurements']['search_direction']
             if 'wheel_readback' in record.get('measurements',{}):
                 row['wheel_readback']=record['measurements']['wheel_readback']
             if 'middle_search' in record.get('measurements',{}):

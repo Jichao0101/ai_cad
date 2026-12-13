@@ -1,0 +1,307 @@
+{
+  "scope": "Standard CATIA V5, PID 29324, historical G3 step 02 input. Step 03 and 04 rebuilt and reopened on selected and reversed input normal. Step 03 only for synthetic opposite-side edge samples (Y reflected in selection data, actual CATPart unchanged). No independent new part or region acceptance.",
+  "source_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76",
+  "local_file": "runs/g3-direction-0d9m2tyf/results.json",
+  "sha256": "e299af14f2eaff798453b9a509c9fd3eefb91f9d02f50dd20a622e694a73b752",
+  "cases": {
+    "selected": {
+      "sha256": "c0f6439aa9b1334520294667ed438347d4d915a61088539ab78aafb7f0473c92",
+      "measurements": {
+        "search_direction": {
+          "outward": [
+            1.2042461011008775e-14,
+            -1.0,
+            3.797892255449564e-11
+          ],
+          "reverse_offset": true,
+          "extremum_type": 1,
+          "radius_mm": 190.48312343752846
+        },
+        "minimum_distance_mm": 120.90511438773683,
+        "line_length_mm": 120.90511438773683,
+        "maximum_residual_mm": 0.0,
+        "surface_point_mm": [
+          109.29856789623258,
+          -190.48312344274922,
+          5.119257653565243
+        ],
+        "plane_point_mm": [
+          109.29856789623403,
+          -311.38823783048605,
+          5.119257658157088
+        ],
+        "offset_mm": 311.38823782526526,
+        "up_to_date": 1,
+        "line_parents": [
+          "ClosestSurfacePoint",
+          "PlaneProjection"
+        ],
+        "reopened_verified": true
+      },
+      "decision": {
+        "bindings": {
+          "reference_offset_mm": {
+            "value": 311.38823782526526,
+            "unit": "mm",
+            "origin": "geometry",
+            "targets": [
+              "/offset_mm"
+            ]
+          }
+        },
+        "search_direction": {
+          "outward": [
+            1.2042461011008775e-14,
+            -1.0,
+            3.797892255449564e-11
+          ],
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        },
+        "derived": {
+          "target": "offset_mm",
+          "rule": "nine_projection_plus_longest_edge",
+          "source": "0027",
+          "operands_mm": {
+            "max_projection": 190.48289866957788,
+            "longest_edge": 120.90533915568741
+          },
+          "side": -1,
+          "value_mm": 311.38823782526526,
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        }
+      },
+      "origin": {
+        "sha256": "16f937f33cfbd2fb824d2a3dd5461160d52320f0204d260ef5d9459120eece50",
+        "measurements": {
+          "line_limits_mm": [
+            -190.48312343752843,
+            190.48312343752843
+          ],
+          "origin_mm": [
+            12.350987274732928,
+            -2.4723966328458693e-09,
+            5.119391699693968
+          ],
+          "x": [
+            -1.3827406749986784e-06,
+            -3.7978922571110923e-11,
+            -0.9999999999990441
+          ],
+          "y": [
+            -1.2042461011008775e-14,
+            1.0,
+            -3.797892255449563e-11
+          ],
+          "z": [
+            0.9999999999990441,
+            1.198994600998854e-14,
+            -1.3827406749986784e-06
+          ],
+          "origin_error_mm": 2.4723966328458693e-09,
+          "orthogonality_error": 4.553652311451551e-25,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "管柱轴线",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0,
+          "reopened_verified": true,
+          "middle_height": {
+            "status": "measured",
+            "height_mm": 116.08109150889875,
+            "projections_mm": [
+              116.0810915088987,
+              116.08109150793321,
+              116.08109150889875
+            ]
+          }
+        }
+      }
+    },
+    "flipped_normal": {
+      "sha256": "a738446e0ada9d8ba6f139ac62cd331e0f88ad82a9af144090f37d559a660872",
+      "measurements": {
+        "search_direction": {
+          "outward": [
+            1.2042461011008775e-14,
+            -1.0,
+            3.797892255449564e-11
+          ],
+          "reverse_offset": true,
+          "extremum_type": 1,
+          "radius_mm": 190.48312343752846
+        },
+        "minimum_distance_mm": 120.90511438773683,
+        "line_length_mm": 120.90511438773683,
+        "maximum_residual_mm": 0.0,
+        "surface_point_mm": [
+          109.29856789623258,
+          -190.48312344274922,
+          5.119257653565243
+        ],
+        "plane_point_mm": [
+          109.29856789623403,
+          -311.38823783048605,
+          5.119257658157088
+        ],
+        "offset_mm": 311.38823782526526,
+        "up_to_date": 1,
+        "line_parents": [
+          "ClosestSurfacePoint",
+          "PlaneProjection"
+        ],
+        "reopened_verified": true
+      },
+      "decision": {
+        "bindings": {
+          "reference_offset_mm": {
+            "value": 311.38823782526526,
+            "unit": "mm",
+            "origin": "geometry",
+            "targets": [
+              "/offset_mm"
+            ]
+          }
+        },
+        "search_direction": {
+          "outward": [
+            1.2042461011008775e-14,
+            -1.0,
+            3.797892255449564e-11
+          ],
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        },
+        "derived": {
+          "target": "offset_mm",
+          "rule": "nine_projection_plus_longest_edge",
+          "source": "0027",
+          "operands_mm": {
+            "max_projection": 190.48289866957788,
+            "longest_edge": 120.90533915568741
+          },
+          "side": 1,
+          "value_mm": 311.38823782526526,
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        }
+      },
+      "origin": {
+        "sha256": "5e1fb6d0748bbfdb1a287f5b253bbfb5d9e4c809fe7cdad8071b2cf2d10492ea",
+        "measurements": {
+          "line_limits_mm": [
+            -190.48312343752843,
+            190.48312343752843
+          ],
+          "origin_mm": [
+            12.350987274732928,
+            -2.4723966328458693e-09,
+            5.119391699693968
+          ],
+          "x": [
+            -1.3827406749986784e-06,
+            -3.7978922571110923e-11,
+            -0.9999999999990441
+          ],
+          "y": [
+            -1.2042461011008775e-14,
+            1.0,
+            -3.797892255449563e-11
+          ],
+          "z": [
+            0.9999999999990441,
+            1.198994600998854e-14,
+            -1.3827406749986784e-06
+          ],
+          "origin_error_mm": 2.4723966328458693e-09,
+          "orthogonality_error": 4.553652311451551e-25,
+          "up_to_date": 1,
+          "origin_reference": "OriginPoint",
+          "y_reference": "SymmetryPlane",
+          "z_reference": "管柱轴线",
+          "origin_type": 0,
+          "x_type": 0,
+          "y_type": 2,
+          "z_type": 0,
+          "reopened_verified": true,
+          "middle_height": {
+            "status": "measured",
+            "height_mm": 116.08109150889875,
+            "projections_mm": [
+              116.0810915088987,
+              116.08109150793321,
+              116.08109150889875
+            ]
+          }
+        }
+      }
+    },
+    "opposite_selection": {
+      "sha256": "6bad9442532cf32d56da5c34432ad7a2e0f6e28253fc08c54fa9a39345fc080d",
+      "measurements": {
+        "search_direction": {
+          "outward": [
+            -1.2042461011008775e-14,
+            1.0,
+            -3.797892255449564e-11
+          ],
+          "reverse_offset": false,
+          "extremum_type": 0,
+          "radius_mm": 189.53544621691145
+        },
+        "minimum_distance_mm": 121.85279161881797,
+        "line_length_mm": 121.85279161881795,
+        "maximum_residual_mm": 2.842170943040401e-14,
+        "surface_point_mm": [
+          109.29856789623237,
+          189.5354462116907,
+          5.119257638552711
+        ],
+        "plane_point_mm": [
+          109.2985678962309,
+          311.3882378305087,
+          5.119257633924874
+        ],
+        "offset_mm": 311.38823783572946,
+        "up_to_date": 1,
+        "line_parents": [
+          "ClosestSurfacePoint",
+          "PlaneProjection"
+        ],
+        "reopened_verified": true
+      },
+      "decision": {
+        "bindings": {
+          "reference_offset_mm": {
+            "value": 311.38823783572946,
+            "unit": "mm",
+            "origin": "geometry",
+            "targets": [
+              "/offset_mm"
+            ]
+          }
+        },
+        "search_direction": {
+          "outward": [
+            -1.2042461011008775e-14,
+            1.0,
+            -3.797892255449564e-11
+          ],
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        },
+        "derived": {
+          "target": "offset_mm",
+          "rule": "nine_projection_plus_longest_edge",
+          "source": "0027",
+          "operands_mm": {
+            "max_projection": 190.482898680042,
+            "longest_edge": 120.90533915568741
+          },
+          "side": -1,
+          "value_mm": 311.38823783572946,
+          "symmetry_sha256": "36c5d81e460691a95a3cbfcf2536acaa49bdab65b979b284e75821b45232bd76"
+        }
+      }
+    }
+  }
+}

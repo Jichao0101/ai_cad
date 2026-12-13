@@ -202,6 +202,10 @@ def verify_reopened(operation, before, after, parameters):
     """复核同一特征在保存重开前后的实测结果。"""
     if operation == 'native_reference_distance':
         points = ('surface_point_mm','plane_point_mm')
+        if 'search_outward' in parameters:
+            for key in ('extremum_type','reverse_offset'):
+                if before['search_direction'][key] != after['search_direction'][key]:
+                    raise ValueError('辅助面或极值方向重开后变化')
         scalars = ('offset_mm','minimum_distance_mm','line_length_mm')
         if abs(after['offset_mm']-parameters['offset_mm']) > 1e-6:
             raise ValueError('重开后辅助面偏置与请求不一致')
@@ -221,16 +225,46 @@ def verify_reopened(operation, before, after, parameters):
 def validate_reference_distance(parameters):
     """限定外侧平面与曲面的距离参考分支；不代替任意两曲面的间隙算法。"""
     expected = {'plane_path', 'surface_path', 'offset_mm', 'reverse_offset', 'extremum_type'}
+    if 'search_outward' in parameters:
+        unit(parameters['search_outward'])
+        expected = {'plane_path','surface_path','offset_mm','search_outward'}
     if set(parameters) != expected:
         raise ValueError('Reference distance requires exactly: ' + ', '.join(sorted(expected)))
     for name in ('offset_mm',):
         value = parameters[name]
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
             raise ValueError(name + ' must be positive finite millimetres')
+    if 'search_outward' in parameters:
+        return
     if type(parameters['reverse_offset']) is not bool:
         raise ValueError('Offset orientation must be explicit boolean')
     if type(parameters['extremum_type']) is not int or parameters['extremum_type'] not in (0, 1):
         raise ValueError('Extremum type must be explicit 0 (minimum) or 1 (maximum)')
+
+
+def extremum_for(direction, outward):
+    alignment = dot(unit(direction), unit(outward))
+    if abs(abs(alignment)-1) > 1e-8:
+        raise ValueError('搜索方向与对称面法向不平行')
+    return int(alignment > 0)
+
+
+def _direction_vector(direction):
+    return unit([direction._oleobj_.Invoke(direction._oleobj_.GetIDsOfNames('Get'+axis+'Val'),
+                                          0,1,1) for axis in 'XYZ'])
+
+
+def _projection(point, origin, outward):
+    return dot([a-b for a,b in zip(vector(point),vector(origin))],unit(outward))
+
+
+def verify_search_side(origin, outward, offset_mm, surface, projection, gap):
+    radius = _projection(surface,origin,outward)
+    distance = _projection(projection,origin,outward)
+    if (not math.isfinite(gap) or gap <= 1e-6 or radius <= 1e-6
+            or abs(distance-offset_mm)>1e-5 or abs(distance-radius-gap)>1e-5):
+        raise ValueError('极值、投影和辅助面未同时位于选定的 9 点外侧')
+    return radius
 
 
 def create_reference_distance(doc, parameters):
@@ -248,19 +282,33 @@ def create_reference_distance(doc, parameters):
     surface = resolve_object(part, parameters['surface_path'])
     reference = part.CreateReferenceFromObject
     spa = doc.GetWorkbench('SPAWorkbench')
-    _values(spa.GetMeasurable(reference(plane)), 'GetPlane', 9)
+    base = _values(spa.GetMeasurable(reference(plane)), 'GetPlane', 9)
+    outward = parameters.get('search_outward')
     factory = part.HybridShapeFactory
     support = part.HybridBodies.Add()
     support.Name = name
     # 本机官方IDL明确iPrecision已不参与计算，因此不暴露为可调参数。
-    offset = factory.AddNewOffset(reference(plane), float(parameters['offset_mm']), parameters['reverse_offset'], 0.0)
+    reverse = (parameters['reverse_offset'] if outward is None else
+               not extremum_for(_direction_vector(factory.AddNewDirection(reference(plane))),outward))
+    offset = factory.AddNewOffset(reference(plane), float(parameters['offset_mm']), reverse, 0.0)
     offset.Name = 'ReferenceOffset'
     support.AppendHybridShape(offset)
     part.UpdateObject(offset)
     if abs(offset.OffsetValue.Value-parameters['offset_mm']) > 1e-6:
         raise ValueError('Native surface offset does not match requested value')
-    extremum = factory.AddNewExtremum(reference(surface), factory.AddNewDirection(reference(offset)),
-                                      parameters['extremum_type'])
+    if outward is not None:
+        def signed_offset():
+            point = _values(spa.GetMeasurable(reference(offset)), 'GetPlane', 9)[:3]
+            return _projection(point,base[:3],outward)
+        if signed_offset() < 0:
+            offset.OffsetDirection = not bool(offset.OffsetDirection)
+            part.UpdateObject(offset)
+        if abs(signed_offset()-parameters['offset_mm']) > 1e-5:
+            raise ValueError('辅助面未落在 9 点指定侧')
+    direction = factory.AddNewDirection(reference(offset))
+    kind = (parameters['extremum_type'] if outward is None else
+            extremum_for(_direction_vector(direction),outward))
+    extremum = factory.AddNewExtremum(reference(surface), direction, kind)
     extremum.Name = 'SurfaceExtremum'
     support.AppendHybridShape(extremum)
     part.UpdateObject(extremum)
@@ -313,7 +361,19 @@ def measure_reference_distance(doc, parameters):
     if actual <= 1e-6 or max(residuals) > 1e-5:
         raise ValueError('Reference line is not the minimum separation in the original support domains: '
                          f'line={length} mm, minimum={actual} mm, residual={max(residuals)} mm')
-    return {'minimum_distance_mm': actual, 'line_length_mm': length, 'maximum_residual_mm': max(residuals),
+    details = {}
+    if 'search_outward' in parameters:
+        outward = parameters['search_outward']
+        plane = resolve_object(part,parameters['plane_path'])
+        origin = _values(spa.GetMeasurable(reference(plane)), 'GetPlane', 9)[:3]
+        radius = verify_search_side(origin,outward,parameters['offset_mm'],*endpoints,actual)
+        extremum = shapes.Item('SurfaceExtremum')
+        kind = extremum_for(_direction_vector(extremum.Direction),outward)
+        if kind != extremum.ExtremumType:
+            raise ValueError('极值方向与 9 点选区不一致')
+        details['search_direction'] = dict(outward=outward, reverse_offset=bool(offset.OffsetDirection),
+                                           extremum_type=kind, radius_mm=radius)
+    return {**details,'minimum_distance_mm': actual, 'line_length_mm': length, 'maximum_residual_mm': max(residuals),
             'surface_point_mm': endpoints[0], 'plane_point_mm': endpoints[1],
             'offset_mm': offset.OffsetValue.Value, 'up_to_date': int(part.IsUpToDate(line)),
             'line_parents': [line.PtOrigine.DisplayName, line.PtExtremity.DisplayName]}

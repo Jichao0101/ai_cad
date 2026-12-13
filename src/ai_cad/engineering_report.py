@@ -60,6 +60,11 @@ def design_lines(records):
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
             yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+        if 'direction_readback' in row:
+            side = row['direction_readback']
+            kind = '最大' if side['extremum_type'] else '最小'
+            yield (f"按 9 点选边定侧，沿原生方向取{kind}值。重开后极值点至对称面 "
+                   f"{side['radius_mm']:.6f} mm。")
         if 'section_placement' in row:
             placement = row['section_placement']
             clock = placement['clock']

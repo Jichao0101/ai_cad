@@ -41,6 +41,7 @@ class NativeDatumTests(unittest.TestCase):
             return dp.prepare(step,dict(offset_mm=state['parameters'][key]),state,{'source':source})
         params,record = prepare()
         self.assertEqual(params['offset_mm'],62)
+        self.assertEqual(params['search_outward'],[0,-1,0])
         spec=state['flow']['parameters'][key]
         spec.update(default=300,freeze={'at':'default','source':'fixture'})
         self.assertIsNone(dp.missing_trial(state,step))
@@ -65,11 +66,52 @@ class NativeDatumTests(unittest.TestCase):
             state['parameters'][key]=310
             params,record=prepare()
             self.assertEqual(params['offset_mm'],310)
+            self.assertEqual(params['search_outward'],[0,-1,0])
             self.assertNotIn('derived',record)
+        state['parameters'][key]=40
+        with self.assertRaisesRegex(ValueError,'未越过'):
+            prepare()
         state['flow']['design_policy']['new_input']=False
         state['parameter_sources'][key]='default'
         state['parameters'][key]=300
         self.assertEqual(prepare()[0]['offset_mm'],300)
+
+    def test_explicit_distance_does_not_replace_missing_selection(self):
+        from ai_cad.steering_wheel import design_parameters as dp
+        key='reference_offset_mm'
+        step=dict(id='reference_distance',operation='native_reference_distance',
+                  parameters={'offset_mm':{'parameter':key}},inputs={'source':'sym'})
+        state=dict(flow=dict(steps=[step],design_policy={'new_input':True},parameters={key:{'unit':'mm'}}),
+                   parameters={key:310},parameter_sources={key:'explicit_trial'})
+        with self.assertRaisesRegex(ValueError,'9 点选边'):
+            dp.prepare(step,dict(offset_mm=310),state,{})
+
+    def test_oriented_search_is_independent_of_native_direction(self):
+        y=[0,1,0]
+        self.assertEqual(native_datum.extremum_for(y,y),1)
+        self.assertEqual(native_datum.extremum_for([0,-1,0],y),0)
+        with self.assertRaises(ValueError):
+            native_datum.extremum_for([1,0,0],y)
+        for sign in (-1,1):
+            outward=[0,sign,0]
+            origin=[5,10,0]
+            point=[0,10+sign*40,8]
+            target=[0,10+sign*50,8]
+            self.assertEqual(native_datum.verify_search_side(origin,outward,50,point,target,10),40)
+            with self.assertRaises(ValueError):
+                native_datum.verify_search_side(origin,[0,-sign,0],50,point,target,10)
+            with self.assertRaises(ValueError):
+                native_datum.verify_search_side(origin,outward,50,point,target,9)
+
+    def test_oriented_search_rejects_ambiguous_flags_and_readback_drift(self):
+        params=dict(search_outward=[0,1,0],plane_path=[],surface_path=[],offset_mm=30)
+        native_datum.validate_reference_distance(params)
+        with self.assertRaises(ValueError):
+            native_datum.validate_reference_distance(dict(params,extremum_type=1,reverse_offset=True))
+        before=dict(search_direction=dict(extremum_type=0,reverse_offset=False))
+        after=dict(search_direction=dict(extremum_type=1,reverse_offset=False))
+        with self.assertRaisesRegex(ValueError,'方向重开'):
+            native_datum.verify_reopened('native_reference_distance',before,after,params)
 
     def test_search_rejects_inconsistent_edges_before_cad(self):
         from ai_cad.steering_wheel.design_parameters import search_offset
