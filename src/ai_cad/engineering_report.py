@@ -58,6 +58,9 @@ def design_lines(records):
             yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
         for name, result in row.get('extension_solutions',{}).items():
             clock = {'twelve':'12','six':'6'}[name]
+            if result.get('automatic'):
+                yield (f"{clock} 点自动求解越界，依据 0.001 mm 建模容差，"
+                       f"试探 {len(result.get('attempts', []))} 次，仅用于几何构造。")
             if result['mode']=='already_clear':
                 yield f"{clock} 点源边已越过对称面，投影 {result['start_mm']:.9g} mm 已满足余量，无需外推。"
             else:

@@ -170,12 +170,17 @@ def _extend(doc, support, name, curve, settings):
 def crossing_extension(start, margin, endpoint):
     """以原生外推曲线端点到平面的有向距离求交。仅接受局部严格单调的延伸。"""
     tol = 1e-5
+    on_plane = .001
+    automatic = margin is None
+    if automatic:
+        # 半程复测也要越过 CATIA 的端点合并容差。
+        margin = 4 * on_plane
     if not all(type(v) in (float,int) and math.isfinite(v) for v in (start,margin)) or margin <= tol:
         raise ValueError('跨面余量须为大于数值容差的有限正数')
-    if start >= margin:
-        return dict(start_mm=start, margin_mm=margin, length_mm=0., mode='already_clear')
+    if start >= margin or (automatic and start > on_plane):
+        return dict(start_mm=start, margin_mm=None if automatic else margin,
+                    length_mm=0., mode='already_clear', automatic=automatic)
     # 端点是否落面沿用 _orientation 的 0.001 mm 建模容差，避免创建亚容差外推特征。
-    on_plane = .001
     if start > on_plane:
         raise ValueError('源边已越界但无法从投影确认弧长余量，请明确外推总长')
     samples = {0.:start}
@@ -209,6 +214,17 @@ def crossing_extension(start, margin, endpoint):
                 hi = root
         else:
             raise ValueError('外推到对称面的弧长未收敛')
+    # 用实测投影控制数值越界，弧长只作为试探量。两处不共用外推长度。
+    attempts = []
+    if automatic:
+        for _ in range(10):
+            projected = at(root + margin)
+            attempts.append(dict(arc_mm=margin, projection_mm=projected))
+            if projected > on_plane and at(root + margin/2) > 0:
+                break
+            margin *= 2
+        else:
+            raise ValueError('有限搜索未找到稳定越界的引导端点')
     total = root + margin
     # 两侧单独求解。检查交点前后，拒绝可见的方向反转。
     if root and at(root/2) >= 0:
@@ -216,7 +232,8 @@ def crossing_extension(start, margin, endpoint):
     if at(root+margin/2) <= 0 or at(total) <= tol:
         raise ValueError('外推后未形成有效越界')
     return dict(start_mm=start,margin_mm=margin,to_plane_mm=root,length_mm=total,
-                end_mm=at(total),mode='crossing_plus_margin')
+                end_mm=at(total),mode='crossing_plus_margin',automatic=automatic,
+                attempts=attempts)
 
 
 def _extend_to_plane(doc,support,name,curve,settings,plane):

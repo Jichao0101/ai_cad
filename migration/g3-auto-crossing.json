@@ -1,0 +1,63 @@
+{
+  "scope": "Standard CATIA V5 PID 4436, G3 basis copy. Direct CAD executor steps 05-16. Historical G3 split, profile and material inputs retained. No plugin/service, new independent customer input or DS acceptance.",
+  "folder": "runs\\autoguide-ee8t149d",
+  "source_sha256": "4cbe47eb4cdf61a28f0251c22142751d192ea8642e8c3f931514d93b62c3a3d9",
+  "chain_sha256": "1973c0e058cc5f200037f9487a66bb0ae7d171b581936e46f4bc1395c2341066",
+  "files": {
+    "rim_guides_part": "7f88191a09dcdb5bba34686780cb7580591f5bb28531ca68817e5ab44b1322ed",
+    "section9_offset_part": "59e22be711179ae044cca89231047e359fd9f920eb743f8dbff7a35b7aba1afe",
+    "section9_profile_part": "ee1e586b7322e883b508feabc4ca5ca2789a6fe06ef8ff5d824d56552610266b",
+    "section_sources_part": "3bb2ba6445523913f855036d548ebc146966b66dc7cd46328ca562fcceaf4406",
+    "section12_offsets_part": "fc0cebea0021aaa7fd731793ce3ab4c20f23e2b6ad54f9886a2d6ba6e3323835",
+    "section12_profile_part": "fe9fa9fc796f656654afd7132a948de187a53496974983266b47befec1c00a5f",
+    "section6_offsets_part": "15127beee531a83f2a6a146a8e8d81c36460cc8ca5832fb811f37287e90094fa",
+    "section6_profile_part": "132138526f44f7f312a7b1c6978e2141e5bdacd68b1c1fcdff076163b46352cb",
+    "rim_segments_part": "589b225665fa878e868c887807343bc36e97d2bddec68e4638d6faefe428e7af",
+    "rim_end_sections_part": "df936211b761dfc27a4466cd5a7c1bb63d8b355dd673bc2aca0a3c4b8494c443",
+    "rim_bridges_part": "9ca9f3472d13be46eeec90c25a66dd50055662c869493aa9cd28daa84f686dbd",
+    "rim_finish_part": "1a27f713678de8a5c329ae563ede3851ae14a8dd32a9ac0af6d3f731b610f021"
+  },
+  "solutions": {
+    "twelve": {
+      "start_mm": 1.0572552905579311e-06,
+      "margin_mm": 0.004,
+      "to_plane_mm": 0.0,
+      "length_mm": 0.004,
+      "end_mm": 0.004001057254873827,
+      "mode": "crossing_plus_margin",
+      "automatic": true,
+      "attempts": [
+        {
+          "arc_mm": 0.004,
+          "projection_mm": 0.004001057254873827
+        }
+      ]
+    },
+    "six": {
+      "start_mm": -3.5866586012966694e-05,
+      "margin_mm": 0.004,
+      "to_plane_mm": 0.0,
+      "length_mm": 0.004,
+      "end_mm": 0.004000009274805434,
+      "mode": "crossing_plus_margin",
+      "automatic": true,
+      "attempts": [
+        {
+          "arc_mm": 0.004,
+          "projection_mm": 0.004000009274805434
+        }
+      ]
+    }
+  },
+  "reopened": {
+    "twelve_crossing_mm": 0.004001057254873827,
+    "twelve_retained_mm": 107.36315862874096,
+    "six_crossing_mm": 0.004000009274798291,
+    "six_retained_mm": 104.5122991122749,
+    "reopened_verified": true
+  },
+  "end_count": 4,
+  "finish_volume_mm3": 95891.9516694974,
+  "old_g3_finish_volume_mm3": 95896.18447089492,
+  "limitation": "Trim ratios apply to extended curves. Varying the construction overhang can move the seam. No design optimum inferred."
+}

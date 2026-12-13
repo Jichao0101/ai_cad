@@ -195,6 +195,8 @@ def execute(folder, step, parameters, inputs, path):
                     solutions=measured['extension_solutions']
                     for name, solution in solutions.items():
                         signed=readback[name+'_crossing_mm']
+                        if solution.get('automatic') and not signed > .001:
+                            raise ValueError(name+' 重开后越界量未超过建模容差')
                         if abs(signed-solution.get('end_mm',solution['start_mm']))>.001:
                             raise ValueError(name+' 裁剪后跨面端点与外推求解不一致')
                     readback['extension_solutions']=solutions

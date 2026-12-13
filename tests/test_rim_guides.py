@@ -30,7 +30,17 @@ class RimGuideTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 solve(start,3.,measure)
 
-    def test_new_guide_requires_margin_and_keeps_total_length_override_distinct(self):
+    def test_auto_crossing_uses_measured_projection_and_limits_search(self):
+        solve=rim_guides.crossing_extension
+        self.assertEqual(solve(.0015,None,lambda _:self.fail())['length_mm'],0)
+        solution=solve(-2,None,lambda x:x/4-2)
+        self.assertAlmostEqual(solution['to_plane_mm'],8)
+        self.assertGreater(solution['end_mm'],.001)
+        self.assertGreater(len(solution['attempts']),1)
+        with self.assertRaises(ValueError):
+            solve(0,None,lambda x:x*1e-6)
+
+    def test_new_guide_automatic_margin_and_total_length_override_distinct(self):
         from ai_cad.steering_wheel import design_parameters as dp
         from ai_cad.engineering_report import design_lines
         step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
@@ -39,13 +49,11 @@ class RimGuideTests(unittest.TestCase):
         key='guide_extension_mm'
         state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
                    parameters={key:5},parameter_sources={key:'default'})
-        pending=dp.missing_trial(state,step)
-        self.assertEqual(pending['parameter'],'guide_margin_mm')
-        state['pending_parameter']=pending
-        for value in (0,True,-1,float('inf')):
-            with self.assertRaises(ValueError):
-                dp.validate_embedded(state,{'guide_margin_mm':value})
-        dp.validate_embedded(state,{'guide_margin_mm':3.})
+        self.assertEqual(dp.missing_trial(state,step)['parameter'],'twelve_cut_1')
+        params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})
+        self.assertIsNone(params['crossing_plan']['margin_mm'])
+        self.assertNotIn(key,decision['bindings'])
+        self.assertNotIn('guide_margin_mm',decision['bindings'])
         state['embedded_trials']={'guide_margin_mm':3.}
         self.assertEqual(dp.missing_trial(state,step)['parameter'],'twelve_cut_1')
         params,decision=dp.prepare(step,copy.deepcopy(self.parameters),state,{'source':basis})

@@ -202,10 +202,6 @@ def missing_trial(state, step):
         if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision'):
             continue
         if key == 'guide_extension_mm' and _use_margin(state, step):
-            if 'guide_margin_mm' not in state.get('embedded_trials',{}):
-                return {'step':step['id'],'parameter':'guide_margin_mm','embedded':True,
-                        'label':'12 点和 6 点越过对称面后的沿曲线余量','unit':'mm',
-                        'reason':'工艺余量尚未指定，请给出本次试验值。两侧到达对称面的长度由各自几何求解。'}
             continue
         if key == 'reference_offset_mm' and _search_edges(state, step):
             continue
@@ -375,13 +371,14 @@ def prepare(step, values, state, inputs):
         edges = values['guides']['nine']['edges']
         normal = unit(basis['y'])
         _,_,side = _nine_projection(dict(point_mm=basis['origin_mm'],normal=normal),edges)
-        margin = state['embedded_trials']['guide_margin_mm']
+        margin = state.get('embedded_trials',{}).get('guide_margin_mm')
         values['crossing_plan'] = dict(origin_mm=basis['origin_mm'],outward=[-side*v for v in normal],
                                        margin_mm=margin)
         for name in ('twelve','six'):
             values['guides'][name]['extension']['length_mm'] = None
         decision['bindings'].pop('guide_extension_mm')
-        decision['bindings']['guide_margin_mm'] = dict(value=margin,unit='mm',origin='explicit_trial',
+        if margin is not None:
+            decision['bindings']['guide_margin_mm'] = dict(value=margin,unit='mm',origin='explicit_trial',
             targets=['/crossing_plan/margin_mm'],label='引导线越界弧长余量')
         decision['basis_sha256'] = inputs['source']['sha256']
     edges = _search_edges(state, step)
