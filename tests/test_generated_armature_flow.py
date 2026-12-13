@@ -872,6 +872,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         dp.validate_embedded(state,{'middle_angle_deg':44.6})
         state['embedded_trials']['middle_angle_deg']=44.6
         params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        self.assertTrue(params['search_middle_position'])
         self.assertEqual(params['middle']['start_mm'],[-133,66])
         self.assertAlmostEqual(params['middle']['end_mm'][0],-115.19934885022508)
         self.assertEqual(decision['bindings'][u]['origin'],'estimated_trial')
@@ -881,6 +882,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         state['embedded_trials'][v]=64
         self.assertIsNone(dp.missing_trial(state,step))
         params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        self.assertNotIn('search_middle_position',params)
         self.assertEqual(params['middle']['start_mm'],[-130,64])
         self.assertEqual(decision['bindings'][u]['origin'],'explicit_trial')
         self.assertIn('133 mm',''.join(design_lines([decision])))

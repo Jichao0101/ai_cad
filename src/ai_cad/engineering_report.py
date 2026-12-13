@@ -73,6 +73,16 @@ def design_lines(records):
             end = '靠 12 点端' if name=='nine' else '跨面端'
             yield (f"{clock} 点从{end}起算，全长 {length:.7g} mm，按比例换算保留弧长区间 "
                    f"{lo*length:.7g} 至 {hi*length:.7g} mm，重开实测段长 {trim['trimmed_length_mm']:.7g} mm。")
+        search = row.get('middle_search')
+        if search and search['status']!='not_applicable':
+            yield '中间段法向试算仅在副本执行，当前模型保持原位置。'
+            for trial in search['trials']:
+                yield (f"起点距离 {trial['u_mm']:.6g}、{trial['v_mm']:.6g} mm，"
+                       f"A 面间距 {trial['A面']:.6g} mm，开关间距 {trial['开关包络']:.6g} mm。")
+            yield {'positive_pair':'找到两处无向距离均为正的候选，工程间隙及下游连接待核。',
+                   'no_positive_pair':'本轮未找到两处正间距，其他方向仍待评估。',
+                   'missing_measurement':'距离测量不完整，未试算。',
+                   'technical_error':'试算遇到技术错误，不能据此判断可行性。'}[search['status']]
         change = row.get('width_change')
         if change:
             yield (f"辐板草图实测宽度 {change['before_mm']:g} mm，辐条定位样件要求 "

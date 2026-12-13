@@ -7,6 +7,34 @@ from ai_cad.steering_wheel import section_pair_offsets
 
 
 class CheckTests(unittest.TestCase):
+    def test_middle_wall_frame_and_bounded_translation(self):
+        from ai_cad.steering_wheel import middle_search as search
+        frame=[1,2,3,0,1,0,0,0,1]
+        hit=search.wall_location(frame,[8,7,7],[0,0],[10,0])
+        self.assertEqual(hit,dict(along_mm=5,normal_mm=4,length_mm=10,plane_offset_mm=7))
+        spec=dict(wall_1_mm=4,wall_2_mm=4,position_u_mm=10,position_v_mm=10,angle_deg=30)
+        trials=list(search.candidates(hit,spec,2))
+        self.assertEqual(len(trials),4)
+        self.assertAlmostEqual(trials[-1][0],11)
+        self.assertAlmostEqual(trials[-1][1],10-3**.5)
+        for invalid in [dict(hit,along_mm=0),dict(hit,normal_mm=0),dict(hit,along_mm=11)]:
+            self.assertEqual(list(search.candidates(invalid,spec,2)),[])
+        self.assertEqual(list(search.candidates(hit,spec,0)),[])
+        self.assertEqual(list(search.candidates(hit,dict(spec,wall_2_mm=5),2)),[])
+        with self.assertRaises(ValueError):
+            search.wall_location(frame,[8,7,7],[0,0],[0,0])
+
+    def test_middle_search_without_measured_contact_never_touches_cad(self):
+        from ai_cad.steering_wheel import middle_search
+        app=Mock()
+        targets={'A面':dict(status='measured',minimum_distance_mm=2),
+                 '开关包络':dict(status='measured',minimum_distance_mm=1)}
+        for status in ('not_applicable','missing_measurement'):
+            r=middle_search.evaluate(app,None,None,None,None,dict(targets=targets))
+            self.assertEqual(r,dict(status=status,applied=False,trials=[]))
+            targets['A面']['status']='not_executed'
+        self.assertFalse(app.mock_calls)
+
     def test_middle_clearance_is_bound_to_current_objects_and_not_ds(self):
         from ai_cad.steering_wheel import clearance
         from ai_cad.engineering_report import observation_lines

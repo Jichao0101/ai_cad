@@ -390,25 +390,28 @@ def execute(folder, step, parameters, inputs, path):
             with acquire_document(app,'Open',path) as reopened:
                 measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
                 measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
-                if not change:
-                    return path, measured
-                sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
-                    '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
-                width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
-                if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
-                    raise ValueError('辐板宽度重开读回与本次确认不一致')
-                measured['reopened_baffle_width_mm']=width
-                specification=inputs['source']['design_decision']['baffle_recheck']
-                try:
-                    body=reference_spoke.generated_baffle_body(reopened)
-                    observations=reference_baffle.measure_planes(reopened,body,specification)
-                    observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
-                    observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
-                    measured.update(observations)
-                except Exception as error:
-                    measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
-                        'reason':'改宽后端面测量未完成：'+type(error).__name__}
-                    measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
+                if change:
+                    sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
+                        '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
+                    width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
+                    if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
+                        raise ValueError('辐板宽度重开读回与本次确认不一致')
+                    measured['reopened_baffle_width_mm']=width
+                    specification=inputs['source']['design_decision']['baffle_recheck']
+                    try:
+                        body=reference_spoke.generated_baffle_body(reopened)
+                        observations=reference_baffle.measure_planes(reopened,body,specification)
+                        observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
+                        observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
+                        measured.update(observations)
+                    except Exception as error:
+                        measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
+                            'reason':'改宽后端面测量未完成：'+type(error).__name__}
+                        measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
+            if parameters.get('search_middle_position'):
+                from . import middle_search
+                measured['middle_search'] = middle_search.evaluate(
+                    app, path, folder, inputs, parameters, measured['middle_clearances'])
     elif step['operation']=='solid_domains':
         if app is None:app=cad_session.connect()
         path=path.with_suffix('.stp')

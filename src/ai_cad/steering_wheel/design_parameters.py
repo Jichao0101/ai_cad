@@ -377,6 +377,8 @@ def prepare(step, values, state, inputs):
     trials = state.get('embedded_trials',{})
     if trials or estimates:
         records=apply_embedded(step,values,{**_estimated_values(estimates),**trials})
+        if {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys() - trials.keys():
+            values['search_middle_position'] = True
         for key in estimates.keys() - trials.keys():
             records[key]['origin']='estimated_trial'
         if records:
@@ -448,6 +450,8 @@ def current_records(state):
         record = state.get('outputs', {}).get(step['output'], {})
         if record.get('design_decision'):
             row = {'step':step['id'], 'sha256':record['sha256'], **record['design_decision']}
+            if 'middle_search' in record.get('measurements',{}):
+                row['middle_search'] = record['measurements']['middle_search']
             if 'reopened_locator_walls_mm' in record.get('measurements',{}):
                 row['wall_readback'] = record['measurements']['reopened_locator_walls_mm']
             if 'trim_plan' in row:
