@@ -1,0 +1,55 @@
+"""Cross-check the design task draft against the live flow and existing inventories."""
+import csv
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+MIG = ROOT / "migration"
+
+
+def numbers(spec):
+    for part in spec.split(","):
+        ends = part.split("–")
+        yield from range(int(ends[0]), int(ends[-1]) + 1)
+
+
+class DesignTasks(unittest.TestCase):
+    def test_task_and_source_coverage(self):
+        rows = [tuple(x.strip() for x in line.split("|")[1:-1])
+                for line in (MIG / "design-tasks.md").read_text("utf-8-sig").splitlines()
+                if line.startswith("| ") and line[2] in "0123456789KQ"]
+        steps = [r for r in rows if len(r) == 5]
+        flow = json.loads((ROOT / "src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json").read_text("utf8"))
+        names = {r[2]: r[0] for r in steps}
+        self.assertEqual([(r[0], r[2]) for r in steps],
+                         [(f"{i:02}", s["id"]) for i, s in enumerate(flow["steps"], 1)])
+        checks = {r[0]: set(numbers(r[1])) for r in rows if r[0][0] in "KQ"}
+        self.assertEqual(set(checks), {"K80", "K90"} | {f"Q0{i}" for i in range(1, 9)})
+        sources = json.loads((MIG / "design-derivation-index.json").read_text("utf8"))["sources"]
+        self.assertEqual(set(sources), {f"{i:04}" for i in range(1, 149)})
+        for key, src in sources.items():
+            if src["related_steps"]:
+                self.assertTrue(set(src["related_steps"]) <= names.keys(), key)
+            else:
+                self.assertIn(int(key), checks[src["audit_target"]], key)
+        with (MIG / "parameter-register.csv").open(encoding="utf-8-sig", newline="") as f:
+            details = {int(r[1].split()[0]): r for r in csv.reader(f)
+                       if r[0] == "特征参数明细" and r[6] != "引用、容器或结果"}
+        seen = []
+        for row in rows:
+            if len(row) != 4 or not row[0][0].isdigit():
+                continue
+            spec, tasks, role, reason = row
+            self.assertIn(role, {"固定", "只读", "计算", "搜索"})
+            self.assertTrue(reason)
+            targets = set(tasks.split(","))
+            matched = set()
+            for line in numbers(spec):
+                seen.append(line)
+                src = sources[details[line][1].split("步")[1]]
+                allowed = {names[s] for s in src["related_steps"]} or {src["audit_target"]}
+                self.assertTrue(targets & allowed, (line, targets, allowed))
+                matched.update(targets & allowed)
+            self.assertEqual(targets, matched, spec)
+        self.assertCountEqual(seen, list(details))
