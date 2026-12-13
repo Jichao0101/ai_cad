@@ -1,6 +1,7 @@
 """Cross-check the design task draft against the live flow and existing inventories."""
 import csv
 import json
+import math
 from pathlib import Path
 import unittest
 
@@ -55,3 +56,27 @@ class DesignTasks(unittest.TestCase):
                 matched.update(targets & allowed)
             self.assertEqual(targets, matched, spec)
         self.assertCountEqual(seen, list(details))
+
+    def test_g3_section_frame_and_open_offset_chain(self):
+        sample = json.loads((MIG / "g3-section-placement.json").read_text("utf8"))
+        lineage = json.loads((MIG / "g3-wheel-fill-acceptance.json").read_text("utf8"))["lineage"]
+        self.assertEqual(sample["state_sha256"], lineage["state_sha256"])
+        for clock in ("12", "6", "9"):
+            frame = sample["sketch_frames"][clock]
+            self.assertEqual(len(frame), 9)
+            axes = ("origin_mm", "y" if clock == "9" else "x", "z")
+            for i, axis in enumerate(axes):
+                self.assertLess(math.dist(frame[3*i:3*i+3], sample["origin"][axis]), 1e-7)
+        points = sample["section12_endpoints_mm"]
+        self.assertEqual(len(points), 10)
+        loose = []
+        for name, p in points.items():
+            others = [q for key, q in points.items() if key != name]
+            matches = sum(math.dist(p, q) <= sample["endpoint_tolerance_mm"] for q in others)
+            self.assertLessEqual(matches, 1)
+            if not matches:
+                loose.append(name)
+        self.assertCountEqual(loose, ["Section12Source2.end", "Section12Source5.start"])
+        self.assertCountEqual(loose, sample["unpaired"])
+        self.assertAlmostEqual(math.dist(*(points[key] for key in loose)), sample["gap_mm"])
+        self.assertAlmostEqual(sample["gap_mm"], 3.030018, places=6)
