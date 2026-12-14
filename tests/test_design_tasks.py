@@ -43,19 +43,39 @@ class DesignTasks(unittest.TestCase):
         for row in rows:
             if len(row) != 7 or not row[0][0].isdigit():
                 continue
-            spec, tasks, role, reason = row[:4]
+            spec, tasks, role, status, source, reason, implementation = row
             self.assertIn(role, {"固定", "只读", "计算", "搜索"})
-            self.assertTrue(reason)
+            self.assertTrue(source and reason)
             targets = set(tasks.split(","))
             matched = set()
             for line in numbers(spec):
                 seen.append(line)
+                self.assertEqual(details[line][9:], [role,status,source,reason,implementation])
                 src = sources[details[line][1].split("步")[1]]
                 allowed = {names[s] for s in src["related_steps"]} or {src["audit_target"]}
                 self.assertEqual(len(targets & allowed), 1, (line, targets, allowed))
                 matched.update(targets & allowed)
             self.assertEqual(targets, matched, spec)
         self.assertCountEqual(seen, list(details))
+
+    def test_source_gate_and_regeneration(self):
+        from tools import classify_armature_parameters as reg
+        text = (MIG/'design-tasks.md').read_text(encoding='utf8')
+        details, checks = reg.source_review(text)
+        self.assertEqual(len(details),151)
+        self.assertEqual(set(checks),{f'Q{i:02}' for i in range(1,9)})
+        with reg.DEST.open(encoding='utf-8-sig',newline='') as stream:
+            rows=list(csv.reader(stream))[1:]
+        self.assertEqual([list(r) for r in reg.audited_rows((r[:9] for r in rows),text)],rows)
+        for i in (61,63):
+            self.assertEqual(details[i][:2],('固定','依据明确'))
+        self.assertNotEqual(details[61],details[76])
+        self.assertEqual(details[93][1],'来源冲突')
+        self.assertEqual(details[111][-1],'实现偏差')
+        row=next(l for l in text.splitlines() if l.startswith('| 93–97 |'))
+        for replacement in (row.replace('跳过','已实现'),row+'\n'+row,row.replace('来源冲突','待查')):
+            with self.assertRaises(ValueError):
+                reg.source_review(text.replace(row,replacement))
 
     def test_g3_section_frame_and_open_offset_chain(self):
         sample = json.loads((MIG / "g3-section-placement.json").read_text("utf8"))

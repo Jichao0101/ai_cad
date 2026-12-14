@@ -589,9 +589,9 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         for row in details:
             i=int(row[1].split()[0])
             if i in review:
-                self.assertEqual(row[6:],[review[i][1],reg.authority(i),review[i][2]])
+                self.assertEqual(row[6:9],[review[i][1],reg.authority(i),review[i][2]])
         product=rows[len(details)+len(filtered):]
-        self.assertEqual(product,[list(map(str,r)) for r in reg.product_rows(self.definition)])
+        self.assertEqual([r[:9] for r in product],[list(map(str,r)) for r in reg.product_rows(self.definition)])
         self.assertEqual(set(reg.PUBLIC),set(self.definition['parameters']))
         for step in self.steps:
             actual={r[1]:r[4] for r in product if r[0]=='流程内嵌' and r[2]==step['id']}

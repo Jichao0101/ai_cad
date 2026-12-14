@@ -11,7 +11,8 @@ CAD = ROOT/'src/ai_cad/steering_wheel'
 MIG = ROOT/'migration'
 WORKFLOW = CAD/'workflows/reference_generated_armature_flow.json'
 DEST = MIG/'parameter-register.csv'
-HEADER = ('来源','定位','工序或检查','名称','记录值或默认值','单位','分类','可改性','依据与未决事项')
+HEADER = ('来源','定位','工序或检查','名称','记录值或默认值','单位','历史分类','历史可改性','原记录与未决事项',
+          '取值方式','来源状态','已查出处','适用条件或缺项','实现对照')
 LOCK = '随构造固定'
 TRIAL = '仅明确试验'
 AUTO = '按规则自动'
@@ -218,9 +219,52 @@ def product_rows(definition):
         yield '工程检查',key['source_cells'],key['id'],key['name'],key['criterion'],'见判据','工程判据',READ,key['reason']
 
 
+def source_review(text):
+    """从统一任务表读取唯一现行结论，按工作表明细号展开。"""
+    details, checks = {}, {}
+    statuses = {'依据明确','依据缺失','来源冲突'}
+    section = text.split('| 明细号 | 任务号 |',1)[1].split('\n\n',1)[0]
+    for line in section.splitlines()[2:]:
+        span, tasks, role, status, source, rule, implementation = (
+            v.strip() for v in line.strip('|').split('|'))
+        if status not in statuses or role not in {'固定','计算','搜索','只读'}:
+            raise ValueError('缺少有效来源状态或取值方式 '+span)
+        if implementation not in ({'已实现','实现偏差','尚未实现'} if status=='依据明确' else {'跳过'}):
+            raise ValueError('来源与实施顺序不符 '+span)
+        for part in span.split(','):
+            nums = list(map(int,part.split('–')))
+            for n in range(nums[0],nums[-1]+1):
+                if n in details:
+                    raise ValueError(f'重复审查明细 {n}')
+                details[n] = role,status,source,rule,implementation
+    for line in text.splitlines():
+        if re.match(r'^\| Q0[1-8] \|',line):
+            key, _, rule, _, status = (v.strip() for v in line.strip('|').split('|'))
+            if key in checks or status not in statuses:
+                raise ValueError('检查来源无效 '+key)
+            checks[key] = status,rule
+    return details,checks
+
+
+def audited_rows(rows, text):
+    details, checks = source_review(text)
+    for r in rows:
+        if r[0]=='特征参数明细' and r[6]!='引用、容器或结果':
+            review_fields = details.pop(int(r[1].split()[0]))
+        elif r[0]=='工程检查':
+            status,rule = checks.pop(r[2])
+            review_fields = ('判据',status,r[1],rule+'。'+r[8],'跳过' if status!='依据明确' else '另核检查实现')
+        else:
+            review_fields = ('—',)*5
+        yield (*r,*review_fields)
+    if details or checks:
+        raise ValueError('存在未匹配的尺寸或检查来源')
+
+
 def generate(workbook,destination):
     index=read(MIG/'design-derivation-index.json')
-    rows=[*workbook_rows(workbook,index),*product_rows(read(WORKFLOW))]
+    original=[*workbook_rows(workbook,index),*product_rows(read(WORKFLOW))]
+    rows=list(audited_rows(original,(MIG/'design-tasks.md').read_text(encoding='utf8')))
     if any(len(r)!=len(HEADER) or any(x is None or x=='' for x in r) for r in rows):
         raise ValueError(next(r for r in rows if len(r)!=len(HEADER) or any(x is None or x=='' for x in r)))
     with destination.open('w',encoding='utf-8-sig',newline='') as stream:
