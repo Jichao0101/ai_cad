@@ -41,9 +41,9 @@ class DesignTasks(unittest.TestCase):
                        if r[0] == "特征参数明细" and r[6] != "引用、容器或结果"}
         seen = []
         for row in rows:
-            if len(row) != 4 or not row[0][0].isdigit():
+            if len(row) != 7 or not row[0][0].isdigit():
                 continue
-            spec, tasks, role, reason = row
+            spec, tasks, role, reason = row[:4]
             self.assertIn(role, {"固定", "只读", "计算", "搜索"})
             self.assertTrue(reason)
             targets = set(tasks.split(","))
