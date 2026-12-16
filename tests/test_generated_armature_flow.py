@@ -162,7 +162,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         reference_spoke.validate_locator_parameters(valid)
         cases = []
         missing = copy.deepcopy(valid)
-        del missing['rim']['boundary']['depth_mm']
+        del missing['rim']['boundary']['support_binding']
         cases.append(missing)
         invalid = copy.deepcopy(valid)
         invalid['rim']['draft']['angle_deg'] = float('nan')

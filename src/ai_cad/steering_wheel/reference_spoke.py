@@ -1,6 +1,6 @@
 """按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
 from ai_cad.guide_chain import same_samples, TOLERANCE, spoke_anchor_points
-from . import cad_frame
+from . import cad_frame, spoke_extent
 from .inputs import resolve_object
 from .native_datum import _values
 from .datum import unit
@@ -89,7 +89,6 @@ def validate_locator_parameters(specification):
             support(spec['support_binding'])
             number(spec['draft']['angle_deg'])
         for spec in (middle,baffle):
-            number(spec['pad_half_length_mm'], True)
             path(spec['draft']['extrude_direction_path'])
         for key in ('wall_1_mm', 'wall_2_mm'):
             number(middle[key], True)
@@ -99,14 +98,12 @@ def validate_locator_parameters(specification):
         for key in ('position_u_mm','position_v_mm','angle_deg'):
             number(middle[key])
         number(middle['length_mm'], True)
-        number(middle['draft']['extrude_begin_mm']);number(middle['draft']['extrude_end_mm'])
         sketch(baffle)
         if not {'直线.1','直线.2','圆.1'}.issubset(r['name'] for r in baffle['elements']):
             raise ValueError('Baffle neutral profile construction curves missing')
-        number(baffle['draft']['begin_mm']);number(baffle['draft']['end_mm'])
         for boundary in (middle['boundary'],baffle['boundary_sources']):
             support(boundary['support_binding']);path(boundary['surface_path'])
-            number(boundary['edge_clearance_mm']);number(boundary['pocket_depth_mm'], True)
+            number(boundary['edge_clearance_mm'])
             bindings = boundary['source_edge_bindings']
             if not isinstance(bindings,list) or len(bindings)!=2:
                 raise ValueError('Exactly two locator source edges required')
@@ -143,8 +140,7 @@ def validate_locator_parameters(specification):
             path(rim[key])
         for key in ('axis_path','guide_path'):
             path(rim['draft'][key])
-        number(rim['draft']['begin_mm']);number(rim['draft']['end_mm'])
-        support(rim['boundary']['support_binding']);number(rim['boundary']['depth_mm'],True)
+        support(rim['boundary']['support_binding'])
         sketch(rim['boundary'],rim=True)
     except (KeyError,TypeError,AttributeError) as error:
         raise ValueError('Incomplete locator construction configuration: '+str(error)) from error
@@ -185,6 +181,22 @@ def validate_locator_inputs(doc, specification):
         for report in reports:
             if sum(e.ReportName==report for e in lines)!=1:
                 raise ValueError('Locator source profile report missing or ambiguous: '+str(report))
+
+
+def create_locators(doc, parameters):
+    spans = {}
+    for role,blank,cut,draft in (
+        ('middle',create_middle_blank,create_middle_cut,create_middle_draft),
+        ('baffle',create_baffle_blank,create_baffle_cut,create_baffle_draft)):
+        spec = parameters[role]
+        boundary = blank(doc,spec,spans)
+        cut(doc,boundary,spans)
+        draft(doc,spec,spans)
+    rim = parameters['rim']
+    create_rim_blank(doc,rim)
+    create_rim_cut(doc,rim['boundary'],spans)
+    create_rim_draft(doc,rim['draft'],spans)
+    return spans
 
 
 def measure_locator_drafts(doc, specification):
@@ -264,7 +276,7 @@ def assemble_spokes(doc):
     return spoke
 
 
-def create_rim_draft(doc, specification):
+def create_rim_draft(doc, specification, spans):
     """沿源中性扫掠面，以两个标准Draft完成轮圈段两侧拔模。"""
     import math
     import re
@@ -272,7 +284,7 @@ def create_rim_draft(doc, specification):
     import win32com.client
     part = doc.Part
     body = part.Bodies.Item('辐条轮圈段')
-    surface = create_rim_neutral(doc, specification)
+    surface = create_rim_neutral(doc, specification, spans)
     neutral = part.CreateReferenceFromObject(surface)
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
     line = support.HybridShapes.Item('辐条轮圈段中性线')
@@ -327,7 +339,7 @@ def create_rim_draft(doc, specification):
     return body
 
 
-def create_rim_neutral(doc, specification):
+def create_rim_neutral(doc, specification, spans):
     """引用轮圈段外侧折点和草图横轴，沿原引导线重建中性扫掠面。"""
     part = doc.Part
     work = part.HybridBodies.Item('工作界面')
@@ -352,8 +364,10 @@ def create_rim_neutral(doc, specification):
     point = vertices[0]
     direction = part.HybridShapeFactory.AddNewDirection(
         part.CreateReferenceFromObject(sketch.GeometricElements.Item(1).HorizontalReference))
+    anchor = _values(doc.GetWorkbench('SPAWorkbench').GetMeasurable(point),'GetPoint',3)
+    extent = spoke_extent.span(doc, sketch, (anchor,cad_frame.read(sketch)[3:6]), 'rim_neutral', spans)
     line = part.HybridShapeFactory.AddNewLinePtDir(
-        point, direction, specification['begin_mm'], specification['end_mm'], False)
+        point, direction, -extent, extent, False)
     line.Name = '辐条轮圈段中性线'
     support.AppendHybridShape(line)
     part.UpdateObject(line)
@@ -365,7 +379,7 @@ def create_rim_neutral(doc, specification):
     return sweep
 
 
-def create_rim_cut(doc, specification):
+def create_rim_cut(doc, specification, spans):
     """重建原件±15°、R150/R200扇环边界，并以保留域求交切除Rib。"""
     part = doc.Part
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
@@ -410,10 +424,11 @@ def create_rim_cut(doc, specification):
     finally:
         sketch.CloseEdition()
     part.Update()
+    depth = spoke_extent.span(doc, part.Bodies.Item('辐条轮圈段'), spoke_extent.normal(sketch), 'rim_retention', spans)
     retained = part.Bodies.Add()
     retained.Name = '轮圈段保留域'
     part.InWorkObject = retained
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['depth_mm'])
+    pad = part.ShapeFactory.AddNewPad(sketch, depth)
     pad.Name = '轮圈段边界保留域'
     pad.DirectionOrientation = 0
     part.Update()
@@ -479,7 +494,7 @@ def create_rim_blank(doc, specification):
     return body
 
 
-def create_baffle_draft(doc, specification):
+def create_baffle_draft(doc, specification, spans):
     """依据源线圆中性轮廓选取两侧四张面，生成两个标准拔模特征。"""
     import math
     import re
@@ -492,9 +507,11 @@ def create_baffle_draft(doc, specification):
     definition = specification['draft']
     direction = part.HybridShapeFactory.AddNewDirection(
         part.CreateReferenceFromObject(resolve_object(part, definition['extrude_direction_path'])))
+    profile = support.HybridSketches.Item('辐板段草绘图')
+    extent = spoke_extent.support_span(doc, body, profile, direction, 'baffle_neutral', spans)
     surface = part.HybridShapeFactory.AddNewExtrude(
         part.CreateReferenceFromObject(support.HybridSketches.Item('辐板段草绘图')),
-        definition['begin_mm'], definition['end_mm'], direction)
+        extent, extent, direction)
     surface.Name = '辐条辐板段中性面'
     support.AppendHybridShape(surface)
     part.UpdateObject(surface)
@@ -630,14 +647,14 @@ def create_baffle_boundary(doc, specification):
     return sketch
 
 
-def create_baffle_cut(doc, specification):
+def create_baffle_cut(doc, sketch, spans):
     """以关联闭合轮廓的保留域求交，复现源件轮廓外侧切除。"""
     part = doc.Part
-    sketch = create_baffle_boundary(doc, specification)
+    depth = spoke_extent.span(doc, part.Bodies.Item('辐条辐板段'), spoke_extent.normal(sketch), 'baffle_retention', spans)
     retained = part.Bodies.Add()
     retained.Name = '辐板段保留域'
     part.InWorkObject = retained
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['pocket_depth_mm'])
+    pad = part.ShapeFactory.AddNewPad(sketch, depth)
     pad.Name = '辐板段边界保留域'
     pad.DirectionOrientation = 0
     part.Update()
@@ -841,7 +858,7 @@ def locator_height(part, sketch=None):
     return actual
 
 
-def create_baffle_blank(doc, specification):
+def create_baffle_blank(doc, specification, spans):
     """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
     import math
     part = doc.Part
@@ -891,10 +908,12 @@ def create_baffle_blank(doc, specification):
     finally:
         sketch.CloseEdition()
     link_locator_height(part,sketch)
+    boundary = create_baffle_boundary(doc, specification['boundary_sources'])
+    half_length = spoke_extent.span(doc, boundary, spoke_extent.normal(sketch), 'baffle_blank', spans)
     body = part.Bodies.Add()
     body.Name = '辐条辐板段'
     part.InWorkObject = body
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['pad_half_length_mm'])
+    pad = part.ShapeFactory.AddNewPad(sketch, half_length)
     pad.Name = '凸台.3'
     pad.IsThin = True
     pad.IsSymmetric = True
@@ -903,10 +922,10 @@ def create_baffle_blank(doc, specification):
     for side, wall in enumerate(_pad_walls(part, pad), 1):
         part.Relations.CreateFormula('AiCad_SpokeBaffleWall' + str(side), '', wall, expression)
     part.Update()
-    return body
+    return boundary
 
 
-def create_middle_blank(doc, specification):
+def create_middle_blank(doc, specification, spans):
     """保留源轴系引用及五个草图约束，不将最终定位体复制为结果体。"""
     part = doc.Part
     support = part.HybridBodies.Item('工作界面').HybridBodies.Add()
@@ -939,10 +958,12 @@ def create_middle_blank(doc, specification):
     finally:
         sketch.CloseEdition()
     part.Update()
+    boundary = create_middle_boundary(doc, specification['boundary'])
+    half_length = spoke_extent.span(doc, boundary, spoke_extent.normal(sketch), 'middle_blank', spans)
     body = part.Bodies.Add()
     body.Name = '辐条中间段'
     part.InWorkObject = body
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['pad_half_length_mm'])
+    pad = part.ShapeFactory.AddNewPad(sketch, half_length)
     pad.Name = '凸台.2'
     pad.IsThin = True
     pad.IsSymmetric = True
@@ -955,7 +976,7 @@ def create_middle_blank(doc, specification):
             raise ValueError('Expected one pad thickness parameter: ' + suffix)
         matches[0].Value = value
     part.Update()
-    return body
+    return boundary
 
 
 def _bind_surface_edges(doc, surface, bindings):
@@ -1007,7 +1028,7 @@ def _projected_edge_anchors(sketch, specification):
     return anchors
 
 
-def create_middle_cut(doc, specification):
+def create_middle_boundary(doc, specification):
     """投影A面两条源边，按端点间距约束建立切除边界，保留原始面依赖。"""
     part = doc.Part
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
@@ -1043,12 +1064,18 @@ def create_middle_cut(doc, specification):
     finally:
         sketch.CloseEdition()
     part.Update()
+    return sketch
+
+
+def create_middle_cut(doc, sketch, spans):
+    part = doc.Part
     body = part.Bodies.Item('辐条中间段')
     # 原件保留闭合轮廓内侧；普通Pocket保留相反侧，改用可编辑保留域求交。
+    depth = spoke_extent.span(doc, part.Bodies.Item('辐条中间段'), spoke_extent.normal(sketch), 'middle_retention', spans)
     retained = part.Bodies.Add()
     retained.Name = '中间段保留域'
     part.InWorkObject = retained
-    pad = part.ShapeFactory.AddNewPad(sketch, specification['pocket_depth_mm'])
+    pad = part.ShapeFactory.AddNewPad(sketch, depth)
     pad.Name = '中间段边界保留域'
     pad.DirectionOrientation = 0
     part.Update()
@@ -1059,7 +1086,7 @@ def create_middle_cut(doc, specification):
     return body
 
 
-def create_middle_draft(doc, specification):
+def create_middle_draft(doc, specification, spans):
     """复现中间段中性拉伸面，以两个标准Draft实现原件双侧拔模。"""
     import re
     import pythoncom
@@ -1075,9 +1102,11 @@ def create_middle_draft(doc, specification):
     direction_ref = part.CreateReferenceFromObject(direction_support)
     pulling = [-v for v in unit(_values(axis, 'GetZAxis', 3))]
     direction = part.HybridShapeFactory.AddNewDirection(direction_ref)
+    profile = support.HybridSketches.Item('中间段草绘图')
+    extent = spoke_extent.support_span(doc, body, profile, direction, 'middle_neutral', spans)
     plane = part.HybridShapeFactory.AddNewExtrude(
         part.CreateReferenceFromObject(support.HybridSketches.Item('中间段草绘图')),
-        definition['extrude_begin_mm'], definition['extrude_end_mm'], direction)
+        extent, extent, direction)
     plane.Name = '辐条中间段中性面'
     support.AppendHybridShape(plane)
     part.UpdateObject(plane)

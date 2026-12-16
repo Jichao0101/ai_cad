@@ -1,7 +1,7 @@
 """0056 在工作副本求解中间段位置，局部填充目标另试算线长。"""
 import math
 
-from . import cad_frame, clearance
+from . import cad_frame, clearance, spoke_extent
 from .cad_documents import acquire_document
 from .section_profile import _coordinates
 
@@ -151,6 +151,8 @@ def evaluate(app, path, folder, inputs, params, measured):
                     cs.Item('方向盘高度的60%').Dimension.Value=v
                     if length is not None:
                         cs.Item('长度.433').Dimension.Value=length
+                    depth = spoke_extent.trial_depth(v,length or spec['length_mm'],spec)
+                    spoke_extent.retention_pad(doc.Part,'中间').FirstLimit.Dimension.Value = depth
                     doc.Part.Update()
                     if not doc.Part.IsUpToDate(body) or any(cs.Item(i).Status!=0 for i in range(1,cs.Count+1)):
                         raise ValueError('中间段更新失败')
@@ -249,6 +251,9 @@ def set_position(doc,chosen,parameters):
         if parameters.get('middle_priority')!='volume_mm3':
             raise ValueError('仅局部填充目标允许调整中间段长度')
         cs.Item('长度.433').Dimension.Value=chosen['length_mm']
+    spec = parameters['middle']
+    depth = spoke_extent.trial_depth(chosen['v_mm'],chosen.get('length_mm',spec['length_mm']),spec)
+    spoke_extent.retention_pad(doc.Part,'中间').FirstLimit.Dimension.Value = depth
     doc.Part.Update()
     verify_position(doc,chosen,parameters['middle'])
 

@@ -27,7 +27,7 @@ PUBLIC = {
     'baffle_thickness_mm':('材料试算','知识树初值或试验','V45，预留加半厚定位，双侧凸台及辐板段壁厚各取半厚'),
 }
 for clock in ('9','12','6'):
-    PUBLIC[f'section{clock}_width_mm']=('截面宽度',TRIAL,'按本截面独立约束，未确认跨位置联动或平台范围')
+    PUBLIC[f'section{clock}_width_mm']=('截面宽度',TRIAL,'L42–L44 共用样件初值，13 mm 选值规则未录到，允许按本次试验独立改宽')
 for layer in ('leather','mat','foam'):
     PUBLIC[f'section12_{layer}_mm']=('材料试算','知识树初值或试验','V42，三层相加，符号取 W42，不传递至 6 点或桥接区')
 
@@ -227,9 +227,9 @@ def source_review(text):
     for line in section.splitlines()[2:]:
         span, tasks, role, status, source, rule, implementation = (
             v.strip() for v in line.strip('|').split('|'))
-        if status not in statuses or role not in {'固定','计算','搜索','只读'}:
+        if status not in statuses | {'技术方法'} or role not in {'固定','计算','搜索','只读'}:
             raise ValueError('缺少有效来源状态或取值方式 '+span)
-        if implementation not in ({'已实现','实现偏差','尚未实现'} if status=='依据明确' else {'跳过'}):
+        if implementation not in ({'已实现','实现偏差','尚未实现'} if status in ('依据明确','技术方法') else {'跳过'}):
             raise ValueError('来源与实施顺序不符 '+span)
         for part in span.split(','):
             nums = list(map(int,part.split('–')))

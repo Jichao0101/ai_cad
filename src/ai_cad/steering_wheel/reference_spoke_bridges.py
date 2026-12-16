@@ -4,6 +4,30 @@ import heapq
 import re
 
 
+# 0090、0098 共用该样件的拼接精度。禁止为通过封闭检查自动放宽。
+JOIN_MM = .001
+
+
+def verify_join(join):
+    actual = float(join.GetDeviation())
+    if not math.isclose(actual,JOIN_MM,rel_tol=0,abs_tol=1e-9) or not join.GetConnex():
+        raise ValueError('桥接合并精度或连通设置不一致')
+    return actual
+
+
+def read_joins(doc, groups):
+    support = doc.Part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    result = {}
+    for spec in groups:
+        name = spec['name']
+        group = support.HybridBodies.Item(name)
+        join = group.HybridShapes.Item(name+'封闭面')
+        if not doc.Part.IsUpToDate(join):
+            raise ValueError(name+'封闭面未更新')
+        result[name] = verify_join(join)
+    return result
+
+
 def _boundary_topology(doc, body_name):
     """读取定位体实际端边及邻接面，避免源BRep的未修剪底层曲线误导边界。"""
     import pythoncom
@@ -183,7 +207,7 @@ def close_bridge(doc, specification):
                 extracted_faces.append(part.CreateReferenceFromObject(extracted))
             # 当前V5拒绝多重提取的约束添加，用两个原生提取再Join保留关联。
             cap = factory.AddNewJoin(*extracted_faces)
-            cap.SetDeviation(specification['join']['Deviation'])
+            cap.SetDeviation(JOIN_MM)
             cap.SetConnex(True)
         else:
             common = None
@@ -206,12 +230,14 @@ def close_bridge(doc, specification):
     join = factory.AddNewJoin(part.CreateReferenceFromObject(surfaces[0]), part.CreateReferenceFromObject(surfaces[1]))
     for surface in surfaces[2:]:
         join.AddElement(part.CreateReferenceFromObject(surface))
+    join.SetDeviation(JOIN_MM)
     for setting, value in specification['join'].items():
         if setting != 'elements':
             getattr(join, 'Set'+setting)(value)
     join.Name = specification['name'] + '封闭面'
     group.AppendHybridShape(join)
     part.UpdateObject(join)
+    verify_join(join)
     body = part.Bodies.Add()
     body.Name = specification['name'].replace('桥接段', '桥接封闭段')
     part.InWorkObject = body

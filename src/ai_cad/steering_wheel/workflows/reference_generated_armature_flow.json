@@ -1465,7 +1465,6 @@
           "position_v_mm": 64.0,
           "angle_deg": 44.6,
           "length_mm": 25.0,
-          "pad_half_length_mm": 120.0,
           "wall_1_mm": 4.0,
           "wall_2_mm": 4.0,
           "boundary": {
@@ -1526,7 +1525,6 @@
             "inner_u_mm": 95.0,
             "outer_u_mm": 140.0,
             "edge_clearance_mm": 15.0,
-            "pocket_depth_mm": 120.0,
             "support_binding": {
               "axis_path": [
                 {
@@ -1592,8 +1590,6 @@
           },
           "draft": {
             "angle_deg": 10.0,
-            "extrude_begin_mm": 100.0,
-            "extrude_end_mm": 100.0,
             "extrude_direction_path": [
               {
                 "collection": "HybridBodies",
@@ -1840,7 +1836,6 @@
             }
           ],
           "source": "step4 辐板段草绘图 / 凸台.3",
-          "pad_half_length_mm": 120.0,
           "wall_rule": "half_baffle_thickness",
           "boundary_sources": {
             "baffle_width_mm": 60.0,
@@ -1851,7 +1846,6 @@
             ],
             "status": "linked boundary and retention intersection verified before draft",
             "edge_clearance_mm": 15.0,
-            "pocket_depth_mm": 120.0,
             "curves": [
               {
                 "name": "直线.1",
@@ -2046,8 +2040,6 @@
             ]
           },
           "draft": {
-            "begin_mm": 100.0,
-            "end_mm": 100.0,
             "angle_deg": 10.0,
             "extrude_direction_path": [
               {
@@ -2315,7 +2307,6 @@
                 "Dimension": 150.0
               }
             ],
-            "depth_mm": 120.0,
             "support_binding": {
               "axis_path": [
                 {
@@ -2330,8 +2321,6 @@
             }
           },
           "draft": {
-            "begin_mm": -25.0,
-            "end_mm": 25.0,
             "angle_deg": 20.0,
             "axis_path": [
               {
@@ -3013,7 +3002,6 @@
                 "辐条轮圈段内侧面",
                 "辐条中间段上端面"
               ],
-              "Deviation": 0.001,
               "AngularToleranceMode": false,
               "AngularTolerance": 0.5,
               "Connex": true,
@@ -3694,7 +3682,6 @@
                 "辐条中间段下端面",
                 "辐条辐板段上端面"
               ],
-              "Deviation": 0.001,
               "AngularToleranceMode": false,
               "AngularTolerance": 0.5,
               "Connex": true,

@@ -44,13 +44,22 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'tree_rim_template':'知识树 L42–L44 共用外形模板','spec_f14':'用户选定 V1.1 图 1-c，仅12点','tree_v42':'知识树 V42 材料试算，平台适用性待核',
+    origins = {'tree_rim_template':'知识树 L42–L44 样件初值，选值规则待补','spec_f14':'用户选定 V1.1 图 1-c，仅12点','tree_v42':'知识树 V42 材料试算，平台适用性待核',
                'tree_v45':'知识树 V45 辐板试算，平台适用性待核','geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
         for hint in row.get('middle_estimates', {}).values():
             yield (f"中间段比例估算依据 {hint['label']} {hint['length_mm']:.8g} mm"
                    f" × {hint['ratio']:.0%} ≈ {hint['estimate_mm']:.8g} mm。")
+        if row.get('reopened_extents_mm'):
+            spans = row['reopened_extents_mm']
+            for key,name in [('middle','中间'),('baffle','辐板'),('rim','轮圈')]:
+                blank = spans.get(key+'_blank')
+                pad = f"薄壁双向半长 {blank[0]:.6g} mm，" if blank else ''
+                yield (f"{name}段重开读回，{pad}保留域深度 {spans[key+'_retention'][0]:.6g} mm，"
+                       f"中性支撑两端参数 {spans[key+'_neutral'][0]:.6g} / {spans[key+'_neutral'][1]:.6g} mm。")
+        for name,mm in row.get('reopened_join_mm',{}).items():
+            yield f"{name}重开合并距离 {mm:g} mm，连通检查已启用。此值仅为拼接精度。"
         if row.get('rim_template'):
             yield f"{row['rim_template']['clock']} 点采用 L42–L44 共用外形，中心按本件定位。截宽来源见下方记录，模板尺寸仅用于构造。"
         if row.get('section6_recipe'):

@@ -434,15 +434,7 @@ def execute(folder, step, parameters, inputs, path):
                     reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'],approved=change)
                 else:
                     reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
-                reference_spoke.create_middle_blank(doc,parameters['middle'])
-                reference_spoke.create_middle_cut(doc,parameters['middle']['boundary'])
-                reference_spoke.create_middle_draft(doc,parameters['middle'])
-                reference_spoke.create_baffle_blank(doc,parameters['baffle'])
-                reference_spoke.create_baffle_cut(doc,parameters['baffle']['boundary_sources'])
-                reference_spoke.create_baffle_draft(doc,parameters['baffle'])
-                reference_spoke.create_rim_blank(doc,parameters['rim'])
-                reference_spoke.create_rim_cut(doc,parameters['rim']['boundary'])
-                reference_spoke.create_rim_draft(doc,parameters['rim']['draft'])
+                spans = reference_spoke.create_locators(doc,parameters)
                 bodies=[part.Bodies.Item(name) for name in ['辐条中间段','辐条辐板段','辐条轮圈段']]
             elif step['operation']=='reference_spoke_bridges':
                 bodies=[]
@@ -460,6 +452,7 @@ def execute(folder, step, parameters, inputs, path):
             spa=doc.GetWorkbench('SPAWorkbench')
             measured={'up_to_date':int(all(part.IsUpToDate(body) for body in bodies))}
             if step['operation']=='reference_spoke_locators':
+                measured['technical_extents'] = spans
                 measured.update(reference_spoke.measure_locator_drafts(doc, parameters))
             for i,body in enumerate(bodies,1):
                 measurable=spa.GetMeasurable(part.CreateReferenceFromObject(body))
@@ -479,11 +472,17 @@ def execute(folder, step, parameters, inputs, path):
                                 measured['first_spline_start_tension']=actual
                 measured['tension_parameter_mismatches']=mismatches
             save_document(doc, path, previous_sha256=before_save_sha256)
+        if step['operation']=='reference_spoke_bridges':
+            with acquire_document(app,'Open',path) as reopened:
+                measured['reopened_join_mm'] = reference_spoke_bridges.read_joins(reopened, parameters['groups'])
         if step['operation']=='reference_spoke_locators':
             from . import middle_search
             search = None
             for attempt in range(2):
                 with acquire_document(app,'Open',path) as reopened:
+                    from . import spoke_extent
+                    measured['reopened_extents_mm'] = spoke_extent.verify_reopened(
+                        reopened.Part, spans, search['selected'] if attempt else None, parameters['middle'])
                     measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
                     measured['locator_height_mm'] = reference_spoke.locator_height(reopened.Part)
                     measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)

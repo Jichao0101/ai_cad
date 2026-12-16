@@ -24,7 +24,7 @@ class EdgeBindingTests(unittest.TestCase):
                 side_effect=lambda obj,*args:self.samples[measured.index(obj)]), patch.object(
                 reference_spoke, '_create_positioned_sketch', side_effect=RuntimeError('binding accepted')) as create:
             try:
-                reference_spoke.create_middle_cut(self.doc,self.spec)
+                reference_spoke.create_middle_boundary(self.doc,self.spec)
             finally:
                 self.created = create.call_count
 

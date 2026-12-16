@@ -173,3 +173,42 @@ class DesignSources(unittest.TestCase):
                 for key in ('six','twelve'):
                     self.assertIsNone(args['guides'][key]['extension']['length_mm'])
                 self.assertNotIn('guide_extension_mm',record['bindings'])
+
+    def test_projected_envelope_bounds_arcs_and_reversed_lines(self):
+        from ai_cad.steering_wheel.spoke_extent import projected_bounds
+        p=[1.,2.,3.]
+        line=([1,2,4],[1,2,8],4)
+        arc=([0,2,3],[2,2,3],math.pi)
+        lo,hi=projected_bounds([line,arc],p,[0,0,2])
+        self.assertEqual(hi,5.)
+        self.assertLess(lo,-1.)
+        self.assertEqual(projected_bounds([line,arc],p,[0,0,-2]),(-hi,-lo))
+        for bad in ([],[(p,[1,2,8],2)],[(p,p,math.nan)]):
+            with self.assertRaises(ValueError):
+                projected_bounds(bad,p,[0,0,1])
+
+    def test_technical_lengths_not_read_from_sample(self):
+        from ai_cad.steering_wheel.spoke_extent import trial_depth
+        from ai_cad.steering_wheel.reference_spoke_bridges import verify_join, JOIN_MM
+        from unittest.mock import Mock
+        inputs=self.steps[19]['parameters']
+        for name in ('rim','middle','baffle'):
+            spec=inputs[name]
+            self.assertNotIn('pad_half_length_mm',spec)
+            self.assertFalse(set(spec['draft']) & {'begin_mm','end_mm','extrude_begin_mm','extrude_end_mm'})
+            self.assertFalse(set(spec.get('boundary',spec.get('boundary_sources'))) & {'pocket_depth_mm','depth_mm'})
+        a=trial_depth(64,25,inputs['middle'])
+        self.assertAlmostEqual(trial_depth(65,27,inputs['middle'])-a,3.)
+        with self.assertRaises(ValueError):
+            trial_depth(8,25,inputs['middle'])
+        join=Mock()
+        join.GetDeviation.return_value=JOIN_MM
+        join.GetConnex.return_value=True
+        self.assertEqual(verify_join(join),JOIN_MM)
+        join.GetConnex.return_value=False
+        with self.assertRaises(ValueError):
+            verify_join(join)
+        join.GetConnex.return_value=True
+        join.GetDeviation.return_value=JOIN_MM*2
+        with self.assertRaises(ValueError):
+            verify_join(join)

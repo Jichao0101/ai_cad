@@ -73,7 +73,7 @@ class DesignTasks(unittest.TestCase):
         self.assertEqual(details[93][1],'来源冲突')
         from collections import Counter
         self.assertEqual(Counter(row[1] for row in details.values()),
-                         {'依据明确':60,'依据缺失':82,'来源冲突':9})
+                         {'依据明确':60,'技术方法':18,'依据缺失':64,'来源冲突':9})
         for i in (53,54,55,111,214,*range(73,82),*range(84,93)):
             self.assertEqual(details[i][-1],'已实现')
         row=next(l for l in text.splitlines() if l.startswith('| 93–97 |'))
