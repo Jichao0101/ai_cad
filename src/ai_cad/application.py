@@ -483,9 +483,12 @@ class Application:
                 definition, primary = compile_design_request(self.workflows[request['workflow']], supplied)
             else:
                 definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
-            if trial_basis is not None and 'design_inputs' in request:
+            if (('design_inputs' in request or trial_basis is not None)
+                    and definition.get('id')=='real-design-inputs-generated-armature'):
                 from .steering_wheel.design_parameters import configure_design
-                configure_design(self.workflows[request['workflow']], definition, trial_basis)
+                configure_design(self.workflows[request['workflow']], definition, trial_basis or {})
+                if trial_basis is not None:
+                    definition['design_policy']['new_input'] = True
             runtime_root = directory / 'runtime'
             external = definition.get('external_objects', {})
             if primary is not None and (not isinstance(primary, str) or primary not in external):

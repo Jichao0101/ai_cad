@@ -259,18 +259,50 @@ def angle_seed(state,step,estimates):
     return {}
 
 
+# 对照 1124 版特征参数明细。整组规则缺失时，单个试验数值无法授权其余草图或工艺值。
+_SOURCE_GAPS = {
+    'section9_profile': ('73–81','9 点缺独立外形规格或沿用 12 点规格的依据'),
+    'section6_offsets': ('93–97','6 点包覆的对象及符号冲突，待 C07.4 裁决'),
+    'section6_profile': ('84–92','6 点缺独立外形规格或共用授权'),
+    'baffle_profile': ('100–102','辐板安装定位与边界宽度规则缺失'),
+    'baffle_solid': ('227–228','辐板圆角与拔模工艺范围缺失'),
+    'baffle_assembly': ('102','阶段改宽缺该输入的接口依据'),
+    'spoke_locators': ('104–108、110、112、114–115、117–138、140–143、237–238、240–245、247–248、251–252',
+                       '辐条上下延伸与水平段量法冲突，边界、切除、壁厚和搜索规则不完整'),
+    'spoke_bridges': ('150–161、168、169–180、187','张力可调范围、连续性判据及拼接精度未确定'),
+}
+
+
+def requires_sources(definition):
+    policy = definition.get('design_policy', {})
+    return definition.get('id') == 'real-design-inputs-generated-armature' and (
+        policy.get('new_input') or
+        ('input_snapshot' in definition and 'new_input' not in policy))
+
+
+def source_issue(definition, step):
+    if not requires_sources(definition):
+        return None
+    gap = _SOURCE_GAPS.get(step['id'])
+    if gap:
+        rows, reason = gap
+        return dict(category='design_source', binding=step['id'], rows=rows,
+                    message=f'{reason}（明细 {rows}）。已保留上游产物，待补齐规则后再构建。')
+
+
 def missing_trial(state, step):
     definition = state['flow']
-    if not definition.get('design_policy', {}).get('new_input'):
+    strict = requires_sources(definition)
+    if not strict and not definition.get('design_policy', {}).get('new_input'):
         return None
     for key,_ in flow._binding_paths(step['parameters']):
         if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45'):
             continue
         if 'freeze' in definition['parameters'][key]:
             continue
-        if key == 'guide_extension_mm' and _use_margin(state, step):
+        if not strict and key == 'guide_extension_mm' and _use_margin(state, step):
             continue
-        if key == 'reference_offset_mm' and _search_edges(state, step):
+        if not strict and key == 'reference_offset_mm' and _search_edges(state, step):
             continue
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],

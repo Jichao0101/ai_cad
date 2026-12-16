@@ -375,7 +375,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         symmetry,search,guide=[definition['steps'][i] for i in (1,2,4)]
         symmetry['inputs']={}
         guide['inputs']={'source':search['output']}
-        definition.update(steps=[symmetry,search,guide],external_objects={},input_roles={},
+        # 独立算法夹具，正式新件的来源门禁由 test_design_sources 覆盖。
+        definition.update(id='fixture-search-distance',steps=[symmetry,search,guide],external_objects={},input_roles={},
                           engineering_checks=['Q02'],design_policy={'new_input':True})
         for step in definition['steps']:
             step.pop('checks',None)
@@ -513,7 +514,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             step=dict(self.steps[i],inputs=inputs,engineering_rules=[])
             step.pop('checks')
             subset.append(step)
-        definition=dict(self.definition,steps=subset,input_roles={},external_objects={},engineering_checks=['Q02'],
+        definition=dict(self.definition,id='fixture-embedded-trials',steps=subset,input_roles={},external_objects={},engineering_checks=['Q02'],
                         design_policy={'new_input':True,'explicit_trials':{}})
         def simulate(folder,step,parameters,inputs,path):
             path.write_text(step['id'])

@@ -83,6 +83,7 @@ def design_scope(state, through=None):
                  platform_mirror_approval='not_evaluated', mirror_side='negative_y',
                  parameter_locks={name: spec['freeze'] for name, spec in definition['parameters'].items()
                                   if 'freeze' in spec}, basis_checks={})
+    scope['source_issues'] = [i for i in state.get('input_issues',[]) if i.get('category')=='design_source']
     for step in definition['steps']:
         record = outputs.get(step['output'], {})
         measured = record.get('measurements', {})

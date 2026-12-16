@@ -303,7 +303,8 @@ class ProposalService:
             record.update(status='accepting', review=copy.deepcopy(request), execution_request=command)
             self._save(record)  # 先保存确定的请求ID，故障后只能核对该ID，不盲目再建模。
             try:
-                if 'design_inputs' in command:
+                if ('design_inputs' in command or (command['command']=='start'
+                        and definition.get('id')=='real-design-inputs-generated-armature')):
                     receipt = self.application.submit(command, trial_basis=record.get('trial_basis', {}))
                 else:
                     receipt = self.application.submit(command)

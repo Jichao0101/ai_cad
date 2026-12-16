@@ -871,7 +871,10 @@ def main():
                     selection = None
                     issues = '；'.join(item.get('message', '') for item in state.get('input_issues', []))
                     input_note.set(issues or '输入未通过校验，请重新选择文件或对象角色。')
-                    append('请纠正设计输入后开始新任务：' + issues)
+                    if any(i.get('category')=='design_source' for i in state.get('input_issues', [])):
+                        append('设计依据缺项 · ' + issues)
+                    else:
+                        append('请纠正设计输入后开始新任务：' + issues)
                 if state['status'] == 'waiting_parameter':
                     pending = state['pending_parameter']
                     append(f"{pending['step']} · {pending['label']}（{pending['unit']}）。{pending['reason']}")

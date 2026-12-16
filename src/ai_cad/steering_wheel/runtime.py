@@ -208,6 +208,12 @@ def drive(folder,state):
             if step['id'] in state['completed']:
                 if not stage_gate(folder,state,step):return state
                 continue
+            issue = design_parameters.source_issue(state['flow'],step)
+            if issue:
+                state.update(status='needs_input',failed_step=current_step,input_issues=[issue])
+                state['events'].append(dict(event='design_source_missing',step=current_step,**issue))
+                publish(folder,state)
+                return state
             parameters=flow.resolve(step['parameters'],state['parameters'])
             inputs=_stage_inputs(folder,state,step)
             missing=design_parameters.missing_trial(state,step)

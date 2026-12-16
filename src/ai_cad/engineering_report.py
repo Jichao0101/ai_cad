@@ -212,6 +212,8 @@ def summary_lines(report):
         "子规则通过仅表示对应测量满足已登记判据。"]
     scope = report.get('design_scope')
     if scope:
+        for issue in scope.get('source_issues', []):
+            lines.append('设计依据缺项 · '+issue['message'])
         locks = '、'.join(sorted(scope['parameter_locks'])) or '无'
         lines.append('样件路线试验。平台选型、冻结区域、整面对称性和平台镜像许可均未判定。'
                      '阶段确认仅允许按样件路线继续，镜像保留设计负 Y 侧。')
