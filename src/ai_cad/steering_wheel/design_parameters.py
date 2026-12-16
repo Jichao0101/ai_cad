@@ -42,6 +42,10 @@ def configure_design(registered, definition, basis):
     if registered.get('id') != 'real-design-inputs-generated-armature':
         return
     basis = dict(basis)
+    cover = basis.pop('cover_foam_mm', None)
+    if cover is not None:
+        from .material_sections import cover_offset_magnitude
+        cover_offset_magnitude(cover)
     profile = basis.pop('section12_spec',None)
     if profile not in (None,'V1.1-F14-1c'):
         raise ValueError('未登记的 12 点截面规格')
@@ -88,7 +92,7 @@ def configure_design(registered, definition, basis):
             unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
     definition['design_policy'] = {
         'middle_guards_mm':guards,'wheel_limits_mm':wheel,
-        'new_input': new_input, 'section12_spec':profile,
+        'new_input': new_input, 'section12_spec':profile, 'cover_foam_mm':cover,
         'explicit_trials': dict(basis), 'middle_limits_mm': limits, 'middle_priority':priority,
     }
 

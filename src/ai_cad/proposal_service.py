@@ -83,6 +83,12 @@ def _trial_basis(record, definition):
         # 规格由用户的完整独立指令选择，模型给出的同值不构成依据。
         if 'task_id' not in record['request']:
             clauses = [re.sub(r'\s+', '', c) for c in re.split(r'[,，。；;\n]', instruction)]
+            cover = [c for c in clauses if '底罩发泡厚度' in c]
+            if cover:
+                match = re.fullmatch(r'底罩发泡厚度为([0-9]+(?:\.[0-9]+)?)(?:毫米|mm)', cover[0])
+                if len(cover)!=1 or not match or not 0 < float(match[1]) < float('inf'):
+                    raise flow.ParameterPolicyError('请单独指定一次底罩发泡厚度为正数毫米')
+                basis['cover_foam_mm'] = float(match[1])
             if '采用V1.1第14页12点截面规格' in clauses:
                 if any('截面规格' in c and c!='采用V1.1第14页12点截面规格' for c in clauses):
                     raise flow.ParameterPolicyError('12 点截面规格指令不唯一')

@@ -71,7 +71,8 @@ class DesignTasks(unittest.TestCase):
             self.assertEqual(details[i][:2],('固定','依据明确'))
         self.assertNotEqual(details[61],details[76])
         self.assertEqual(details[93][1],'来源冲突')
-        self.assertEqual(details[111][-1],'实现偏差')
+        for i in (53,54,55,111,214):
+            self.assertEqual(details[i][-1],'已实现')
         row=next(l for l in text.splitlines() if l.startswith('| 93–97 |'))
         for replacement in (row.replace('跳过','已实现'),row+'\n'+row,row.replace('来源冲突','待查')):
             with self.assertRaises(ValueError):

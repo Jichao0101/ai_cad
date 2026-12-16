@@ -55,7 +55,14 @@ def construction_checks(item):
     return result
 
 
-def audit(groups):
+def cover_offset_magnitude(foam_mm):
+    # T81 仅给出底罩本区厚度与偏置幅值的关系。
+    if type(foam_mm) not in (int, float) or not 0 < foam_mm < math.inf:
+        raise ValueError('底罩发泡厚度必须是有限正数')
+    return float(foam_mm)
+
+
+def audit(groups, *, cover_foam_mm=None, sample=False):
     rows=[]
     for item in groups:
         key=item['id']
@@ -65,6 +72,14 @@ def audit(groups):
         if cell:
             row['sample_stack']=stack(cell)
         if key=='Q07':
-            row['foam_reference_mm']=3.
+            value = cover_foam_mm
+            if value is None and sample:
+                value = 3.
+            if value is not None:
+                row['offset_magnitude'] = dict(
+                    source='用户本次指定' if cover_foam_mm is not None else 'T81 样件',
+                    foam_mm=value, magnitude_mm=cover_offset_magnitude(value), applied=False)
+            else:
+                row['missing_input'] = '缺少本件底罩区域发泡厚度，跳过偏置幅值计算。'
         rows.append(row)
     return rows

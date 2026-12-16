@@ -262,7 +262,12 @@ def engineering_report(state):
     from ai_cad.input_bindings import selection_evidence
     from .design_parameters import current_records
     from .material_sections import audit
-    return {'design_scope':design_scope(state), 'tree_audit':audit(results), **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+    from .design_parameters import requires_sources
+    definition = state['flow']
+    tree = audit(results, cover_foam_mm=definition.get('design_policy',{}).get('cover_foam_mm'),
+                 sample=definition.get('id')=='real-design-inputs-generated-armature'
+                 and not requires_sources(definition))
+    return {'design_scope':design_scope(state), 'tree_audit':tree, **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',

@@ -102,3 +102,26 @@ class DesignSources(unittest.TestCase):
             c.Dimension.Value = 7.2
             with self.assertRaises(ValueError):
                 rs.locator_height(part, sketch)
+
+    def test_cover_uses_only_local_foam_and_never_certifies_ds(self):
+        from ai_cad.proposal_service import _trial_basis
+        from ai_cad.steering_wheel.material_sections import audit, cover_offset_magnitude
+        request={'requirement':'底罩发泡厚度为3.6毫米'}
+        record=dict(purpose='initial',review_history=[],request=request,
+                    proposal=dict(decision='propose',parameters={}))
+        task=copy.deepcopy(self.definition)
+        dp.configure_design(self.definition,task,_trial_basis(record,self.definition))
+        groups=[dict(id='Q07'),dict(id='Q08')]
+        cover,bridge=audit(groups,cover_foam_mm=task['design_policy']['cover_foam_mm'])
+        self.assertEqual(cover['offset_magnitude']['magnitude_mm'],3.6)
+        self.assertFalse(cover['offset_magnitude']['applied'])
+        self.assertTrue(cover['skipped_decision'])
+        self.assertEqual(bridge,audit(groups)[1])
+        self.assertIn('missing_input',audit(groups)[0])
+        self.assertEqual(audit(groups,sample=True)[0]['offset_magnitude']['magnitude_mm'],3.)
+        for value in (True,-1,0,math.inf,math.nan,'3'):
+            with self.assertRaises(ValueError):
+                cover_offset_magnitude(value)
+        request['requirement']+='，底罩发泡厚度为4mm'
+        with self.assertRaises(flow.ParameterPolicyError):
+            _trial_basis(record,self.definition)

@@ -227,6 +227,12 @@ def summary_lines(report):
     for item in report.get('tree_audit',[]):
         key=item['id']
         lines.append(f"{key} 知识树第 {item['row']} 行，跳过未定义的验收部分。{item['skipped_decision']}")
+        if 'offset_magnitude' in item:
+            offset = item['offset_magnitude']
+            lines.append(f"Q07 {offset['source']}底罩发泡厚度 {offset['foam_mm']:g} mm，"
+                         f"偏置幅值 {offset['magnitude_mm']:g} mm，方向与面域待定，未创建几何。")
+        if 'missing_input' in item:
+            lines.append(f"{key} {item['missing_input']}")
         if 'sample_stack' in item:
             stack=item['sample_stack']
             lines.append(f"{key} {stack['cell']} 样件皮革、垫层、发泡合计 {stack['total_mm']:g} mm。")
