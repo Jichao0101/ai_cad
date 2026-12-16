@@ -186,6 +186,8 @@ def design_lines(records):
             yield f"辐板单侧拉伸设计值 {inputs['thickness_mm']:g} / 2 = {value:.9g} mm"
         elif rule['target'] == 'baffle_wall_pair_mm':
             yield f"辐板段每侧壁厚设计值 {inputs['baffle_thickness_mm']:g} / 2 = {value[0]:.9g} mm。"
+            if 'locator_height_mm' in row:
+                yield f"F20 辐板段水平线随中性面定位，重开读回高度 {row['locator_height_mm']:.9g} mm。"
             if 'wall_readback' in row:
                 for role,label in [('baffle','辐板段'),('middle','中间段')]:
                     a,b = row['wall_readback'][role]

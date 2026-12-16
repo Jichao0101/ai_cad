@@ -803,11 +803,50 @@ def read_locator_walls(doc, specification):
     return result
 
 
+def _neutral_offset(part):
+    plane = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+        '2.辐板结构创建').HybridShapes.Item('辐板中性面')
+    offset = plane.Offset
+    if (not part.IsUpToDate(plane) or
+            getattr(offset.OptionalRelation,'Name',None)!='AiCad_BaffleNeutralOffset'):
+        raise ValueError('0057 缺少本次辐板中性面关联')
+    return offset
+
+
+def link_locator_height(part, sketch):
+    """F20 图 1-a。水平段直接引用 17 的中性面偏置，不重复加半厚。"""
+    constraint = sketch.Constraints.Item('偏移.437')
+    if constraint.Mode != 0:
+        raise ValueError('0057 偏移.437 必须是驱动尺寸')
+    expression = part.Parameters.GetNameToUseInRelation(_neutral_offset(part))
+    part.Relations.CreateFormula('AiCad_SpokeNeutralHeight','',constraint.Dimension,expression)
+    part.Update()
+    return locator_height(part,sketch)
+
+
+def locator_height(part, sketch=None):
+    import math
+    if sketch is None:
+        sketch = part.HybridBodies.Item('工作界面').HybridBodies.Item(
+            '4.辐条结构创建').HybridSketches.Item('辐板段草绘图')
+    dim = sketch.Constraints.Item('偏移.437')
+    actual = float(dim.Dimension.Value)
+    neutral = float(_neutral_offset(part).Value)
+    expected = (float(part.Parameters.Item('AiCad_BaffleBottomReserve').Value)
+                +float(part.Parameters.Item('AiCad_BaffleThickness').Value)/2)
+    if (dim.Status!=0 or dim.Mode!=0 or not part.IsUpToDate(sketch)
+            or getattr(dim.Dimension.OptionalRelation,'Name',None)!='AiCad_SpokeNeutralHeight'
+            or not all(math.isfinite(v) and abs(v-expected)<=1e-6 for v in (neutral,actual))):
+        raise ValueError('0057 水平段高度与本件辐板中性面不一致')
+    return actual
+
+
 def create_baffle_blank(doc, specification):
     """按原件线圆相切轮廓和十一约束创建辐板侧定位段薄壁坯体。"""
     import math
     part = doc.Part
     support = part.HybridBodies.Item('工作界面').HybridBodies.Item('4.辐条结构创建')
+    height = float(_neutral_offset(part).Value)
     sketch = _create_positioned_sketch(doc, support, '辐板段草绘图', specification)
     drawing = sketch.OpenEdition()
     try:
@@ -848,10 +887,10 @@ def create_baffle_blank(doc, specification):
                 if property_name in record:
                     setattr(constraint, property_name, record[property_name])
             if 'Dimension' in record and record['mode'] == 0:
-                constraint.Dimension.Value = record['Dimension']
+                constraint.Dimension.Value = height if record['name']=='偏移.437' else record['Dimension']
     finally:
         sketch.CloseEdition()
-    part.Update()
+    link_locator_height(part,sketch)
     body = part.Bodies.Add()
     body.Name = '辐条辐板段'
     part.InWorkObject = body

@@ -481,6 +481,7 @@ def execute(folder, step, parameters, inputs, path):
             for attempt in range(2):
                 with acquire_document(app,'Open',path) as reopened:
                     measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
+                    measured['locator_height_mm'] = reference_spoke.locator_height(reopened.Part)
                     measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
                     if change:
                         sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(

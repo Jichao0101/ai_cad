@@ -786,6 +786,8 @@ def current_records(state):
                 row['wheel_readback']=record['measurements']['wheel_readback']
             if 'middle_search' in record.get('measurements',{}):
                 row['middle_search'] = record['measurements']['middle_search']
+            if 'locator_height_mm' in record.get('measurements',{}):
+                row['locator_height_mm']=record['measurements']['locator_height_mm']
             if 'reopened_locator_walls_mm' in record.get('measurements',{}):
                 row['wall_readback'] = record['measurements']['reopened_locator_walls_mm']
             if 'trim_plan' in row:

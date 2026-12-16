@@ -85,3 +85,20 @@ class DesignSources(unittest.TestCase):
         self.assertIsNone(el.recognize(points,[-170,98]))
         points[4][1]+=.001
         self.assertIsNone(el.recognize(points,extreme))
+
+    def test_locator_height_follows_neutral_and_rejects_stale_dimension(self):
+        from unittest.mock import Mock
+        from ai_cad.steering_wheel import reference_spoke as rs
+        part, sketch = Mock(), Mock()
+        part.Parameters.Item.side_effect = {
+            'AiCad_BaffleBottomReserve': Mock(Value=3.0),
+            'AiCad_BaffleThickness': Mock(Value=9.0)}.__getitem__
+        c = sketch.Constraints.Item.return_value
+        c.Status = c.Mode = 0
+        c.Dimension.OptionalRelation.Name = 'AiCad_SpokeNeutralHeight'
+        with patch.object(rs, '_neutral_offset', return_value=Mock(Value=7.5)):
+            c.Dimension.Value = 7.5
+            self.assertEqual(rs.locator_height(part, sketch), 7.5)
+            c.Dimension.Value = 7.2
+            with self.assertRaises(ValueError):
+                rs.locator_height(part, sketch)
