@@ -315,9 +315,9 @@ def missing_trial(state, step):
             continue
         if 'freeze' in definition['parameters'][key]:
             continue
-        if not strict and key == 'guide_extension_mm' and _use_margin(state, step):
+        if key == 'guide_extension_mm' and _use_margin(state, step):
             continue
-        if not strict and key == 'reference_offset_mm' and _search_edges(state, step):
+        if key == 'reference_offset_mm' and _search_edges(state, step):
             continue
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],

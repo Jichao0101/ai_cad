@@ -244,12 +244,16 @@ def execute(folder, step, parameters, inputs, path):
                                 or math.dist(station['point_mm'],before['point_mm']) > 1e-5):
                             raise ValueError(name+' 重开后引导站位发生变化')
                     readback['stations'] = stations
-                if any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
+                if crossing_plan or any(r['measurement']=='twelve_crossing_mm' for r in step.get('checks',[])):
                     from .design_parameters import crossing_measurements
                     readback.update(crossing_measurements(source['measurements'],readback['guides'],parameters))
                 if crossing_plan:
                     solutions=measured['extension_solutions']
+                    if set(solutions) != {'six','twelve'}:
+                        raise ValueError('外推求解缺少 6 点或 12 点结果')
                     for name, solution in solutions.items():
+                        if not readback[name+'_retained_mm'] > 1e-5:
+                            raise ValueError(name+' 重开后保留端未处于9点侧')
                         signed=readback[name+'_crossing_mm']
                         if solution.get('automatic') and not signed > .001:
                             raise ValueError(name+' 重开后越界量未超过建模容差')

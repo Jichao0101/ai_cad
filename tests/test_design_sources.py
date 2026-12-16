@@ -32,13 +32,12 @@ class DesignSources(unittest.TestCase):
                 self.assertFalse(s.get('executions'))
             self.assertIsNone(dp.source_issue(dict(definition,design_policy={'new_input':False}),step))
 
-    def test_unapproved_numeric_defaults_wait_even_with_geometry(self):
+    def test_unsupported_numeric_defaults_wait_without_geometry(self):
         values=runtime.validated_values(self.definition,{})
         state=dict(flow=self.definition,parameters=values,outputs={},
                    parameter_sources=dp.initial_sources(self.definition,{},values))
         for i,key in [(2,'reference_offset_mm'),(4,'guide_extension_mm'),(5,'section9_offset_mm')]:
-            with patch.object(dp,'_use_margin',return_value=True),patch.object(dp,'_search_edges',return_value=True):
-                self.assertEqual(dp.missing_trial(state,self.steps[i])['parameter'],key)
+            self.assertEqual(dp.missing_trial(state,self.steps[i])['parameter'],key)
         state['parameter_sources']['reference_offset_mm']='explicit_trial'
         self.assertIsNone(dp.missing_trial(state,self.steps[2]))
 
@@ -154,3 +153,23 @@ class DesignSources(unittest.TestCase):
         self.assertEqual(decision['bindings']['section9_width_mm']['origin'],'tree_rim_template')
         values['section9_width_mm']=14.
         self.assertEqual(dp.initial_sources(self.definition,{},values)['section9_width_mm'],'default')
+
+    def test_new_design_uses_bound_geometry_for_plane_and_both_extensions(self):
+        values=runtime.validated_values(self.definition,{})
+        state=dict(flow=self.definition,parameters=values,outputs={},
+                   parameter_sources=dp.initial_sources(self.definition,{},values))
+        for i,data in [(2,dict(point_mm=[0,0,0],normal=[0,1,0])),
+                       (4,dict(origin_mm=[0,0,0],x=[1,0,0],y=[0,1,0]))]:
+            step=self.steps[i]
+            source=dict(sha256='b'*64,measurements=data)
+            state['outputs'][step['inputs']['source']]=source
+            self.assertIsNone(dp.missing_trial(state,step))
+            args,record=dp.prepare(step,flow.resolve(step['parameters'],values),state,{'source':source})
+            if i==2:
+                self.assertGreater(args['offset_mm'],record['derived']['operands_mm']['max_projection'])
+                self.assertEqual(record['bindings']['reference_offset_mm']['origin'],'geometry')
+            else:
+                self.assertIsNone(args['crossing_plan']['margin_mm'])
+                for key in ('six','twelve'):
+                    self.assertIsNone(args['guides'][key]['extension']['length_mm'])
+                self.assertNotIn('guide_extension_mm',record['bindings'])

@@ -375,8 +375,8 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         symmetry,search,guide=[definition['steps'][i] for i in (1,2,4)]
         symmetry['inputs']={}
         guide['inputs']={'source':search['output']}
-        # 独立算法夹具，正式新件的来源门禁由 test_design_sources 覆盖。
-        definition.update(id='fixture-search-distance',steps=[symmetry,search,guide],external_objects={},input_roles={},
+        # 保留正式流程标识以覆盖来源判定，CAD 端以夹具返回对称面。
+        definition.update(steps=[symmetry,search,guide],external_objects={},input_roles={},
                           engineering_checks=['Q02'],design_policy={'new_input':True})
         for step in definition['steps']:
             step.pop('checks',None)
