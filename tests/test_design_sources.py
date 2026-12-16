@@ -18,7 +18,7 @@ class DesignSources(unittest.TestCase):
         self.definition['design_policy'] = {'new_input':True}
 
     def test_source_stop_precedes_cad_and_is_reported(self):
-        for i in (6,10,11,16,17,18,19,20):
+        for i in (10,16,17,18,19,20):
             step = dict(self.steps[i],inputs={},engineering_rules=[])
             step.pop('checks',None)
             definition = dict(self.definition,steps=[step],external_objects={},input_roles={},engineering_checks=['Q02'])
@@ -51,15 +51,15 @@ class DesignSources(unittest.TestCase):
         basis=_trial_basis(record,self.definition)
         request['requirement']='不要采用V1.1第14页12点截面规格'
         self.assertNotIn('section12_spec',_trial_basis(record,self.definition))
-        self.assertTrue(dp.source_issue(self.definition,self.steps[9]))
+        self.assertIsNone(dp.source_issue(self.definition,self.steps[9]))
         task=copy.deepcopy(self.definition)
         dp.configure_design(self.definition,task,basis)
         task['design_policy']['new_input']=True
         self.assertIsNone(dp.source_issue(task,self.steps[9]))
-        self.assertTrue(dp.source_issue(task,self.steps[6]))
+        self.assertIsNone(dp.source_issue(task,self.steps[6]))
         sources=dp.initial_sources(task,{},runtime.validated_values(task,{}))
         self.assertEqual(sources['section12_width_mm'],'spec_f14')
-        self.assertEqual(sources['section9_width_mm'],'default')
+        self.assertEqual(sources['section9_width_mm'],'tree_rim_template')
         with self.assertRaises(ValueError):
             runtime.validated_values(task,{'section12_width_mm':14})
         spec=_specification('12')
@@ -125,3 +125,32 @@ class DesignSources(unittest.TestCase):
         request['requirement']+='，底罩发泡厚度为4mm'
         with self.assertRaises(flow.ParameterPolicyError):
             _trial_basis(record,self.definition)
+
+    def test_default_rim_template_keeps_placement_and_offset_independent(self):
+        from ai_cad.steering_wheel import section_placement as pl, section_pair_profiles as pair
+        from ai_cad.steering_wheel.section_profile import specification9
+        values=runtime.validated_values(self.definition,{})
+        observation=dict(extremes_uv_mm={'12':[-180,96],'6':[184,100],'9':[-190,100]},
+                         frame9=[0,0,0,0,1,0,0,0,1])
+        record=dict(sha256='a'*64,measurements=dict(placement=observation,axis_data=observation['frame9']))
+        state=dict(flow=self.definition,parameters=values,outputs={self.steps[5]['output']:record},
+                   parameter_sources=dp.initial_sources(self.definition,{},values))
+        for i,clock in [(6,'9'),(9,'12'),(11,'6')]:
+            self.assertIsNone(dp.source_issue(self.definition,self.steps[i]))
+            self.assertEqual(state['parameter_sources'][f'section{clock}_width_mm'],'tree_rim_template')
+            spec=specification9() if clock=='9' else pair._specification(clock)
+            pair.verify_template(clock,spec)
+            next(c for c in spec['constraints'] if c.get('dimension')==110.)['dimension']=95.
+            with self.assertRaises(ValueError):
+                pair.verify_template(clock,spec)
+        self.assertEqual(dp.source_issue(self.definition,self.steps[10])['rows'],'93–97')
+        step=self.steps[6]
+        self.assertEqual(dp.missing_trial(state,step)['parameter'],'center12_u_mm')
+        state['embedded_trials']=dict(zip(pl.TRIALS,[-177,100,100,100,0]))
+        self.assertIsNone(dp.missing_trial(state,step))
+        prepared,decision=dp.prepare(step,flow.resolve(step['parameters'],values),state,{'source':record})
+        self.assertEqual(prepared['center_uv_mm'],[-185,100])
+        self.assertEqual(decision['rim_template']['width_mm'],13.)
+        self.assertEqual(decision['bindings']['section9_width_mm']['origin'],'tree_rim_template')
+        values['section9_width_mm']=14.
+        self.assertEqual(dp.initial_sources(self.definition,{},values)['section9_width_mm'],'default')

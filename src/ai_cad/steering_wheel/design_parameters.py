@@ -117,6 +117,12 @@ def initial_sources(definition, submitted, values):
                 or row.get('unit') != definition['parameters'][key]['unit'] or row['value'] != values[key]):
             raise ValueError('试验参数与本次提案依据不符')
         sources[key] = 'explicit_trial'
+    if requires_sources(definition):
+        from .section_pair_profiles import TEMPLATE_WIDTH_MM
+        for clock in ('9','12','6'):
+            name = f'section{clock}_width_mm'
+            if sources.get(name)=='default' and values[name]==TEMPLATE_WIDTH_MM:
+                sources[name]='tree_rim_template'
     if policy.get('section12_spec')=='V1.1-F14-1c':
         if values.get('section12_width_mm') != 13.:
             raise ValueError('12 点截宽与所选 V1.1 图 1-c 不符')
@@ -272,9 +278,7 @@ def angle_seed(state,step,estimates):
 
 # 对照 1124 版特征参数明细。整组规则缺失时，单个试验数值无法授权其余草图或工艺值。
 _SOURCE_GAPS = {
-    'section9_profile': ('73–81','9 点缺独立外形规格或沿用 12 点规格的依据'),
     'section6_offsets': ('93–97','6 点包覆的对象及符号冲突，待 C07.4 裁决'),
-    'section6_profile': ('84–92','6 点缺独立外形规格或共用授权'),
     'baffle_profile': ('100–102','辐板安装定位与边界宽度规则缺失'),
     'baffle_solid': ('227–228','辐板圆角与拔模工艺范围缺失'),
     'baffle_assembly': ('102','阶段改宽缺该输入的接口依据'),
@@ -294,9 +298,6 @@ def requires_sources(definition):
 def source_issue(definition, step):
     if not requires_sources(definition):
         return None
-    if step['id']=='section12_profile' and definition.get('design_policy',{}).get('section12_spec')!='V1.1-F14-1c':
-        return dict(category='design_source',binding=step['id'],rows='55–63',
-                    message='缺少12点外形规格。适用时请在新任务中单独写“采用V1.1第14页12点截面规格”。')
     gap = _SOURCE_GAPS.get(step['id'])
     if gap:
         rows, reason = gap
@@ -310,7 +311,7 @@ def missing_trial(state, step):
     if not strict and not definition.get('design_policy', {}).get('new_input'):
         return None
     for key,_ in flow._binding_paths(step['parameters']):
-        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45','spec_f14'):
+        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45','spec_f14','tree_rim_template'):
             continue
         if 'freeze' in definition['parameters'][key]:
             continue
@@ -498,6 +499,12 @@ def prepare(step, values, state, inputs):
         if values['width_mm'] != 13.:
             raise ValueError('已选 V1.1 图 1-c，12 点截宽必须为 13 mm')
     decision = trace(step,values,state)
+    if requires_sources(state['flow']) and step['id'] in ('section9_profile','section12_profile','section6_profile'):
+        from .section_pair_profiles import verify_template, _specification
+        from .section_profile import specification9
+        station = values.get('clock','9')
+        verify_template(station, specification9() if station=='9' else _specification(station))
+        decision['rim_template'] = dict(clock=station,source='L42–L44',width_mm=values['width_mm'])
     if step['operation'] in ('rim_finish','reference_baffle_assembly','reference_spoke_assembly'):
         sources = [s for s in state['flow'].get('steps',[]) if s['operation']=='native_symmetry']
         if sources:
@@ -519,7 +526,7 @@ def prepare(step, values, state, inputs):
                 if dot(unit(axes['y']),unit(measured['normal'])) < 0:
                     values['mirror_basis']['normal'] = [-v for v in measured['normal']]
                 decision['mirror_basis']['axis_sha256'] = basis['sha256']
-    if state['flow'].get('design_policy',{}).get('new_input'):
+    if requires_sources(state['flow']) or state['flow'].get('design_policy',{}).get('new_input'):
         if step['id']=='section_sources':
             record = inputs['source']
             observation = record['design_decision']['section_placement']['observation']

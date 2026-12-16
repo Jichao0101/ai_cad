@@ -13,15 +13,26 @@ def _specification(clock):
     return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
 
 
-def verify_f14(spec):
-    # 图 1-c 的底脚长度与顶部厚度分别约束，定位尺寸由本件给出。
-    expected = {'偏移.100':13.,'角度.102':110.,'偏移.104':11.,'偏移.106':5.5,
-                '偏移.107':4.,'角度.109':98.,'长度.110':3.3,'角度.112':95.,'偏移.115':3.3}
-    drivers = {c['name']:c['dimension'] for c in spec['constraints']
+# L42/43/44 同一外形的驱动尺寸，顺序为宽、上角、高、半高、下段高、
+# 两下角之一、底脚长、另一下角、顶部厚。定位与参考尺寸另取。
+TEMPLATE_WIDTH_MM = 13.
+_SHAPE = (TEMPLATE_WIDTH_MM,110.,11.,5.5,4.,98.,3.3,95.,3.3)
+_PAIR = ('偏移.100','角度.102','偏移.104','偏移.106','偏移.107','角度.109','长度.110','角度.112','偏移.115')
+_NINE = ('偏移.178','角度.188','偏移.180','偏移.182','偏移.185','角度.190','长度.186','角度.192','偏移.184')
+
+
+def verify_template(clock, spec):
+    names = {'9':_NINE,'12':_PAIR,'6':_PAIR}[clock]
+    drivers = [(c['name'],c['dimension']) for c in spec['constraints']
                if c.get('mode')==0 and 'dimension' in c
-               and c['name'] not in section_placement.dimension_names('12')}
-    if drivers!=expected or spec['width_constraint']!='偏移.100':
-        raise ValueError('12 点截面形状与 V1.1 图 1-c 不符')
+               and c['name'] not in section_placement.dimension_names(clock)]
+    if (len(drivers)!=len(names) or dict(drivers)!=dict(zip(names,_SHAPE))
+            or (clock!='9' and spec['width_constraint']!=names[0])):
+        raise ValueError(clock+' 点截面形状与知识树 L42–L44 模板不符')
+
+
+def verify_f14(spec):
+    verify_template('12',spec)
 
 
 def create(document, clock, width_mm, center_uv_mm=None, reference_endpoint=0):
