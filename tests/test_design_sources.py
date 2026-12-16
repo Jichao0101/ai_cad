@@ -67,3 +67,21 @@ class DesignSources(unittest.TestCase):
         next(c for c in spec['constraints'] if c['name']=='偏移.115')['mode']=1
         with self.assertRaises(ValueError):
             verify_f14(spec)
+
+    def test_rotated_ellipse_requires_one_closed_conic(self):
+        from ai_cad.steering_wheel import section_ellipse as el, section_placement as sp
+        def point(t):
+            return [-160+8*math.cos(t)-3*math.sin(t),98+6*math.cos(t)+4*math.sin(t)]
+        extreme=point(math.atan2(3,-8))
+        points=[point(math.tau*i/32) for i in range(33)]
+        for ps in (points,points[::-1]):
+            record=el.recognize(ps,extreme)
+            self.assertLess(math.dist(record['center_uv_mm'],[-160,98]),1e-7)
+            observation=dict(ellipse12=record,extremes_uv_mm={'12':extreme,'9':[-175,98],'6':[168,98]})
+            solution=sp.derive(observation,dict(center9_v_mm=98,center6_v_mm=98,seam_drop_mm=0))
+            self.assertEqual(solution['targets_uv_mm']['12'],[-160.,98.])
+        self.assertIsNone(el.recognize(points[:-1],extreme))
+        self.assertIsNone(el.recognize(points+points[1:],extreme))
+        self.assertIsNone(el.recognize(points,[-170,98]))
+        points[4][1]+=.001
+        self.assertIsNone(el.recognize(points,extreme))

@@ -32,7 +32,7 @@ def observe(doc, surface_path, frame):
         return feature
 
     extremes, residuals = {}, {}
-    center = None
+    center = ellipse = None
     for normal,axis,clocks in ((y,x,('12','6')), (x,y,('9',))):
         plane = append(make.AddNewPlaneEquation(*normal,dot(origin,normal)))
         curve = append(make.AddNewIntersection(ref(plane),ref(surface)))
@@ -50,7 +50,11 @@ def observe(doc, surface_path, frame):
             extremes[clock] = [u,dot(relative,z)]
             if clock=='12':
                 center = circle_center(doc,curve,origin,x,z,extremes['12'])
-    return dict(circle12_uv_mm=center,frame9=frame,extremes_uv_mm=extremes,plane_residual_mm=residuals)
+                if center is None:
+                    from .section_ellipse import observe_ellipse
+                    ellipse = observe_ellipse(doc,curve,body,origin,x,z,extremes['12'])
+    return dict(circle12_uv_mm=center,ellipse12=ellipse,frame9=frame,
+                extremes_uv_mm=extremes,plane_residual_mm=residuals)
 
 def _covers_circle(arcs, radius, tol):
     """把各弧统一为逆时针区间。中点区分互补弧，逐个接缝排除重叠和缺口。"""
@@ -123,8 +127,12 @@ TRIALS = {
 }
 
 
+def observed_center(observation):
+    return observation.get('circle12_uv_mm') or (observation.get('ellipse12') or {}).get('center_uv_mm')
+
+
 def required(observation):
-    return [key for key in TRIALS if not (key.startswith('center12_') and observation.get('circle12_uv_mm'))]
+    return [key for key in TRIALS if not (key.startswith('center12_') and observed_center(observation))]
 
 
 def derive(observation, trials, *, partial=False):
@@ -140,7 +148,7 @@ def derive(observation, trials, *, partial=False):
         if type(value) not in (int,float) or not math.isfinite(value):
             raise ValueError('截面定位试验值必须为有限数')
     extremes = observation['extremes_uv_mm']
-    u12,v12 = observation.get('circle12_uv_mm') or (trials.get('center12_u_mm'),trials.get('center12_v_mm'))
+    u12,v12 = observed_center(observation) or (trials.get('center12_u_mm'),trials.get('center12_v_mm'))
     if u12 is not None and not extremes['12'][0]<u12<0:
         raise ValueError('12 点中心须在外侧极值与原点之间')
     if v12 is not None and v12<=0:
