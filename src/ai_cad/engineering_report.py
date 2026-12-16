@@ -44,7 +44,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'tree_v42':'知识树 V42 材料试算，平台适用性待核',
+    origins = {'spec_f14':'用户选定 V1.1 图 1-c，仅12点','tree_v42':'知识树 V42 材料试算，平台适用性待核',
                'tree_v45':'知识树 V45 辐板试算，平台适用性待核','geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:

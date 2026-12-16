@@ -13,6 +13,17 @@ def _specification(clock):
     return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
 
 
+def verify_f14(spec):
+    # 图 1-c 的底脚长度与顶部厚度分别约束，定位尺寸由本件给出。
+    expected = {'偏移.100':13.,'角度.102':110.,'偏移.104':11.,'偏移.106':5.5,
+                '偏移.107':4.,'角度.109':98.,'长度.110':3.3,'角度.112':95.,'偏移.115':3.3}
+    drivers = {c['name']:c['dimension'] for c in spec['constraints']
+               if c.get('mode')==0 and 'dimension' in c
+               and c['name'] not in section_placement.dimension_names('12')}
+    if drivers!=expected or spec['width_constraint']!='偏移.100':
+        raise ValueError('12 点截面形状与 V1.1 图 1-c 不符')
+
+
 def create(document, clock, width_mm, center_uv_mm=None, reference_endpoint=0):
     """消费已有定位投影/偏置草图，建立共享端点的闭合轮廓和原驱动约束。"""
     validate({'clock':clock,'width_mm':width_mm})

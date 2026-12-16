@@ -41,3 +41,29 @@ class DesignSources(unittest.TestCase):
                 self.assertEqual(dp.missing_trial(state,self.steps[i])['parameter'],key)
         state['parameter_sources']['reference_offset_mm']='explicit_trial'
         self.assertIsNone(dp.missing_trial(state,self.steps[2]))
+
+    def test_explicit_profile_scope_and_width_lock(self):
+        from ai_cad.proposal_service import _trial_basis
+        from ai_cad.steering_wheel.section_pair_profiles import verify_f14, _specification
+        request={'requirement':'采用V1.1第14页12点截面规格'}
+        record=dict(purpose='initial',review_history=[],request=request,
+                    proposal=dict(decision='propose',parameters={}))
+        basis=_trial_basis(record,self.definition)
+        request['requirement']='不要采用V1.1第14页12点截面规格'
+        self.assertNotIn('section12_spec',_trial_basis(record,self.definition))
+        self.assertTrue(dp.source_issue(self.definition,self.steps[9]))
+        task=copy.deepcopy(self.definition)
+        dp.configure_design(self.definition,task,basis)
+        task['design_policy']['new_input']=True
+        self.assertIsNone(dp.source_issue(task,self.steps[9]))
+        self.assertTrue(dp.source_issue(task,self.steps[6]))
+        sources=dp.initial_sources(task,{},runtime.validated_values(task,{}))
+        self.assertEqual(sources['section12_width_mm'],'spec_f14')
+        self.assertEqual(sources['section9_width_mm'],'default')
+        with self.assertRaises(ValueError):
+            runtime.validated_values(task,{'section12_width_mm':14})
+        spec=_specification('12')
+        verify_f14(spec)
+        next(c for c in spec['constraints'] if c['name']=='偏移.115')['mode']=1
+        with self.assertRaises(ValueError):
+            verify_f14(spec)

@@ -80,6 +80,15 @@ def _trial_basis(record, definition):
     basis = trial_basis(definition, record['proposal'], instruction, initial='task_id' not in record['request'])
     if definition.get('id')=='real-design-inputs-generated-armature':
         from .parameter_intent import design_objectives
+        # 规格由用户的完整独立指令选择，模型给出的同值不构成依据。
+        if 'task_id' not in record['request']:
+            clauses = [re.sub(r'\s+', '', c) for c in re.split(r'[,，。；;\n]', instruction)]
+            if '采用V1.1第14页12点截面规格' in clauses:
+                if any('截面规格' in c and c!='采用V1.1第14页12点截面规格' for c in clauses):
+                    raise flow.ParameterPolicyError('12 点截面规格指令不唯一')
+                if record['proposal']['parameters'].get('section12_width_mm',13.) != 13.:
+                    raise flow.ParameterPolicyError('V1.1 图 1-c 的 12 点截宽为 13 mm')
+                basis['section12_spec'] = 'V1.1-F14-1c'
         wheel_limits={}
         wheel_goal=None
         limits = {}

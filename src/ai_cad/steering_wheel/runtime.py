@@ -94,6 +94,9 @@ def validated_values(definition, changes, previous=None):
     from . import (native_datum, reference_baffle, rim_guides, section_offset,
                    section_pair_offsets, section_pair_profiles, section_profile)
     values = values_for(definition['parameters'], changes, previous)
+    if (definition.get('design_policy',{}).get('section12_spec')=='V1.1-F14-1c'
+            and values.get('section12_width_mm')!=13.):
+        raise flow.ParameterPolicyError('V1.1 图 1-c 的 12 点截宽为 13 mm')
     validators = {
         'native_reference_distance': native_datum.validate_reference_distance,
         'rim_guides': rim_guides.validate,

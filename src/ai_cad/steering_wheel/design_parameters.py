@@ -42,6 +42,9 @@ def configure_design(registered, definition, basis):
     if registered.get('id') != 'real-design-inputs-generated-armature':
         return
     basis = dict(basis)
+    profile = basis.pop('section12_spec',None)
+    if profile not in (None,'V1.1-F14-1c'):
+        raise ValueError('未登记的 12 点截面规格')
     limits = basis.pop('middle_limits_mm',{})
     priority = basis.pop('middle_priority',None)
     targets = ('A面','开关包络')
@@ -85,7 +88,7 @@ def configure_design(registered, definition, basis):
             unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
     definition['design_policy'] = {
         'middle_guards_mm':guards,'wheel_limits_mm':wheel,
-        'new_input': new_input,
+        'new_input': new_input, 'section12_spec':profile,
         'explicit_trials': dict(basis), 'middle_limits_mm': limits, 'middle_priority':priority,
     }
 
@@ -110,6 +113,10 @@ def initial_sources(definition, submitted, values):
                 or row.get('unit') != definition['parameters'][key]['unit'] or row['value'] != values[key]):
             raise ValueError('试验参数与本次提案依据不符')
         sources[key] = 'explicit_trial'
+    if policy.get('section12_spec')=='V1.1-F14-1c':
+        if values.get('section12_width_mm') != 13.:
+            raise ValueError('12 点截宽与所选 V1.1 图 1-c 不符')
+        sources['section12_width_mm']='spec_f14'
     return sources
 
 
@@ -283,6 +290,9 @@ def requires_sources(definition):
 def source_issue(definition, step):
     if not requires_sources(definition):
         return None
+    if step['id']=='section12_profile' and definition.get('design_policy',{}).get('section12_spec')!='V1.1-F14-1c':
+        return dict(category='design_source',binding=step['id'],rows='55–63',
+                    message='缺少12点外形规格。适用时请在新任务中单独写“采用V1.1第14页12点截面规格”。')
     gap = _SOURCE_GAPS.get(step['id'])
     if gap:
         rows, reason = gap
@@ -296,7 +306,7 @@ def missing_trial(state, step):
     if not strict and not definition.get('design_policy', {}).get('new_input'):
         return None
     for key,_ in flow._binding_paths(step['parameters']):
-        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45'):
+        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45','spec_f14'):
             continue
         if 'freeze' in definition['parameters'][key]:
             continue
@@ -477,6 +487,12 @@ def guide_trim_plan(basis, guides):
 
 
 def prepare(step, values, state, inputs):
+    if (step['id']=='section12_profile' and
+            state['flow'].get('design_policy',{}).get('section12_spec')=='V1.1-F14-1c'):
+        from .section_pair_profiles import verify_f14, _specification
+        verify_f14(_specification('12'))
+        if values['width_mm'] != 13.:
+            raise ValueError('已选 V1.1 图 1-c，12 点截宽必须为 13 mm')
     decision = trace(step,values,state)
     if step['operation'] in ('rim_finish','reference_baffle_assembly','reference_spoke_assembly'):
         sources = [s for s in state['flow'].get('steps',[]) if s['operation']=='native_symmetry']
