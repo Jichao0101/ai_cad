@@ -312,10 +312,12 @@ class PanelInteractionTests(unittest.TestCase):
             def wait_for_ui(key):
                 entered[key].set()
                 if not released[key].wait(5): raise RuntimeError('UI did not release '+key)
+            catalogs=[]
             def transport(conn, method, route, payload=None, **options):
                 if route == '/capabilities': return {'reference_generated_armature': {}}
                 if route == '/input-selection': return {'ready': False, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': []}], 'issues': ['需要角色绑定'], 'input_paths': {}, 'primary_input': None}
                 if route == '/input-catalog':
+                    catalogs.append(payload)
                     if 'surface' in payload:
                         self.assertEqual(payload['design_inputs']['bindings']['A面']['object_path'],
                                          payload['surface']['object_path'])
@@ -361,6 +363,25 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertIn('设计要求 / 本阶段修改意见', texts)
                     self.assertTrue(button('按意见重新执行').winfo_manager())
                     button('添加文件（多选）').invoke()
+                    window.update()
+                    self.assertEqual(catalogs,[])
+                    self.assertEqual(str(button('开始任务').cget('state')), 'normal')
+                    banners=[w for w in widgets(window) if isinstance(w,tk.Label) and w.cget('textvariable')]
+                    self.assertEqual(len(banners),1)
+                    self.assertIn('已选择',banners[0].cget('text'))
+                    table=next(w for w in widgets(window) if isinstance(w,ttk.Treeview))
+                    table.selection_set(table.get_children()[0])
+                    button('移除所选').invoke()
+                    self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
+                    button('添加文件（多选）').invoke()
+                    prompt=next(w for w in widgets(window) if isinstance(w,tk.Text) and str(w.cget('state'))=='normal')
+                    button('开始任务').invoke()
+                    window.update()
+                    self.assertEqual(catalogs,[])
+                    self.assertIn('请输入设计要求',banners[0].cget('text'))
+                    prompt.insert('1.0','构建方向盘')
+                    button('开始任务').invoke()
+                    button('开始任务').invoke()
                     if match=='coordinates':
                         wait(lambda: button('确认毫米及共同坐标系').winfo_manager())
                         self.assertEqual(str(button('开始任务').cget('state')),'disabled')
@@ -383,27 +404,16 @@ class PanelInteractionTests(unittest.TestCase):
                             client.propose.assert_not_called()
                             released['sections'].set()
                         if outcome != 'complete':
-                            wait(lambda: str(button('选择对象角色').cget('state')) == 'normal')
-                            self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
-                            button('开始任务').invoke(); window.update()
+                            wait(lambda: str(button('开始任务').cget('state'))=='normal')
+                            self.assertRegex(banners[0].cget('text'),'未完成|失败')
                             client.propose.assert_not_called(); client.submit.assert_not_called()
                             client.review_proposal.assert_not_called()
                             return
-                    wait(lambda: str(button('开始任务').cget('state')) == 'normal')
-                    self.assertTrue(any(isinstance(w, ttk.Label) and w.cget('text') == '设计输入已就绪，可以开始任务。'
-                                        for w in widgets(window)))
-                    button('移除所选').invoke()
-                    self.assertEqual(str(button('开始任务').cget('state')), 'normal')
-                    prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
-                    button('开始任务').invoke()
-                    window.update()
-                    client.propose.assert_not_called()
-                    client.submit.assert_not_called()
-                    prompt.insert('1.0', '构建方向盘')
-                    button('开始任务').invoke()
                     wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))
                     self.assertTrue(any(isinstance(w, ttk.Label) and 'Read report' in w.cget('text')
                                         for w in widgets(window)))
+                    client.propose.assert_called_once()
+                    self.assertEqual(len(catalogs),2 if outcome else 1)
                     client.review_proposal.assert_called_once()
                     sent = client.propose.call_args.kwargs
                     self.assertIn('design_inputs', sent)

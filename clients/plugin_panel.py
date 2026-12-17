@@ -439,8 +439,12 @@ def main():
     files.heading('file', text='文件'); files.heading('roles', text='用途 / 识别结果')
     files.column('file', width=330); files.column('roles', width=400)
     files.pack(fill='x', pady=(6, 4))
-    input_note = tk.StringVar(value='选择A面、管柱、开关包络等设计文件，可一次选择多个。')
-    ttk.Label(outer, textvariable=input_note, wraplength=780).pack(anchor='w')
+    status = tk.StringVar(value='正在连接本机服务…')
+    banner = tk.Label(outer, textvariable=status, anchor='w', justify='left',
+                      bg='#E5F1FF', fg='#104C88', font=('Microsoft YaHei UI', 10, 'bold'),
+                      padx=10, pady=7, wraplength=760)
+    banner.pack(fill='x', pady=(3,0))
+    banner.bind('<Configure>', lambda e: banner.configure(wraplength=max(200,e.width-24)))
     prompt_frame = ttk.Frame(outer); prompt_frame.pack(fill='x', pady=(12, 0))
     ttk.Label(prompt_frame, text='设计要求 / 本阶段修改意见').pack(anchor='w')
     prompt = tk.Text(prompt_frame, height=4, wrap='word', font=('Microsoft YaHei UI', 10))
@@ -460,15 +464,16 @@ def main():
         if value: destination.set(value)
     output_button = ttk.Button(advanced, text='选择', command=choose_output); output_button.pack(side='left')
     ttk.Label(outer, text='默认在A面文件旁的 AI_CAD_Output 中保存阶段产物和报告。').pack(anchor='w', pady=(4, 12))
-    status = tk.StringVar(value='正在连接本机服务…')
-    ttk.Label(outer, textvariable=status, wraplength=780).pack(anchor='w')
+    manual_roles = tk.BooleanVar(value=False)
+    manual_toggle = ttk.Checkbutton(advanced, text='启动时手动选择对象角色', variable=manual_roles)
+    manual_toggle.pack(side='left', padx=6)
     history_bar = ttk.Frame(outer); history_bar.pack(fill='x', pady=(10, 4))
     ttk.Label(history_bar, text='阶段记录').pack(side='left')
     history = tk.Text(outer, height=6, wrap='word', state='disabled', font=('Microsoft YaHei UI', 10))
     buttons = ttk.Frame(outer); buttons.pack(side='bottom', fill='x', pady=(14, 0))
     history.pack(fill='both', expand=True)
     results = queue.Queue()
-    pending_catalog = None
+    pending_catalog = pending_start = None
     busy = False; workflow = None; selected_paths = []; selection = None
     reports = []; noticed = set(); authorized_proposal = None; ready = False; recovery_query_used = False
 
@@ -508,9 +513,9 @@ def main():
         waiting = ((client.snapshot or {}).get('state') or {}).get('status') == 'waiting_parameter'
         task_buttons['continue'].config(text='填写本次试验值' if waiting and not action else {'republish':'重新导出报告','present':'重新展示零件','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
-            button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
+            button.config(state='normal' if flags[name] and (name != 'start' or bool(selected_paths and pending_start is None)) else 'disabled')
         editing = flags['start']
-        for control in [add_button, remove_button, bind_button, output_entry, output_button]:
+        for control in [add_button, remove_button, output_entry, output_button, manual_toggle]:
             control.config(state='normal' if editing else 'disabled')
         prompt.config(state='normal' if not busy and not client.record.get('pending') else 'disabled')
         report_button.config(state='normal' if reports and not busy and not client.record.get('pending') else 'disabled')
@@ -535,18 +540,15 @@ def main():
         threading.Thread(target=work, daemon=True).start()
 
     def select_files():
-        nonlocal selection
-        selection = None
+        nonlocal selection, pending_catalog, pending_start
+        selection = pending_catalog = pending_start = None
         coordinate_button.pack_forget()
         for item in files.get_children(): files.delete(item)
         for number, path in enumerate(selected_paths):
-            files.insert('', 'end', iid=str(number), values=(Path(path).name, '正在识别…'))
-        if not selected_paths:
-            input_note.set('请选择设计输入文件。')
-            status.set('请选择设计输入，然后开始任务。')
-            update_controls()
-            return
-        bind_files(automatic=True)
+            files.insert('', 'end', iid=str(number), values=(Path(path).name, '—'))
+        status.set(f'已选择 {len(selected_paths)} 个文件。填写设计要求后点击“开始任务”，程序将自动校验输入。'
+                   if selected_paths else '请选择设计输入文件。')
+        update_controls()
 
     def add_files():
         values = filedialog.askopenfilenames(parent=window, title='选择设计输入（支持多选）', filetypes=[('CATIA Part', '*.CATPart')])
@@ -568,7 +570,7 @@ def main():
                    'design_inputs': {key:inputs[key] for key in ('sources','bindings')},
                    'surface': {**surface, 'sha256': inputs['sources'][surface['source']]['sha256']}}
         request['automatic'] = True
-        input_note.set('正在自动识别轮圈、截面和辐条边界，请稍候。')
+        status.set('正在校验几何并识别轮圈、截面和辐条边界，请稍候。')
         launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=300)}, input_stage='边界识别')
 
     def show_roles(catalog, bindings, default='待选择对象'):
@@ -578,19 +580,17 @@ def main():
             files.insert('', 'end', iid=str(index), values=(Path(source['path']).name,'、'.join(names) or default))
 
     def use_bindings(catalog, bindings):
-        nonlocal selection
+        nonlocal selection, pending_catalog
+        pending_catalog = None
         coordinate_button.pack_forget()
         sources = {key: {**value, 'unit':'mm','coordinate_system':'design_global'}
                    for key,value in catalog['sources'].items()}
         selection={'ready':True,'design_inputs':{'sources':sources,'bindings':bindings}}
         show_roles(catalog, bindings)
         if catalog.get('guide_roles'):
-            status.set('正在校验设计对象并识别建模边界。')
             read_surface()
         else:
-            input_note.set('对象角色已绑定。')
-            status.set('设计输入已就绪，可以开始任务。')
-            update_controls()
+            submit_validated()
 
     def bind_files(automatic=False):
         nonlocal selection, pending_catalog
@@ -600,7 +600,6 @@ def main():
             status.set('请先选择设计输入文件。'); return
         request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding}
         status.set('正在读取输入构造树，请等待…')
-        input_note.set('正在读取所选文件的构造树…')
         launch(lambda: {'catalog': call(connection, 'POST', '/input-catalog', request, timeout=120),
                         'automatic':automatic}, input_stage='构造树读取')
 
@@ -650,8 +649,10 @@ def main():
 
         def cancel():
             dialog.destroy()
-            input_note.set('尚未确认对象。请点击“选择对象角色”继续，或更换文件。')
-            status.set('等待确认设计输入。')
+            nonlocal pending_start
+            pending_start=None
+            status.set('已取消启动。点击“开始任务”可重新选择对象。')
+            update_controls()
         dialog.protocol('WM_DELETE_WINDOW',cancel)
         dialog.lift()
         dialog.focus_set()
@@ -659,8 +660,6 @@ def main():
 
     add_button = ttk.Button(file_bar, text='添加文件（多选）', command=add_files); add_button.pack(side='right')
     remove_button = ttk.Button(file_bar, text='移除所选', command=remove_files); remove_button.pack(side='right', padx=8)
-    bind_button = ttk.Button(file_bar, text='选择对象角色', command=bind_files); bind_button.pack(side='right')
-
     coordinate_button = ttk.Button(file_bar, text='确认毫米及共同坐标系', command=lambda: use_bindings(*pending_catalog))
 
     def poll():
@@ -672,16 +671,31 @@ def main():
         launch(client.refresh_proposal)
 
     def start():
-        nonlocal authorized_proposal
-        if not selection or not selection['ready']:
-            status.set('请先完成设计输入角色绑定与几何识别。'); return
-        fields = {'workflow': workflow}
-        fields['design_inputs'] = selection['design_inputs']
-        if destination.get().strip(): fields['output_directory'] = destination.get().strip()
+        nonlocal pending_start
+        if busy or pending_start is not None: return
+        if not selected_paths:
+            status.set('请选择设计输入文件。'); return
         requirement = prompt.get('1.0', 'end').strip()
-        if not requirement: status.set('请输入设计要求。'); return
+        if not requirement:
+            status.set('请输入设计要求。'); return
+        pending_start=(requirement, destination.get().strip(),tuple(selected_paths))
+        bind_files(automatic=not manual_roles.get())
+
+    def submit_validated():
+        nonlocal authorized_proposal, pending_start
+        if pending_start is None or not selection or not selection['ready']:
+            return
+        requirement, output, paths = pending_start
+        pending_start = None
+        if (paths!=tuple(selected_paths) or output!=destination.get().strip()
+                or requirement!=prompt.get('1.0','end').strip()):
+            status.set('输入已修改，请重新点击“开始任务”。')
+            update_controls()
+            return
+        fields = {'workflow':workflow, 'design_inputs':selection['design_inputs']}
+        if output: fields['output_directory']=output
         authorized_proposal = 'new'
-        status.set('正在解析设计要求…')
+        status.set('输入校验完成，正在解析设计要求…')
         launch(lambda: client.propose(requirement=requirement, **fields))
 
     def change():
@@ -760,7 +774,7 @@ def main():
         # 关闭弹窗仅返回任务，绝不提交confirm。
 
     def receive():
-        nonlocal pending_catalog, busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used, restoring
+        nonlocal pending_start, pending_catalog, busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used, restoring
         try: ok, value = results.get_nowait()
         except queue.Empty: window.after(100, receive); return
         busy = False
@@ -773,11 +787,8 @@ def main():
         if not ok:
             if isinstance(value,tuple):
                 stage,value=value
-                selection=None
-                for item in files.get_children():
-                    if files.set(item,'roles')=='正在识别…':
-                        files.set(item,'roles',stage+'失败')
-                input_note.set(stage+'未完成：'+value+'。请核对文件后点击“选择对象角色”重试。')
+                selection=pending_start=pending_catalog=None
+                value=stage+'失败。'+value+'。核对输入后可重新开始任务。'
             authorized_proposal = None
             status.set('操作未完成：' + value)
             append(status.get())
@@ -805,12 +816,11 @@ def main():
             if (any(inputs[key] != resolved.get(key) for key in ('sources','bindings'))
                     or not all(resolved.get(k) for k in required)):
                 selection['ready'] = False
-                input_note.set('设计输入已变化或自动识别未完成，请重新载入设计输入。')
-                status.set(input_note.get())
+                pending_start=None
+                status.set('输入已变化或边界识别未完成，请核对文件后重新开始任务。')
             else:
                 selection.update(ready=True, design_inputs=resolved)
-                input_note.set('程序已根据当前输入自动识别建模边界。')
-                status.set('设计输入已就绪，可以开始任务。')
+                submit_validated()
             update_controls()
         elif 'catalog' in value:
             catalog=value['catalog']
@@ -819,16 +829,14 @@ def main():
             unused=set(catalog['sources'])-{v['source'] for v in bindings.values()}
             if not value['automatic'] or missing or unused:
                 reason=('未唯一匹配：'+'、'.join(missing)) if missing else '请核对设计输入'
-                input_note.set(reason+'。点击“选择对象角色”可重新指定。')
-                status.set('等待选择对象角色。')
+                status.set(reason+'。请在弹窗中选择对象角色。')
                 choose_roles(catalog)
             elif catalog.get('coordinates_verified'):
                 use_bindings(catalog,bindings)
             else:
                 pending_catalog=(catalog,bindings)
                 coordinate_button.pack(side='right',padx=4)
-                input_note.set('已匹配全部对象。若文件均使用毫米且处于同一设计坐标系，请点击上方确认按钮。')
-                status.set('等待确认单位和坐标系。')
+                status.set('已匹配全部对象。请点击上方“确认毫米及共同坐标系”继续校验，或更换文件。')
         elif 'proposal' in value:
             proposal = value['proposal']; state = proposal['status']
             if restoring and state in {'ready','failed','rejected'}:
@@ -852,7 +860,7 @@ def main():
                     append(f"拟用辐板厚度 · {proposal['proposal']['parameters']['baffle_thickness_mm']:g} mm")
                 if proposal['proposal']['decision'] == 'stop':
                     authorized_proposal = None
-                    status.set('请根据上方解读补充设计意见。' if guidance else '需要补充说明：' + explanation)
+                    status.set('请根据阶段记录补充设计意见。' if guidance else '需要补充说明：' + explanation)
                 elif authorized_proposal == proposal['id']:
                     authorized_proposal = None
                     launch(lambda: client.review_proposal('accept', '用户通过开始任务/按意见重新执行授权本次参数决策；不代签阶段确认'))
@@ -888,7 +896,6 @@ def main():
                     selected_paths.append(asset['path'])
                     roles = ['开关包络' if role == 'switch_envelope' else role for role in asset['objects']]
                     files.insert('', 'end', iid=str(number), values=(Path(asset['path']).name, '、'.join(roles)))
-                input_note.set('已恢复任务输入。新建任务时请重新选择设计输入。')
                 restoring = False
             elif restoring and value.get('receipt',{}).get('phase') == 'rejected_or_failed':
                 restoring = False
@@ -896,7 +903,6 @@ def main():
                 if state['status'] == 'needs_input':
                     selection = None
                     issues = '；'.join(item.get('message', '') for item in state.get('input_issues', []))
-                    input_note.set(issues or '输入未通过校验，请重新选择文件或对象角色。')
                     if any(i.get('category')=='design_source' for i in state.get('input_issues', [])):
                         append('设计依据缺项 · ' + issues)
                     else:
@@ -913,7 +919,10 @@ def main():
                 for step in state.get('flow', {}).get('steps', []):
                     if step['id'] == target: break
                     if step.get('requires_confirmation') and step['id'] in state.get('completed', []): stage += 1
-                status.set('第 ' + str(stage) + ' 阶段：' + titles.get(state['status'], state['status']))
+                title=titles.get(state['status'], state['status'])
+                if state['status']=='needs_input':
+                    title+='。'+(issues or '请重新选择文件或对象角色。')
+                status.set(f'第 {stage} 阶段 · {title}')
                 key = (state['run_id'], state['revision'])
                 issue = export_issue(state, reports)
                 if issue:
