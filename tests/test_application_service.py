@@ -113,9 +113,9 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(state['status'],'waiting_confirmation')
             self.assertEqual(recovery_action(state,review['reports']),'republish')
             self.assertIn('xlsx',report_text(review['reports']))
-            self.assertEqual(action_states('ai',review,reports=review['reports']),
+            self.assertEqual(action_states(review,reports=review['reports']),
                              {'start':False,'continue':True,'change':False})
-            self.assertFalse(any(action_states('demo',review,pending=True,reports=review['reports']).values()))
+            self.assertFalse(any(action_states(review,pending=True,reports=review['reports']).values()))
             self.application.connector_factory = unittest.mock.Mock(side_effect=AssertionError('Unexpected connection'))
             retry = republish()
             self.application.submit(retry)
@@ -383,8 +383,8 @@ class ServiceTests(unittest.TestCase):
             before = (folder/'state.json').read_bytes()
             self.assertEqual(state['status'], 'waiting_confirmation')
             self.assertIn('duplicate ID', report_text(view['reports']))
-            self.assertIn('重新展示零件', stage_notice('ai', state, view['reports']))
-            self.assertEqual(action_states('ai', view, reports=view['reports']),
+            self.assertIn('重新展示零件', stage_notice(state, view['reports']))
+            self.assertEqual(action_states(view, reports=view['reports']),
                              {'start':False, 'continue':True, 'change':False})
             with self.assertRaisesRegex(ValueError,'presented'):
                 self.application.submit(dict(request_id=uuid.uuid4().hex, task_id=task,command='confirm',

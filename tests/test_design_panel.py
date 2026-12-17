@@ -70,19 +70,18 @@ class PanelInteractionTests(unittest.TestCase):
             self.assertTrue(client.record['pending'])
 
     def test_input_failure_allows_new_task_but_not_continue_or_parameter_change(self):
-        flags = panel.action_states('ai', {'state': {'status': 'needs_input'}})
+        flags = panel.action_states({'state': {'status': 'needs_input'}})
         self.assertTrue(flags['start'])
         self.assertFalse(flags['continue'])
         self.assertFalse(flags['change'])
 
     def test_stage_actions_do_not_allow_continue_after_failure_or_during_execution(self):
         snapshot = {'state': {'status': 'check_failed', 'pending_confirmation': {'fingerprint': 'old'}}}
-        self.assertFalse(panel.action_states('ai', snapshot)['continue'])
-        self.assertTrue(panel.action_states('ai', snapshot)['change'])
-        self.assertFalse(panel.action_states('demo', snapshot)['change'])
+        self.assertFalse(panel.action_states(snapshot)['continue'])
+        self.assertTrue(panel.action_states(snapshot)['change'])
         snapshot['state']['status'] = 'waiting_confirmation'
-        self.assertTrue(panel.action_states('ai', snapshot)['continue'])
-        self.assertFalse(any(panel.action_states('ai', snapshot, pending=True).values()))
+        self.assertTrue(panel.action_states(snapshot)['continue'])
+        self.assertFalse(any(panel.action_states(snapshot, pending=True).values()))
 
     def test_report_is_readable_and_preserves_unimplemented_status(self):
         final = panel.report_text([{'step': {'id': 'switch_clearance'},
@@ -147,26 +146,25 @@ class PanelInteractionTests(unittest.TestCase):
     def test_notice_tracks_available_stage_actions_in_both_languages(self):
         state = dict(run_id='a', revision=2, status='waiting_confirmation', pending_confirmation={'step':'rim'})
         scoped = dict(state,pending_confirmation={'step':'origin','scope':'sample_trial'})
-        for mode in ('ai','demo'):
-            notice = panel.stage_notice(mode,scoped,[])
-            self.assertIn('本次只确认样件试验',notice)
-            self.assertIn('Sample trial only',notice)
-        demo = panel.stage_notice('demo', state, [])
-        self.assertIn('继续下一步', demo)
-        self.assertIn('To approve', demo)
-        self.assertNotIn('按意见重新执行', demo)
+        notice = panel.stage_notice(scoped,[])
+        self.assertIn('本次只确认样件试验',notice)
+        self.assertIn('Sample trial only',notice)
+        notice = panel.stage_notice(state, [])
+        self.assertIn('继续下一步', notice)
+        self.assertIn('To approve', notice)
+        self.assertIn('按意见重新执行', notice)
         state.update(status='check_failed', check={'id':'Q04.offset_1'})
-        self.assertNotIn('按意见重新执行', panel.stage_notice('demo', state, []))
-        self.assertNotIn('fixed sample thickness', panel.stage_notice('ai', state, []))
+        self.assertIn('按意见重新执行', panel.stage_notice(state, []))
+        self.assertNotIn('fixed sample thickness', panel.stage_notice(state, []))
         offer = dict(kind='rule_recovery', run_id='a', revision=2)
-        self.assertNotIn('fixed sample thickness', panel.stage_notice('ai', state, [dict(offer,revision=1)]))
-        self.assertIn('fixed sample thickness', panel.stage_notice('ai', state, [offer]))
+        self.assertNotIn('fixed sample thickness', panel.stage_notice(state, [dict(offer,revision=1)]))
+        self.assertIn('fixed sample thickness', panel.stage_notice(state, [offer]))
         state.update(attempt_budget={'remaining':0})
-        notice = panel.stage_notice('ai', state, [])
+        notice = panel.stage_notice(state, [])
         self.assertIn('No retries remain', notice)
         self.assertNotIn('按意见重新执行', notice)
         issue = dict(kind='report_export', run_id='a', revision=2, status='write_failed', reason='文件被占用')
-        notice = panel.stage_notice('ai', state, [issue])
+        notice = panel.stage_notice(state, [issue])
         self.assertIn('Export failed', notice)
         self.assertIn('重新导出报告', notice)
         self.assertNotIn('No retries', notice)
@@ -180,21 +178,20 @@ class PanelInteractionTests(unittest.TestCase):
     def test_recovery_uses_only_matching_report_and_never_enables_parameter_changes(self):
         state={'run_id':'current','revision':8,'status':'execution_error'}
         report={'kind':'execution_recovery','run_id':'current','revision':8,'available_command':'reconcile'}
-        for mode in ('ai','demo'):
-            for action in ('retry','reconcile'):
-                current={**report,'available_command':action}
-                flags=panel.action_states(mode,{'state':state},reports=[current])
-                self.assertEqual(flags,{'start':False,'continue':True,'change':False})
-                self.assertEqual(panel.recovery_action(state,[current]),action)
-                self.assertFalse(panel.action_states(mode,{'state':state},pending=True,reports=[current])['continue'])
-            for invalid in ({'revision':7},{'run_id':'other'},{'available_command':'confirm'},{'available_command':None}):
-                self.assertFalse(any(panel.action_states(mode,{'state':state},reports=[{**report,**invalid}]).values()))
+        for action in ('retry','reconcile'):
+            current={**report,'available_command':action}
+            flags=panel.action_states({'state':state},reports=[current])
+            self.assertEqual(flags,{'start':False,'continue':True,'change':False})
+            self.assertEqual(panel.recovery_action(state,[current]),action)
+            self.assertFalse(panel.action_states({'state':state},pending=True,reports=[current])['continue'])
+        for invalid in ({'revision':7},{'run_id':'other'},{'available_command':'confirm'},{'available_command':None}):
+            self.assertFalse(any(panel.action_states({'state':state},reports=[{**report,**invalid}]).values()))
 
     def test_reconnect_reads_original_task_before_enabling_panel_without_post(self):
         import gc
         import tkinter as tk
         from tkinter import ttk
-        for kind in ('demo','ai','ready','failed'):
+        for kind in ('ai','ready','failed'):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
                 connection = {'url':'http://127.0.0.1:1'}
@@ -202,7 +199,7 @@ class PanelInteractionTests(unittest.TestCase):
                 binding = {'pid':123}
                 journal = root/(panel.journal_identity(binding,connection)+'.json')
                 journal.write_text(json.dumps(dict(task_id='task', request_id='last', binding=binding,
-                                                   panel_mode='demo' if kind=='demo' else 'ai',pending=False)))
+                                                   pending=False)))
                 request = dict(binding=binding,proposal_id='edit',task_id='task')
                 if kind in ('ready','failed'):
                     journal.with_suffix('.proposal.json').write_text(json.dumps(dict(request=request)))
@@ -237,7 +234,7 @@ class PanelInteractionTests(unittest.TestCase):
                         buttons['返回任务'].invoke()
                         self.assertFalse(buttons['继续下一步'].instate(['disabled']))
                         self.assertTrue(buttons['开始任务'].instate(['disabled']))
-                        self.assertEqual(bool(buttons['按意见重新执行'].winfo_manager()),kind!='demo')
+                        self.assertTrue(buttons['按意见重新执行'].winfo_manager())
                         table = next(w for w in widgets(window) if isinstance(w,ttk.Treeview))
                         self.assertEqual([tuple(table.item(i,'values')) for i in table.get_children()],
                                          [('A.CATPart','A面'),('Switch.CATPart','开关包络')])
@@ -370,10 +367,9 @@ class PanelInteractionTests(unittest.TestCase):
                     wait(lambda: str(button('添加文件（多选）').cget('state')) == 'normal')
                     texts = [str(w.cget('text')) for w in widgets(window) if isinstance(w, (ttk.Button, ttk.Label))]
                     self.assertFalse(any('JSON' in text or 'switch_environment' in text or '登记流程' in text for text in texts))
-                    radio = next(w for w in widgets(window) if isinstance(w, ttk.Radiobutton) and w.cget('text') == '流程演示（临时）')
-                    radio.invoke(); window.update()
-                    self.assertFalse(button('按意见重新执行').winfo_manager())
-                    next(w for w in widgets(window) if isinstance(w, ttk.Radiobutton) and w.cget('text') == 'AI驱动设计').invoke()
+                    self.assertFalse(any(isinstance(w, ttk.Radiobutton) for w in widgets(window)))
+                    self.assertIn('设计要求 / 本阶段修改意见', texts)
+                    self.assertTrue(button('按意见重新执行').winfo_manager())
                     button('添加文件（多选）').invoke()
                     wait(lambda: str(button('选择对象角色').cget('state')) == 'normal')
                     self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
@@ -422,6 +418,10 @@ class PanelInteractionTests(unittest.TestCase):
                     button('移除所选').invoke()
                     self.assertEqual(str(button('开始任务').cget('state')), 'normal')
                     prompt = next(w for w in widgets(window) if isinstance(w, tk.Text) and str(w.cget('state')) == 'normal')
+                    button('开始任务').invoke()
+                    window.update()
+                    client.propose.assert_not_called()
+                    client.submit.assert_not_called()
                     prompt.insert('1.0', '构建方向盘')
                     button('开始任务').invoke()
                     wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '阶段检查报告' for w in widgets(window)))

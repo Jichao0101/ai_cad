@@ -69,7 +69,7 @@ class TaskClient:
         self.proposal_snapshot = result
         if result['status'] == 'accepted':
             self.record = {'binding': self.binding, 'task_id': result['receipt']['task_id'],
-                           'request_id': result['id'], 'pending': True, 'panel_mode': 'ai',
+                           'request_id': result['id'], 'pending': True,
                            'request': result['execution_request']}
             self.journal.parent.mkdir(parents=True, exist_ok=True)
             temporary = self.journal.with_suffix('.tmp')
@@ -108,8 +108,7 @@ class TaskClient:
         previous = (self.proposal_record['request']['proposal_id'] if self.proposal_record
                     else self.record.get('superseded_proposal'))
         self.record = {"binding": self.binding, "task_id": request.get("task_id", request["request_id"]),
-                       "request_id": request["request_id"], "pending": True, "request": request,
-                       "panel_mode": "demo" if command == "start" else prior.get("panel_mode", "ai")}
+                       "request_id": request["request_id"], "pending": True, "request": request}
         if previous:
             self.record['superseded_proposal'] = previous
         self.journal.parent.mkdir(parents=True, exist_ok=True)
@@ -219,7 +218,7 @@ def recovery_action(state, reports):
             return action if action in {'reconcile', 'retry'} else None
 
 
-def action_states(mode, snapshot, pending=False, busy=False, proposal=None, reports=()):
+def action_states(snapshot, pending=False, busy=False, proposal=None, reports=()):
     """界面动作由服务状态派生；不持有另一套建模状态。"""
     state = (snapshot or {}).get('state') or {}
     status = state.get('status')
@@ -232,7 +231,7 @@ def action_states(mode, snapshot, pending=False, busy=False, proposal=None, repo
         'start': not blocked and status in {None, 'completed', 'needs_input', 'waiting_parameter'} and proposal_status != 'ready',
         'continue': not blocked and ((status == 'waiting_confirmation' and bool(state.get('pending_confirmation')))
                                      or status == 'waiting_parameter' or bool(recovery_action(state, reports))),
-        'change': not blocked and not exhausted and mode == 'ai' and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
+        'change': not blocked and not exhausted and (status in {'check_failed', 'waiting_confirmation', 'completed'} or proposal_status == 'ready'),
     }
 
 
@@ -242,9 +241,9 @@ def offers_rule_recovery(state, reports):
         and r.get('revision') == state['revision'] for r in reports)
 
 
-def stage_notice(mode, state, reports, proposal=None):
+def stage_notice(state, reports, proposal=None):
     """Derive both languages from the same task and recovery decisions as the buttons."""
-    flags = action_states(mode, {'state': state}, proposal=proposal, reports=reports)
+    flags = action_states({'state': state}, proposal=proposal, reports=reports)
     status = state['status']
     remaining = (state.get('attempt_budget') or {}).get('remaining')
     issue = export_issue(state, reports)
@@ -422,14 +421,7 @@ def main():
     outer = ttk.Frame(window, padding=18); outer.pack(fill='both', expand=True)
     ttk.Label(outer, text='方向盘设计', font=('Microsoft YaHei UI', 16, 'bold')).pack(anchor='w')
     restoring = bool(client.record or client.proposal_record)
-    mode = tk.StringVar(value='ai' if client.proposal_record else client.record.get('panel_mode','ai'))
-    modes = ttk.Frame(outer); modes.pack(fill='x', pady=(12, 10))
-    ttk.Label(modes, text='工作模式').pack(side='left', padx=(0, 16))
-    mode_controls = []
-    for title, value in [('流程演示（临时）', 'demo'), ('AI驱动设计', 'ai')]:
-        button = ttk.Radiobutton(modes, text=title, value=value, variable=mode, command=lambda: update_controls())
-        button.pack(side='left', padx=6); mode_controls.append(button)
-    file_bar = ttk.Frame(outer); file_bar.pack(fill='x')
+    file_bar = ttk.Frame(outer); file_bar.pack(fill='x', pady=(12, 0))
     ttk.Label(file_bar, text='设计输入').pack(side='left')
     files = ttk.Treeview(outer, columns=('file', 'roles'), show='headings', height=4, selectmode='extended')
     files.heading('file', text='文件'); files.heading('roles', text='用途 / 识别结果')
@@ -498,20 +490,15 @@ def main():
     report_button.pack(side='right')
 
     def update_controls():
-        flags = action_states(mode.get(), client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
+        flags = action_states(client.snapshot, client.record.get('pending', False), busy or not ready or restoring, client.proposal_snapshot, reports)
         action = recovery_action((client.snapshot or {}).get('state') or {}, reports)
         waiting = ((client.snapshot or {}).get('state') or {}).get('status') == 'waiting_parameter'
         task_buttons['continue'].config(text='填写本次试验值' if waiting and not action else {'republish':'重新导出报告','present':'重新展示零件','reconcile':'核对并保留失败文件','retry':'按原参数重试'}.get(action,'继续下一步'))
         for name, button in task_buttons.items():
             button.config(state='normal' if flags[name] and (name != 'start' or bool(selection and selection['ready'])) else 'disabled')
         editing = flags['start']
-        for control in [add_button, remove_button, bind_button, output_entry, output_button, *mode_controls]:
+        for control in [add_button, remove_button, bind_button, output_entry, output_button]:
             control.config(state='normal' if editing else 'disabled')
-        if mode.get() == 'ai':
-            if not prompt_frame.winfo_manager(): prompt_frame.pack(fill='x', pady=(12, 0), before=advanced_toggle)
-        else: prompt_frame.pack_forget()
-        if mode.get() == 'demo': task_buttons['change'].pack_forget()
-        elif not task_buttons['change'].winfo_manager(): task_buttons['change'].pack(side='left', padx=(0, 12))
         prompt.config(state='normal' if not busy and not client.record.get('pending') else 'disabled')
         report_button.config(state='normal' if reports and not busy and not client.record.get('pending') else 'disabled')
 
@@ -519,12 +506,10 @@ def main():
         nonlocal busy
         if busy: return
         busy = True; update_controls()
-        ai_mode = mode.get() == 'ai'
         def work():
             try:
                 value = action()
-                if ai_mode:
-                    value = {**value, 'guidance': guidance_for(connection, value)}
+                value = {**value, 'guidance': guidance_for(connection, value)}
                 results.put((True, value))
             except Exception as error: results.put((False, str(error)))
         threading.Thread(target=work, daemon=True).start()
@@ -542,8 +527,7 @@ def main():
             return
         status.set('正在识别设计输入…')
         request = {'workflow': workflow, 'files': list(selected_paths)}
-        if mode.get() == 'ai':
-            request['explain'] = True
+        request['explain'] = True
         launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request, timeout=30)})
 
     def add_files():
@@ -664,15 +648,11 @@ def main():
             fields['input_paths'] = dict(selection['input_paths'])
             if selection['primary_input']: fields['primary_input'] = selection['primary_input']
         if destination.get().strip(): fields['output_directory'] = destination.get().strip()
-        if mode.get() == 'demo':
-            status.set('正在启动流程演示…')
-            launch(lambda: client.submit('start', parameters={}, **fields))
-        else:
-            requirement = prompt.get('1.0', 'end').strip()
-            if not requirement: status.set('请输入设计要求。'); return
-            authorized_proposal = 'new'
-            status.set('正在解析设计要求…')
-            launch(lambda: client.propose(requirement=requirement, **fields))
+        requirement = prompt.get('1.0', 'end').strip()
+        if not requirement: status.set('请输入设计要求。'); return
+        authorized_proposal = 'new'
+        status.set('正在解析设计要求…')
+        launch(lambda: client.propose(requirement=requirement, **fields))
 
     def change():
         nonlocal authorized_proposal
@@ -745,7 +725,7 @@ def main():
         if key in noticed: return
         noticed.add(key)
         dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
-        text = stage_notice(mode.get(), state, reports, client.proposal_snapshot)
+        text = stage_notice(state, reports, client.proposal_snapshot)
         if guidance:
             text += '\n\n' + guidance
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()

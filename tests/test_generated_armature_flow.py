@@ -434,7 +434,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertEqual(state['status'],'waiting_parameter',state.get('error'))
             self.assertFalse(cad.called)
             self.assertEqual(state['pending_parameter']['parameter'],'reference_offset_mm')
-            self.assertTrue(action_states('ai',{'state':state})['continue'])
+            self.assertTrue(action_states({'state':state})['continue'])
             revision=state['revision']
             with self.assertRaises(ValueError):
                 runtime.resume(folder,revision,{'section12_mat_mm':2})

@@ -30,11 +30,11 @@ For daily use, open %LOCALAPPDATA%/AI-CAD in File Explorer and run CATIA - AI CA
 
 ## 准备设计输入 | Prepare design inputs
 
-### 选择工作模式 | Choose the workflow
+### 填写设计要求 | Describe your design
 
-第一次查看样件流程可选“流程演示（临时）”，按默认参数执行。要用文字指定尺寸或根据报告改参，开始前选择“AI驱动设计”。本开发版覆盖样件侧辐条骨架。其他平台、发泡、CAE 加料和完整 DS 仍待验证。
+选择设计输入后，在“设计要求 / 本阶段修改意见”中写下设计目标，再点击“开始任务”。可根据阶段报告在同一位置填写修改意见。本开发版覆盖样件侧辐条骨架。其他平台、发泡、CAE 加料和完整 DS 仍待验证。
 
-Choose 流程演示（临时） for a demonstration with sample defaults. Choose AI驱动设计 before starting if you want to specify dimensions or request changes in text. This development build covers the sample side-spoke armature. Other layouts, foam, CAE additions and full DS acceptance remain open.
+Select the inputs, describe the design and click 开始任务. Use the same field for changes after reviewing a stage. This development build covers the sample side-spoke armature. Other layouts, foam, CAE additions and full DS acceptance remain open.
 
 ### 添加一个或多个零件 | Select one or more parts
 
@@ -84,9 +84,9 @@ After canceling, reopen role selection in the same panel. Yes rechecks inputs an
 
 ### 开始任务 | Start a task
 
-演示模式直接点“开始任务”。AI 模式先填写要求，如“辐板厚度为 8.4 毫米”。新件按选边推导搜索距离，缺值时按提示填写。余量沿曲线从对称面起算。12、6 点从跨面端按全长比例保留，9 点从靠 12 点端起算并保留两点之间的区段。
+填写要求，如“辐板厚度为 8.4 毫米”，再点“开始任务”。新件按选边推导搜索距离，缺值时按提示填写。余量沿曲线从对称面起算。12、6 点从跨面端按全长比例保留，9 点从靠 12 点端起算并保留两点之间的区段。
 
-Click 开始任务. In AI mode first enter a request such as 辐板厚度为 8.4 毫米. Supply missing values when prompted. Allowance is arc length past the plane. At 12 and 6, measure the retained fraction from the crossing end. At 9, count from the end near 12 and keep the middle segment.
+Enter a request such as 辐板厚度为 8.4 毫米 and click 开始任务. Supply missing values when prompted. Allowance is arc length past the plane. At 12 and 6, measure the retained fraction from the crossing end. At 9, count from the end near 12 and keep the middle segment.
 
 ### 第 4 步和第 16 步 | Steps 4 and 16
 
@@ -110,7 +110,7 @@ Click 查看详细报告 or 打开组件目录. Review highlighted trial assumpt
 
 ### 样件练习 | Try a controlled change
 
-在 AI 模式用受控样件另建测试任务。输入“首次辐板厚度必须为 9.0 毫米。”按第 4 页确认基准和轮圈。若该值被接受并执行，辐板实体检查应因样件固定目标为 8.4 mm 而停止。
+用受控样件另建测试任务。输入“首次辐板厚度必须为 9.0 毫米。”按第 4 页确认基准和轮圈。若该值被接受并执行，辐板实体检查应因样件固定目标为 8.4 mm 而停止。
 
 Start a separate AI test with the controlled sample. Enter 首次辐板厚度必须为 9.0 毫米。 This requests a 9.0 mm web. Review the datum and rim as on page 4. If the request is accepted and built, the web check should stop at the fixed sample target of 8.4 mm.
 

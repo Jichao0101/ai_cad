@@ -28,7 +28,7 @@ class PluginClientTests(unittest.TestCase):
                 client.propose(workflow='sample',requirement='new')
             self.assertEqual(TaskClient({},client.binding,journal).proposal_record,client.proposal_record)
 
-    def test_mode_survives_direct_stage_confirmation_and_receipt_must_match(self):
+    def test_stage_confirmation_receipt_must_match_without_mode(self):
         with tempfile.TemporaryDirectory() as folder:
             journal = Path(folder)/'client.json'
             client = TaskClient({}, {'pid':123}, journal)
@@ -37,7 +37,7 @@ class PluginClientTests(unittest.TestCase):
                 client.record['pending'] = False
                 client.submit('confirm',expected_revision=52)
             restored = TaskClient({},client.binding,journal)
-            self.assertEqual(restored.record['panel_mode'],'demo')
+            self.assertNotIn('panel_mode', restored.record)
             correct = dict(phase='returned',task_id=restored.record['task_id'],request_id=restored.record['request_id'])
             for receipt in (dict(correct,task_id='other'),dict(correct,request_id='other'),dict(phase='returned')):
                 with patch('clients.plugin_panel.call',return_value=receipt) as transport:

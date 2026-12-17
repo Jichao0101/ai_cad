@@ -440,9 +440,9 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(state['attempt_budget'], {'retry_limit': 3, 'technical_retries': 1,
                                                    'parameter_retries': 2, 'remaining': 0})
         self.assertIn('改参重跑 2 次，剩余 0 次', ' '.join(summary_lines(state['engineering_report'])))
-        self.assertFalse(action_states('ai', {'state': state})['change'])
+        self.assertFalse(action_states({'state': state})['change'])
         waiting = dict(state, status='waiting_confirmation', pending_confirmation={'step': 'second'})
-        self.assertTrue(action_states('ai', {'state': waiting})['continue'])
+        self.assertTrue(action_states({'state': waiting})['continue'])
         before = (folder/'state.json').read_bytes()
         with self.assertRaisesRegex(ValueError, 'budget'):
             runtime.resume(folder, state['revision'], {'height': 3})
