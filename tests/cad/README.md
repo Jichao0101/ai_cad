@@ -1,6 +1,18 @@
 # 显式运行的真实CAD验证
 
-## G3、G4 从空选区验证
+## G3、G4 自动识别与完整构建
+
+先用带 AI CAD 插件的标准 V5 启动唯一测试会话。下列命令在代码仓根目录执行，PID 和变体路径按实际替换。用 G4 时选择 c936 开头的变体。两次任务之间关闭已保存的上一件阶段窗口，避免同源文档标识冲突。
+
+```powershell
+$env:PYTHONPATH='src;.'
+$trial=(Get-Item runs/v031-real-G3/*/*/state.json).FullName
+.\.venv\Scripts\python.exe -X utf8 tests/cad/verify_automatic_variant.py <PID> (Get-Item runs/geometry-G3-298*).FullName $trial
+```
+
+服务从变体 empty.json 的文件和对象角色起步，实时读取 A 面和求交。仅在等待指定试验值时按同名键使用历史任务参数和 migration/g3-derived-centers.json 中的试验值，四次阶段确认仅用于技术验证。检查 automatic.json、bridge.json、latest.json、verified.json 及最终版本的工程报告。缺少试验值会暂停，保持相同宿主和输入时可在命令末尾追加本次输出目录继续。技术错误、检查失败、执行结果未知均停止，禁止把试验值当成业务标准。
+
+## 历史手动对照（G3、G4 从空选区验证）
 
 在独立的标准 V5 测试会话中，使用已完成候选采集的变体目录。先设置 `$env:PYTHONPATH='src'`，再运行 `.\.venv\Scripts\python.exe -m tests.cad.verify_variant_flow --pid <标准V5进程号> --fixture <变体目录> --panel-selection --auto-confirm-technical`。文件及七个对象角色已经绑定，依次在产品选区窗口中选择轮圈引导边、辐条边界与锚点、截交曲线。取消会停止提交。运行目录保留两个候选目录及选择进度。该入口仅自动确认技术测试阶段，未覆盖 CAA 按钮和客户新件验收。
 
