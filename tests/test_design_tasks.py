@@ -41,16 +41,16 @@ class DesignTasks(unittest.TestCase):
                        if r[0] == "特征参数明细" and r[6] != "引用、容器或结果"}
         seen = []
         for row in rows:
-            if len(row) != 7 or not row[0][0].isdigit():
+            if len(row) != 8 or not row[0][0].isdigit():
                 continue
-            spec, tasks, role, status, source, reason, implementation = row
+            spec, tasks, role, status, scope, source, reason, implementation = row
             self.assertIn(role, {"固定", "只读", "计算", "搜索"})
             self.assertTrue(source and reason)
             targets = set(tasks.split(","))
             matched = set()
             for line in numbers(spec):
                 seen.append(line)
-                self.assertEqual(details[line][9:], [role,status,source,reason,implementation])
+                self.assertEqual(details[line][9:], [role,status,scope,source,reason,implementation])
                 src = sources[details[line][1].split("步")[1]]
                 allowed = {names[s] for s in src["related_steps"]} or {src["audit_target"]}
                 self.assertEqual(len(targets & allowed), 1, (line, targets, allowed))
@@ -114,7 +114,12 @@ class DesignTasks(unittest.TestCase):
         self.assertEqual(details[93][1],'来源冲突')
         from collections import Counter
         self.assertEqual(Counter(row[1] for row in details.values()),
-                         {'依据明确':64,'技术方法':18,'依据缺失':60,'来源冲突':9})
+                         {'依据明确':82,'依据缺失':60,'来源冲突':9})
+        self.assertEqual(Counter((r[2], r[0]) for r in details.values() if r[1]=='依据明确'),
+                         {('设计取值','固定'):38, ('设计取值','只读'):6, ('设计取值','计算'):20,
+                          ('技术方法','固定'):2, ('技术方法','计算'):14, ('技术方法','搜索'):2})
+        self.assertEqual({n for n,r in details.items() if r[2]=='技术方法'},
+                         {31,44,45,137,138,140,141,142,143,168,187,237,240,241,244,247,248,251})
         for i in (53,54,55,111,214,*range(73,82),*range(84,93)):
             self.assertEqual(details[i][-1],'已实现')
         row=next(l for l in text.splitlines() if l.startswith('| 93–97 |'))

@@ -12,7 +12,7 @@ MIG = ROOT/'migration'
 WORKFLOW = CAD/'workflows/reference_generated_armature_flow.json'
 DEST = MIG/'parameter-register.csv'
 HEADER = ('来源','定位','工序或检查','名称','记录值或默认值','单位','历史分类','历史可改性','原记录与未决事项',
-          '取值方式','来源状态','已查出处','适用条件或缺项','实现对照')
+          '取值方式','来源状态','依据用途','已查出处','适用条件或缺项','实现对照')
 LOCK = '随构造固定'
 TRIAL = '仅明确试验'
 AUTO = '按规则自动'
@@ -225,18 +225,20 @@ def source_review(text):
     statuses = {'依据明确','依据缺失','来源冲突'}
     section = text.split('| 明细号 | 任务号 |',1)[1].split('\n\n',1)[0]
     for line in section.splitlines()[2:]:
-        span, tasks, role, status, source, rule, implementation = (
+        span, tasks, role, status, scope, source, rule, implementation = (
             v.strip() for v in line.strip('|').split('|'))
-        if status not in statuses | {'技术方法'} or role not in {'固定','计算','搜索','只读'}:
+        if status not in statuses or role not in {'固定','计算','搜索','只读'}:
             raise ValueError('缺少有效来源状态或取值方式 '+span)
-        if implementation not in ({'已实现','实现偏差','尚未实现'} if status in ('依据明确','技术方法') else {'跳过'}):
+        if scope not in {'技术方法','设计取值'} or not all((source,rule,tasks)):
+            raise ValueError('用途、出处、规则或任务缺失 '+span)
+        if implementation not in ({'已实现','实现偏差','尚未实现'} if status == '依据明确' else {'跳过'}):
             raise ValueError('来源与实施顺序不符 '+span)
         for part in span.split(','):
             nums = list(map(int,part.split('–')))
             for n in range(nums[0],nums[-1]+1):
                 if n in details:
                     raise ValueError(f'重复审查明细 {n}')
-                details[n] = role,status,source,rule,implementation
+                details[n] = role,status,scope,source,rule,implementation
     for line in text.splitlines():
         if re.match(r'^\| Q0[1-8] \|',line):
             key, _, rule, _, status = (v.strip() for v in line.strip('|').split('|'))
@@ -253,9 +255,9 @@ def audited_rows(rows, text):
             review_fields = details.pop(int(r[1].split()[0]))
         elif r[0]=='工程检查':
             status,rule = checks.pop(r[2])
-            review_fields = ('判据',status,r[1],rule+'。'+r[8],'跳过' if status!='依据明确' else '另核检查实现')
+            review_fields = ('判据',status,'工程检查',r[1],rule+'。'+r[8],'跳过' if status!='依据明确' else '另核检查实现')
         else:
-            review_fields = ('—',)*5
+            review_fields = ('—',)*6
         yield (*r,*review_fields)
     if details or checks:
         raise ValueError('存在未匹配的尺寸或检查来源')
