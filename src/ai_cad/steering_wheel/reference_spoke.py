@@ -1,6 +1,6 @@
 """按真实step4构造重建辐条，保留源草图、输入面关联与可编辑原生特征。"""
 from ai_cad.guide_chain import same_samples, TOLERANCE, spoke_anchor_points
-from . import cad_frame, spoke_extent
+from . import cad_frame, spoke_extent, sketch_roles
 from .inputs import resolve_object
 from .native_datum import _values
 from .datum import unit
@@ -629,18 +629,27 @@ def create_baffle_boundary(doc, specification):
             for point in [line.StartPoint, line.EndPoint]:
                 constraints.AddBiEltCst(2, ref(point), ref(projections[report]))
         axes = sketch.GeometricElements.Item(1)
-        for name, width in [('直线.2', 40.), ('直线.4', 100.)]:
+        for name, key, width in sketch_roles.VERTICALS:
             constraints.AddBiEltCst(8, ref(curves[name]), ref(axes.VerticalReference))
-            constraints.AddBiEltCst(1, ref(curves[name]), ref(axes.VerticalReference)).Dimension.Value = width
-        for name, sector, orientation, anchor in [('直线.1', 3, 0, anchors[0]), ('直线.3', 1, 1, anchors[1])]:
+            offset = constraints.AddBiEltCst(1, ref(curves[name]), ref(axes.VerticalReference))
+            offset.Name = key
+            offset.Dimension.Value = width
+        for (name, key, degrees), (sector, orientation, anchor) in zip(
+                sketch_roles.SLOPES, [(3, 0, anchors[0]), (1, 1, anchors[1])], strict=True):
             angle = constraints.AddBiEltCst(6, ref(curves[name]), ref(axes.HorizontalReference))
+            angle.Name = key
             angle.AngleSector, angle.Orientation = sector, orientation
-            angle.Dimension.Value = 10.
+            angle.Dimension.Value = degrees
             constraints.AddBiEltCst(1, ref(anchor), ref(curves[name])).Dimension.Value = specification['edge_clearance_mm']
-        for name, line, radius in [('圆.2', '直线.3', 15.), ('圆.3', '直线.1', 10.)]:
-            constraints.AddMonoEltCst(14, ref(curves[name])).Dimension.Value = radius
+        for name, line, key, radius in sketch_roles.RADII:
+            size = constraints.AddMonoEltCst(14, ref(curves[name]))
+            size.Name = key
+            size.Dimension.Value = radius
             constraints.AddBiEltCst(4, ref(curves[name]), ref(curves[line]))
             constraints.AddBiEltCst(4, ref(curves[name]), ref(projections[3]))
+        measurement = constraints.AddBiEltCst(1, ref(curves['直线.1']), ref(axes.Origin))
+        measurement.Name = '偏移.479'
+        measurement.Mode = 1
     finally:
         sketch.CloseEdition()
     part.Update()
@@ -942,7 +951,7 @@ def create_middle_blank(doc, specification, spans):
         for point, axis, name, value, mode in [
                 (line.StartPoint, vertical, '方向盘9点位置半径的70%', specification['position_u_mm'], 0),
                 (line.StartPoint, horizontal, '方向盘高度的60%', specification['position_v_mm'], 0),
-                (line.EndPoint, vertical, '偏移.429', abs(specification['end_mm'][0]), 1)]:
+                (line.EndPoint, vertical, '偏移.429', None, 1)]:
             constraint = constraints.AddBiEltCst(1, ref(point), ref(axis))
             constraint.Name = name
             constraint.Mode = mode
@@ -1056,11 +1065,15 @@ def create_middle_boundary(doc, specification):
         for i, line in enumerate(lines):
             constraints.AddBiEltCst(8, ref(line), ref(horizontal if i % 2 == 0 else vertical))
         for index, value in [(1, specification['inner_u_mm']), (3, specification['outer_u_mm'])]:
-            constraints.AddBiEltCst(1, ref(lines[index]), ref(vertical)).Dimension.Value = value
+            offset = constraints.AddBiEltCst(1, ref(lines[index]), ref(vertical))
+            offset.Name = '偏移.462' if index == 1 else '偏移.464'
+            offset.Dimension.Value = value
         for point, line in zip(anchors, [lines[0], lines[2]]):
             constraints.AddBiEltCst(1, ref(point), ref(line)).Dimension.Value = specification['edge_clearance_mm']
-        for line in [lines[0], lines[2]]:
-            constraints.AddBiEltCst(1, ref(line), ref(horizontal)).Mode = 1
+        for index, key in [(0, '偏移.458'), (2, '偏移.460')]:
+            measurement = constraints.AddBiEltCst(1, ref(lines[index]), ref(horizontal))
+            measurement.Name = key
+            measurement.Mode = 1
     finally:
         sketch.CloseEdition()
     part.Update()

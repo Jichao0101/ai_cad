@@ -58,6 +58,47 @@ class DesignTasks(unittest.TestCase):
             self.assertEqual(targets, matched, spec)
         self.assertCountEqual(seen, list(details))
 
+    def test_sketch_roles_persist_without_promoting_sample_drivers(self):
+        from tools import classify_armature_parameters as reg
+        from ai_cad.engineering_report import design_lines
+        table, _ = reg.source_review((MIG/'design-tasks.md').read_text('utf8'))
+        evidence = json.loads((MIG/'g3-sketch-roles.json').read_text('utf8'))
+        original, g3 = evidence['original'], evidence['g3']
+        self.assertEqual(len(original), 19)
+        self.assertEqual({i for i, v in original.items() if v['mode']}, {'107','121','122','131','132'})
+        for i, source in original.items():
+            self.assertEqual(source['status'], 0)
+            role = '只读' if source['mode'] else '固定'
+            status = '已实现' if source['mode'] and i != '132' else '跳过'
+            self.assertEqual((table[int(i)][0], table[int(i)][-1]), (role, status))
+            for stage in ('before','after'):
+                item = g3[stage][i]
+                if i == '132':
+                    self.assertNotIn('value', item)
+                    self.assertEqual(item['missing'], '标记.1')
+                    continue
+                self.assertEqual(item['mode'], source['mode'])
+                self.assertEqual(item['unit'], source['unit'])
+                self.assertAlmostEqual(item['value'], g3['before'][i]['value'], places=6)
+                if not item['mode']:
+                    self.assertAlmostEqual(item['value'], source['value'], places=6)
+        lines = list(design_lines([{'sketch_roles':g3['after']}]))
+        self.assertTrue(any('偏移.481' in s and '仅供对比' in s for s in lines))
+
+    def test_sketch_measurement_rejects_invalid_constraints(self):
+        from unittest.mock import Mock
+        from ai_cad.steering_wheel.sketch_roles import read_constraint, origin_distance
+        sk = Mock()
+        c = sk.Constraints.Item.return_value
+        c.Type = 1
+        for c.Mode, c.Status, c.Dimension.Value, target in (
+                (0,0,10,None), (1,0,10,10), (1,1,10,None), (1,0,math.nan,None), (0,0,11,10)):
+            with self.assertRaises(ValueError):
+                read_constraint(sk, 'offset', target)
+        self.assertAlmostEqual(origin_distance((0,3),(4,0)), 2.4)
+        with self.assertRaises(ValueError):
+            origin_distance((1,1),(1,1))
+
     def test_source_gate_and_regeneration(self):
         from tools import classify_armature_parameters as reg
         text = (MIG/'design-tasks.md').read_text(encoding='utf8')
@@ -73,7 +114,7 @@ class DesignTasks(unittest.TestCase):
         self.assertEqual(details[93][1],'来源冲突')
         from collections import Counter
         self.assertEqual(Counter(row[1] for row in details.values()),
-                         {'依据明确':60,'技术方法':18,'依据缺失':64,'来源冲突':9})
+                         {'依据明确':64,'技术方法':18,'依据缺失':60,'来源冲突':9})
         for i in (53,54,55,111,214,*range(73,82),*range(84,93)):
             self.assertEqual(details[i][-1],'已实现')
         row=next(l for l in text.splitlines() if l.startswith('| 93–97 |'))

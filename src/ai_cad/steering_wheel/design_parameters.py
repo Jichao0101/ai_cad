@@ -282,7 +282,7 @@ _SOURCE_GAPS = {
     'baffle_profile': ('100–102','辐板安装定位与边界宽度规则缺失'),
     'baffle_solid': ('227–228','辐板圆角与拔模工艺范围缺失'),
     'baffle_assembly': ('102','阶段改宽缺该输入的接口依据'),
-    'spoke_locators': ('104–108、110、112、114–115、117–136、238、242–243、245、252',
+    'spoke_locators': ('104–106、108、110、112、114–115、117–120、123–130、133–136、238、242–243、245、252',
                        '辐条上下延伸与水平段量法冲突，边界、壁厚、拔模和搜索规则不完整'),
     'spoke_bridges': ('150–161、169–180','张力可调范围及连续性判据未确定'),
 }
@@ -797,7 +797,7 @@ def current_records(state):
                 row['wheel_readback']=record['measurements']['wheel_readback']
             if 'middle_search' in record.get('measurements',{}):
                 row['middle_search'] = record['measurements']['middle_search']
-            for field in ('reopened_extents_mm','reopened_join_mm'):
+            for field in ('reopened_extents_mm','reopened_join_mm','sketch_roles'):
                 if field in record.get('measurements',{}):
                     row[field] = record['measurements'][field]
             if 'locator_height_mm' in record.get('measurements',{}):

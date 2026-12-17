@@ -48,6 +48,14 @@ def design_lines(records):
                'tree_v45':'知识树 V45 辐板试算，平台适用性待核','geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
+        for number, item in sorted(row.get('sketch_roles', {}).items()):
+            label = f"明细 {number} {item['name']}"
+            if item.get('status') == 'missing_reference':
+                yield (f"{label} 缺少{item['missing']}的绑定，待核。"
+                       f"至原点的对照距离 {item['origin_comparison_mm']:.8g} mm，仅供对比。")
+            else:
+                role = '本次驱动值，跨件依据待补' if item['mode'] == 0 else '参考测量'
+                yield f"{label} {item['value']:.8g} {item['unit']}（{role}）。"
         for hint in row.get('middle_estimates', {}).values():
             yield (f"中间段比例估算依据 {hint['label']} {hint['length_mm']:.8g} mm"
                    f" × {hint['ratio']:.0%} ≈ {hint['estimate_mm']:.8g} mm。")

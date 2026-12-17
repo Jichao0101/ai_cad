@@ -375,7 +375,10 @@ def execute(folder, step, parameters, inputs, path):
             part=doc.Part
             if step['operation']=='reference_baffle_profile':
                 sketch=reference_baffle.create_profile(doc,parameters)
+                from . import sketch_roles
                 measured=reference_baffle.measure_profile(doc,sketch,parameters)
+                measured['sketch_roles'] = sketch_roles.read_profile(
+                    sketch, parameters['top_mm'], parameters['bottom_mm'])
             else:
                 if step['operation']=='reference_baffle_solid':
                     sketch = input_assets.resolve_object(part, [
@@ -480,7 +483,8 @@ def execute(folder, step, parameters, inputs, path):
             search = None
             for attempt in range(2):
                 with acquire_document(app,'Open',path) as reopened:
-                    from . import spoke_extent
+                    from . import spoke_extent, sketch_roles
+                    measured['sketch_roles'] = sketch_roles.read_locators(reopened.Part, parameters)
                     measured['reopened_extents_mm'] = spoke_extent.verify_reopened(
                         reopened.Part, spans, search['selected'] if attempt else None, parameters['middle'])
                     measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
