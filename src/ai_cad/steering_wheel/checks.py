@@ -19,6 +19,13 @@ _Q04_RULES = [{'id': f'Q04.offset_{i+1}', 'measurement': f'q04_offset_{i+1}_mm',
                'version': 'knowledge-tree-1124-W42'} for i,value in enumerate(_Q04_TARGETS_MM)]
 
 
+def baffle_check_facts(row):
+    if all(row.get(k) == _Q06_RULE[k] for k in ('id', 'version', 'minimum', 'maximum')):
+        return dict(id=row['id'], source_cells='V45', actual_mm=row.get('actual'),
+                    target_mm=_Q06_TARGET_MM, status='passed' if row.get('passed') else 'failed')
+    return {}
+
+
 def _signed_offset(measurement, index):
     values = measurement.get('signed_offsets_mm')
     if isinstance(values, list) and len(values) == len(_Q04_RULES):
@@ -115,7 +122,7 @@ def review_details(state):
         records.append(dict(step=step['id'], file=out.get('file'), sha256=out.get('sha256'),
                             elapsed_s=record.get('elapsed_s'), trial=out.get('design_decision',{}).get('engineering_trial'),
                             parameters=record.get('parameters',{}), measurements=out.get('measurements',{})))
-    return dict(version='0.5.1', status=state.get('status'), steps=records,
+    return dict(version='0.5.2', status=state.get('status'), steps=records,
                 instructions=state.get('instructions', []), recovery=state.get('recovery'),
                 changes=[e for e in state.get('events',[]) if e.get('event') in
                          ('parameter_retry','technical_retry','explicit_trial','confirmed')],

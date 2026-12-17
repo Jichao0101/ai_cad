@@ -114,7 +114,7 @@ def _trial_basis(record, definition):
                 if any('截面规格' in c and c!='采用V1.1第14页12点截面规格' for c in clauses):
                     raise flow.ParameterPolicyError('12 点截面规格指令不唯一')
                 if record['proposal']['parameters'].get('section12_width_mm',13.) != 13.:
-                    raise flow.ParameterPolicyError('V1.1 图 1-c 的 12 点截宽为 13 mm')
+                    raise flow.ParameterPolicyError('V1.1 图 1-c 的 12 点截宽为 13 mm', constraint='fixed_section12_width', target_mm=13)
                 basis['section12_spec'] = 'V1.1-F14-1c'
         wheel_limits={}
         wheel_goal=None
@@ -130,13 +130,13 @@ def _trial_basis(record, definition):
             raise flow.ParameterPolicyError('请同时指定“整轮骨架尽可能填满”，以启用整轮候选比较。')
         if wheel_goal:
             if preference:
-                raise flow.ParameterPolicyError('整轮和中间段仅选择一个优化目标。')
+                raise flow.ParameterPolicyError('整轮和中间段仅选择一个优化目标。', constraint='single_optimization_region')
             basis['wheel_limits_mm']=wheel_limits
         if preference:
             basis['middle_priority'] = preference
         if limits or preference or wheel_goal:
             if 'task_id' in record['request'] or 'input_snapshot' not in record:
-                raise flow.ParameterPolicyError('间距与填充目标需在选择设计输入后新建任务指定。')
+                raise flow.ParameterPolicyError('间距与填充目标需在选择设计输入后新建任务指定。', constraint='new_design_required')
             basis['middle_limits_mm'] = limits
     return basis
 
@@ -237,6 +237,7 @@ class ProposalService:
                 record['purpose'] = state['proposal_purpose'] = 'rule_recovery'
                 record['authorized_change'] = recovery_target(definition, state)
                 if not record['authorized_change']:
+                    record['reason_code'] = 'no_authorized_recovery'
                     record.update(status='ready', proposal={'decision':'stop','parameters':{},
                         'reason':'缺少唯一的固定恢复依据，或可用候选已耗尽。请提供具体修改意见。'})
                     self._save(record)
@@ -249,7 +250,7 @@ class ProposalService:
             if conflicts:
                 reason = '当前流程缺少以下结构。' + '。'.join(
                     gap['subject'] + '，' + gap['next_action'] for gap in conflicts)
-                record.update(status='ready', unsupported_features=[gap['feature'] for gap in conflicts],
+                record.update(status='ready', reason_code='unsupported_structure', unsupported_features=[gap['feature'] for gap in conflicts],
                               proposal={'decision':'stop', 'parameters':{},
                                         'reason':reason+'。如同意放弃这些结构要求，请回复“改用样件结构”。'})
                 self._save(record)
@@ -271,7 +272,12 @@ class ProposalService:
             if proposal['decision'] in ('thin_baffle','thicken_baffle'):
                 definition = self.application.workflows[record['request']['workflow']]
                 record.update(purpose='relative_edit',direction=proposal['decision'])
+                from .interaction import thickness
+                record['thickness'] = thickness(state)
                 target = relative_target(definition,state,record)
+                record['reason_code'] = 'sample_recovery' if target else 'no_authorized_adjustment'
+                if not target and record['thickness'].get('status') == 'passed':
+                    record['reason_code'] = 'sample_target_reached'
                 if target:
                     old = state['parameters']['baffle_thickness_mm']
                     new = target['baffle_thickness_mm']
@@ -280,9 +286,10 @@ class ProposalService:
                         reason=f'识别到辐板{verb}要求。本次实测 {old:g} mm，按 Q06 样件 V45 目标调整至 {new:g} mm。'),workflow,state)
                 else:
                     record['proposal'] = dict(decision='stop',parameters={},
-                        reason='已识别辐板厚度调整意图。当前缺少方向一致的唯一可用目标，请确认适用规格或给出本次试验厚度。')
+                        reason='已识别辐板厚度调整意图。当前无法自动调整厚度，请确认适用规格或给出本次试验厚度。')
             if (record['purpose']=='rule_recovery' and proposal['decision']=='propose'
                     and proposal['parameters']!=record['authorized_change']):
+                record['reason_code'] = 'rule_conflict'
                 record['proposal']={'decision':'stop','parameters':{},
                                     'reason':'模型建议与固定判据不一致，已停止。'}
             if record['proposal']['decision']=='propose':
@@ -291,13 +298,15 @@ class ProposalService:
                     runtime.validated_values(definition, record['proposal']['parameters'],
                                              state['parameters'] if state else None)
                 except ValueError as error:
+                    record['reason_code'] = 'parameter_precheck_failed'
                     record['proposal']={'decision':'stop','parameters':{},
                                         'reason':'参数预检未通过，请修改意见。'+str(error)}
                 else:
                     record['trial_basis'] = _trial_basis(record, definition)
             record['status'] = 'ready'
         except flow.ParameterPolicyError as error:
-            record.update(status='ready', proposal={'decision':'stop','parameters':{},'reason':str(error)})
+            record['policy'] = error.policy
+            record.update(status='ready', reason_code='parameter_policy', proposal={'decision':'stop','parameters':{},'reason':str(error)})
         except Exception as error:
             record.update(status='failed', error=type(error).__name__)  # 不保存网络异常中的潜在凭据。
         finally:

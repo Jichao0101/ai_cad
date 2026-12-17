@@ -63,7 +63,7 @@ def create_server(application, token, port=0):
                         self.answer(404, {"error": "Unknown route"})
                         return
                     self.answer(200, result)
-                elif self.command == "POST" and pieces in (["commands"], ['proposals'], ['proposal-reviews'], ['shutdown'], ['input-selection'], ['input-catalog']):
+                elif self.command == "POST" and pieces in (["commands"], ['explanations'], ['proposals'], ['proposal-reviews'], ['shutdown'], ['input-selection'], ['input-catalog']):
                     length = int(self.headers.get("Content-Length", "0"))
                     if not 0 < length <= 1048576:
                         raise ValueError("Invalid request length")
@@ -76,7 +76,7 @@ def create_server(application, token, port=0):
                         self.answer(202, result)
                         threading.Thread(target=self.server.shutdown, daemon=True).start()
                         return
-                    action = {'commands': application.submit, 'proposals': application.proposals.create,
+                    action = {'commands': application.submit, 'explanations': application.explain, 'proposals': application.proposals.create,
                               'proposal-reviews': application.proposals.review, 'input-selection': application.select_inputs, 'input-catalog': application.input_catalog}[pieces[0]]
                     self.answer(202, action(request))
                 else:
@@ -147,18 +147,20 @@ def main():
     parser.add_argument('--model-config', type=Path, help='Optional JSON: endpoint, model, api_key_env, skill')
     parser.add_argument('--allow-cloud', action='store_true')
     args = parser.parse_args()
-    proposer = None
+    proposer = explainer = None
     if args.model_config:
         path = args.model_config.resolve(strict=True)
         config = runtime.read(path)
         if set(config) != {'endpoint', 'model', 'api_key_env', 'skill'}:
             raise ValueError('Model configuration requires endpoint/model/api_key_env/skill only')
-        proposer = partial(model_adapter.propose, endpoint=config['endpoint'], model=config['model'],
+        options = dict(endpoint=config['endpoint'], model=config['model'],
                            api_key=os.environ.get(config['api_key_env'], ''),
                            skill=(path.parent/config['skill']).read_text(encoding='utf-8'), allow_cloud=args.allow_cloud)
+        proposer = partial(model_adapter.propose, **options)
+        explainer = partial(model_adapter.explain, **options)
     with _service_instance():
         workflows = load_workflows(args.config)
-        application = Application(args.task_root or args.workspace, workflows, proposer=proposer)
+        application = Application(args.task_root or args.workspace, workflows, proposer=proposer, explainer=explainer)
         token = secrets.token_urlsafe(32)
         server = create_server(application, token, args.port)
         descriptor = args.workspace.resolve() / "connection.json"

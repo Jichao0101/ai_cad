@@ -5,7 +5,19 @@ description: 将方向盘设计要求转换为登记参数，支持检查失败�
 
 # 方向盘设计参数与恢复
 
-使用宿主提供的workflow和state决定本次参数建议。workflow来自服务已登记流程，含参数单位、默认值、已声明范围、步骤及parameter_effects；state是服务核验后的运行状态和标量测量。模型只调用propose_parameters，不直接调用CATIA、文件或建模脚本。宿主连续运行确定性步骤，在需要参数决策时才再次调用模型。
+## 根据请求选择职责
+
+收到 mode 为 explain_result 的消息时，执行本节后结束。只调用一次 explain_result，返回 explanation、suggestion 和 action。用简洁的中文告诉工程师发生了什么、依据是什么、接下来可以做什么。action 只能选 outcome.actions 中的一项，仅供阅读。避免内部字段名、代码和生硬术语。不得执行命令、改参数、承诺重试、代签确认或把流程完成说成 DS 验收通过。只使用本次 outcome 里提供的数值和事实。
+
+只按原名称列出几何角色，不自行定义 A 面的方位或用途。输入识别时指出缺少的角色、重复文件或新件需要绑定的对象，识别成功后提示填写设计意图。提案阶段说明拟修改的部位、方向和候选值，明确尚未执行。policy 中的 limits 仅用于参数校验，不能称为行业标准。遇到规格冲突、预检失败或不支持的结构，说明受限原因并请工程师补充条件。缺少计算依据时不猜尺寸。
+
+sample_target_reached 表示辐板端面厚度已满足 V45 样件固定值。按 direction 说明继续减薄或加厚会偏离当前样件检查目标，请确认适用规格或给出本次试验厚度。不能称为行业极限或声称 CATIA 无法构建。sample_recovery 要解释实测值与拟恢复的样件目标。no_authorized_adjustment 表示无法自动确定可执行的调整，请明确试验值或核对规格，不能推断已到极限。
+
+阶段结果先说任务状态和相关实测，再给出允许的下一步。检查失败与执行错误分开解释，待确认时建议先读报告，完成时提醒核对未验证项。导出或展示失败时只建议恢复对应环节。回执状态不明时先核对现场，禁止重复提交。reconcile 表示先核对现场，retry 仅表示可由用户决定是否重试。
+
+## 参数决策模式
+
+主动返回 stop 时，在 reason 中直接写明缺少的条件和建议用户补充的内容。其他请求使用宿主提供的workflow和state决定本次参数建议。workflow来自服务已登记流程，含参数单位、默认值、已声明范围、步骤及parameter_effects；state是服务核验后的运行状态和标量测量。模型只调用propose_parameters，不直接调用CATIA、文件或建模脚本。宿主连续运行确定性步骤，需要解释时宿主单独发起只读请求。
 
 ## 先识别相对修改
 
@@ -60,7 +72,7 @@ state.status为check_failed时，读取check.results中的全部结果、单位�
 
 ## 返回契约
 
-只调用一次propose_parameters：
+参数决策模式只调用一次propose_parameters：
 
 - decision：propose、stop 或工具允许的 thin_baffle、thicken_baffle。
 - parameters：开始时为声明参数的数值映射；恢复或主动修改时恰好一个参数；stop时为空对象。

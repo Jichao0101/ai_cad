@@ -311,7 +311,18 @@ class ProposalTests(unittest.TestCase):
         accept(ask('请把辐板稍微做薄些'))
         self.assertEqual(self.app.submit.call_args.args[0]['parameter_changes'],{key:8.4})
         state['status']='completed'
-        self.assertEqual(ask('辐板太厚了，薄一点')['proposal']['decision'],'stop')
+        state['engineering_checks'] = dict(results=[dict(rule_results=[dict(id='Q06.baffle_thickness',
+            source_cells='V45',actual_mm=8.4,target_mm=8.4,status='passed')])])
+        row = ask('辐板太厚了，薄一点')
+        self.assertEqual(row['proposal']['decision'],'stop')
+        self.app.inspect = Mock(return_value={'state':state})
+        self.app.explainer = Mock(return_value=dict(action='clarify', explanation='实测8.4毫米，已满足样件目标。',
+                                                    suggestion='请确认规格或指定试验值。'))
+        info = self.app.explain(dict(proposal_id=row['id']))
+        self.assertEqual(info['outcome']['code'], 'sample_target_reached')
+        self.assertEqual(info['source'], 'model')
+        self.assertNotIn('requirement', str(self.app.explainer.call_args))
+        self.app.submit.assert_called_once()
 
     def test_rule_recovery_requires_unique_target_and_current_revision(self):
         from ai_cad.steering_wheel import checks,runtime

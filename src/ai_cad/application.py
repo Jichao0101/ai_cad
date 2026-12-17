@@ -7,7 +7,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from ai_cad.publication import replace_metadata
-from . import cad_session
+from . import cad_session, interaction
 from .steering_wheel import runtime, flow, checks
 
 
@@ -69,7 +69,8 @@ def _present_stage(folder, state, receipt, *, previous=None):
 class Application:
     """一个服务独占一个串行worker。job是调用回执，state.json是建模事实。"""
 
-    def __init__(self, root, workflows, connector_factory=None, worker_context=None, proposer=None):
+    def __init__(self, root, workflows, connector_factory=None, worker_context=None, proposer=None, explainer=None):
+        self.explainer = explainer
         self.root = Path(root).resolve()
         self.root.mkdir(parents=True, exist_ok=True)
         self.code_signature = runtime.execution_signature()
@@ -131,15 +132,46 @@ class Application:
                        'required_inputs': list(definition.get('external_objects', {}))}
                 for name, definition in self.workflows.items()}
 
+    def explain(self, request):
+        """只接收引用。模型调用前后核对同一份服务端结果。"""
+        def snapshot():
+            if set(request) == {'proposal_id'}:
+                record = self.proposals.inspect(request['proposal_id'])
+                if record['status'] != 'ready':
+                    raise StaleRevision('Proposal no longer ready')
+                task = record['request'].get('task_id')
+                if task and self.inspect(task)['state']['revision'] != record['state_revision']:
+                    raise StaleRevision('Proposal version changed')
+                return interaction.proposal_result(record)
+            if set(request) == {'task_id', 'revision'}:
+                review = self.review(request['task_id'])
+                if not review['state'] or review['state']['revision'] != request['revision']:
+                    raise StaleRevision('Task version changed')
+                return interaction.stage_result(review)
+            if set(request) == {'request_id'}:
+                phase = self.receipt(request['request_id'])['phase']
+                if phase in ('interrupted_unknown', 'rejected_or_failed'):
+                    return dict(kind='receipt', status=phase, actions=['verify_state'])
+            raise ValueError('Expected a settled result reference')
+
+        outcome = snapshot()
+        result = interaction.present(outcome, self.explainer)
+        if snapshot() != outcome:
+            raise StaleRevision('Result changed during explanation')
+        return result
+
     def select_inputs(self, request):
         """多文件选择解析为已知语义角色；未知几何不默认为旧样件或按文件顺序猜测。"""
-        if set(request) != {'workflow', 'files'} or request['workflow'] not in self.workflows:
+        request = dict(request)
+        explain = request.pop('explain', False)
+        if type(explain) is not bool or set(request) != {'workflow', 'files'} or request['workflow'] not in self.workflows:
             raise ValueError('Invalid input selection request')
         paths = request['files']
         if not isinstance(paths, list) or not paths or any(not isinstance(p, str) for p in paths):
             raise ValueError('请选择设计输入CATPart文件')
         external = self.workflows[request['workflow']].get('external_objects', {})
         locations, selected, issues = {}, [], []
+        duplicate = False
         seen = set()
         for value in paths:
             source = Path(value)
@@ -156,6 +188,7 @@ class Application:
                 labels.extend('开关包络' if role == 'switch_envelope' else role
                               for role in external[name].get('objects', {}))
                 if name in locations:
+                    duplicate = True
                     issues.append('同一输入角色对应多个文件，请移除重复副本：' + source.name)
                 else:
                     locations[name] = str(source)
@@ -173,7 +206,13 @@ class Application:
             primary = next(iter(external))
         if primary is None and external:
             issues.append('尚未定义A面主输入角色，无法确定默认输出位置')
+        outcome = dict(kind='inputs', status='ready' if not issues else 'needs_input',
+                       missing_roles=[role for name in missing for role in external[name].get('objects', {})],
+                       needs_binding=any(item['status'] == 'needs_binding' for item in selected),
+                       duplicate_roles=duplicate,
+                       actions=['select_inputs'] if issues else ['describe_design'])
         return {'files': selected, 'input_paths': locations, 'primary_input': primary,
+                **({'guidance': interaction.present(outcome, self.explainer)} if explain else {}),
                 'issues': issues, 'ready': not issues,
                 'scope': 'recognized sample bindings only; new geometry binding remains pending'}
 

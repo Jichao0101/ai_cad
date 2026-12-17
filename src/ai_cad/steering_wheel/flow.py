@@ -23,6 +23,10 @@ TRIAL_NAMES = {
 class ParameterPolicyError(ValueError):
     """登记的业务边界或冻结约定不允许当前取值。"""
 
+    def __init__(self, message, **policy):
+        super().__init__(message)
+        self.policy = policy
+
 
 def parameter_limits(name, spec):
     """核对登记依据，返回技术范围与批准范围的交集。缺少批准范围时只沿用技术边界。"""
@@ -65,13 +69,16 @@ def validate_parameter(name, spec, value, previous=None):
         raise ValueError('Parameter outside declared range: '+name)
     if not limits.get('min', -math.inf) <= value <= limits.get('max', math.inf):
         if spec.get('business_range_status') == 'approved':
-            raise ParameterPolicyError(f"{name} 必须在技术和批准范围交集 {limits['min']} 至 {limits['max']} {spec['unit']} 内")
-        raise ValueError('Parameter outside declared range: '+name)
+            raise ParameterPolicyError(f"{name} 必须在技术和批准范围交集 {limits['min']} 至 {limits['max']} {spec['unit']} 内",
+                                       parameter=name, limits=limits, unit=spec['unit'], constraint='approved_range')
+        raise ParameterPolicyError('Parameter outside declared range: '+name, parameter=name,
+                                   limits=limits, unit=spec.get('unit'), constraint='technical_range')
     freeze = spec.get('freeze')
     if freeze and (freeze['at'] == 'default' or previous is not None):
         locked = spec['default'] if freeze['at'] == 'default' else previous[name]
         if value != locked:
-            raise ParameterPolicyError(f'{name} 已冻结为 {locked}，请保留原值')
+            raise ParameterPolicyError(f'{name} 已冻结为 {locked}，请保留原值',
+                                       parameter=name, locked=locked, unit=spec.get('unit'), constraint='frozen')
 
 
 def parameter_context(spec):

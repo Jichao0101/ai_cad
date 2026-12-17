@@ -52,7 +52,8 @@ def trial_basis(workflow, proposal, requirement, *, initial):
             unit = {'mm':'毫米','deg':'度','ratio':''}[spec['unit']]
             raise ParameterPolicyError(
                 f'{label}缺少唯一明确的试验值，或提案与指定值不符。请单独写“{label}为数值{unit}”，'
-                '多项用逗号分隔。可填写“'+label+'恢复默认值”。')
+                '多项用逗号分隔。可填写“'+label+'恢复默认值”。', parameter=name, label=label,
+                unit=spec['unit'], constraint='explicit_trial_required')
         if target is not None:
             basis[name] = {'basis':'explicit_trial', 'value':value, 'unit':spec['unit']}
     return basis

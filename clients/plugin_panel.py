@@ -375,6 +375,34 @@ def journal_identity(binding, connection):
     return hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()[:20]
 
 
+def guidance_for(connection, value):
+    """只读解释失败不能改变已收到的提交回执、报告或提案。"""
+    if 'selection' in value:
+        return value['selection'].get('guidance')
+    proposal = value.get('proposal') or {}
+    receipt = value.get('receipt') or {}
+    if proposal.get('status') == 'ready':
+        if proposal['proposal']['decision'] == 'stop' and not proposal.get('reason_code'):
+            return None  # 模型直接要求澄清，保留其原始问题。
+        ref = {'proposal_id': proposal['id']}
+    elif value.get('state') and 'task_id' in value:
+        ref = {'task_id': value['task_id'], 'revision': value['state']['revision']}
+    elif receipt.get('phase') in {'interrupted_unknown', 'rejected_or_failed'}:
+        ref = {'request_id': receipt['request_id']}
+    else:
+        return None
+    try:
+        return call(connection, 'POST', '/explanations', ref, timeout=16)
+    except Exception:
+        return {'source': 'fallback'}
+
+
+def guidance_text(reply):
+    if not reply or reply.get('source') != 'model':
+        return ''
+    return 'AI 解读 · ' + reply['explanation'] + '\n建议 · ' + reply['suggestion']
+
+
 def main():
     import tkinter as tk
     from tkinter import ttk, filedialog
@@ -491,8 +519,13 @@ def main():
         nonlocal busy
         if busy: return
         busy = True; update_controls()
+        ai_mode = mode.get() == 'ai'
         def work():
-            try: results.put((True, action()))
+            try:
+                value = action()
+                if ai_mode:
+                    value = {**value, 'guidance': guidance_for(connection, value)}
+                results.put((True, value))
             except Exception as error: results.put((False, str(error)))
         threading.Thread(target=work, daemon=True).start()
 
@@ -509,7 +542,9 @@ def main():
             return
         status.set('正在识别设计输入…')
         request = {'workflow': workflow, 'files': list(selected_paths)}
-        launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request)})
+        if mode.get() == 'ai':
+            request['explain'] = True
+        launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request, timeout=30)})
 
     def add_files():
         values = filedialog.askopenfilenames(parent=window, title='选择设计输入（支持多选）', filetypes=[('CATIA Part', '*.CATPart')])
@@ -705,12 +740,14 @@ def main():
                                 ('change', '按意见重新执行', change)]:
         button = ttk.Button(buttons, text=title, command=action); button.pack(side='left', padx=(0, 12)); task_buttons[name] = button
 
-    def stage_popup(state):
+    def stage_popup(state, guidance):
         key = (state['run_id'], state['revision'])
         if key in noticed: return
         noticed.add(key)
         dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
         text = stage_notice(mode.get(), state, reports, client.proposal_snapshot)
+        if guidance:
+            text += '\n\n' + guidance
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
         ttk.Button(dialog, text='阅读报告', command=lambda: (dialog.destroy(), read_report())).pack(side='left', padx=20, pady=14)
         ttk.Button(dialog, text='返回任务', command=dialog.destroy).pack(side='right', padx=20, pady=14)
@@ -721,6 +758,12 @@ def main():
         try: ok, value = results.get_nowait()
         except queue.Empty: window.after(100, receive); return
         busy = False
+        reply = value.get('guidance') if ok else None
+        guidance = guidance_text(reply)
+        if reply and not guidance:
+            append('AI 解读暂不可用，以下显示服务记录。')
+        if guidance and 'proposal' not in value:
+            append(guidance)
         if not ok:
             authorized_proposal = None
             status.set('操作未完成：' + value)
@@ -835,11 +878,13 @@ def main():
             if authorized_proposal == 'new': authorized_proposal = proposal['id']
             if state == 'generating': window.after(500, poll_proposal)
             elif state == 'ready':
-                explanation = proposal['proposal'].get('reason', '')
-                append('设计决策：' + explanation)
+                explanation = guidance or proposal['proposal'].get('reason', '')
+                append(guidance or '设计决策：' + explanation)
+                if 'baffle_thickness_mm' in proposal['proposal'].get('parameters', {}):
+                    append(f"拟用辐板厚度 · {proposal['proposal']['parameters']['baffle_thickness_mm']:g} mm")
                 if proposal['proposal']['decision'] == 'stop':
                     authorized_proposal = None
-                    status.set('需要补充说明：' + explanation)
+                    status.set('请根据上方解读补充设计意见。' if guidance else '需要补充说明：' + explanation)
                 elif authorized_proposal == proposal['id']:
                     authorized_proposal = None
                     launch(lambda: client.review_proposal('accept', '用户通过开始任务/按意见重新执行授权本次参数决策；不代签阶段确认'))
@@ -917,7 +962,7 @@ def main():
                     append(status.get() + '；已完成 ' + str(len(state.get('completed', []))) + ' 项工序。')
                     if value.get('runtime_root'): append('产物目录：' + value['runtime_root'])
                 if state['status'] in {'waiting_confirmation', 'check_failed', 'completed', 'execution_error'}:
-                    stage_popup(state)
+                    stage_popup(state, guidance)
                 elif state.get('error'): append(str(state['error']))
             else:
                 phase = value['receipt']['phase']
