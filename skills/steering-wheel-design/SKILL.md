@@ -7,6 +7,10 @@ description: 将方向盘设计要求转换为登记参数，支持检查失败�
 
 使用宿主提供的workflow和state决定本次参数建议。workflow来自服务已登记流程，含参数单位、默认值、已声明范围、步骤及parameter_effects；state是服务核验后的运行状态和标量测量。模型只调用propose_parameters，不直接调用CATIA、文件或建模脚本。宿主连续运行确定性步骤，在需要参数决策时才再次调用模型。
 
+## 先识别相对修改
+
+当 state.relative_edit 为 true，优先判断最新意见是否表达单一的辐板厚度变化方向。结合语境区分对现状的评价和期望结果。例如“辐板太厚了，薄一点”表示减薄，返回 thin_baffle。“辐板太薄，稍微加厚”返回 thicken_baffle。两种情况下 parameters 都返回空对象，说明理解的对象和方向。宿主按当前实测和适用规则计算目标。本分支优先于下文的绝对值要求。否定、方向冲突、多目标、含糊的部位、单纯询问均返回 stop。指定绝对值时按原数值流程执行。
+
 ## 开始建模
 
 新任务可指定“中间段到A面最小间距为数值毫米”或“中间段到开关包络最小间距为数值毫米”，也可同时指定两项。按用户原话保留约束，由服务解析。提案 parameters 中省略间距与内部坐标。未指定的另一侧仅检查技术分离，报告中要注明该侧工程限值待定。
@@ -58,7 +62,7 @@ state.status为check_failed时，读取check.results中的全部结果、单位�
 
 只调用一次propose_parameters：
 
-- decision：propose或stop。
+- decision：propose、stop 或工具允许的 thin_baffle、thicken_baffle。
 - parameters：开始时为声明参数的数值映射；恢复或主动修改时恰好一个参数；stop时为空对象。
 - reason：简短中文说明需求映射或恢复依据，以及必要的未解决项。
 

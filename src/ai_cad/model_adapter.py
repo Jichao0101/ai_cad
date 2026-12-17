@@ -30,6 +30,10 @@ def validate_proposal(proposal, workflow, state=None):
     if not isinstance(proposal, dict) or set(proposal) != {'decision', 'parameters', 'reason'}:
         raise ValueError('Proposal requires decision, parameters and reason only')
     changes = proposal['parameters']
+    if (state or {}).get('relative_edit') and proposal['decision'] in ('thin_baffle','thicken_baffle'):
+        if changes != {} or not isinstance(proposal['reason'], str):
+            raise ValueError('Relative intent must not contain dimensions')
+        return proposal
     if proposal['decision'] not in {'propose', 'stop'} or not isinstance(changes, dict) or not isinstance(proposal['reason'], str):
         raise ValueError('Invalid proposal types')
     if proposal['decision'] == 'stop':
@@ -75,8 +79,11 @@ def propose(*, endpoint, model, api_key, skill, requirement, workflow, state=Non
         if 'freeze' in spec and (state or spec['freeze']['at'] == 'default'):
             continue
         properties[name] = {'type':'number', **{'minimum' if k == 'min' else 'maximum': v for k, v in limits.items()}}
+    decisions = ['propose','stop']
+    if (state or {}).get('relative_edit'):
+        decisions.extend(['thin_baffle','thicken_baffle'])
     schema = {'type': 'object', 'properties': {
-        'decision': {'type': 'string', 'enum': ['propose', 'stop']},
+        'decision': {'type': 'string', 'enum': decisions},
         'parameters': {'type': 'object', 'properties': properties, 'additionalProperties': False},
         'reason': {'type': 'string'}}, 'required': ['decision', 'parameters', 'reason'], 'additionalProperties': False}
     context = {'requirement': requirement, 'workflow': workflow_context(workflow), 'state': state}

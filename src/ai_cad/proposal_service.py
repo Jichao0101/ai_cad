@@ -72,8 +72,29 @@ def recovery_target(definition, state):
     return {name:target}
 
 
+def relative_target(definition, state, record):
+    """模型识别方向，按当前实测和唯一适用的样件判据求目标。"""
+    import math
+    text = (record['review_history'][-1]['feedback'] if record['review_history']
+            else record['request']['requirement'])
+    key = 'baffle_thickness_mm'
+    if ('辐板' not in text or re.search(r'\d|毫米|公分|mm|成|不|别|保持|禁止|勿|取消|同时|以及|轮圈|辐条|角度|宽度|或者|[?？]', text, re.I)):
+        return None
+    target = recovery_target(definition,state)
+    if not target:
+        return None
+    actual = next(r for r in state['check']['results'] if r.get('passed') is False).get('actual')
+    current = state['parameters'].get(key)
+    if not all(type(x) in (int,float) and math.isfinite(x) for x in (actual,current)):
+        return None
+    if not math.isclose(actual,current,abs_tol=1e-6,rel_tol=0):
+        return None
+    sign = {'thin_baffle':-1, 'thicken_baffle':1}[record['direction']]
+    return target if (target[key]-actual)*sign > 1e-6 else None
+
+
 def _trial_basis(record, definition):
-    if record['purpose']=='rule_recovery':
+    if record['purpose'] in ('rule_recovery','relative_edit'):
         return {}  # 此路径另行重算唯一的固定判据及当前版本。
     history = record['review_history']
     instruction = history[-1]['feedback'] if history else record['request']['requirement']
@@ -234,6 +255,8 @@ class ProposalService:
                 self._save(record)
                 return record
             self._save(record)
+            if state and record['purpose'] in ('check_recovery','user_change') and 'baffle_thickness_mm' in definition['parameters']:
+                state['relative_edit'] = True
             self.active = record['id']
             self.pool.submit(self._generate, record, workflow, state)
             return copy.deepcopy(record)
@@ -245,6 +268,19 @@ class ProposalService:
             proposal = self.proposer(requirement=record['request']['requirement'], workflow=workflow,
                                      state=state, reviews=record['review_history'])
             record['proposal'] = model_adapter.validate_proposal(proposal, workflow, state)
+            if proposal['decision'] in ('thin_baffle','thicken_baffle'):
+                definition = self.application.workflows[record['request']['workflow']]
+                record.update(purpose='relative_edit',direction=proposal['decision'])
+                target = relative_target(definition,state,record)
+                if target:
+                    old = state['parameters']['baffle_thickness_mm']
+                    new = target['baffle_thickness_mm']
+                    verb = '减薄' if record['direction']=='thin_baffle' else '加厚'
+                    record['proposal'] = model_adapter.validate_proposal(dict(decision='propose',parameters=target,
+                        reason=f'识别到辐板{verb}要求。本次实测 {old:g} mm，按 Q06 样件 V45 目标调整至 {new:g} mm。'),workflow,state)
+                else:
+                    record['proposal'] = dict(decision='stop',parameters={},
+                        reason='已识别辐板厚度调整意图。当前缺少方向一致的唯一可用目标，请确认适用规格或给出本次试验厚度。')
             if (record['purpose']=='rule_recovery' and proposal['decision']=='propose'
                     and proposal['parameters']!=record['authorized_change']):
                 record['proposal']={'decision':'stop','parameters':{},
@@ -293,12 +329,14 @@ class ProposalService:
             if record['proposal']['decision'] != 'propose': raise ValueError('Stop proposal cannot execute')
             if _trial_basis(record, definition) != record.get('trial_basis', {}):
                 raise ValueError('Trial authorization changed after proposal')
-            if record['purpose']=='rule_recovery':
+            if record['purpose'] in ('rule_recovery','relative_edit'):
                 context = self.application.model_context(source['task_id'])['state']
                 if context['revision']!=record['state_revision']:
                     record.update(status='stale_revision', review=copy.deepcopy(request))
                     self._save(record)
                     raise StaleRevision('Stale revision')
+                if record['purpose']=='relative_edit' and record['proposal']['parameters'] != relative_target(definition,context,record):
+                    raise ValueError('当前实测或修改方向已变化，请重新提案')
                 if record['proposal']['parameters']!=recovery_target(definition, context):
                     raise ValueError('Stale or unsupported rule recovery')
             if 'input_snapshot' in record:

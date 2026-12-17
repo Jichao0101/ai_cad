@@ -277,6 +277,42 @@ class ProposalTests(unittest.TestCase):
         request={**request,'proposal_id':uuid.uuid4().hex,'previous_proposal':request['proposal_id'],
                  'output_directory':'D:/different'}
         with self.assertRaisesRegex(ValueError,'retain'):self.app.proposals.create(request)
+    def test_relative_intent_uses_measurement_and_rechecks_before_accept(self):
+        from ai_cad.steering_wheel import checks, runtime
+        definition = runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.app.workflows['sample'] = definition
+        step = next(s for s in definition['steps'] if s['id']=='baffle_solid')
+        rule = next(r for r in checks.rules_for(step) if r['id']=='Q06.baffle_thickness')
+        failed = dict(rule,actual=9.,passed=False)
+        key = 'baffle_thickness_mm'
+        state = dict(status='check_failed',revision=7,check=dict(step=step['id'],results=[failed]),
+                     parameters={key:9.},attempts=[{key:9.}])
+        task = uuid.uuid4().hex
+        folder = self.app.root/task
+        folder.mkdir()
+        (folder/'task.json').write_text(json.dumps(dict(binding=self.request()['binding'],workflow='sample')))
+        self.app.model_context = Mock(return_value={'state':state})
+        self.app.submit = Mock(return_value={'task_id':task})
+        def ask(text, direction='thin_baffle'):
+            self.model.return_value = dict(decision=direction,parameters={},reason='语义方向')
+            return self.ready(dict(self.request(),task_id=task,expected_revision=7,requirement=text))
+        def accept(row):
+            self.app.proposals.review(dict(proposal_id=row['id'],decision='accept',feedback=''))
+        for text in ('不要把辐板改薄','辐板减薄0.2毫米','把轮圈做薄一点'):
+            self.assertEqual(ask(text)['proposal']['decision'],'stop')
+        self.assertEqual(ask('辐板加厚一点','thicken_baffle')['proposal']['decision'],'stop')
+        row = ask('辐板太厚了，薄一点')
+        self.assertEqual(row['proposal']['parameters'],{key:8.4})
+        failed['actual']=8.4
+        with self.assertRaises(ValueError):
+            accept(row)
+        self.app.submit.assert_not_called()
+        failed['actual']=9.
+        accept(ask('请把辐板稍微做薄些'))
+        self.assertEqual(self.app.submit.call_args.args[0]['parameter_changes'],{key:8.4})
+        state['status']='completed'
+        self.assertEqual(ask('辐板太厚了，薄一点')['proposal']['decision'],'stop')
+
     def test_rule_recovery_requires_unique_target_and_current_revision(self):
         from ai_cad.steering_wheel import checks,runtime
         definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')

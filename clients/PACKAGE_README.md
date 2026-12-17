@@ -116,9 +116,9 @@ Start a separate AI test with the controlled sample. Enter 首次辐板厚度必
 
 ### 按意见重新执行 | Rerun with feedback
 
-在同一任务中将意见改为“将辐板厚度改为 8.4 毫米”，点击“按意见重新执行”。一次只修改一个参数。执行器计算回退位置。此例应保留前 16 步，从辐板草图开始重建。再核对端面厚度和更新后的阶段报告。
+在同一任务中将意见改为“辐板太厚了，薄一点”，点击“按意见重新执行”。模型识别减薄方向，服务按实测和唯一的 V45 样件目标求得 8.4 mm。无适用目标时须补值。执行器计算回退位置。此例应保留前 16 步，从辐板草图开始重建。再核对端面厚度和更新后的阶段报告。
 
-In the same task replace the text with 将辐板厚度改为 8.4 毫米 and click 按意见重新执行. Change one parameter at a time. The executor determines where to resume. This example should retain steps 1–16 and rebuild from the web sketch. Review the end-face separation and the updated report.
+In the same task replace the text with 辐板太厚了，薄一点 and click 按意见重新执行. The service resolves the decrease using the measured thickness and V45 target. The executor determines where to resume. This example should retain steps 1–16 and rebuild from the web sketch. Review the end-face separation and the updated report.
 
 ### 判断哪些检查已完成 | Interpret the checks
 
