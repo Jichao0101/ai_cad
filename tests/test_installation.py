@@ -50,6 +50,79 @@ class InstallationTests(unittest.TestCase):
         return product.install(self.source, self.target, self.data, self.settings,
                                'test-secret' if self.settings['mode']=='cloud' else '')
 
+    def newer(self):
+        import shutil
+        original=self.install()
+        new=self.root/'新版'
+        shutil.copytree(self.source,new)
+        self.source.rename(self.root/'不再使用')
+        (new/'ai-cad.exe').write_bytes(b'new')
+        manifest=product.read(new/'package-manifest.json')
+        manifest['version']='0.5.7'
+        manifest['files']['ai-cad.exe']=hashlib.sha256(b'new').hexdigest()
+        product.write(new/'package-manifest.json',manifest)
+        return original,new
+
+    def test_upgrade_and_repair_without_old_source(self):
+        old,new=self.newer()
+        self.assertEqual(product.package_action(new,old),'升级产品')
+        business=self.target/'客户成果.CATPart'
+        business.write_bytes(b'part')
+        retained=self.data/'model-key.dpapi'
+        retained.write_bytes(b'ciphertext')
+        current=product.install(new,self.target,self.data,self.settings,'',replace_hash=old['package_hash'])
+        self.assertEqual(current['version'],'0.5.7')
+        self.assertEqual(product.package_action(new,current),'修复产品')
+        exe=self.target/'ai-cad.exe'
+        self.assertEqual(exe.read_bytes(),b'new')
+        exe.write_bytes(b'broken')
+        fixed=product.install(new,self.target,self.data,self.settings,'',replace_hash=current['package_hash'])
+        self.assertEqual(exe.read_bytes(),b'new')
+        self.assertEqual((Path(fixed['preserved_files'])/'ai-cad.exe').read_bytes(),b'broken')
+        product.uninstall(self.data)
+        self.assertEqual(business.read_bytes(),b'part')
+        self.assertEqual(retained.read_bytes(),b'ciphertext')
+
+    def test_upgrade_failure_restores_original(self):
+        old,new=self.newer()
+        shortcut=self.data/'CATIA - AI CAD.lnk'
+        shortcut.write_bytes(b'original')
+        def fail(*args, **kwargs):
+            shortcut.write_bytes(b'changed')
+            raise ValueError('failure')
+        with patch('clients.setup.prepare',side_effect=fail), self.assertRaisesRegex(ValueError,'failure'):
+            product.install(new,self.target,self.data,self.settings,'',replace_hash=old['package_hash'])
+        self.assertEqual(shortcut.read_bytes(),b'original')
+        self.assertEqual(product.read(self.data/'installation.json'),old)
+        for name,digest in old['files'].items():
+            self.assertEqual(hashlib.sha256((self.target/name).read_bytes()).hexdigest(),digest)
+
+    def test_corrupt_upgrade_never_touches_old_install(self):
+        old,new=self.newer()
+        (new/'ai-cad.exe').write_bytes(b'changed')
+        with patch.object(product,'_require_idle') as idle, self.assertRaisesRegex(ValueError,'校验失败'):
+            product.install(new,self.target,self.data,self.settings,'',replace_hash=old['package_hash'])
+        idle.assert_not_called()
+        self.assertEqual((self.target/'ai-cad.exe').read_bytes(),b'fake-executable')
+
+    def test_service_shutdown_authenticated_and_busy_preserved(self):
+        import os
+        record=self.install()
+        connection=self.data/'sessions/example/service/connection.json'
+        product.write(connection,dict(url='http://127.0.0.1:1', token='fixture'))
+        process=self.data/'service-process.json'
+        product.write(process,dict(pid=os.getpid(),connection=str(connection),package_hash=record['package_hash']))
+        with patch('win32process.GetModuleFileNameEx',return_value=str(self.target/'ai-cad.exe')), patch.object(product,'call') as call:
+            call.side_effect=RuntimeError('busy')
+            with self.assertRaisesRegex(ValueError,'任务'):
+                product.stop(self.data)
+            self.assertTrue(process.exists())
+            call.side_effect=None
+            with patch('win32process.EnumProcesses',side_effect=[[os.getpid()],[]]):
+                product.stop(self.data)
+            call.assert_called_with(product.read(connection),'POST','/shutdown',{})
+            self.assertFalse(process.exists())
+
     def test_local_install_and_start_do_not_read_or_forward_cloud_secrets(self):
         self.install()
         self.assertFalse((self.data/'model-key.dpapi').exists())
@@ -138,6 +211,24 @@ class InstallationTests(unittest.TestCase):
         self.assertFalse(self.target.exists())
         self.install()
         self.assertTrue((self.data/'installation.json').exists())
+
+    def test_reinstall_over_empty_old_release_directories(self):
+        self.install()
+        (self.target/'skills/old/unused').mkdir(parents=True)
+        product.uninstall(self.data)
+        self.assertTrue(self.target.exists())
+        self.install()
+        self.assertTrue((self.target/'ai-cad.exe').is_file())
+
+    def test_first_install_keeps_unknown_file_in_nested_directory(self):
+        nested = self.target/'skills/old'
+        nested.mkdir(parents=True)
+        sample = nested/'input.CATPart'
+        sample.write_bytes(b'customer')
+        with self.assertRaisesRegex(ValueError,'未登记文件'):
+            self.install()
+        self.assertEqual(sample.read_bytes(), b'customer')
+        self.assertFalse((self.target/'ai-cad.exe').exists())
 
     def test_busy_maintenance_does_not_delete_files(self):
         self.install()

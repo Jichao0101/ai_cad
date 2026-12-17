@@ -1,6 +1,6 @@
 # AI CAD
 
-## v0.5.8 工程师试用
+## v0.5.9 工程师试用
 
 解压后打开《用户指南.pdf》，查看插件安装、设计输入、阶段确认、修改意见和报告位置。随包 [中文说明](clients/PACKAGE_README.md) 与 PDF 共用一份正文。
 
@@ -287,7 +287,7 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 在装有 64 位 Python、MSVC C++ 工具和 Windows SDK 的构建机上，从仓库根目录执行下列命令。完整插件包还需要匹配标准 V5 的 CAA 和 RADE。每次选择新的输出名，已有目录和同名 ZIP 会被保留。
 
 ```powershell
-.\build.cmd --with-native --zip --output ".\delivery\AI_CAD_v0.5.8_20261217"
+.\build.cmd --with-native --zip --output ".\delivery\AI_CAD_v0.5.9_20261218"
 ```
 
 `build.cmd` 自动准备仓库虚拟环境，调用 Cython 和 MSVC 编译 `src/ai_cad` 下除包初始化文件外的 Python 模块，再由 PyInstaller 冻结。去掉 `--with-native` 可生成不带 CAA 插件的测试版，核心模块仍会编译。去掉 `--zip` 只发布目录。构建过程不启动 CATIA，目标机无需安装 Python 或编译器。
@@ -310,7 +310,7 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 
 日常使用配置过的标准V5，点击方向盘插件。插件执行`ai-cad.exe launch --installation <登记文件> --pid <宿主>`；启动器在进程锁内发现并认证当前安装的服务，必要时启动服务，再打开原任务面板。CATEnv只记录稳定产品入口及安装登记，不绑定临时端口或connection.json。忙碌维护、版本不符、活进程无响应均拒绝盲目重启。
 
-`clients/installation.py`负责部署、DPAPI、服务发现和按清单卸载；`clients/setup.py`负责维护界面和启动配置校验；服务与CAD状态归属不变。维护窗口提供安装、模型配置、正常停止和卸载。卸载从原发行包执行，关闭宿主并正常停止服务后，只删除未修改登记文件及专用入口，保留业务文件、改动文件及运行证据。升级目前卸载后重装。无CAA包明确标记插件未安装，临时客户端可走同一launch协议，不等同插件验收。
+`clients/installation.py`负责部署、DPAPI、服务发现和按清单卸载；`clients/setup.py`负责维护界面和启动配置校验；服务与CAD状态归属不变。新包可按用户安装登记升级、修复或卸载，无需保留原压缩包。请先关闭设计面板并退出 CATIA。维护时正常停止空闲服务，服务忙时保留现场。升级保持原路径、设置和业务成果，替换失败时回滚，改动过的程序文件另存备份。无CAA包明确标记插件未安装，临时客户端可走同一launch协议，不等同插件验收。
 
 旧的“安装窗口配置并启动服务”和关闭窗口退出服务路径已移除，新CAA源码需要配套重编译，不能混用旧DLL。详细客户步骤见[交付说明](clients/PACKAGE_README.md)。当前已形成72b6260对应的R1冻结包：离线HTTP、实际安装API/服务复用/正常退出/卸载通过，维护窗口布局已读屏；证据见migration/installer-package-20261209.json。GUI安装操作、插件加载或真实CAD仍待验收。
 
