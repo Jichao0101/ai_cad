@@ -1,5 +1,7 @@
 """回环HTTP入口；任务由Application接纳，HTTP线程不调用CATIA。"""
 import argparse
+import sys
+from . import resources
 import hmac
 import hashlib
 import json
@@ -122,8 +124,13 @@ def load_workflows(config_path):
     config = runtime.read(config_path)
     if set(config) - {'workflows', 'input_paths'}:
         raise ValueError('Unknown deployment configuration fields')
-    workflows = {name: runtime.read((config_path.parent / path).resolve())
-                 for name, path in config['workflows'].items()}
+    if getattr(sys, 'frozen', False):
+        if set(config) != {'input_paths'}:
+            raise ValueError('Frozen deployment accepts input path mappings only')
+        workflows = json.loads(resources.embedded('workflows'))
+    else:
+        workflows = {name: runtime.read((config_path.parent / path).resolve())
+                     for name, path in config['workflows'].items()}
     mappings = config.get('input_paths', {})
     if not isinstance(mappings, dict) or set(mappings) - set(workflows):
         raise ValueError('Input paths must refer to registered workflows')
@@ -155,7 +162,7 @@ def main():
             raise ValueError('Model configuration requires endpoint/model/api_key_env/skill only')
         options = dict(endpoint=config['endpoint'], model=config['model'],
                            api_key=os.environ.get(config['api_key_env'], ''),
-                           skill=(path.parent/config['skill']).read_text(encoding='utf-8'), allow_cloud=args.allow_cloud)
+                           skill=resources.skill_text(config['skill'], path.parent), allow_cloud=args.allow_cloud)
         proposer = partial(model_adapter.propose, **options)
         explainer = partial(model_adapter.explain, **options)
     with _service_instance():

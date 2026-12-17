@@ -1,7 +1,7 @@
 """知识树能力目录：语义需求、实现引用与验收证据分开维护。"""
 import json
 from collections import Counter
-from importlib.resources import files
+from ai_cad.resources import data as resource_data
 
 
 def validate(catalog):
@@ -37,7 +37,7 @@ def validate(catalog):
 
 
 def load():
-    return validate(json.loads(files("ai_cad").joinpath("capabilities.json").read_text(encoding="utf-8")))
+    return validate(resource_data(__package__, 'capabilities.json'))
 
 
 def summary(catalog=None):

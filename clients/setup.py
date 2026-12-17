@@ -67,8 +67,12 @@ def prepare(root, session, settings, key, *, installing=True):
     if not settings['model'].strip(): raise ValueError('请填写Model名称')
     config = root/('config/workflows.json' if (root/'package-manifest.json').exists() or getattr(sys,'frozen',False) else 'clients/workflows.json')
     if not config.is_file(): raise ValueError('发行包工作流配置缺失')
-    skill = root/'skills/steering-wheel-design/SKILL.md'
-    if not skill.is_file(): raise ValueError('发行包Skill缺失')
+    if getattr(sys, 'frozen', False):
+        from ai_cad.resources import SKILL_ID
+        skill = SKILL_ID
+    else:
+        skill = root/'skills/steering-wheel-design/SKILL.md'
+        if not skill.is_file(): raise ValueError('发行包Skill缺失')
     runtime = root/'native/win_b64'
     native = runtime.exists()
     if native:

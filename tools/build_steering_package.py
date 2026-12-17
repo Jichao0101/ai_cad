@@ -12,9 +12,10 @@ RUNTIME_DATA = (
 )
 
 
-def verify_release_files(names):
-    """检查最终发布清单，避免间接依赖或新增复制步骤重新带入源码。"""
-    resources = {'_internal/' + name for name in RUNTIME_DATA}
+def verify_release_files(names, extensions):
+    """检查明文资源、源码和核心模块白名单。"""
+    required = {'_internal/' + name.rpartition('.')[0].replace('.', '/') + '/' + Path(path).name
+                for name, path in extensions.items()}
     private = {'.py', '.pyw', '.pyc', '.pyo', '.pyx', '.pxd', '.c', '.cc', '.cpp', '.cxx',
                '.h', '.hpp', '.hxx', '.inl', '.mk', '.obj', '.lib', '.pdb', '.spec', '.pem', '.key'}
     for name in names:
@@ -22,17 +23,28 @@ def verify_release_files(names):
         lower = path.as_posix().lower()
         if (path.suffix.lower() in private or path.name.lower().startswith(('.env', 'env.local', '.git'))
                 or '.git' in lower.split('/') or 'cad_native' in lower.split('/')
-                or (lower.startswith('_internal/ai_cad/') and name not in resources)):
+                or lower.endswith('skill.md') or lower.startswith('skills/')
+                or (lower.endswith('.json') and lower not in {'config/workflows.json', 'execution-manifest.json', 'package-manifest.json'})
+                or (lower.startswith('_internal/ai_cad/') and name not in required)):
             raise ValueError('Private or unregistered build file: ' + name)
-    if resources - set(names):
-        raise ValueError('Missing registered package resource')
+    if not required or required - set(names):
+        raise ValueError('Missing compiled core module')
+
+
+def verify_archive(executable, extensions):
+    from PyInstaller.archive.readers import CArchiveReader
+    archive = CArchiveReader(str(executable))
+    modules = archive.open_embedded_archive('PYZ.pyz').toc
+    duplicates = set(modules).intersection(extensions)
+    if duplicates:
+        raise ValueError('Compiled modules also shipped as bytecode: ' + str(sorted(duplicates)))
 
 
 def package_files(root):
     """交付仅含服务、共享客户端和登记流程；验收/调查程序留在源码仓。"""
     root=Path(root)
     selected=list((root/'src/ai_cad').rglob('*.py'))
-    selected += [root/name for name in ['pyproject.toml','requirements.txt',
+    selected += [root/name for name in ['tools/compile_core.py','tools/ai-cad.spec','tools/build_steering_package.py','requirements-build.txt','pyproject.toml','requirements.txt',
         'clients/cli.py','clients/plugin_panel.py','clients/guide_selection.py','clients/caa/configure.py',
         'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py','clients/installation.py',
         'clients/workflows.json','tools/check_steering_install.py',
@@ -68,36 +80,56 @@ def native_files(runtime):
 def deploy_workflows(root, target):
     """将源码相对引用转换为交付布局；业务资产位置留给部署者映射。"""
     config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
-    deployed={'workflows':{}, 'input_paths':{}}
+    deployed={'input_paths':{}}
+    definitions = {}
     for name, relative in config['workflows'].items():
         source=(root/'clients'/relative).resolve(strict=True)
         if not source.is_relative_to(root/'src/ai_cad/steering_wheel/workflows'):
             raise ValueError('Workflow is outside registered workflow directory')
         flow=json.loads(source.read_text(encoding='utf-8'))
-        deployed['workflows'][name]='workflows/'+source.name
+        definitions[name] = flow
         deployed['input_paths'][name]={}
         for identity, item in flow.get('external_objects',{}).items():
             # 不携带开发者的绝对路径；保留原始资产指纹和对象绑定。
             item['path']=''
             deployed['input_paths'][name][identity]='../inputs/'+identity+'.CATPart'
-        destination=target/'config/workflows'/source.name
-        destination.parent.mkdir(parents=True,exist_ok=True)
-        destination.write_text(json.dumps(flow,ensure_ascii=False,indent=2),encoding='utf-8')
+    (target/'config').mkdir(parents=True,exist_ok=True)
     (target/'config/workflows.json').write_text(json.dumps(deployed,ensure_ascii=False,indent=2),encoding='utf-8')
+    return definitions
+
+
+def freeze(root, work, target):
+    if __package__ or __name__ != "__main__":
+        from tools.compile_core import compile_core
+    else:
+        from compile_core import compile_core
+    definitions = deploy_workflows(root, target)
+    resources = {name:(root/'src'/name).read_bytes() for name in RUNTIME_DATA}
+    resources['skill'] = (root/'skills/steering-wheel-design/SKILL.md').read_bytes()
+    resources['workflows'] = json.dumps(definitions, ensure_ascii=False).encode('utf-8')
+    extensions = compile_core(root, work, resources)
+    spec = work/'ai-cad.spec'
+    shutil.copyfile(root/'tools/ai-cad.spec', spec)
+    (work/'freeze.json').write_text(json.dumps(dict(root=str(root), extensions=extensions)), encoding='utf-8')
+    subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm', '--distpath',str(work/'dist'),
+                    '--workpath',str(work/'pyinstaller'),str(spec)], cwd=root, check=True)
+    verify_archive(work/'dist/ai-cad/ai-cad.exe', extensions)
+    shutil.copytree(work/'dist/ai-cad',target,dirs_exist_ok=True)
+    return extensions
 
 
 def publish(target, output, staged_archive=None, archive=None):
     """发布和回退均有限重试；回退失败保留原错误及产物位置。"""
     def rename(source, destination):
-        for attempt in range(3):
+        for attempt in range(5):
             try:
                 source.rename(destination)
                 return
             except PermissionError as error:
-                if getattr(error, 'winerror', None) not in (5, 32) or attempt == 2:
+                if getattr(error, 'winerror', None) not in (5, 32) or attempt == 4:
                     raise
                 # 发布时目录中的冻结二进制可能仍被占用。只等待当前改名，不重建。
-                time.sleep((2, 10)[attempt])
+                time.sleep((2, 5, 10, 15)[attempt])
 
     rename(target, output)
     if staged_archive:
@@ -138,16 +170,7 @@ def main():
                         '--workspace',str(native_work)],check=True)
         subprocess.run([str(root/'clients/caa/build.cmd'),str(native_work)],check=True)
         native=native_files(native_work/'win_b64')
-    command=[sys.executable,'-m','PyInstaller','--noconfirm','--onedir','--name','ai-cad',
-             '--distpath',str(work/'dist'),'--workpath',str(work/'pyinstaller'),
-             '--specpath',str(work),'--paths',str(root/'src'),'--paths',str(root/'clients'),
-             *[arg for name in RUNTIME_DATA for arg in
-               ('--add-data', f"{root/'src'/name}:{Path(name).parent.as_posix()}")],
-             '--hidden-import','win32com.client.dynamic',
-             '--hidden-import','win32timezone',
-             str(root/'clients/entrypoint.py')]
-    subprocess.run(command,cwd=root,check=True)
-    shutil.copytree(work/'dist/ai-cad',target)
+    extensions = freeze(root, work, target)
     for source, relative in native:
         destination=target/relative;destination.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(source,destination)
@@ -157,10 +180,6 @@ def main():
     else:
         from user_manual import write_manual
     write_manual(target/'README.md', target/'AI_CAD_User_Guide.pdf', output.name)
-    deploy_workflows(root,target)
-    skill=target/'skills/steering-wheel-design/SKILL.md'
-    skill.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copyfile(root/'skills/steering-wheel-design/SKILL.md',skill)
     commands={
         'check.bat':[r'"ai-cad.exe" check'],
         'service.bat':[r'"ai-cad.exe" service --config "%~dp0config\workflows.json" --workspace "%~dp0runs\service" %*']}
@@ -178,11 +197,11 @@ def main():
     subprocess.run([str(validation/'ai-cad.exe'),'check'],cwd=work,check=True)
     files={str(path.relative_to(target)).replace('\\','/'):hashlib.sha256(path.read_bytes()).hexdigest()
            for path in sorted(target.rglob('*')) if path.is_file()}
-    verify_release_files(files)
+    verify_release_files(files, extensions)
     sources = {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in selected}
     source_data = json.dumps(sources, sort_keys=True).encode('utf-8')
     (work/'source-files.json').write_bytes(source_data)
-    manifest={'release_status':'development_partial','format':'pyinstaller_onedir',
+    manifest={'release_status':'development_partial','format':'pyinstaller_onedir', 'compiled_modules':len(extensions),
               'acceptance_scope':'partial_sample_workflows_not_full_SOR','files':files,
               'source_index_sha256':hashlib.sha256(source_data).hexdigest(),
               'native_runtime_included':bool(native),

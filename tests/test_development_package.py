@@ -13,16 +13,42 @@ from unittest.mock import patch
 
 class PackageTests(unittest.TestCase):
     def test_release_requires_only_runtime_resources_and_no_sources(self):
-        from tools.build_steering_package import RUNTIME_DATA, verify_release_files
-        files = ['_internal/' + name for name in RUNTIME_DATA] + ['ai-cad.exe', 'native/client.dll']
-        verify_release_files(files)
+        from tools.build_steering_package import verify_release_files
+        extensions = {'ai_cad._assets': '_assets.pyd'}
+        files = ['_internal/ai_cad/_assets.pyd', 'ai-cad.exe', 'native/client.dll']
+        verify_release_files(files, extensions)
         for name in ['src/part.CPP','native/source.h','config/test.py','debug.pdb','app.mk',
                      '.env.local','env.local','_internal/ai_cad/steering_wheel/workflows/raw.json',
-                     '_internal/ai_cad/cad_native/README.md']:
+                     '_internal/ai_cad/cad_native/README.md', 'config/workflows/data.json',
+                     'skills/steering-wheel-design/SKILL.md', '_internal/ai_cad/capabilities.json']:
             with self.subTest(name=name), self.assertRaises(ValueError):
-                verify_release_files(files + [name])
+                verify_release_files(files + [name], extensions)
         with self.assertRaises(ValueError):
-            verify_release_files(files[1:])
+            verify_release_files(files[1:], extensions)
+
+    def test_embedded_data_and_skill_roundtrip_and_rejection(self):
+        from ai_cad import resources
+        from tools.compile_core import pack_assets
+        content = '方向盘核验'.encode('utf8') * 10000
+        code = pack_assets({'skill':content})
+        self.assertNotIn('方向盘核验',code)
+        namespace = {}
+        exec(code,namespace)
+        self.assertEqual(namespace['read']('skill'), content.decode())
+        namespace['_records']['skill'] = ('incorrect', namespace['_records']['skill'][1])
+        with self.assertRaises(ValueError):
+            namespace['read']('skill')
+        with patch.object(sys,'frozen',True,create=True), patch.object(resources,'embedded',return_value='内部技能'):
+            self.assertEqual(resources.skill_text(resources.SKILL_ID, '.'),'内部技能')
+            with self.assertRaises(ValueError):
+                resources.skill_text('external.md','.')
+
+    def test_duplicate_core_in_executable_rejected(self):
+        from tools.build_steering_package import verify_archive
+        with patch('PyInstaller.archive.readers.CArchiveReader') as reader:
+            reader.return_value.open_embedded_archive.return_value.toc = {'ai_cad.interaction': ()}
+            with self.assertRaises(ValueError):
+                verify_archive('example.exe', {'ai_cad.interaction':'interaction.pyd'})
 
     def test_offline_manual_matches_all_paired_sections(self):
         from tools.user_manual import sections, write_manual
@@ -85,7 +111,7 @@ class PackageTests(unittest.TestCase):
                 with self.assertRaises(OSError) as caught:
                     builder.publish(stage,output,staged_zip,parent/'release.zip')
             self.assertIs(caught.exception,publish_error)
-            self.assertEqual(sleep.call_count,2)
+            self.assertEqual(sleep.call_count,4)
             self.assertIn(str(output),diagnostics.getvalue())
             self.assertIn(str(staged_zip),diagnostics.getvalue())
             self.assertTrue(output.is_dir());self.assertTrue(staged_zip.is_file())
@@ -102,8 +128,8 @@ class PackageTests(unittest.TestCase):
             with patch.object(Path,'rename',side_effect=error) as rename,patch.object(builder.time,'sleep') as sleep:
                 with self.assertRaises(PermissionError):
                     builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
-                self.assertEqual(rename.call_count,3)
-                self.assertEqual([item.args[0] for item in sleep.call_args_list],[2,10])
+                self.assertEqual(rename.call_count,5)
+                self.assertEqual([item.args[0] for item in sleep.call_args_list],[2,5,10,15])
             self.assertTrue(staged_zip.exists())
             self.assertFalse((parent/'release.zip').exists())
             builder.publish(stage,parent/'release',staged_zip,parent/'release.zip')
@@ -116,15 +142,15 @@ class PackageTests(unittest.TestCase):
         builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
         with tempfile.TemporaryDirectory() as directory:
             output=Path(directory)/'release'
-            def invoke(command,**kwargs):
-                if 'PyInstaller' in command:
-                    dist=Path(command[command.index('--distpath')+1])/'ai-cad'
-                    dist.mkdir(parents=True)
-                    (dist/'ai-cad.exe').write_bytes(b'fixture')
-                else:
-                    raise subprocess.CalledProcessError(1,command)
-            with patch.object(sys,'argv',['builder','--output',str(output),'--zip']),patch.object(builder.subprocess,'run',side_effect=invoke):
+            def frozen(root, work, target):
+                target.mkdir()
+                (target/'ai-cad.exe').write_bytes(b'fixture')
+                return {}
+            error = subprocess.CalledProcessError(1, ['ai-cad.exe','check'])
+            with patch.object(sys,'argv',['builder','--output',str(output),'--zip']), patch.object(
+                    builder,'freeze', side_effect=frozen), patch.object(builder.subprocess,'run',side_effect=error) as run:
                 with self.assertRaises(subprocess.CalledProcessError):builder.main()
+                self.assertEqual(run.call_args.args[0][-1], 'check')
             self.assertFalse(output.exists())
             self.assertFalse(output.with_suffix('.zip').exists())
             self.assertEqual(len(list(Path(directory).glob('.release.building-*'))),1)
@@ -136,9 +162,16 @@ class PackageTests(unittest.TestCase):
         spec.loader.exec_module(builder)
         with tempfile.TemporaryDirectory(prefix='交付 空格 ') as directory:
             target=Path(directory)
-            builder.deploy_workflows(root,target)
+            definitions = builder.deploy_workflows(root,target)
             from ai_cad.server import load_workflows
-            deployed=load_workflows(target/'config/workflows.json')
+            path = target/'config/workflows.json'
+            self.assertEqual(set(json.loads(path.read_text('utf8'))), {'input_paths'})
+            self.assertFalse((target/'config/workflows').exists())
+            with patch.object(sys,'frozen',True,create=True), patch('ai_cad.resources.embedded', return_value=json.dumps(definitions)):
+                deployed=load_workflows(path)
+                path.write_text('{"workflows":{}}', encoding='utf8')
+                with self.assertRaises(ValueError):
+                    load_workflows(path)
             original=load_workflows(root/'clients/workflows.json')
             self.assertEqual(set(original),set(deployed))
             for name, flow in deployed.items():

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -119,7 +120,7 @@ def main():
     parser.add_argument('--workflow', required=True)
     parser.add_argument('--binding', type=Path, required=True)
     parser.add_argument('--session', type=Path, required=True, help='Client request journal, e.g. runs/model/session.json')
-    parser.add_argument('--skill', type=Path, required=True, help='Explicit Skill file; independent of source tree')
+    parser.add_argument('--skill', type=Path, required=not getattr(sys, 'frozen', False), help='Explicit Skill file; independent of source tree')
     parser.add_argument('--env-file', type=Path, help='Optional local model configuration; process environment takes precedence')
     parser.add_argument('--allow-cloud', action='store_true')
     parser.add_argument('--auto-confirm-technical', action='store_true', help='Requires user authorization; never claims visual review or DS acceptance')
@@ -136,7 +137,8 @@ def main():
     endpoint = os.environ.get('AI_CAD_MODEL_BASE_URL', os.environ.get('QWEN_BASE_URL', ''))
     model = os.environ.get('AI_CAD_MODEL_NAME', os.environ.get('QWEN_MODEL', ''))
     api_key = os.environ.get('AI_CAD_MODEL_API_KEY', os.environ.get('QWEN_API_KEY', ''))
-    skill = args.skill.read_text(encoding='utf-8')
+    from ai_cad.resources import SKILL_ID, skill_text
+    skill = skill_text(args.skill or SKILL_ID, Path.cwd())
     connection = json.loads(args.connection.read_text(encoding='utf-8-sig'))
     binding = json.loads(args.binding.read_text(encoding='utf-8-sig'))
     def propose(workflow, state):

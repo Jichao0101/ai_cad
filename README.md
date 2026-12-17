@@ -1,8 +1,8 @@
 # AI CAD
 
-## v0.5.3 工程师试用
+## v0.5.4 工程师试用
 
-对外试用请使用 v0.5.3 或之后经核对的版本。v0.5.2 误收录 CAA 源码和开发流程副本，请勿外发。一键构建只收集登记的运行数据，源码索引保留在本机 build 目录，发布前拦截源码、调试文件与环境文件。PyInstaller 仍包含 Python 字节码，交付所需的工作流和 Skill 可读。
+本版沿用现有安装与设计交互。试用请使用 v0.5.4 的 ZIP。v0.5.2 含 CAA 源码，请勿外发。v0.5.3 已移除直接源码，仍分发明文 Skill 和工作流。v0.5.4 将核心模块和固定资源编译进扩展，外部只需配置输入路径。
 
 AI 模式下，先看当前阶段和核定参数，再看“AI 解读”和“建议”。输入识别、提案核定、阶段报告、检查失败和异常回执均可提供解读。模型不可用时仍可查看服务记录。演示模式不请求解读。
 
@@ -236,7 +236,7 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 完整骨架的6点轮圈宽度14→13mm同任务传播已验证：前11步保留、后12步重建，两个最终骨架保存读回一致；见`migration/rim-armature-propagation-acceptance.json`。仅覆盖此样件候选对，不代表任意输入或DS。
 
 
-统一源码进程入口现为`python clients/entrypoint.py <command> ...`，支持`service`、`panel`、`model`、`cli`、`configure`，各子命令的参数由原模块处理。可先用`python clients/entrypoint.py model --help`查询。它是后续PyInstaller入口，尚未交付EXE；CAA仍待切换到该入口。启动器必须显式传资源和可写位置，不依赖启动cwd。
+统一源码进程入口现为`python clients/entrypoint.py <command> ...`，支持`service`、`panel`、`model`、`cli`、`configure`，各子命令的参数由原模块处理。可先用`python clients/entrypoint.py model --help`查询。冻结版本通过同一入口启动，CAA 插件调用 `ai-cad.exe panel`。启动器必须显式传资源和可写位置，不依赖启动cwd。
 
 ## 设计推导首批开发范围
 
@@ -282,9 +282,19 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 
 ## 独立构建与路径布局
 
-运行 `build.cmd --output <新目录>` 安装固定版本构建依赖并生成 PyInstaller 目录包；构建机使用本仓 `.venv`，目标机无需 Python。加 `--with-native` 才会从当前源码重新构建 CAA，不接受旧 DLL 路径混入新协议。加 `--zip` 可归档清单列出的文件。构建不会连接或启动 CATIA。
+在装有 64 位 Python、MSVC C++ 工具和 Windows SDK 的构建机上，从仓库根目录执行下列命令。完整插件包还需要匹配标准 V5 的 CAA 和 RADE。每次选择新的输出名，已有目录和同名 ZIP 会被保留。
 
-冻结包入口是 `ai-cad.exe`，通过 service/panel/model/cli/configure/check 子命令使用现有服务契约。固定 JSON 由包资源 API 读取；工作流部署到 config/workflows，输入位置放在 config/workflows.json；运行输出由 service --workspace 指定。执行清单覆盖 EXE、_internal 和可选 native 产物，外置流程及规则由任务流程签名单独约束。详见 [交付使用说明](clients/PACKAGE_README.md)。
+```powershell
+.\build.cmd --with-native --zip --output ".\delivery\AI_CAD_v0.5.4_20261217"
+```
+
+`build.cmd` 自动准备仓库虚拟环境，调用 Cython 和 MSVC 编译 `src/ai_cad` 下除包初始化文件外的 Python 模块，再由 PyInstaller 冻结。去掉 `--with-native` 可生成不带 CAA 插件的测试版，核心模块仍会编译。去掉 `--zip` 只发布目录。构建过程不启动 CATIA，目标机无需安装 Python 或编译器。
+
+修改 Skill、流程或几何数据后重新构建。构建器去除工作流中的开发机输入位置，将登记定义、Skill、能力目录和几何数据压缩到 `_assets.pyd`，加载时核对内容摘要。编译中间文件、源码索引和开发配置留在构建机。发布前检查 EXE 的 PYZ 归档，发现同名核心字节码、缺失的扩展或额外明文资源即终止发布。只交付通过检查的 ZIP，保留构建目录供开发排查。
+
+编译和压缩能减少源码和业务规则的直接披露，无法阻止本机逆向分析。客户端仍含字节码，运行时需要还原规则和模型提示，服务接口与报告也会显示部分设计依据。正式部署继续使用本地模型。
+
+冻结包入口是 `ai-cad.exe`，通过 service/panel/model/cli/configure/check 子命令使用现有服务契约。`config/workflows.json` 仅保留 `input_paths` 映射。冻结服务使用内置 Skill，拒绝外置流程定义和替代 Skill 路径。运行输出由 `service --workspace` 指定。执行清单覆盖 EXE、`_internal` 和可选 `native` 产物。详见 [交付使用说明](clients/PACKAGE_README.md)。
 
 源码开发入口继续用于开发调试；交付包不再生成安装 venv 的 install.bat，也不通过 python.exe 启动面板。当前冻结包的启动验证与真实 CAD/插件验收分别记录，不能相互替代。
 

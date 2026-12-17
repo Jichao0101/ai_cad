@@ -4,14 +4,14 @@
 """
 import json
 import math
-from importlib.resources import files
+from ai_cad.resources import data as resource_data
 
 from . import cad_frame, reference_rim, rim_end_sections, section_profile, section_pair_profiles
 from .rim_guides import _values
 
 
 def _specification():
-    return json.loads(files(__package__).joinpath('reference_rim_bridges.json').read_text(encoding='utf-8'))['bridges']
+    return resource_data(__package__, 'reference_rim_bridges.json')['bridges']
 
 
 def corner_indices(vertices, frame, points):

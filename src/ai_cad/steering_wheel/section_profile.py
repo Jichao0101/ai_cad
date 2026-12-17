@@ -1,7 +1,7 @@
 """样件9点约束轮廓；坐标只初始化求解器，关联和尺寸由原生约束维持。"""
 import json
 import math
-from importlib.resources import files
+from ai_cad.resources import data as resource_data
 
 from . import section_offset, section_placement
 from .inputs import resolve_object
@@ -16,7 +16,7 @@ def validate(parameters):
 
 
 def specification9():
-    return json.loads(files(__package__).joinpath('section9_profile.json').read_text(encoding='utf-8'))
+    return resource_data(__package__, 'section9_profile.json')
 
 
 def build(document, parameters):

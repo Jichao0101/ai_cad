@@ -1,7 +1,8 @@
 """离线启动自检：核验执行文件及固定资源，不连接或修改CATIA。"""
 import json
 import sys
-from importlib.resources import files
+from pathlib import Path
+from ai_cad import resources
 
 
 def main():
@@ -24,8 +25,19 @@ def main():
     names = ['section9_profile.json', 'section_pair_profiles.json',
              'reference_rim_bridges.json']
     for name in names:
-        json.loads(files('ai_cad.steering_wheel').joinpath(name).read_text(encoding='utf-8'))
-    json.loads(files('ai_cad').joinpath('capabilities.json').read_text(encoding='utf-8'))
+        resources.data('ai_cad.steering_wheel', name)
+    resources.data('ai_cad', 'capabilities.json')
+    if getattr(sys, 'frozen', False):
+        from ai_cad.server import load_workflows
+        from ai_cad.steering_wheel import flow
+        root = Path(sys.executable).parent
+        if 'explain_result' not in resources.skill_text(resources.SKILL_ID, root):
+            raise ValueError('Missing Skill contract')
+        definitions = load_workflows(root/'config/workflows.json')
+        if 'reference_generated_armature' not in definitions:
+            raise ValueError('Missing registered design')
+        for definition in definitions.values():
+            flow.ordered_steps(definition)
     print(json.dumps({'frozen': bool(getattr(sys, 'frozen', False)),
                       'execution_signature': execution_signature(),
                       'resources_checked': len(names) + 1,

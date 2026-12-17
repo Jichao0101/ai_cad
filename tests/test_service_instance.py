@@ -30,7 +30,7 @@ class ServiceInstanceTests(unittest.TestCase):
             workspace = Path(directory) / 'second-service'
             with _service_instance():
                 result = subprocess.run([sys.executable, '-c', self.prefix +
-                    'import runpy; runpy.run_module("ai_cad.server",run_name="__main__")',
+                    'from ai_cad.server import main; main()',
                     '--config', str(Path(directory) / 'missing-config.json'),
                     '--workspace', str(workspace)], capture_output=True, text=True, timeout=15)
                 self.assertNotEqual(result.returncode, 0)

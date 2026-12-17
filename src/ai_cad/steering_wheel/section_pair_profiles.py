@@ -1,7 +1,7 @@
 """12/6点真实样件轮廓：约束定义固定，宽度显式可变，不管理文档生命周期。"""
 import json
 import math
-from importlib.resources import files
+from ai_cad.resources import data as resource_data
 
 from . import section_placement
 from .section_profile import _coordinates, _polygon_measurement
@@ -10,7 +10,7 @@ from .section_profile import _coordinates, _polygon_measurement
 def _specification(clock):
     if clock not in ('12', '6'):
         raise ValueError('Section clock must be 12 or 6')
-    return json.loads(files(__package__).joinpath('section_pair_profiles.json').read_text(encoding='utf-8'))['profiles'][clock]
+    return resource_data(__package__, 'section_pair_profiles.json')['profiles'][clock]
 
 
 # L42/43/44 同一外形的驱动尺寸，顺序为宽、上角、高、半高、下段高、
