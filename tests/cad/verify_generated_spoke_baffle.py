@@ -32,7 +32,7 @@ def main():
         doc=app.Documents.Open(str(output));assert Path(doc.FullName).resolve()==output
         middle_before=volume(doc,'辐条中间段')
         rim_before=volume(doc,'辐条轮圈段')
-        reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
+        reference_spoke.prepare_baffle_interface(doc,parameters['baffle_width_mm'])
         doc.Save();report['width_updated_mm']=parameters['baffle_width_mm']
         for name,operation,spec in [('blank',reference_spoke.create_baffle_blank,specification),('cut',reference_spoke.create_baffle_cut,specification['boundary_sources']),('draft',reference_spoke.create_baffle_draft,specification)]:
             operation(doc,spec);doc.Part.Update();value=volume(doc,'辐条辐板段')

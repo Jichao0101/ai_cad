@@ -432,11 +432,8 @@ def execute(folder, step, parameters, inputs, path):
                 if not math.isclose(part.Parameters.Item('AiCad_BaffleThickness').Value, expected,
                                     rel_tol=0, abs_tol=1e-6):
                     raise ValueError('0078 上游辐板厚度与任务不符')
-                change=inputs['source'].get('design_decision',{}).get('width_change')
-                if change:
-                    reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'],approved=change)
-                else:
-                    reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
+                recheck=inputs['source'].get('design_decision',{}).get('baffle_recheck')
+                reference_spoke.prepare_baffle_interface(doc,parameters['baffle_width_mm'])
                 spans = reference_spoke.create_locators(doc,parameters)
                 bodies=[part.Bodies.Item(name) for name in ['辐条中间段','辐条辐板段','辐条轮圈段']]
             elif step['operation']=='reference_spoke_bridges':
@@ -490,24 +487,24 @@ def execute(folder, step, parameters, inputs, path):
                     measured['reopened_locator_walls_mm'] = reference_spoke.read_locator_walls(reopened, parameters)
                     measured['locator_height_mm'] = reference_spoke.locator_height(reopened.Part)
                     measured['middle_clearances'] = clearance.middle_clearances(app,reopened,folder,inputs,parameters)
-                    if change:
+                    if recheck:
                         sketch = reopened.Part.HybridBodies.Item('工作界面').HybridBodies.Item(
                             '2.辐板结构创建').HybridSketches.Item('辐板草绘面')
                         width = float(sketch.Constraints.Item('辐板宽度').Dimension.Value)
-                        if not math.isclose(width,change['after_mm'],abs_tol=1e-6,rel_tol=0):
+                        if not math.isclose(width,parameters['baffle_width_mm'],abs_tol=1e-6,rel_tol=0):
                             raise ValueError('辐板宽度重开读回与本次确认不一致')
                         measured['reopened_baffle_width_mm']=width
                         specification=inputs['source']['design_decision']['baffle_recheck']
                         try:
                             body=reference_spoke.generated_baffle_body(reopened)
                             observations=reference_baffle.measure_planes(reopened,body,specification)
-                            observations['q06_measurement'].update(source='reopened_catpart',scope='post_width_change_baffle')
-                            observations['q03_planar_observation']['scope']='post_width_change_planar_faces_only'
+                            observations['q06_measurement'].update(source='reopened_catpart',scope='post_interface_baffle')
+                            observations['q03_planar_observation']['scope']='post_interface_planar_faces_only'
                             measured.update(observations)
                         except Exception as error:
                             measured['q06_measurement']={'status':'not_executed','technical_consistency':None,
-                                'reason':'改宽后端面测量未完成：'+type(error).__name__}
-                            measured['q03_planar_observation']={'status':'not_executed','reason':'改宽后平面读取未完成'}
+                                'reason':'接口调整后端面测量未完成：'+type(error).__name__}
+                            measured['q03_planar_observation']={'status':'not_executed','reason':'接口调整后平面读取未完成'}
                     if attempt:
                         middle_search.verify_position(reopened,search['selected'],parameters['middle'])
                         reference_spoke_bridges.verify_middle_supports(reopened,parameters['middle_supports'])

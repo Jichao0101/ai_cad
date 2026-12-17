@@ -46,7 +46,7 @@ def main():
             app = cad_session.bound_connector({'pid':args.pid})()
             doc = app.Documents.NewFrom(str(source))
             doc.SaveAs(str(target))
-            reference_spoke.update_baffle_width(doc,parameters['baffle_width_mm'])
+            reference_spoke.prepare_baffle_interface(doc,state['parameters']['baffle_width_mm'])
             operations = [
                 ('middle_blank',reference_spoke.create_middle_blank,parameters['middle'],'辐条中间段'),
                 ('middle_cut',reference_spoke.create_middle_cut,parameters['middle']['boundary'],'辐条中间段'),

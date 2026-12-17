@@ -45,7 +45,7 @@ class SectionPlacement(unittest.TestCase):
         step=dict(id='section9_profile',operation='section_profile',inputs={'source':'p'},parameters={})
         source=dict(id='section9_offset',output='p')
         record=dict(sha256='a'*64,measurements=dict(placement=self.obs,axis_data=self.obs['frame9']))
-        state=dict(flow=dict(steps=[source,step],design_policy=dict(new_input=True)),
+        state=dict(flow=dict(steps=[source,step],design_policy={}),
                    outputs={'p':record},embedded_trials={},parameters={})
         for key in ('center9_v_mm','center6_v_mm','seam_drop_mm'):
             state['pending_parameter']=dp.missing_trial(state,step)

@@ -173,13 +173,12 @@ class TaskClient:
         self.record, self.snapshot = finished, review
         return {'receipt': receipt, **(review or {'state': None})}
 
-    def confirm(self, confirmed_by, *, width_change=None):
+    def confirm(self, confirmed_by):
         if not self.snapshot or not self.snapshot["state"].get("pending_confirmation"):
             raise ValueError("No current confirmation report")
         state = self.snapshot["state"]
         return self.submit("confirm", expected_revision=state["revision"],
-                           fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by,
-                           **({'width_change':width_change} if width_change else {}))
+                           fingerprint=state["pending_confirmation"]["fingerprint"], confirmed_by=confirmed_by)
 
 
 def role_choices(candidates, role):
@@ -275,9 +274,9 @@ def stage_notice(state, reports, proposal=None):
             zh += '确认结果后点“继续下一步”。'
             en += ' To approve this result, select 继续下一步.'
     if (status == 'waiting_confirmation' and not issue and action != 'present'
-            and (state.get('pending_confirmation') or {}).get('scope') == 'sample_trial'):
-        zh += '本次只确认样件试验。平台、冻结区域及整面镜像条件尚未验证。'
-        en += ' Sample trial only. Platform, frozen regions and full-surface symmetry remain unverified.'
+            and (state.get('pending_confirmation') or {}).get('scope') == 'design_review'):
+        zh += '本次确认当前阶段设计。平台、冻结区域及整面镜像条件尚未验证。'
+        en += ' Stage review only. Platform, frozen regions and full-surface symmetry remain unverified.'
     if not issue and action != 'present' and status != 'completed':
         if remaining == 0:
             zh += '重试次数已用完。'
@@ -523,10 +522,8 @@ def main():
             status.set('请选择设计输入，然后开始任务。')
             update_controls()
             return
-        status.set('正在识别设计输入…')
-        request = {'workflow': workflow, 'files': list(selected_paths)}
-        request['explain'] = True
-        launch(lambda: {'selection': call(connection, 'POST', '/input-selection', request, timeout=30)})
+        input_note.set('请确认设计对象、单位和坐标系，程序将自动识别建模边界。')
+        bind_files()
 
     def add_files():
         values = filedialog.askopenfilenames(parent=window, title='选择设计输入（支持多选）', filetypes=[('CATIA Part', '*.CATPart')])
@@ -571,6 +568,9 @@ def main():
             choices[role] = role_choices(candidates, role)
             combo = ttk.Combobox(dialog, values=[label for label, _ in choices[role]], state='readonly', width=85)
             combo.grid(row=row, column=1, padx=12, pady=5, sticky='ew'); selectors[role] = combo
+            matches = [i for i,(label,_) in enumerate(choices[role]) if label.startswith('同名  ')]
+            if len(matches)==1:
+                combo.current(matches[0])
         row = len(selectors) + 1
         common_coordinates = tk.BooleanVar(value=False)
         ttk.Checkbutton(dialog, text='这些输入以毫米为单位，且位于同一设计坐标系（不执行坐标变换）',
@@ -625,13 +625,9 @@ def main():
     def start():
         nonlocal authorized_proposal
         if not selection or not selection['ready']:
-            status.set('请先补齐设计输入；新件需要完成角色绑定后才能构建。'); return
+            status.set('请先完成设计输入角色绑定与几何识别。'); return
         fields = {'workflow': workflow}
-        if 'design_inputs' in selection:
-            fields['design_inputs'] = selection['design_inputs']
-        else:
-            fields['input_paths'] = dict(selection['input_paths'])
-            if selection['primary_input']: fields['primary_input'] = selection['primary_input']
+        fields['design_inputs'] = selection['design_inputs']
         if destination.get().strip(): fields['output_directory'] = destination.get().strip()
         requirement = prompt.get('1.0', 'end').strip()
         if not requirement: status.set('请输入设计要求。'); return
@@ -686,18 +682,7 @@ def main():
                 launch(lambda: client.submit('resume', expected_revision=state['revision'],
                                              parameter_changes={pending['parameter']:value}))
         elif state['status'] == 'waiting_confirmation':
-            transition = state['pending_confirmation'].get('width_change')
-            if transition:
-                from tkinter import messagebox
-                if not messagebox.askyesno('确认辐板宽度变化',
-                        f"下一步将在副本中把辐板宽度从 {transition['before_mm']:g} mm 改为 "
-                        f"{transition['after_mm']:g} mm，并调整圆角和拔模。\n"
-                        "该值来自样件，仅用于本次试验。是否确认当前阶段并允许这项修改？",
-                        default='no',parent=window):
-                    status.set('已保留当前阶段，未授权修改辐板。')
-                    return
-            launch(lambda: client.confirm('plugin-user-stage-confirmation',
-                                          **({'width_change':transition} if transition else {})))
+            launch(lambda: client.confirm('plugin-user-stage-confirmation'))
 
     task_buttons = {}
     for name, title, action in [('start', '开始任务', start),
@@ -773,14 +758,6 @@ def main():
         elif 'catalog' in value:
             status.set('请选择各设计角色对应的对象。')
             choose_roles(value['catalog'])
-        elif 'selection' in value:
-            selection = value['selection']
-            for item in files.get_children(): files.delete(item)
-            for number, item in enumerate(selection['files']):
-                files.insert('', 'end', iid=str(number), values=(item['name'], '、'.join(item['roles']) or '待绑定新件角色'))
-            selected_paths[:] = [item['path'] for item in selection['files']]
-            input_note.set('输入已识别。' if selection['ready'] else '；'.join(selection['issues']))
-            status.set('设计输入已就绪，可以开始任务。' if selection['ready'] else '请补齐输入或选择对象角色。')
         elif 'proposal' in value:
             proposal = value['proposal']; state = proposal['status']
             if restoring and state in {'ready','failed','rejected'}:

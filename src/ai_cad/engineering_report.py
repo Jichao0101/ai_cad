@@ -44,7 +44,7 @@ def _clearance_lines(group):
 def design_lines(records):
     """只呈现该次输出的计算依据，独立于实测和工程评分。"""
     from .steering_wheel.flow import TRIAL_NAMES
-    origins = {'tree_rim_template':'知识树 L42–L44 样件初值，选值规则待补','spec_f14':'用户选定 V1.1 图 1-c，仅12点','tree_v42':'知识树 V42 材料试算，平台适用性待核',
+    origins = {'reference_value':'样件参考值，设计规则待核','tree_rim_template':'知识树 L42–L44 样件初值，选值规则待补','spec_f14':'用户选定 V1.1 图 1-c，仅12点','tree_v42':'知识树 V42 材料试算，平台适用性待核',
                'tree_v45':'知识树 V45 辐板试算，平台适用性待核','geometry':'本件几何推导', 'default':'流程默认', 'submitted':'启动提交', 'revision':'改参提交', 'explicit_trial':'用户指定 · 仅本次试验', 'estimated_trial':'本件比例估算 · 自动试算', 'angle_seed':'0056 模板试算角，底罩取角依据待核', 'guide_seed':'知识树 0041–0044 比例初值 · 原线试算，分缝待核'}
     seen = set()
     for row in records:
@@ -78,7 +78,10 @@ def design_lines(records):
                 continue
             seen.add(name)
             unit = {'ratio':'', 'deg':'°'}.get(item['unit'], item['unit'])
-            yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origins[item['origin']]}）"
+            origin=origins[item['origin']]
+            if item['origin']=='reference_value' and name in ('center12_u_mm','center12_v_mm','center9_v_mm','center6_v_mm','seam_drop_mm'):
+                origin='历史 G3 截面定位试建参考值，适用性待核'
+            yield f"{item.get('label',TRIAL_NAMES.get(name,(name,))[0])} {item['value']:.9g} {unit}（{origin}）"
         if 'local_basis' in row:
             axes = row['local_basis']
             yield (f"设计轴系按 9 点定向，极值 Y 为 {axes['nine_y_mm']:.6f} mm，"
@@ -190,10 +193,8 @@ def design_lines(records):
                    'no_positive_pair':'本轮未找到两处正间距，其他方向仍待评估。',
                    'missing_measurement':'距离测量不完整，未试算。',
                    'technical_error':'试算遇到技术错误，不能据此判断可行性。'}[search['status']]
-        change = row.get('width_change')
-        if change:
-            yield (f"辐板草图实测宽度 {change['before_mm']:g} mm，辐条定位样件要求 "
-                   f"{change['after_mm']:g} mm。修改副本前需单独确认，涉及圆角和拔模。")
+        if 'baffle_width' in row:
+            yield f"辐板宽度沿用本轮草图实测 {row['baffle_width']['value_mm']:g} mm，定位时复核。"
         rule = row.get('derived')
         if not rule:
             continue
@@ -278,8 +279,8 @@ def summary_lines(report):
         for issue in scope.get('source_issues', []):
             lines.append('设计依据缺项 · '+issue['message'])
         locks = '、'.join(sorted(scope['parameter_locks'])) or '无'
-        lines.append('样件路线试验。平台选型、冻结区域、整面对称性和平台镜像许可均未判定。'
-                     '阶段确认仅允许按样件路线继续，镜像保留设计负 Y 侧。')
+        lines.append('当前设计试建。平台选型、冻结区域、整面对称性和平台镜像许可均未判定。'
+                     '阶段确认仅允许继续构建，镜像保留设计负 Y 侧。')
         lines.append(f"已复制输入角色 {len(scope.get('copied_roles', []))} 项。登记冻结参数：{locks}。")
         for step, check in scope['basis_checks'].items():
             lines.append(f"{step} 两对点与管柱基准核对，最大点对镜像残差 "
@@ -408,7 +409,8 @@ def table_rows(engineering):
         yield color, values
         for rule in result.get('rule_results', []):
             detail = [rule['id'], rule['name'], status_label(rule['status']),
-                      str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm',
+                      str(rule['source_cells'])+'；目标 '+str(rule['target_mm'])+' mm'
+                      + (f"；样件参考 {rule['reference_mm']:g} mm，仅对照" if 'reference_mm' in rule else ''),
                       (str(rule['actual_mm'])+' mm' if rule.get('actual_mm') is not None else None),
                       ('偏差 '+str(rule['deviation_mm'])+' mm' if rule.get('deviation_mm') is not None else '尚无实测值')+'，数值容差 '+
                       str(rule['numerical_tolerance_mm'])+' mm', rule['scope']]

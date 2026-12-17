@@ -114,7 +114,7 @@ class CheckTests(unittest.TestCase):
         state['outputs']={}
         self.assertEqual(checks.engineering_report(state)['results'][0]['measurement_evidence'],[])
 
-    def test_width_change_switches_the_baffle_evidence_and_never_falls_back(self):
+    def test_interface_rebuild_switches_the_baffle_evidence_and_never_falls_back(self):
         state={'flow':{'engineering_checks':['Q06','Q03'],'steps':[
             dict(id='solid',operation='reference_baffle_solid',output='before'),
             dict(id='locators',operation='reference_spoke_locators',inputs={'source':'assembly'},output='after')]},
@@ -122,7 +122,7 @@ class CheckTests(unittest.TestCase):
                'before':dict(file='before',sha256='before',measurements={
                    'q06_measurement':dict(status='measured',cap_separation_mm=8.4,technical_consistency=True),
                    'q03_planar_observation':dict(status='measured')}),
-               'assembly':dict(design_decision={'width_change':{'after_mm':60}}),
+               'assembly':dict(design_decision={'baffle_recheck':{'thickness_mm':8.4}}),
                'after':dict(file='after',sha256='after',measurements={})}}
         def results():
             return checks.engineering_report(state)['results']

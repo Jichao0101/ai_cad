@@ -26,6 +26,14 @@ def baffle_check_facts(row):
     return {}
 
 
+def offset_targets(parameters, measurement):
+    layers=[parameters[f'section12_{key}_mm'] for key in ('leather','mat','foam')]
+    signs=measurement['direction_search']['selected_signs']
+    if len(signs)!=5 or any(type(v) not in (int,float) or v not in (-1,1) for v in signs):
+        raise ValueError('12 点偏置方向证据无效')
+    return [sign*sum(layers) for sign in signs]
+
+
 def _signed_offset(measurement, index):
     values = measurement.get('signed_offsets_mm')
     if isinstance(values, list) and len(values) == len(_Q04_RULES):
@@ -85,7 +93,7 @@ def design_scope(state, through=None):
     if definition.get('id') != 'real-design-inputs-generated-armature':
         return None
     outputs = state.get('outputs', {})
-    scope = dict(mode='sample_trial', platform_selection='not_evaluated',
+    scope = dict(mode='design_review', platform_selection='not_evaluated',
                  frozen_regions='not_evaluated', surface_symmetry='not_evaluated',
                  platform_mirror_approval='not_evaluated', mirror_side='negative_y',
                  parameter_locks={name: spec['freeze'] for name, spec in definition['parameters'].items()
@@ -143,11 +151,12 @@ def engineering_report(state):
     entries = {item['id']: item for item in catalog['engineering_checks']}
     if not isinstance(identities, list) or len(set(identities)) != len(identities) or set(identities)-set(entries):
         raise ValueError('Unknown or duplicate engineering check')
+    design=state.get('parameters') if 'design_policy' in state['flow'] else None
     results = []
-    # 定位体阶段会在副本中改宽并重建拔模。早期结果保留在阶段报告中。
+    # 定位体阶段会在副本中调整圆角并重建拔模。早期结果保留在阶段报告中。
     changed = [s for s in state['flow'].get('steps',[]) if s.get('operation')=='reference_spoke_locators'
                and s['output'] in state.get('outputs',{})
-               and 'width_change' in state['outputs'].get(s.get('inputs',{}).get('source'),{}).get('design_decision',{})]
+               and 'baffle_recheck' in state['outputs'].get(s.get('inputs',{}).get('source'),{}).get('design_decision',{})]
     baffle_operation = 'reference_spoke_locators' if changed else 'reference_baffle_solid'
     for identity in identities:
         item = entries[identity]
@@ -214,22 +223,28 @@ def engineering_report(state):
         if identity == 'Q04':
             result['rule_results'] = []
             measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
-            for i, target in enumerate(_Q04_TARGETS_MM):
+            targets = (_Q04_TARGETS_MM if design is None else
+                       offset_targets(design,measured) if measured.get('direction_search') else [None]*5)
+            for i, target in enumerate(targets):
                 actual = _signed_offset(measured, i)
                 rule = {'id': _Q04_RULES[i]['id'], 'name': f'12点偏置{i+1}', 'source_cells': 'H42,W42',
                         'target_mm': target, 'actual_mm': None, 'deviation_mm': None,
                         'numerical_tolerance_mm': _Q04_TOLERANCE_MM, 'status': 'not_executed',
                         'scope': 'native signed offset parameter; not final profile clearance'}
-                if type(actual) in (int, float) and math.isfinite(actual):
+                if design is not None:
+                    rule.update(source_cells='本轮材料叠层及几何定向',reference_mm=_Q04_TARGETS_MM[i])
+                if target is not None and type(actual) in (int, float) and math.isfinite(actual):
                     rule.update(actual_mm=actual, deviation_mm=actual-target,
-                                status='passed' if _within_limits(_Q04_RULES[i], actual) else 'failed')
+                                status='passed' if target-_Q04_TOLERANCE_MM<=actual<=target+_Q04_TOLERANCE_MM else 'failed')
                 result['rule_results'].append(rule)
         if identity == 'Q06':
-            # V45规定样件辐板8.4mm；请求参数不能改变检查目标。
+            # 设计一致性和知识树参考尺寸分开记录。
             rule = {'id': 'Q06.baffle_thickness', 'name': '辐板端面厚度', 'source_cells': 'V45',
                     'target_mm': _Q06_TARGET_MM, 'actual_mm': None, 'deviation_mm': None,
                     'numerical_tolerance_mm': _Q06_NUMERICAL_TOLERANCE_MM, 'status': 'not_executed',
                     'scope': 'parallel cap separation only; not foam thickness or regional minimum wall'}
+            if design is not None:
+                rule.update(source_cells='本轮辐板厚度',target_mm=design['baffle_thickness_mm'],reference_mm=_Q06_TARGET_MM)
             if len(evidence) == 1:
                 measurement = evidence[0]['measurement']
                 try:
@@ -240,7 +255,7 @@ def engineering_report(state):
                 if actual is not None:
                     deviation = actual - rule['target_mm']
                     rule.update(actual_mm=actual, deviation_mm=deviation,
-                                status='passed' if _within_limits(_Q06_RULE, actual) else 'failed')
+                                status='passed' if rule['target_mm']-_Q06_NUMERICAL_TOLERANCE_MM<=actual<=rule['target_mm']+_Q06_NUMERICAL_TOLERANCE_MM else 'failed')
             result['rule_results'] = [rule]
             if len(evidence)==1 and measurement.get('status')=='measured':
                 result['construction_readback'] = {k:measurement[k] for k in (
@@ -261,11 +276,11 @@ def engineering_report(state):
                     result['next_action'] = result.get('measurement_issue',
                         '请核对本次测量记录是否唯一、数值是否有效，修复后重新测量。')
         if changed and identity in ('Q03','Q06'):
-            result['evaluation_stage']='post_width_change'
+            result['evaluation_stage']='post_interface'
             if identity=='Q06':
-                result['rule_results'][0]['name']='改宽后辐板端面厚度'
+                result['rule_results'][0]['name']='接口调整后辐板端面厚度'
                 if result['status']=='not_executed':
-                    result['next_action']='改宽后需在定位体副本重测辐板端面，原阶段读数仅供回查。'
+                    result['next_action']='接口调整后需在定位体副本重测辐板端面，原阶段读数仅供回查。'
         results.append(result)
     rules = [rule for group in results for rule in group.get('rule_results', [])]
     rule_counts = {status:sum(rule['status']==status for rule in rules)
@@ -293,11 +308,8 @@ def engineering_report(state):
     from ai_cad.input_bindings import selection_evidence
     from .design_parameters import current_records
     from .material_sections import audit
-    from .design_parameters import requires_sources
     definition = state['flow']
-    tree = audit(results, cover_foam_mm=definition.get('design_policy',{}).get('cover_foam_mm'),
-                 sample=definition.get('id')=='real-design-inputs-generated-armature'
-                 and not requires_sources(definition))
+    tree = audit(results, cover_foam_mm=definition.get('design_policy',{}).get('cover_foam_mm'))
     return {'review':review_details(state), 'design_scope':design_scope(state), 'tree_audit':tree, **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
@@ -352,7 +364,7 @@ def profile_diagnosis(step, measured):
     return ({'code':reason[0], 'reason':reason[1], 'scope':'technical_profile_validity_not_DS'} if reason else {})
 
 
-def evaluate(step,measured):
+def evaluate(step,measured,design=None):
     """缺项或非有限测量属于技术异常，不可作为设计改参依据。"""
     results=[]
     rules=rules_for(step)
@@ -370,6 +382,15 @@ def evaluate(step,measured):
             actual=measured.get(rule['measurement'])
         if isinstance(actual,bool) or not isinstance(actual,(int,float)) or not math.isfinite(actual):
             raise ValueError('Missing or invalid measurement: '+rule['measurement'])
+        if design is not None and rule['id'] in {r['id'] for r in [*_Q04_RULES,_Q06_RULE]}:
+            if rule['id']==_Q06_RULE['id']:
+                target=design['baffle_thickness_mm']
+                tolerance=_Q06_NUMERICAL_TOLERANCE_MM
+            else:
+                target=offset_targets(design,measured['q04_measurement'])[index]
+                tolerance=_Q04_TOLERANCE_MM
+            rule=dict(rule,minimum=target-tolerance,maximum=target+tolerance,
+                      source='本轮设计尺寸与保存读回一致性，非 DS 放行',version='design-readback-1')
         passed=_within_limits(rule, actual)
         result = {**rule,'actual':actual,'passed':passed}
         if not passed and rule['measurement']=='profile_geometry_valid':

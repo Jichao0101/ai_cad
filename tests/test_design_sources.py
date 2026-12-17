@@ -15,9 +15,39 @@ class DesignSources(unittest.TestCase):
         self.definition = json.loads(Path(dp.__file__).with_name('workflows').joinpath(
             'reference_generated_armature_flow.json').read_text('utf8'))
         self.steps = self.definition['steps']
-        self.definition['design_policy'] = {'new_input':True}
+        self.definition['design_policy'] = {}
 
-    def test_engineering_trial_discloses_methods_and_preserves_signed_input_gate(self):
+    def test_width_is_a_single_design_input_and_rebuild_starts_at_profile(self):
+        from ai_cad.steering_wheel import flow
+        d=self.definition
+        for width in (60.,65.,62.5):
+            params=runtime.validated_values(d,{'baffle_width_mm':width})
+            for step in self.steps[16:18]:
+                self.assertEqual(flow.resolve(step['parameters'],params)['width_mm'],width)
+            self.assertNotIn('baffle_width_mm',self.steps[19]['parameters'])
+        plan=flow.rebuild_plan(d,{'baffle_width_mm'},[s['id'] for s in self.steps])
+        self.assertEqual(plan['retained'],[s['id'] for s in self.steps[:16]])
+        self.assertEqual(plan['execute'],[s['id'] for s in self.steps[16:]])
+
+    def test_design_readback_is_independent_of_reference_dimensions(self):
+        from ai_cad.steering_wheel import checks
+        design={'baffle_thickness_mm':9.,'section12_leather_mm':1.,
+                'section12_mat_mm':2.,'section12_foam_mm':4.}
+        for width,ok in ((9.,True),(8.4,False)):
+            result=checks.evaluate(dict(operation='reference_baffle_solid',
+                engineering_rules=['Q06.baffle_thickness']),dict(q06_measurement=dict(
+                technical_consistency=True,status='measured',cap_separation_mm=width)),design)
+            self.assertEqual(result[0]['passed'],ok)
+        measured=dict(signed_offsets_mm=[7.,-7.,7.,-7.,7.],
+                      direction_search={'selected_signs':[1,-1,1,-1,1]})
+        rules=checks.evaluate(dict(engineering_rules=['Q04.signed_offsets']),
+                              dict(q04_measurement=measured),design)
+        self.assertTrue(all(r['passed'] for r in rules))
+        measured['signed_offsets_mm'][0]=-7.
+        self.assertFalse(checks.evaluate(dict(engineering_rules=['Q04.signed_offsets']),
+                          dict(q04_measurement=measured),design)[0]['passed'])
+
+    def test_engineering_trial_discloses_methods_and_records_signed_fallback(self):
         self.definition['design_policy']['engineering_trial'] = True
         for i in (10,16,17,18,19,20):
             step = self.steps[i]
@@ -26,7 +56,7 @@ class DesignSources(unittest.TestCase):
         state = dict(flow=self.definition, parameter_sources={}, embedded_trials={})
         for i in range(1,6):
             key = f'section6_signed_{i}'
-            self.assertEqual(dp.missing_trial(state,self.steps[10])['parameter'],key)
+            self.assertEqual(dp.reference_values(state,self.steps[10])[key],self.steps[10]['parameters']['offsets_mm'][i-1])
             state['embedded_trials'][key] = i
         self.assertIsNone(dp.missing_trial(state,self.steps[10]))
 
@@ -58,7 +88,7 @@ class DesignSources(unittest.TestCase):
                 self.assertEqual(s['input_issues'][0]['category'],'design_source')
                 cad.assert_not_called()
                 self.assertFalse(s.get('executions'))
-            self.assertIsNone(dp.source_issue(dict(definition,design_policy={'new_input':False}),step))
+            self.assertIsNotNone(dp.source_issue(dict(definition,design_policy={}),step))
 
     def test_unsupported_numeric_defaults_wait_without_geometry(self):
         values=runtime.validated_values(self.definition,{})
@@ -81,7 +111,6 @@ class DesignSources(unittest.TestCase):
         self.assertIsNone(dp.source_issue(self.definition,self.steps[9]))
         task=copy.deepcopy(self.definition)
         dp.configure_design(self.definition,task,basis)
-        task['design_policy']['new_input']=True
         self.assertIsNone(dp.source_issue(task,self.steps[9]))
         self.assertIsNone(dp.source_issue(task,self.steps[6]))
         sources=dp.initial_sources(task,{},runtime.validated_values(task,{}))

@@ -530,7 +530,6 @@ class Application:
         fields |= {"parameter_changes"} if command == "resume" else set()
         fields |= {"fingerprint", "confirmed_by"} if command == "confirm" else set()
         optional = {'input_paths', 'output_directory', 'primary_input', 'design_inputs'} if command == 'start' else set()
-        if command=='confirm':optional.add('width_change')
         if set(request) - fields - optional or fields - set(request):
             raise ValueError("Command fields do not match contract")
         if command == "start":
@@ -548,8 +547,7 @@ class Application:
                 definition, primary = compile_design_request(self.workflows[request['workflow']], supplied)
             else:
                 definition = self._workflow_with_inputs(request['workflow'], request.get('input_paths', {}))
-            if (('design_inputs' in request or trial_basis is not None)
-                    and definition.get('id')=='real-design-inputs-generated-armature'):
+            if definition.get('id')=='real-design-inputs-generated-armature':
                 from .steering_wheel.design_parameters import configure_design
                 configure_design(self.workflows[request['workflow']], definition, trial_basis or {})
                 if trial_basis is not None:
@@ -694,8 +692,7 @@ class Application:
                     if command == "resume":
                         runtime.resume(folder, revision, request["parameter_changes"], **options)
                     elif command == "confirm":
-                        runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"],
-                                        width_change=request.get('width_change'))
+                        runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"])
                     else:
                         getattr(runtime, command)(folder, revision)
                 state = self.inspect(task_id)["state"]

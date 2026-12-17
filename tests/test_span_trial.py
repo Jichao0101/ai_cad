@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class SpanTrialTests(unittest.TestCase):
     def setUp(self):
         definition = json.loads((ROOT/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json').read_text('utf8'))
-        definition['design_policy'] = dict(new_input=True)
+        definition['design_policy'] = {}
         guide = definition['steps'][4]
         for group in guide['parameters']['guides'].values():
             group['edges'] = [dict(length_mm=600)]

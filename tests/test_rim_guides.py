@@ -44,7 +44,7 @@ class RimGuideTests(unittest.TestCase):
         from ai_cad.steering_wheel import design_parameters as dp
         from ai_cad.engineering_report import design_lines
         step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
-        self.definition['design_policy']={'new_input':True}
+        self.definition['design_policy']={}
         basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],x=[1,0,0],origin_mm=[0,0,0]))
         key='guide_extension_mm'
         state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
@@ -108,7 +108,7 @@ class RimGuideTests(unittest.TestCase):
         from ai_cad.steering_wheel import design_parameters as dp
         from ai_cad.engineering_report import design_lines
         step=next(s for s in self.definition['steps'] if s['operation']=='rim_guides')
-        self.definition['design_policy']={'new_input':True}
+        self.definition['design_policy']={}
         basis=dict(sha256='a'*64,measurements=dict(y=[0,1,0],x=[1,0,0],origin_mm=[0,0,0]))
         state=dict(flow=self.definition,outputs={step['inputs']['source']:basis},
                    parameters={'guide_extension_mm':5},parameter_sources={'guide_extension_mm':'default'},

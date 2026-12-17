@@ -17,7 +17,7 @@ class NativeDatumTests(unittest.TestCase):
         from ai_cad.steering_wheel import design_parameters as dp
         step=dict(operation='rim_guides',inputs={'source':'basis'})
         spec={}
-        state=dict(flow=dict(parameters={'guide_extension_mm':spec},design_policy={'new_input':True}),
+        state=dict(flow=dict(parameters={'guide_extension_mm':spec},design_policy={}),
                    outputs={'basis':{'measurements':dict(origin_mm=[0,0,0],y=[0,1,0])}},
                    parameter_sources={'guide_extension_mm':'default'})
         self.assertTrue(dp._use_margin(state,step))
@@ -33,7 +33,7 @@ class NativeDatumTests(unittest.TestCase):
         guide = dict(operation='rim_guides', parameters={'guides':{'nine':{'edges':[edge]}}})
         source = dict(sha256='a'*64, measurements=dict(point_mm=[0,10,0],normal=[0,1,0]))
         key = 'reference_offset_mm'
-        state = dict(flow=dict(steps=[step,guide],design_policy={'new_input':True},
+        state = dict(flow=dict(steps=[step,guide],design_policy={},
                                parameters={key:{'unit':'mm'}}), outputs={'sym':source},
                      parameter_sources={key:'default'}, parameters={key:300})
         self.assertIsNone(dp.missing_trial(state,step))
@@ -71,17 +71,17 @@ class NativeDatumTests(unittest.TestCase):
         state['parameters'][key]=40
         with self.assertRaisesRegex(ValueError,'未越过'):
             prepare()
-        state['flow']['design_policy']['new_input']=False
+        state['flow']['design_policy']={}
         state['parameter_sources'][key]='default'
         state['parameters'][key]=300
-        self.assertEqual(prepare()[0]['offset_mm'],300)
+        self.assertEqual(prepare()[0]['offset_mm'],75)
 
     def test_explicit_distance_does_not_replace_missing_selection(self):
         from ai_cad.steering_wheel import design_parameters as dp
         key='reference_offset_mm'
         step=dict(id='reference_distance',operation='native_reference_distance',
                   parameters={'offset_mm':{'parameter':key}},inputs={'source':'sym'})
-        state=dict(flow=dict(steps=[step],design_policy={'new_input':True},parameters={key:{'unit':'mm'}}),
+        state=dict(flow=dict(steps=[step],design_policy={},parameters={key:{'unit':'mm'}}),
                    parameters={key:310},parameter_sources={key:'explicit_trial'})
         with self.assertRaisesRegex(ValueError,'9 点选边'):
             dp.prepare(step,dict(offset_mm=310),state,{})
@@ -166,7 +166,7 @@ class NativeDatumTests(unittest.TestCase):
         steps=[dict(operation='native_symmetry',output='sym'),step,
                dict(operation='rim_guides',parameters=dict(guides=guides))]
         sym=dict(point_mm=[3,10,8],normal=[0,-1,0])
-        state=dict(flow=dict(steps=steps,design_policy=dict(new_input=True)),
+        state=dict(flow=dict(steps=steps,design_policy={}),
                    outputs={'sym':dict(sha256='a'*64,measurements=sym)})
         evidence=dict(surface_point_mm=[10,-50,4],plane_point_mm=[10,-90,4],
                       minimum_distance_mm=40,offset_mm=100,reopened_verified=True,

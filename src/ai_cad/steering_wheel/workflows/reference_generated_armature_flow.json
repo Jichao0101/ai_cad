@@ -3,6 +3,12 @@
   "max_attempts": 4,
   "scope": "23-step sample armature generation and whole-body switch-envelope distance measurement. No business clearance threshold or DS acceptance; environment-driven layout decisions remain pending.",
   "parameters": {
+    "baffle_width_mm": {
+      "default": 60.0,
+      "unit": "mm",
+      "source": "知识树 0053 偏移.403 样件参考值，安装边界适用性待核",
+      "business_range_status": "not_provided"
+    },
     "reference_offset_mm": {
       "default": 300.0,
       "unit": "mm",
@@ -1240,7 +1246,7 @@
         ],
         "top_mm": 45.0,
         "bottom_mm": 66.0,
-        "width_mm": 65.0,
+        "width_mm": {"parameter": "baffle_width_mm"},
         "source": "Armature-Safety-step3-create base-R19.CATPart",
         "scope": "default reference sample; not approved engineering ranges",
         "thickness_mm": {
@@ -1354,7 +1360,7 @@
         ],
         "top_mm": 45.0,
         "bottom_mm": 66.0,
-        "width_mm": 65.0,
+        "width_mm": {"parameter": "baffle_width_mm"},
         "source": "Armature-Safety-step3-create base-R19.CATPart",
         "scope": "default reference sample; not approved engineering ranges",
         "thickness_mm": {
@@ -1450,7 +1456,6 @@
       "output": "locator_part",
       "parameters": {
         "switch_binding": "switch_envelope",
-        "baffle_width_mm": 60.0,
         "middle": {
           "source": "step4 中间段草绘图 / 凸台.2",
           "start_mm": [
@@ -1838,7 +1843,6 @@
           "source": "step4 辐板段草绘图 / 凸台.3",
           "wall_rule": "half_baffle_thickness",
           "boundary_sources": {
-            "baffle_width_mm": 60.0,
             "baffle_profile_reports": [
               2,
               3,

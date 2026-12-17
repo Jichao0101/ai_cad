@@ -3506,6 +3506,10 @@
       "verification": "改 h，检查中性面、底面及六点解支。t 与偏置是否同源须确认，避免仅按数值合并。",
       "public_bindings": [
         [
+          "baffle_width_mm",
+          "/width_mm"
+        ],
+        [
           "baffle_thickness_mm",
           "/thickness_mm"
         ]
@@ -3518,8 +3522,7 @@
         "/edge_radius_mm",
         "/foam_offset_mm",
         "/top_mm",
-        "/vertices_mm/*/*",
-        "/width_mm"
+        "/vertices_mm/*/*"
       ]
     },
     "baffle_solid": {
@@ -3527,6 +3530,10 @@
       "intent": "围绕中性面各拉伸 h/2，选角、倒圆、按脱模方向拔模。",
       "verification": "9.0 触发样件 Q06 后改 8.4，保留前 16 步。重复候选属技术错误，禁止改阈值放行。",
       "public_bindings": [
+        [
+          "baffle_width_mm",
+          "/width_mm"
+        ],
         [
           "baffle_thickness_mm",
           "/thickness_mm"
@@ -3543,8 +3550,7 @@
         "/edge_radius_mm",
         "/foam_offset_mm",
         "/top_mm",
-        "/vertices_mm/*/*",
-        "/width_mm"
+        "/vertices_mm/*/*"
       ]
     },
     "baffle_assembly": {
@@ -3563,7 +3569,6 @@
         "/baffle/boundary_sources/anchor_endpoints/*/edge",
         "/baffle/boundary_sources/anchor_endpoints/*/endpoint",
         "/baffle/boundary_sources/baffle_profile_reports/*",
-        "/baffle/boundary_sources/baffle_width_mm",
         "/baffle/boundary_sources/curves/*/Construction",
         "/baffle/boundary_sources/curves/*/ReportName",
         "/baffle/boundary_sources/curves/*/center/*",
@@ -3588,7 +3593,6 @@
         "/baffle/elements/*/end/*",
         "/baffle/elements/*/radius",
         "/baffle/elements/*/start/*",
-        "/baffle_width_mm",
         "/middle/angle_deg",
         "/middle/boundary/anchor_endpoints/*/edge",
         "/middle/boundary/anchor_endpoints/*/endpoint",

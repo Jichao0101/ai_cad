@@ -118,7 +118,7 @@ def validated_values(definition, changes, previous=None):
 
 
 def check_step(folder,state,step,measured):
-    results=checks.evaluate(step,measured)
+    results=checks.evaluate(step,measured,state['parameters'] if 'design_policy' in state.get('flow',{}) else None)
     if not results:return True
     failed=[result for result in results if not result['passed']]
     state['check']={'step':step['id'],**(failed or results)[0],'results':results}
@@ -152,7 +152,7 @@ def confirmation_report(state,step):
              'parameter_specs':{name:state['flow']['parameters'][name] for name in sorted(flow.parameter_names(step['parameters']))},
              'inputs':{role:state['outputs'][name] for role,name in step['inputs'].items()},
              'output':state['outputs'][step['output']],
-             'checks':checks.evaluate(step,state['outputs'][step['output']]['measurements']),
+             'checks':checks.evaluate(step,state['outputs'][step['output']]['measurements'],state['parameters'] if 'design_policy' in state.get('flow',{}) else None),
              'ds_status':state['ds_status']}
     scope = checks.design_scope(state,step['id'])
     if scope:
@@ -169,10 +169,8 @@ def stage_gate(folder,state,step):
     name='confirmation-'+step['id']+'-'+fingerprint+'.json'
     (folder/name).write_bytes(report)
     state['pending_confirmation']={'step':step['id'],'fingerprint':fingerprint,'report':name}
-    transition=state['outputs'][step['output']].get('design_decision',{}).get('width_change')
-    if transition:state['pending_confirmation']['width_change']=transition
     if checks.design_scope(state,step['id']):
-        state['pending_confirmation']['scope']='sample_trial'
+        state['pending_confirmation']['scope']='design_review'
     state['status']='waiting_confirmation'
     publish(folder,state)
     return False
@@ -557,7 +555,7 @@ def _span_trial(state):
     """只对已释放、未保存的 9 点失败副本提供试验。几何上限不代表工程许可。"""
     from ai_cad.guide_chain import shared_contour
     definition = state['flow']
-    if (not definition.get('design_policy',{}).get('new_input')
+    if ('design_policy' not in definition
             or len(state['attempts']) >= definition['max_attempts'] or not state.get('executions')):
         return None
     last = state['executions'][-1]
@@ -690,7 +688,7 @@ def resume(folder,expected_revision,changes,*,instruction=None):
         return drive(folder,state)
 
 
-def confirm(folder,expected_revision,fingerprint,confirmed_by,*,width_change=None):
+def confirm(folder,expected_revision,fingerprint,confirmed_by):
     """宿主提交人工确认；确认人身份认证由宿主承担，不由字符串提供。"""
     folder=Path(folder).resolve()
     with lock(folder):
@@ -706,11 +704,7 @@ def confirm(folder,expected_revision,fingerprint,confirmed_by,*,width_change=Non
         step=next(s for s in state['flow']['steps'] if s['id']==pending['step'])
         if hashlib.sha256(confirmation_report(state,step)).hexdigest()!=fingerprint or digest(folder/pending['report'])!=fingerprint:
             raise ValueError('Confirmation report or inputs changed')
-        expected=state['outputs'][step['output']].get('design_decision',{}).get('width_change')
-        if width_change != expected:
-            raise ValueError('辐条定位前必须明确同意本次辐板宽度变化')
         approval={'fingerprint':fingerprint,'confirmed_by':confirmed_by.strip(),'report':pending['report']}
-        if expected:approval['width_change']=expected
         state.setdefault('confirmations',{})[step['id']]=approval
         state['events'].append({'event':'confirmed','step':step['id'],**approval})
         state.pop('pending_confirmation');state['status']='running'

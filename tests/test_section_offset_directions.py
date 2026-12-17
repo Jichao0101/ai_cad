@@ -21,7 +21,7 @@ class OffsetDirections(unittest.TestCase):
         from ai_cad.steering_wheel.runtime import read
         from pathlib import Path
         definition=read(Path(dp.__file__).parent/'workflows/reference_generated_armature_flow.json')
-        definition['design_policy']=dict(new_input=True)
+        definition['design_policy']={}
         step=definition['steps'][8]
         record=dict(sha256='b'*64,measurements=dict(reopened_verified=True),
                     design_decision=dict(section_placement=dict(

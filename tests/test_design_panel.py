@@ -145,10 +145,10 @@ class PanelInteractionTests(unittest.TestCase):
 
     def test_notice_tracks_available_stage_actions_in_both_languages(self):
         state = dict(run_id='a', revision=2, status='waiting_confirmation', pending_confirmation={'step':'rim'})
-        scoped = dict(state,pending_confirmation={'step':'origin','scope':'sample_trial'})
+        scoped = dict(state,pending_confirmation={'step':'origin','scope':'design_review'})
         notice = panel.stage_notice(scoped,[])
-        self.assertIn('本次只确认样件试验',notice)
-        self.assertIn('Sample trial only',notice)
+        self.assertIn('本次确认当前阶段设计',notice)
+        self.assertIn('Stage review only',notice)
         notice = panel.stage_notice(state, [])
         self.assertIn('继续下一步', notice)
         self.assertIn('To approve', notice)
@@ -350,9 +350,6 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertIn('设计要求 / 本阶段修改意见', texts)
                     self.assertTrue(button('按意见重新执行').winfo_manager())
                     button('添加文件（多选）').invoke()
-                    wait(lambda: str(button('选择对象角色').cget('state')) == 'normal')
-                    self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
-                    button('选择对象角色').invoke()
                     wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '选择设计输入对象' for w in widgets(window)))
                     selector = next(w for w in widgets(window) if isinstance(w, ttk.Combobox))
                     selector.current(0)

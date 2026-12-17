@@ -8,7 +8,7 @@ def thickness(state):
     report = state.get('engineering_checks') or state.get('engineering_report') or {}
     for item in report.get('results', []):
         for rule in item.get('rule_results', []):
-            if rule.get('id') == 'Q06.baffle_thickness' and rule.get('source_cells') == 'V45':
+            if rule.get('id') == 'Q06.baffle_thickness' and rule.get('source_cells') in ('V45','本轮辐板厚度'):
                 return {k: rule[k] for k in ('id', 'target_mm', 'actual_mm', 'status', 'source_cells') if k in rule}
     from .steering_wheel.checks import baffle_check_facts
     for row in (state.get('check') or {}).get('results', []):

@@ -24,6 +24,7 @@ PUBLIC = {
     'section9_offset_mm':('截线辅助偏置',TRIAL,'0049，未确认材料关系，轮廓相切基准为原交线'),
     'draft_second_angle_deg':('工艺条件',TRIAL,'0120，区域和工艺允许范围待定'),
     'first_spline_start_tension':('曲面形状',TRIAL,'0083，仅第一条起点开放，连接与连续性另验'),
+    'baffle_width_mm':('辐板宽度','样件参考','0053 偏移.403，定位沿用草图读回宽度'),
     'baffle_thickness_mm':('材料试算','知识树初值或试验','V45，预留加半厚定位，双侧凸台及辐板段壁厚各取半厚'),
 }
 for clock in ('9','12','6'):
@@ -163,8 +164,6 @@ def classify(step,path,parent):
         return 'deg','取角初值' if path=='/middle/angle_deg' else '拔模设置',LOCK,'角度依据待核，不替代区域测角'
     if key in ('depth_mm','pocket_depth_mm','pad_half_length_mm','extrude_begin_mm','extrude_end_mm','begin_mm','end_mm'):
         return 'mm','构造覆盖长度',LOCK,'保留体求交、薄壁或拔模支撑的覆盖范围待验证'
-    if path=='/baffle/boundary_sources/baffle_width_mm':
-        return 'mm','边界模板记录',READ,'实际改宽值取定位步骤顶层 baffle_width_mm，未见此字段直接驱动'
     if key in ('width_mm','baffle_width_mm'):
         return 'mm','辐板宽度','阶段确认','初始草图和定位阶段分别核对，改变时重新验证'
     if key in ('bottom_reserved_thickness_mm','foam_offset_mm'):

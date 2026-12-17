@@ -63,7 +63,7 @@ def run(pid, fixture, trials, previous=None):
                 if s['completed'][-1]=='rim_finish':
                     save(out/'bridge.json',verify_bridge_evidence(snap))
                 request.update(command='confirm',fingerprint=pending['fingerprint'],confirmed_by='user-authorized-automatic-technical-confirmation')
-                if pending.get('width_change'): request.update(width_change=pending['width_change'])
+
             elif s['status']=='completed':
                 input_bindings.verify(s['flow']['input_snapshot'])
                 assert len(s['completed'])==23 and len(s['confirmations'])==4

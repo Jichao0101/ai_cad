@@ -595,6 +595,7 @@
 参数筛选记录,340 / 步0147,未接入 Q08,角阈值,0.5deg,deg,非独立驱动,只读,已核对阈值 active=false；预存距离/角度/曲率阈值未计入。,—,—,—,—,—,—
 参数筛选记录,341 / 步0148,未接入 Q08,偏移,6.2mm,mm,非独立驱动,只读,仅提取已确认驱动的偏移量；偏差控制的启用条件未导出，保留于筛选记录。,—,—,—,—,—,—
 参数筛选记录,342 / 步0148,未接入 Q08,偏差,0.1mm,mm,非独立驱动,只读,仅提取已确认驱动的偏移量；偏差控制的启用条件未导出，保留于筛选记录。,—,—,—,—,—,—
+公开参数,baffle_width_mm,baffle_profile/width_mm / baffle_solid/width_mm,baffle_width_mm,60.0,mm,辐板宽度,样件参考,0053 偏移.403，定位沿用草图读回宽度,—,—,—,—,—,—
 公开参数,reference_offset_mm,reference_distance/offset_mm,reference_offset_mm,300.0,mm,搜索辅助量,按规则自动,0027，9 点同侧最大投影加最长边，再核对 A 面极值,—,—,—,—,—,—
 公开参数,guide_extension_mm,rim_guides/guides/twelve/extension/length_mm / rim_guides/guides/six/extension/length_mm,guide_extension_mm,5.0,mm,搜索辅助量,按规则自动,0039–0040，分别求交并检查跨面，显式总长优先,—,—,—,—,—,—
 公开参数,section9_offset_mm,section9_offset/offset_mm,section9_offset_mm,-6.2,mm,截线辅助偏置,仅明确试验,0049，未确认材料关系，轮廓相切基准为原交线,—,—,—,—,—,—
@@ -911,7 +912,6 @@
 流程内嵌,/vertices_mm/5/1,baffle_profile,1,-65.99999999999999,mm,草图起始几何,随构造固定,约束求解前的模板坐标，不能代替更新后读数,—,—,—,—,—,—
 流程内嵌,/top_mm,baffle_profile,top_mm,45.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
 流程内嵌,/bottom_mm,baffle_profile,bottom_mm,66.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
-流程内嵌,/width_mm,baffle_profile,width_mm,65.0,mm,辐板宽度,阶段确认,初始草图和定位阶段分别核对，改变时重新验证,—,—,—,—,—,—
 流程内嵌,/edge_radius_mm,baffle_profile,edge_radius_mm,5.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
 流程内嵌,/draft_angle_deg,baffle_profile,draft_angle_deg,10.0,deg,拔模设置,随构造固定,角度依据待核，不替代区域测角,—,—,—,—,—,—
 流程内嵌,/draft_second_angle_deg,baffle_profile,draft_second_angle_deg,10.0,deg,拔模设置,随构造固定,角度依据待核，不替代区域测角,—,—,—,—,—,—
@@ -941,7 +941,6 @@
 流程内嵌,/vertices_mm/5/1,baffle_solid,1,-65.99999999999999,mm,草图起始几何,随构造固定,约束求解前的模板坐标，不能代替更新后读数,—,—,—,—,—,—
 流程内嵌,/top_mm,baffle_solid,top_mm,45.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
 流程内嵌,/bottom_mm,baffle_solid,bottom_mm,66.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
-流程内嵌,/width_mm,baffle_solid,width_mm,65.0,mm,辐板宽度,阶段确认,初始草图和定位阶段分别核对，改变时重新验证,—,—,—,—,—,—
 流程内嵌,/edge_radius_mm,baffle_solid,edge_radius_mm,5.0,mm,模板设计尺寸,随构造固定,待核实际输入与工艺依据，同值不推定联动,—,—,—,—,—,—
 流程内嵌,/draft_angle_deg,baffle_solid,draft_angle_deg,10.0,deg,拔模设置,随构造固定,角度依据待核，不替代区域测角,—,—,—,—,—,—
 流程内嵌,/bottom_reserved_thickness_mm,baffle_solid,bottom_reserved_thickness_mm,3.0,mm,预留或截线偏置,随构造固定,预留参加中性面推导，截线偏置单独使用，均非实体发泡厚度,—,—,—,—,—,—
@@ -953,7 +952,6 @@
 检查规则,Q06.baffle_thickness/maximum,baffle_solid,q06_cap_separation_mm,8.400001,mm,判据,只读,知识树骨架建模知识树V45辐板8.4 mm；1e-6仅为数值比较容差,—,—,—,—,—,—
 检查规则,assembly_updated/minimum,baffle_assembly,up_to_date,1,boolean-as-integer,判据,只读,"CATIA constraint solution/update status; technical geometry check, not business DS",—,—,—,—,—,—
 检查规则,assembly_updated/maximum,baffle_assembly,up_to_date,1,boolean-as-integer,判据,只读,"CATIA constraint solution/update status; technical geometry check, not business DS",—,—,—,—,—,—
-流程内嵌,/baffle_width_mm,spoke_locators,baffle_width_mm,60.0,mm,辐板宽度,阶段确认,初始草图和定位阶段分别核对，改变时重新验证,—,—,—,—,—,—
 流程内嵌,/middle/start_mm/0,spoke_locators,0,-130.0,mm,派生坐标,按规则自动,"起点 (−u,v)，终点加 (L cosθ,−L sinθ)",—,—,—,—,—,—
 流程内嵌,/middle/start_mm/1,spoke_locators,1,64.0,mm,派生坐标,按规则自动,"起点 (−u,v)，终点加 (L cosθ,−L sinθ)",—,—,—,—,—,—
 流程内嵌,/middle/end_mm/0,spoke_locators,0,-112.19934885022508,mm,派生坐标,按规则自动,"起点 (−u,v)，终点加 (L cosθ,−L sinθ)",—,—,—,—,—,—
@@ -1088,7 +1086,6 @@
 流程内嵌,/baffle/constraints/10/type,spoke_locators,半径.496,14,枚举或开关,算子设置,随构造固定,几何算法与方向约定，随目标工序复核,—,—,—,—,—,—
 流程内嵌,/baffle/constraints/10/mode,spoke_locators,半径.496,0,枚举或开关,算子设置,随构造固定,几何算法与方向约定，随目标工序复核,—,—,—,—,—,—
 流程内嵌,/baffle/constraints/10/Dimension,spoke_locators,半径.496,10.0,mm,草图驱动约束,随构造固定,模板值，引用 ['圆.1']，适用范围待核,—,—,—,—,—,—
-流程内嵌,/baffle/boundary_sources/baffle_width_mm,spoke_locators,baffle_width_mm,60.0,mm,边界模板记录,只读,实际改宽值取定位步骤顶层 baffle_width_mm，未见此字段直接驱动,—,—,—,—,—,—
 流程内嵌,/baffle/boundary_sources/baffle_profile_reports/0,spoke_locators,0,2,索引,几何引用,只读,定位对象、边或约束引用，须在本件验证唯一性,—,—,—,—,—,—
 流程内嵌,/baffle/boundary_sources/baffle_profile_reports/1,spoke_locators,1,3,索引,几何引用,只读,定位对象、边或约束引用，须在本件验证唯一性,—,—,—,—,—,—
 流程内嵌,/baffle/boundary_sources/baffle_profile_reports/2,spoke_locators,2,4,索引,几何引用,只读,定位对象、边或约束引用，须在本件验证唯一性,—,—,—,—,—,—

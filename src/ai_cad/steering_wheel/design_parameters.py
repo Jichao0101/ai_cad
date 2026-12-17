@@ -33,12 +33,7 @@ def wrap_offsets(layers):
 
 
 def configure_design(registered, definition, basis):
-    """由提案服务提供已经核对的本次试验依据。路径搬迁不改变样件身份。"""
-    def identity(spec):
-        assets = spec['external_objects']
-        return {name: (assets[r['asset']]['sha256'], assets[r['asset']]['objects'][r['binding']],
-                       assets[r['asset']]['coordinate_system'], assets[r['asset']]['unit'])
-                for name,r in spec['input_roles'].items()}
+    """输入哈希用于文件完整性。几何与参数策略由当前流程决定。"""
     if registered.get('id') != 'real-design-inputs-generated-armature':
         return
     basis = dict(basis)
@@ -80,9 +75,6 @@ def configure_design(registered, definition, basis):
                     step.setdefault('checks',[]).append({
                         'id':'guide_'+field,'measurement':field,'minimum':1e-5,'unit':'mm',
                         'source':'0039–0044 保留段两端跨越对称面，1e-5 仅为数值容差','version':'1'})
-    new_input = identity(registered) != identity(definition) or any(
-        a['parameters'] != b['parameters'] for a,b in zip(registered['steps'],definition['steps'])
-        if a['operation'] != 'design_inputs')
     if wheel is not None:
         by_id={step['id']:step for step in definition['steps']}
         locator=by_id['spoke_locators']
@@ -96,7 +88,7 @@ def configure_design(registered, definition, basis):
                 unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
     definition['design_policy'] = {
         'middle_guards_mm':guards,'wheel_limits_mm':wheel,
-        'new_input': new_input, 'section12_spec':profile, 'cover_foam_mm':cover,
+        'section12_spec':profile, 'cover_foam_mm':cover,
         'explicit_trials': dict(basis), 'middle_limits_mm': limits, 'middle_priority':priority,
     }
 
@@ -104,7 +96,7 @@ def configure_design(registered, definition, basis):
 def initial_sources(definition, submitted, values):
     sources = {n:'submitted' if n in submitted else 'default' for n in values}
     policy = definition.get('design_policy', {})
-    if policy.get('new_input') and definition.get('id')=='real-design-inputs-generated-armature':
+    if requires_sources(definition):
         from .material_sections import stack
         # 仅接受登记流程与知识树完全相符的材料试算配方。明示输入优先。
         recipe={}
@@ -131,6 +123,10 @@ def initial_sources(definition, submitted, values):
         if values.get('section12_width_mm') != 13.:
             raise ValueError('12 点截宽与所选 V1.1 图 1-c 不符')
         sources['section12_width_mm']='spec_f14'
+    if policy.get('engineering_trial'):
+        for key in ('baffle_width_mm','section9_offset_mm','draft_second_angle_deg','first_spline_start_tension'):
+            if sources.get(key)=='default':
+                sources[key]='reference_value'
     return sources
 
 
@@ -217,7 +213,7 @@ def validate_embedded(state, changes):
 
 
 def _use_margin(state, step):
-    if (step['operation']!='rim_guides' or not state['flow'].get('design_policy',{}).get('new_input')
+    if (step['operation']!='rim_guides' or 'design_policy' not in state['flow']
             or 'freeze' in state['flow'].get('parameters',{}).get('guide_extension_mm',{})
             or state['parameter_sources'].get('guide_extension_mm') in ('explicit_trial','revision')):
         return False
@@ -227,9 +223,8 @@ def _use_margin(state, step):
 
 def middle_estimates(state, step):
     """0056 的经验起点，仅供试算。实测基准与采用值分别留存。"""
-    policy=state['flow'].get('design_policy',{})
     if (step['operation'] != 'reference_spoke_locators'
-            or not (policy.get('new_input') or policy.get('middle_limits_mm') or policy.get('middle_priority'))
+            or 'design_policy' not in state['flow']
             or step['parameters'].get('middle',{}).get('support_binding',{}).get('frame_axes') != ['y','z']):
         return {}
     datums = [s for s in state['flow']['steps'] if s['operation']=='native_datum']
@@ -263,7 +258,7 @@ def _estimated_values(estimates):
 
 def guide_seeds(state, step):
     # 0041–0044 只给出样件比例，按本件原始弧长试算，分缝设计仍待验证。
-    if step['operation'] != 'rim_guides' or not state['flow'].get('design_policy',{}).get('new_input'):
+    if step['operation'] != 'rim_guides' or 'design_policy' not in state['flow']:
         return {}
     basis = state.get('outputs',{}).get(step['inputs'].get('source'),{}).get('measurements',{})
     if not {'origin_mm','y'} <= basis.keys():
@@ -285,7 +280,7 @@ _SOURCE_GAPS = {
     'section6_offsets': ('93–97','6 点包覆的对象及符号冲突，待 C07.4 裁决'),
     'baffle_profile': ('100–102','辐板安装定位与边界宽度规则缺失'),
     'baffle_solid': ('227–228','辐板圆角与拔模工艺范围缺失'),
-    'baffle_assembly': ('102','阶段改宽缺该输入的接口依据'),
+    'baffle_assembly': ('102','辐板宽度与接口安装边界的适配规则待核'),
     'spoke_locators': ('104–106、108、110、112、114–115、117–120、123–130、133–136、238、242–243、245、252',
                        '辐条上下延伸与水平段量法冲突，边界、壁厚、拔模和搜索规则不完整'),
     'spoke_bridges': ('150–161、169–180','张力可调范围及连续性判据未确定'),
@@ -293,17 +288,15 @@ _SOURCE_GAPS = {
 
 
 def requires_sources(definition):
-    policy = definition.get('design_policy', {})
     return definition.get('id') == 'real-design-inputs-generated-armature' and (
-        policy.get('new_input') or
-        ('input_snapshot' in definition and 'new_input' not in policy))
+        'design_policy' in definition or 'input_snapshot' in definition)
 
 
 _TRIAL_METHODS = {
-    'section6_offsets': '逐条使用工程师明确指定的带符号试验偏置，核对 6 点物理侧和层厚。C07.4 未裁决。',
-    'baffle_profile': '沿用样件上下边距和本次轮廓宽度。中性面按底部预留加半厚构建，核对安装边界。',
-    'baffle_solid': '沿用样件圆角及本次拔模设置，复核工艺半径、脱模向和局部干涉。',
-    'baffle_assembly': '按本轮确认的改宽方案组合，复核接口宽度和定位体位置。',
+    'section6_offsets': '逐条采用本次带符号偏置，缺少指定值时沿用样件参考，核对 6 点物理侧和层厚。C07.4 未裁决。',
+    'baffle_profile': '上下边距参考样件 45、66 mm，轮廓宽度未指定时参考 0053 偏移.403 的 60 mm。中性面按底部预留加半厚构建，核对安装边界。',
+    'baffle_solid': '圆角参考样件 5 mm，拔模按本次设置，复核工艺半径、脱模向和局部干涉。',
+    'baffle_assembly': '沿用本轮辐板草图实测宽度组合，复核接口宽度和定位体位置。',
     'spoke_locators': '沿用样件边界角、退距及壁厚构造。中间段定位见本次估算或试验值，核对投影边、厚度和开关间隙。',
     'spoke_bridges': '按当前端点和切向生成桥接，采用本次张力。复核连续性、封闭及最小截面。',
 }
@@ -314,8 +307,6 @@ def trial_notice(definition, step):
     if definition.get('design_policy', {}).get('engineering_trial') and key in _TRIAL_METHODS:
         rows, reason = _SOURCE_GAPS[key]
         method = _TRIAL_METHODS[key]
-        if key == 'section6_offsets' and not definition['design_policy'].get('new_input'):
-            method = '按登记样件的五条曲线顺序和带符号偏置试建，核对材料层和物理侧。C07.4 未裁决。'
         return dict(rows=rows, reason=reason, method=method)
 
 
@@ -329,13 +320,27 @@ def source_issue(definition, step):
                     message=f'{reason}（明细 {rows}）。已保留上游产物，待补齐规则后再构建。')
 
 
+def reference_values(state, step):
+    # 仅用于工程试建。来源见 migration/g3-derived-centers.json 和当前流程的偏置记录。
+    if not state['flow'].get('design_policy',{}).get('engineering_trial'):
+        return {}
+    if step['id'] in ('section9_profile','section12_profile','section6_profile'):
+        return dict(center12_u_mm=-166.5, center12_v_mm=97., center9_v_mm=97.,
+                    center6_v_mm=97., seam_drop_mm=0.)
+    if step['id']=='section6_offsets':
+        return {f'section6_signed_{i+1}':v for i,v in enumerate(step['parameters']['offsets_mm'])}
+    if step['operation']=='reference_spoke_locators':
+        return {'middle_angle_deg':step['parameters']['middle']['angle_deg']}
+    return {}
+
+
 def missing_trial(state, step):
     definition = state['flow']
     strict = requires_sources(definition)
-    if not strict and not definition.get('design_policy', {}).get('new_input'):
+    if not strict and 'design_policy' not in definition:
         return None
     for key,_ in flow._binding_paths(step['parameters']):
-        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45','spec_f14','tree_rim_template'):
+        if key not in flow.TRIAL_NAMES or state['parameter_sources'][key] in ('explicit_trial','revision','tree_v42','tree_v45','spec_f14','tree_rim_template','reference_value'):
             continue
         if 'freeze' in definition['parameters'][key]:
             continue
@@ -346,11 +351,12 @@ def missing_trial(state, step):
         spec = definition['parameters'][key]
         return {'step':step['id'], 'parameter':key, 'label':flow.TRIAL_NAMES[key][0],
                 'unit':spec['unit'], 'reason':'该输入缺少取值依据，样件数值仅供对照。'}
+    fallback=reference_values(state,step)
     if step['id']=='section9_profile':
         source = state['outputs'][step['inputs']['source']]['measurements']
         observation = source['placement']
         for key in section_placement.required(observation):
-            if key not in state.get('embedded_trials',{}):
+            if key not in state.get('embedded_trials',{}) and key not in fallback:
                 if key.startswith('center12_'):
                     reason = '12 点未识别出唯一闭合圆或椭圆，非标准轮廓的中心定义待补。'
                 elif key=='seam_drop_mm':
@@ -362,7 +368,7 @@ def missing_trial(state, step):
     estimates = {**middle_estimates(state,step),**guide_seeds(state,step)}
     estimates.update(angle_seed(state,step,estimates))
     for key,label,unit,_ in embedded_fields(step):
-        if key not in state.get('embedded_trials',{}) and key not in estimates:
+        if key not in state.get('embedded_trials',{}) and key not in estimates and key not in fallback:
             request = {'step':step['id'],'parameter':key,'label':label,'unit':unit,'embedded':True,
                        'reason':'当前缺少已确认的设计推导关系，仅记录本次试验，不判定 DS。'}
             if key=='middle_angle_deg':
@@ -398,7 +404,7 @@ def _search_edges(state, step):
     """方向取自本次选边，即使偏距被冻结或由用户指定。"""
     definition = state['flow']
     if (step['operation'] != 'native_reference_distance'
-            or not definition.get('design_policy', {}).get('new_input')):
+            or 'design_policy' not in definition):
         return None
     source = state.get('outputs', {}).get(step['inputs'].get('source'), {})
     if not source.get('measurements'):
@@ -540,7 +546,7 @@ def prepare(step, values, state, inputs):
             values = dict(values,mirror_basis={k: measured[k] for k in
                           ('point_mm','normal','pairs_mm','up_to_date')})
             decision['mirror_basis'] = dict(symmetry_sha256=record['sha256'],scope='two_pairs_and_column')
-            if state['flow'].get('design_policy',{}).get('new_input'):
+            if 'design_policy' in state['flow']:
                 from .datum import unit,dot
                 datum, = [s for s in state['flow']['steps'] if s['operation']=='native_datum']
                 basis = state['outputs'][datum['output']]
@@ -550,7 +556,7 @@ def prepare(step, values, state, inputs):
                 if dot(unit(axes['y']),unit(measured['normal'])) < 0:
                     values['mirror_basis']['normal'] = [-v for v in measured['normal']]
                 decision['mirror_basis']['axis_sha256'] = basis['sha256']
-    if requires_sources(state['flow']) or state['flow'].get('design_policy',{}).get('new_input'):
+    if requires_sources(state['flow']) or 'design_policy' in state['flow']:
         if step['id']=='section_sources':
             record = inputs['source']
             observation = record['design_decision']['section_placement']['observation']
@@ -575,7 +581,7 @@ def prepare(step, values, state, inputs):
             source = next(s for s in state['flow']['steps'] if s['id']=='section9_offset')
             record = state['outputs'][source['output']]
             observation = record['measurements']['placement']
-            trials = state.get('embedded_trials',{})
+            trials = {**reference_values(state,step),**state.get('embedded_trials',{})}
             solution = section_placement.derive(observation,trials)
             origin,x,y,z = section_placement.frame_axes(observation['frame9'])
             frame = inputs['source']['measurements']['axis_data' if clock=='9' else 'frame']
@@ -594,7 +600,7 @@ def prepare(step, values, state, inputs):
                                                  observation=observation)
             for key in section_placement.required(observation):
                 decision.setdefault('bindings',{})[key] = dict(value=trials[key],unit='mm',
-                    label=section_placement.TRIALS[key],origin='explicit_trial',targets=['/center_uv_mm'])
+                    label=section_placement.TRIALS[key],origin='explicit_trial' if key in state.get('embedded_trials',{}) else 'reference_value',targets=['/center_uv_mm'])
     estimates = middle_estimates(state,step)
     if estimates:
         decision['middle_estimates'] = estimates
@@ -658,13 +664,16 @@ def prepare(step, values, state, inputs):
         elif values['offset_mm'] <= rule['operands_mm']['max_projection']:
             from .inputs import InputSelectionError
             raise InputSelectionError('nine','指定辅助面未越过 9 点选边，请核对偏距和冻结条件。')
-    elif step['operation']=='native_reference_distance' and state['flow'].get('design_policy',{}).get('new_input'):
+    elif step['operation']=='native_reference_distance' and 'design_policy' in state['flow']:
         from .inputs import InputSelectionError
-        raise InputSelectionError('nine','新件辅助面需要本次 9 点选边与对称基准。')
+        raise InputSelectionError('nine','辅助面需要本次 9 点选边与对称基准。')
     trials = state.get('embedded_trials',{})
     seeds = {**guide_seeds(state,step),**angle_seed(state,step,estimates)}
-    if trials or estimates or seeds:
-        records=apply_embedded(step,values,{**seeds,**_estimated_values(estimates),**trials})
+    fallback=reference_values(state,step)
+    if trials or estimates or seeds or fallback:
+        records=apply_embedded(step,values,{**fallback,**seeds,**_estimated_values(estimates),**trials})
+        for key in records.keys() & fallback.keys() - trials.keys():
+            records[key]['origin']='reference_value'
         for key in seeds.keys() - trials.keys():
             records[key]['origin']='angle_seed' if key=='middle_angle_deg' else 'guide_seed'
         if {'middle_position_u_mm','middle_position_v_mm'} <= estimates.keys() - trials.keys():
@@ -679,7 +688,7 @@ def prepare(step, values, state, inputs):
         if records:
             decision.setdefault('bindings',{}).update(records)
     # 有基准输入的设计工序必须从该输入求站位。无上游的独立试验使用显式比例。
-    if (step['operation']=='rim_guides' and state['flow'].get('design_policy',{}).get('new_input')
+    if (step['operation']=='rim_guides' and 'design_policy' in state['flow']
             and 'source' in step['inputs']):
         basis = inputs.get('source',{}).get('measurements',{})
         from .datum import vector, unit, dot
@@ -720,18 +729,17 @@ def prepare(step, values, state, inputs):
         steps = {s['operation']:s for s in state['flow']['steps']}
         profile = state['outputs'][steps['reference_baffle_profile']['output']]
         before = profile['measurements']['width_mm']
-        after = steps['reference_spoke_locators']['parameters']['baffle_width_mm']
-        if not all(type(x) in (int,float) and math.isfinite(x) and x>0 for x in (before,after)):
-            raise ValueError('辐板宽度依据缺失')
-        if abs(before-after)>1e-6:
-            if not step.get('requires_confirmation'):
-                raise ValueError('辐板宽度变化需要阶段确认')
-            profile_spec=flow.resolve(steps['reference_baffle_profile']['parameters'],state['parameters'])
-            decision['baffle_recheck']={key:profile_spec[key] for key in
-                                        ('upstream_bindings','thickness_mm','bottom_reserved_thickness_mm')}
-            decision['width_change'] = {'before_mm':before,'after_mm':after,
-                                        'source':'0053 / 样件辐条定位工序','profile_sha256':profile['sha256']}
-    if step['operation']=='native_datum' and state['flow'].get('design_policy'):
+        profile_spec=flow.resolve(steps['reference_baffle_profile']['parameters'],state['parameters'])
+        if (type(before) not in (int,float) or not math.isfinite(before) or before<=0
+                or not math.isclose(before,profile_spec['width_mm'],abs_tol=1e-6,rel_tol=0)):
+            raise ValueError('辐板草图读回宽度与本轮设计不符')
+        decision['baffle_recheck']={key:profile_spec[key] for key in
+                                    ('upstream_bindings','thickness_mm','bottom_reserved_thickness_mm')}
+        decision['baffle_width'] = dict(value_mm=before,profile_sha256=profile['sha256'])
+    if step['operation']=='reference_spoke_locators' and state['flow'].get('id')=='real-design-inputs-generated-armature':
+        width=inputs['source']['design_decision']['baffle_width']['value_mm']
+        values = dict(values,baffle_width_mm=width)
+    if step['operation']=='native_datum' and 'design_policy' in state['flow']:
         steps = {s['operation']:s for s in state['flow']['steps']}
         symmetry = state['outputs'][steps['native_symmetry']['output']]
         distance = inputs['source']
@@ -740,21 +748,20 @@ def prepare(step, values, state, inputs):
                            shared_contour(steps['rim_guides']['parameters']['guides']))
         decision['derived'] = dict(rule,symmetry_sha256=symmetry['sha256'],distance_sha256=distance['sha256'])
         values = dict(values,line_limits_mm=rule['value_mm'])
-        if state['flow']['design_policy'].get('new_input'):
-            from .datum import unit,vector
-            from .inputs import InputSelectionError
-            current = distance['measurements']
-            if not current.get('reopened_verified') or not current.get('search_direction'):
-                raise InputSelectionError('nine','缺少 03 重开的有向极值证据')
-            outward = unit(current['search_direction']['outward'])
-            side = math.copysign(1,rule['operands_mm']['signed_seed'])
-            expected = [side*n for n in unit(symmetry['measurements']['normal'])]
-            if math.dist(outward,expected)>1e-8:
-                raise InputSelectionError('nine','极值方向与当前 9 点选区不符')
-            values.pop('positive_z',None)
-            values.update(positive_y=[-x for x in outward],
-                          nine_seed_mm=vector(distance['measurements']['surface_point_mm']))
-            decision['local_axis_rule']='negative_y_nine_positive_height'
+        from .datum import unit,vector
+        from .inputs import InputSelectionError
+        current = distance['measurements']
+        if not current.get('reopened_verified') or not current.get('search_direction'):
+            raise InputSelectionError('nine','缺少 03 重开的有向极值证据')
+        outward = unit(current['search_direction']['outward'])
+        side = math.copysign(1,rule['operands_mm']['signed_seed'])
+        expected = [side*n for n in unit(symmetry['measurements']['normal'])]
+        if math.dist(outward,expected)>1e-8:
+            raise InputSelectionError('nine','极值方向与当前 9 点选区不符')
+        values.pop('positive_z',None)
+        values.update(positive_y=[-x for x in outward],
+                      nine_seed_mm=vector(distance['measurements']['surface_point_mm']))
+        decision['local_axis_rule']='negative_y_nine_positive_height'
     if step['operation']=='reference_spoke_locators' and values.get('middle_priority') and not values.get('search_middle_position'):
         raise ValueError('中间段位置已锁定或缺少当前几何估算依据，无法执行自动优化')
     return values,decision

@@ -285,7 +285,7 @@ class ProposalService:
                 record['thickness'] = thickness(state)
                 target = relative_target(definition,state,record)
                 record['reason_code'] = 'sample_recovery' if target else 'no_authorized_adjustment'
-                if not target and record['thickness'].get('status') == 'passed':
+                if not target and record['thickness'].get('source_cells') == 'V45' and record['thickness'].get('status') == 'passed':
                     record['reason_code'] = 'sample_target_reached'
                 if target:
                     old = state['parameters']['baffle_thickness_mm']

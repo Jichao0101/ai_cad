@@ -13,6 +13,7 @@ TRIAL_NAMES = {
     'section6_width_mm': ('6点截面宽度', '6点轮圈截面宽度'),
     'draft_second_angle_deg': ('辐板第二侧拔模角', '第二侧拔模角', '第二侧拔模角度'),
     'first_spline_start_tension': ('第一条样条线首端张力', '首条样条起点张力', '样条线1首端张力'),
+    'baffle_width_mm': ('辐板宽度','辐板宽'),
     'baffle_thickness_mm': ('辐板厚度', '辐板厚'),
     'section12_leather_mm': ('12点皮革厚度', '12点皮层厚度'),
     'section12_mat_mm': ('12点垫层厚度',),

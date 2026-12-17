@@ -146,7 +146,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             with patch.object(cad_execution.cad_session,'connect',return_value=app), \
                  patch.object(reference_spoke,'resolve_object'), \
                  patch.object(reference_spoke,'_bind_surface_edges',side_effect=[[],ValueError('second boundary ambiguous')]), \
-                 patch.object(reference_spoke,'update_baffle_width') as change:
+                 patch.object(reference_spoke,'prepare_baffle_interface') as change:
                 with self.assertRaisesRegex(ValueError,'second boundary ambiguous'):
                     cad_execution.execute(folder,self.steps[19],self.steps[19]['parameters'],
                                           {'source':{'file':'input.CATPart', 'sha256': hashlib.sha256((folder/'input.CATPart').read_bytes()).hexdigest()}},target)
@@ -248,7 +248,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
                 else:
                     doc.GetWorkbench.return_value.GetMeasurable.return_value._oleobj_.Invoke.side_effect = RuntimeError('missing neutral measurement')
                 with self.assertRaisesRegex(RuntimeError, 'missing'):
-                    reference_spoke.update_baffle_width(doc, 60.0)
+                    reference_spoke.prepare_baffle_interface(doc, 65.0)
                 self.assertEqual(width.Dimension.Value, 65.0)
                 fillet.WithdrawObjectToFillet.assert_not_called()
                 doc.Part.Inactivate.assert_not_called()
@@ -259,7 +259,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         from ai_cad.steering_wheel import reference_spoke
         for value in (0, -1, True, float('nan'), float('inf')):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'positive finite'):
-                reference_spoke.update_baffle_width(None, value)
+                reference_spoke.prepare_baffle_interface(None, value)
 
     def test_each_locator_draft_angle_is_read_and_checked(self):
         from ai_cad.steering_wheel import reference_spoke, checks
@@ -333,7 +333,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(scope['parameter_locks']['reference_offset_mm']['at'],'start')
         self.assertEqual(scope['frozen_regions'],'not_evaluated')
         self.assertEqual(scope['platform_mirror_approval'],'not_evaluated')
-        self.assertIn('样件路线试验',''.join(summary_lines(report)))
+        self.assertIn('当前设计试建',''.join(summary_lines(report)))
         with patch.object(checks,'evaluate',return_value=[]):
             first=runtime.confirmation_report(state,steps[3])
             outputs[steps[15]['output']]=dict(sha256='b'*64,measurements={'symmetry_check':check})
@@ -377,7 +377,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         guide['inputs']={'source':search['output']}
         # 保留正式流程标识以覆盖来源判定，CAD 端以夹具返回对称面。
         definition.update(steps=[symmetry,search,guide],external_objects={},input_roles={},
-                          engineering_checks=['Q02'],design_policy={'new_input':True})
+                          engineering_checks=['Q02'],design_policy={})
         for step in definition['steps']:
             step.pop('checks',None)
             step.update(engineering_rules=[],requires_confirmation=step is search)
@@ -412,10 +412,10 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         asset=next(iter(definition['external_objects'].values()))
         asset['path']='relocated.CATPart'
         design_parameters.configure_design(self.definition,definition,{})
-        self.assertFalse(definition['design_policy']['new_input'])
+        original_policy=deepcopy(definition['design_policy'])
         asset['sha256']='a'*64
         design_parameters.configure_design(self.definition,definition,{})
-        self.assertTrue(definition['design_policy']['new_input'])
+        self.assertEqual(original_policy,definition['design_policy'])
         steps=[]
         for s in (self.steps[2],self.steps[8]):
             item=dict(s,inputs={},engineering_rules=[])
@@ -477,7 +477,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate()
 
-    def test_baffle_width_change_requires_separate_matching_approval(self):
+    def test_baffle_width_inherits_readback_without_second_approval(self):
         from ai_cad.steering_wheel import runtime
         import tempfile
         steps=[]
@@ -488,21 +488,17 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         definition=dict(self.definition,steps=steps,external_objects={},input_roles={},engineering_checks=['Q02'])
         def simulate(folder,step,parameters,inputs,path):
             path.write_text(step['id'])
-            return path,{'width_mm':65.0}
+            return path,{'width_mm':60.0}
         with tempfile.TemporaryDirectory() as tmp, patch.object(runtime.cad_execution,'execute',side_effect=simulate) as cad:
             folder,state=runtime.start(definition,{},tmp)
             self.assertEqual(state['status'],'waiting_confirmation',state.get('error'))
             pending=state['pending_confirmation']
             args=folder,state['revision'],pending['fingerprint'],'reviewer'
-            change=pending['width_change']
-            self.assertEqual((change['before_mm'],change['after_mm']),(65,60))
-            for wrong in (None,dict(change,after_mm=61),dict(change,profile_sha256='stale')):
-                with self.assertRaisesRegex(ValueError,'宽度'):
-                    runtime.confirm(*args,width_change=wrong)
-                self.assertEqual(cad.call_count,2)
-            final=runtime.confirm(*args,width_change=change)
+            self.assertNotIn('width_change',pending)
+            final=runtime.confirm(*args)
             self.assertEqual(final['status'],'completed',final.get('error'))
-            self.assertEqual(final['confirmations']['baffle_assembly']['width_change'],change)
+            self.assertEqual(cad.call_args.args[2]['baffle_width_mm'],60.)
+            self.assertNotIn('width_change',final['confirmations']['baffle_assembly'])
             self.assertEqual(cad.call_count,3)
 
     def test_internal_parameters_are_scoped_trials_and_do_not_overwrite_sample(self):
@@ -515,7 +511,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             step.pop('checks')
             subset.append(step)
         definition=dict(self.definition,id='fixture-embedded-trials',steps=subset,input_roles={},external_objects={},engineering_checks=['Q02'],
-                        design_policy={'new_input':True,'explicit_trials':{}})
+                        design_policy={'explicit_trials':{}})
         def simulate(folder,step,parameters,inputs,path):
             path.write_text(step['id'])
             return path,{}
@@ -933,7 +929,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         changed=copy.deepcopy(self.definition)
         dp.configure_design(self.definition,changed,basis)
         policy=changed['design_policy']
-        self.assertFalse(policy['new_input'])
+        self.assertNotIn('new_input',policy)
         self.assertEqual(policy['wheel_limits_mm'],{'A面':.5})
         self.assertEqual(policy['middle_limits_mm'],{'A面':.9})
         steps=changed['steps']
@@ -959,7 +955,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         import copy
         from ai_cad.steering_wheel import design_parameters as dp,material_sections as ms
         definition=copy.deepcopy(self.definition)
-        definition['design_policy']={'new_input':True}
+        definition['design_policy']={}
         values={k:v['default'] for k,v in definition['parameters'].items()}
         sources=dp.initial_sources(definition,{},values)
         self.assertEqual(sources['section12_mat_mm'],'tree_v42')
@@ -992,7 +988,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         changed=copy.deepcopy(self.definition)
         dp.configure_design(self.definition,changed,basis)
         policy=changed['design_policy']
-        self.assertFalse(policy['new_input'])
+        self.assertNotIn('new_input',policy)
         self.assertEqual(policy['middle_guards_mm'],{'开关包络':1e-5})
         step=changed['steps'][19]
         self.assertIn('技术分离',step['checks'][-1]['source'])
@@ -1000,7 +996,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             middle_height=dict(status='measured',height_mm=110)),
             design_decision=dict(derived=dict(target='line_limits_mm',operands_mm=dict(signed_seed=-190))))
         state=dict(flow=changed,outputs={self.steps[3]['output']:datum},parameters={'baffle_thickness_mm':8.4})
-        params,decision=dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part'}})
+        params,decision=dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part','design_decision':{'baffle_width':{'value_mm':60.}}}})
         self.assertTrue(params['search_middle_position'])
         self.assertEqual(params['middle_limits_mm'],{'A面':.9,'开关包络':1e-5})
         self.assertEqual(decision['bindings']['middle_angle_deg']['origin'],'angle_seed')
@@ -1009,7 +1005,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
             self.assertIn(label,text)
         state['embedded_trials']={'middle_position_u_mm':130}
         with self.assertRaisesRegex(ValueError,'位置已锁定'):
-            dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part'}})
+            dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'part','design_decision':{'baffle_width':{'value_mm':60.}}}})
         for invalid in ('尽可能填满','中间段尽可能填满，优先增大中间段到A面的最小间距'):
             record['request']['requirement']=invalid
             with self.assertRaises(flow.ParameterPolicyError):
@@ -1061,7 +1057,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         operands = dict(signed_seed=-190)
         record = dict(sha256='basis',measurements=basis,design_decision=dict(
             derived=dict(target='line_limits_mm',operands_mm=operands)))
-        state = dict(flow=dict(self.definition,design_policy={'new_input':True}),
+        state = dict(flow=dict(self.definition,design_policy={}),
                      outputs={key:record},parameters={'baffle_thickness_mm':8.4},embedded_trials={})
         u,v = 'middle_position_u_mm','middle_position_v_mm'
         request = dp.missing_trial(state,step)
@@ -1070,7 +1066,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         state['pending_parameter']=request
         dp.validate_embedded(state,{'middle_angle_deg':44.6})
         state['embedded_trials']['middle_angle_deg']=44.6
-        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source','design_decision':{'baffle_width':{'value_mm':60.}}}})
         self.assertTrue(params['search_middle_position'])
         self.assertTrue(params['middle_supports'])
         self.assertTrue(all(p['body']=='辐条中间段' for p in params['middle_supports']))
@@ -1082,7 +1078,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         state['embedded_trials'][u]=130
         state['embedded_trials'][v]=64
         self.assertIsNone(dp.missing_trial(state,step))
-        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source'}})
+        params,decision = dp.prepare(step,copy.deepcopy(step['parameters']),state,{'source':{'sha256':'source','design_decision':{'baffle_width':{'value_mm':60.}}}})
         self.assertNotIn('search_middle_position',params)
         self.assertEqual(params['middle']['start_mm'],[-130,64])
         self.assertEqual(decision['bindings'][u]['origin'],'explicit_trial')
@@ -1112,7 +1108,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         doc = Mock()
         for thickness in (8.4, 9.0):
             params, decision = design_parameters.prepare(step, raw,
-                {'flow':self.definition,'parameters':{'baffle_thickness_mm':thickness}}, {'source':{'sha256':'upstream'}})
+                {'flow':self.definition,'parameters':{'baffle_thickness_mm':thickness}}, {'source':{'sha256':'upstream','design_decision':{'baffle_width':{'value_mm':60.}}}})
             self.assertNotIn('expected_thickness_mm', raw['baffle'])
             self.assertEqual(decision['derived']['value_mm'], [thickness/2]*2)
             doc.Part.Parameters.Item.return_value.Value = thickness
@@ -1135,7 +1131,7 @@ class GeneratedArmatureFlowTests(unittest.TestCase):
         self.assertEqual(plan['retained'],[s['id'] for s in self.steps[:16]])
         self.assertEqual(plan['execute'],[s['id'] for s in self.steps[16:]])
         for step in self.steps[16:18]:
-            spec=flow.resolve(step['parameters'],{'baffle_thickness_mm':9.0,'draft_second_angle_deg':10})
+            spec=flow.resolve(step['parameters'],{'baffle_width_mm':60.,'baffle_thickness_mm':9.0,'draft_second_angle_deg':10})
             self.assertNotIn('plane_offset_mm',spec)
             self.assertEqual(spec['thickness_mm'],9.0)
             self.assertEqual(spec['bottom_reserved_thickness_mm'],3.0)
