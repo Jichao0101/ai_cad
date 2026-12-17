@@ -12,6 +12,18 @@ from unittest.mock import patch
 
 
 class PackageTests(unittest.TestCase):
+    def test_release_requires_only_runtime_resources_and_no_sources(self):
+        from tools.build_steering_package import RUNTIME_DATA, verify_release_files
+        files = ['_internal/' + name for name in RUNTIME_DATA] + ['ai-cad.exe', 'native/client.dll']
+        verify_release_files(files)
+        for name in ['src/part.CPP','native/source.h','config/test.py','debug.pdb','app.mk',
+                     '.env.local','env.local','_internal/ai_cad/steering_wheel/workflows/raw.json',
+                     '_internal/ai_cad/cad_native/README.md']:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                verify_release_files(files + [name])
+        with self.assertRaises(ValueError):
+            verify_release_files(files[1:])
+
     def test_offline_manual_matches_all_paired_sections(self):
         from tools.user_manual import sections, write_manual
         from pypdf import PdfReader

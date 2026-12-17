@@ -4,19 +4,41 @@ from datetime import datetime
 from pathlib import Path
 
 
+RUNTIME_DATA = (
+    'ai_cad/capabilities.json',
+    'ai_cad/steering_wheel/section9_profile.json',
+    'ai_cad/steering_wheel/section_pair_profiles.json',
+    'ai_cad/steering_wheel/reference_rim_bridges.json',
+)
+
+
+def verify_release_files(names):
+    """检查最终发布清单，避免间接依赖或新增复制步骤重新带入源码。"""
+    resources = {'_internal/' + name for name in RUNTIME_DATA}
+    private = {'.py', '.pyw', '.pyc', '.pyo', '.pyx', '.pxd', '.c', '.cc', '.cpp', '.cxx',
+               '.h', '.hpp', '.hxx', '.inl', '.mk', '.obj', '.lib', '.pdb', '.spec', '.pem', '.key'}
+    for name in names:
+        path = Path(name)
+        lower = path.as_posix().lower()
+        if (path.suffix.lower() in private or path.name.lower().startswith(('.env', 'env.local', '.git'))
+                or '.git' in lower.split('/') or 'cad_native' in lower.split('/')
+                or (lower.startswith('_internal/ai_cad/') and name not in resources)):
+            raise ValueError('Private or unregistered build file: ' + name)
+    if resources - set(names):
+        raise ValueError('Missing registered package resource')
+
+
 def package_files(root):
     """交付仅含服务、共享客户端和登记流程；验收/调查程序留在源码仓。"""
     root=Path(root)
     selected=list((root/'src/ai_cad').rglob('*.py'))
-    selected += [root/name for name in ['pyproject.toml','requirements.txt','src/ai_cad/capabilities.json',
+    selected += [root/name for name in ['pyproject.toml','requirements.txt',
         'clients/cli.py','clients/plugin_panel.py','clients/guide_selection.py','clients/caa/configure.py',
         'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py','clients/installation.py',
         'clients/workflows.json','tools/check_steering_install.py',
         'clients/PACKAGE_README.md','tools/user_manual.py',
         'skills/steering-wheel-design/SKILL.md']]
-    selected += [root/'src/ai_cad/steering_wheel'/name for name in (
-        'section9_profile.json', 'section_pair_profiles.json',
-        'reference_rim_bridges.json')]
+    selected += [root/'src'/name for name in RUNTIME_DATA]
     config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
     selected += [(root/'clients'/relative).resolve() for relative in config['workflows'].values()]
     for source in selected:
@@ -119,7 +141,9 @@ def main():
     command=[sys.executable,'-m','PyInstaller','--noconfirm','--onedir','--name','ai-cad',
              '--distpath',str(work/'dist'),'--workpath',str(work/'pyinstaller'),
              '--specpath',str(work),'--paths',str(root/'src'),'--paths',str(root/'clients'),
-             '--collect-data','ai_cad','--hidden-import','win32com.client.dynamic',
+             *[arg for name in RUNTIME_DATA for arg in
+               ('--add-data', f"{root/'src'/name}:{Path(name).parent.as_posix()}")],
+             '--hidden-import','win32com.client.dynamic',
              '--hidden-import','win32timezone',
              str(root/'clients/entrypoint.py')]
     subprocess.run(command,cwd=root,check=True)
@@ -154,9 +178,13 @@ def main():
     subprocess.run([str(validation/'ai-cad.exe'),'check'],cwd=work,check=True)
     files={str(path.relative_to(target)).replace('\\','/'):hashlib.sha256(path.read_bytes()).hexdigest()
            for path in sorted(target.rglob('*')) if path.is_file()}
+    verify_release_files(files)
+    sources = {p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in selected}
+    source_data = json.dumps(sources, sort_keys=True).encode('utf-8')
+    (work/'source-files.json').write_bytes(source_data)
     manifest={'release_status':'development_partial','format':'pyinstaller_onedir',
               'acceptance_scope':'partial_sample_workflows_not_full_SOR','files':files,
-              'source_files':{p.relative_to(root).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in selected},
+              'source_index_sha256':hashlib.sha256(source_data).hexdigest(),
               'native_runtime_included':bool(native),
               'native_host_acceptance':'not_run_for_this_package',
               'known_gaps':['CAS workflow and real sample validation','HUB and attachment libraries','CAE material addition',
