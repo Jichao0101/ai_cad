@@ -190,6 +190,21 @@ def role_choices(candidates, role):
             for index, item in ordered]
 
 
+def match_roles(catalog):
+    """只提出没有歧义的语义绑定。几何族、边界和文件版本仍由服务核对。"""
+    bindings, missing = {}, []
+    for role in catalog['roles']:
+        rows = [obj for obj in catalog['objects']
+                if obj['object_path'][-1]['name'].strip().casefold()==role.strip().casefold()]
+        ambiguous=any(str(w).rsplit(' / ',1)[-1].strip().casefold()==role.strip().casefold()
+                      for w in catalog.get('issues',[]))
+        if len(rows)!=1 or ambiguous:
+            missing.append(role)
+        else:
+            bindings[role]={k:rows[0][k] for k in ('source','object_path')}
+    return bindings, missing
+
+
 def export_issue(state, reports):
     return next((r for r in reports if r.get('kind') == 'report_export' and r.get('status') == 'write_failed'
                  and r.get('run_id') == state.get('run_id') and r.get('revision') == state.get('revision')), None)
@@ -453,6 +468,7 @@ def main():
     buttons = ttk.Frame(outer); buttons.pack(side='bottom', fill='x', pady=(14, 0))
     history.pack(fill='both', expand=True)
     results = queue.Queue()
+    pending_catalog = None
     busy = False; workflow = None; selected_paths = []; selection = None
     reports = []; noticed = set(); authorized_proposal = None; ready = False; recovery_query_used = False
 
@@ -499,7 +515,7 @@ def main():
         prompt.config(state='normal' if not busy and not client.record.get('pending') else 'disabled')
         report_button.config(state='normal' if reports and not busy and not client.record.get('pending') else 'disabled')
 
-    def launch(action):
+    def launch(action, *, input_stage=None):
         nonlocal busy
         if busy: return
         busy = True; update_controls()
@@ -508,12 +524,20 @@ def main():
                 value = action()
                 value = {**value, 'guidance': guidance_for(connection, value)}
                 results.put((True, value))
-            except Exception as error: results.put((False, str(error)))
+            except Exception as error:
+                detail = str(error)
+                if input_stage and isinstance(error, HTTPError):
+                    try:
+                        detail = json.load(error).get('error') or detail
+                    except (ValueError, OSError, AttributeError):
+                        pass
+                results.put((False, (input_stage,detail) if input_stage else detail))
         threading.Thread(target=work, daemon=True).start()
 
     def select_files():
         nonlocal selection
         selection = None
+        coordinate_button.pack_forget()
         for item in files.get_children(): files.delete(item)
         for number, path in enumerate(selected_paths):
             files.insert('', 'end', iid=str(number), values=(Path(path).name, '正在识别…'))
@@ -522,8 +546,7 @@ def main():
             status.set('请选择设计输入，然后开始任务。')
             update_controls()
             return
-        input_note.set('请确认设计对象、单位和坐标系，程序将自动识别建模边界。')
-        bind_files()
+        bind_files(automatic=True)
 
     def add_files():
         values = filedialog.askopenfilenames(parent=window, title='选择设计输入（支持多选）', filetypes=[('CATIA Part', '*.CATPart')])
@@ -546,20 +569,47 @@ def main():
                    'surface': {**surface, 'sha256': inputs['sources'][surface['source']]['sha256']}}
         request['automatic'] = True
         input_note.set('正在自动识别轮圈、截面和辐条边界，请稍候。')
-        launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=300)})
+        launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=300)}, input_stage='边界识别')
 
-    def bind_files():
+    def show_roles(catalog, bindings, default='待选择对象'):
+        for item in files.get_children(): files.delete(item)
+        for index,(key,source) in enumerate(catalog['sources'].items()):
+            names = [name for name,item in bindings.items() if item['source']==key]
+            files.insert('', 'end', iid=str(index), values=(Path(source['path']).name,'、'.join(names) or default))
+
+    def use_bindings(catalog, bindings):
+        nonlocal selection
+        coordinate_button.pack_forget()
+        sources = {key: {**value, 'unit':'mm','coordinate_system':'design_global'}
+                   for key,value in catalog['sources'].items()}
+        selection={'ready':True,'design_inputs':{'sources':sources,'bindings':bindings}}
+        show_roles(catalog, bindings)
+        if catalog.get('guide_roles'):
+            status.set('正在校验设计对象并识别建模边界。')
+            read_surface()
+        else:
+            input_note.set('对象角色已绑定。')
+            status.set('设计输入已就绪，可以开始任务。')
+            update_controls()
+
+    def bind_files(automatic=False):
+        nonlocal selection, pending_catalog
+        selection = pending_catalog = None
+        coordinate_button.pack_forget()
         if not selected_paths:
             status.set('请先选择设计输入文件。'); return
         request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding}
         status.set('正在读取输入构造树，请等待…')
-        launch(lambda: {'catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
+        input_note.set('正在读取所选文件的构造树…')
+        launch(lambda: {'catalog': call(connection, 'POST', '/input-catalog', request, timeout=120),
+                        'automatic':automatic}, input_stage='构造树读取')
 
     def choose_roles(catalog):
         dialog = tk.Toplevel(window); dialog.title('选择设计输入对象'); dialog.transient(window); dialog.grab_set()
         ttk.Label(dialog, text='请为每个角色选择不同对象，可来自同一零件。同名特征优先展示，程序将自动校验几何类型。',
                   wraplength=740, padding=12).grid(row=0, column=0, columnspan=2, sticky='w')
         candidates = catalog['objects']
+        matched,_ = match_roles(catalog)
         choices = {}
         selectors = {}
         families = {'point': '点', 'curve': '曲线', 'surface': '曲面'}
@@ -569,7 +619,7 @@ def main():
             combo = ttk.Combobox(dialog, values=[label for label, _ in choices[role]], state='readonly', width=85)
             combo.grid(row=row, column=1, padx=12, pady=5, sticky='ew'); selectors[role] = combo
             matches = [i for i,(label,_) in enumerate(choices[role]) if label.startswith('同名  ')]
-            if len(matches)==1:
+            if len(matches)==1 and role in matched:
                 combo.current(matches[0])
         row = len(selectors) + 1
         common_coordinates = tk.BooleanVar(value=False)
@@ -595,24 +645,23 @@ def main():
             used = {item['source'] for item in bindings.values()}
             if used != set(catalog['sources']):
                 note.set('存在未使用的输入文件，请关闭此窗口并移除多余文件后重新选择。'); return
-            sources = {key: {**value, 'unit': 'mm', 'coordinate_system': 'design_global'}
-                       for key, value in catalog['sources'].items()}
-            selection = {'ready': True, 'design_inputs': {'sources': sources, 'bindings': bindings}}
-            for item in files.get_children(): files.delete(item)
-            for index, (key, source) in enumerate(sources.items()):
-                roles = [role for role, binding in bindings.items() if binding['source'] == key]
-                files.insert('', 'end', iid=str(index), values=(Path(source['path']).name, '、'.join(roles)))
-            input_note.set('对象角色已绑定，开始任务后校验几何并导入。')
-            status.set('正在自动识别建模边界。' if catalog.get('guide_roles') else '设计输入已就绪，可以开始任务。')
-            dialog.destroy(); update_controls()
-            if catalog.get('guide_roles'):
-                read_surface()
+            dialog.destroy()
+            use_bindings(catalog,bindings)
 
+        def cancel():
+            dialog.destroy()
+            input_note.set('尚未确认对象。请点击“选择对象角色”继续，或更换文件。')
+            status.set('等待确认设计输入。')
+        dialog.protocol('WM_DELETE_WINDOW',cancel)
+        dialog.lift()
+        dialog.focus_set()
         ttk.Button(dialog, text='使用所选对象', command=accept).grid(row=row+2, column=1, padx=12, pady=12, sticky='e')
 
     add_button = ttk.Button(file_bar, text='添加文件（多选）', command=add_files); add_button.pack(side='right')
     remove_button = ttk.Button(file_bar, text='移除所选', command=remove_files); remove_button.pack(side='right', padx=8)
     bind_button = ttk.Button(file_bar, text='选择对象角色', command=bind_files); bind_button.pack(side='right')
+
+    coordinate_button = ttk.Button(file_bar, text='确认毫米及共同坐标系', command=lambda: use_bindings(*pending_catalog))
 
     def poll():
         if busy: window.after(300, poll); return
@@ -711,7 +760,7 @@ def main():
         # 关闭弹窗仅返回任务，绝不提交confirm。
 
     def receive():
-        nonlocal busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used, restoring
+        nonlocal pending_catalog, busy, workflow, selection, reports, authorized_proposal, ready, recovery_query_used, restoring
         try: ok, value = results.get_nowait()
         except queue.Empty: window.after(100, receive); return
         busy = False
@@ -722,6 +771,13 @@ def main():
         if guidance and 'proposal' not in value:
             append(guidance)
         if not ok:
+            if isinstance(value,tuple):
+                stage,value=value
+                selection=None
+                for item in files.get_children():
+                    if files.set(item,'roles')=='正在识别…':
+                        files.set(item,'roles',stage+'失败')
+                input_note.set(stage+'未完成：'+value+'。请核对文件后点击“选择对象角色”重试。')
             authorized_proposal = None
             status.set('操作未完成：' + value)
             append(status.get())
@@ -750,14 +806,29 @@ def main():
                     or not all(resolved.get(k) for k in required)):
                 selection['ready'] = False
                 input_note.set('设计输入已变化或自动识别未完成，请重新载入设计输入。')
+                status.set(input_note.get())
             else:
                 selection.update(ready=True, design_inputs=resolved)
                 input_note.set('程序已根据当前输入自动识别建模边界。')
                 status.set('设计输入已就绪，可以开始任务。')
             update_controls()
         elif 'catalog' in value:
-            status.set('请选择各设计角色对应的对象。')
-            choose_roles(value['catalog'])
+            catalog=value['catalog']
+            bindings,missing=match_roles(catalog)
+            show_roles(catalog,bindings)
+            unused=set(catalog['sources'])-{v['source'] for v in bindings.values()}
+            if not value['automatic'] or missing or unused:
+                reason=('未唯一匹配：'+'、'.join(missing)) if missing else '请核对设计输入'
+                input_note.set(reason+'。点击“选择对象角色”可重新指定。')
+                status.set('等待选择对象角色。')
+                choose_roles(catalog)
+            elif catalog.get('coordinates_verified'):
+                use_bindings(catalog,bindings)
+            else:
+                pending_catalog=(catalog,bindings)
+                coordinate_button.pack(side='right',padx=4)
+                input_note.set('已匹配全部对象。若文件均使用毫米且处于同一设计坐标系，请点击上方确认按钮。')
+                status.set('等待确认单位和坐标系。')
         elif 'proposal' in value:
             proposal = value['proposal']; state = proposal['status']
             if restoring and state in {'ready','failed','rejected'}:

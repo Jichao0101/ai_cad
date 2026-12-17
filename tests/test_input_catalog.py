@@ -143,6 +143,21 @@ class CatalogTests(unittest.TestCase):
             req = {'workflow': 'full', 'files': list(map(str, paths)), 'binding': {'pid': 1}}
             catalog = app.input_catalog(req)
             self.assertEqual(len(catalog['objects']), 7)
+            self.assertFalse(catalog['coordinates_verified'])
+            from clients.plugin_panel import match_roles
+            found,missing = match_roles(catalog)
+            self.assertEqual(missing,['管柱轴线'])
+            self.assertEqual(found['开关包络'],bindings['开关包络'])
+            registered = app.workflows['full']['external_objects']
+            old = {k:a['sha256'] for k,a in registered.items()}
+            try:
+                for asset,source in zip(registered.values(), sources.values(),strict=True):
+                    asset['sha256']=source['sha256']
+                verified=app.input_catalog(req)
+                self.assertTrue(verified['coordinates_verified'])
+                self.assertEqual(match_roles(verified),(found,missing))
+            finally:
+                for k,asset in registered.items():asset['sha256']=old[k]
             choices = role_choices(catalog['objects'], 'A面')
             self.assertEqual(choices[0][1]['object_path'], bindings['A面']['object_path'])
             self.assertEqual(len(role_choices(catalog['objects'], '管柱轴线')), 7)

@@ -256,7 +256,18 @@ class PanelInteractionTests(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 self.exercise_panel(outcome)
 
-    def exercise_panel(self, outcome=None, technical_failure=False):
+    def test_unique_roles_start_geometry_check_without_a_dialog(self):
+        self.exercise_panel('complete', match='verified')
+
+    def test_unknown_coordinates_require_inline_confirmation(self):
+        self.exercise_panel('complete', match='coordinates')
+
+    def test_duplicate_role_does_not_auto_bind(self):
+        row=dict(source='one',object_path=[dict(name='A面')])
+        for rows,issues in [([row,row],[]),([row],['文件 / 输入 / A面'])]:
+            self.assertEqual(panel.match_roles(dict(roles={'A面':'surface'},objects=rows,issues=issues)),({},['A面']))
+
+    def exercise_panel(self, outcome=None, technical_failure=False, match=None):
         import tkinter as tk
         from tkinter import ttk
         with tempfile.TemporaryDirectory() as folder:
@@ -321,7 +332,7 @@ class PanelInteractionTests(unittest.TestCase):
                                 selection_review={k:dict(method='automatic',choices=[],pool=10,candidates=1)
                                                   for k in ('twelve','nine','six','middle','baffle','sections')})
                         return {'resolved_inputs': frozen, 'spoke_boundaries': True, 'section_roles': roles}
-                    return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': [], 'guide_roles': ['twelve', 'nine', 'six'] if outcome else []}
+                    return {'coordinates_verified':match=='verified','sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': 'A面' if match else '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': [], 'guide_roles': ['twelve', 'nine', 'six'] if outcome else []}
                 if route.startswith('/reports/') and state['status']=='execution_error':
                     return [{'kind':'execution_recovery','run_id':'run','revision':state['revision'],
                              'available_command':'reconcile' if state['revision']==2 else 'retry',
@@ -350,11 +361,16 @@ class PanelInteractionTests(unittest.TestCase):
                     self.assertIn('设计要求 / 本阶段修改意见', texts)
                     self.assertTrue(button('按意见重新执行').winfo_manager())
                     button('添加文件（多选）').invoke()
-                    wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '选择设计输入对象' for w in widgets(window)))
-                    selector = next(w for w in widgets(window) if isinstance(w, ttk.Combobox))
-                    selector.current(0)
-                    next(w for w in widgets(window) if isinstance(w, ttk.Checkbutton) and '毫米' in w.cget('text')).invoke()
-                    button('使用所选对象').invoke()
+                    if match=='coordinates':
+                        wait(lambda: button('确认毫米及共同坐标系').winfo_manager())
+                        self.assertEqual(str(button('开始任务').cget('state')),'disabled')
+                        button('确认毫米及共同坐标系').invoke()
+                    elif not match:
+                        wait(lambda: any(isinstance(w, tk.Toplevel) and w.title() == '选择设计输入对象' for w in widgets(window)))
+                        selector = next(w for w in widgets(window) if isinstance(w, ttk.Combobox))
+                        selector.current(0)
+                        next(w for w in widgets(window) if isinstance(w, ttk.Checkbutton) and '毫米' in w.cget('text')).invoke()
+                        button('使用所选对象').invoke()
                     if outcome:
                         wait(lambda: entered['guides'].is_set())
                         self.assertEqual(str(button('开始任务').cget('state')), 'disabled')

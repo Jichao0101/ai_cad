@@ -293,6 +293,13 @@ class Application:
                 self.active = None
                 raise
         result = future.result()
+        # 仅复用已登记文件的单位与坐标声明，所有几何仍按当前构造树解析与校验。
+        if result.get('sources'):
+            assets=self.workflows[request['workflow']].get('external_objects',{}).values()
+            result['coordinates_verified']=all(
+                any(asset.get('sha256')==source['sha256'] and asset.get('unit')=='mm'
+                    and asset.get('coordinate_system')=='design_global' for asset in assets)
+                for source in result['sources'].values())
         result['roles'] = {name: spec['family'] for name, spec in roles.items()}
         result['guide_roles'] = ['twelve', 'nine', 'six'] if any(
             step['operation'] == 'rim_guides' for step in self.workflows[request['workflow']]['steps']) else []
