@@ -49,6 +49,7 @@ def package_files(root):
         'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py','clients/installation.py',
         'clients/workflows.json','tools/check_steering_install.py',
         'clients/PACKAGE_README.md','tools/user_manual.py',
+        'tools/guide_assets/launch.jpg', 'tools/guide_assets/armature.png',
         'skills/steering-wheel-design/SKILL.md']]
     selected += [root/'src'/name for name in RUNTIME_DATA]
     config=json.loads((root/'clients/workflows.json').read_text(encoding='utf-8'))
@@ -176,10 +177,10 @@ def main():
         shutil.copyfile(source,destination)
     shutil.copyfile(root/'clients/PACKAGE_README.md',target/'README.md')
     if __package__ or __name__ != "__main__":
-        from tools.user_manual import write_manual
+        from tools.user_manual import FILENAME, write_manual
     else:
-        from user_manual import write_manual
-    write_manual(target/'README.md', target/'AI_CAD_User_Guide.pdf', output.name)
+        from user_manual import FILENAME, write_manual
+    write_manual(target/'README.md', target/FILENAME, output.name)
     commands={
         'check.bat':[r'"ai-cad.exe" check'],
         'service.bat':[r'"ai-cad.exe" service --config "%~dp0config\workflows.json" --workspace "%~dp0runs\service" %*']}

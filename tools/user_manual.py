@@ -1,99 +1,132 @@
-"""Render the paired sections of the package README as a bilingual offline guide."""
+"""从交付包中文说明生成可离线阅读的用户指南。"""
+import os
 import re
 from pathlib import Path
 
-from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
+
+TITLE = 'AI CAD 方向盘绘制插件用户指南'
+FILENAME = '用户指南.pdf'
+FIGURES = {
+    '安装插件': ('launch.jpg', '安装完成后，点击红框中的按钮启动 CATIA。'),
+    '查看当前设计': ('armature.png', '方向盘骨架示例。实际外形取决于您的设计资料。'),
+}
 
 
 def sections(source):
+    intro, *parts = source.strip().split('\n## ')
+    if intro.strip() != f'# {TITLE}\n\n[打开用户指南]({FILENAME})' or not parts:
+        raise ValueError('请检查指南标题、链接和章节')
     pages = []
-    for block in source.split('\n## ')[1:]:
-        title, *entries = block.strip().split('\n### ')
-        zh, en = title.strip().split(' | ')
+    for part in parts:
+        lead, *entries = part.strip().split('\n### ')
+        title, summary = lead.strip().split('\n\n')
         rows = []
         for entry in entries:
-            heading, chinese, english = entry.strip().split('\n\n')
-            left, right = heading.split(' | ')
-            if not all((left, right, chinese, english)) or '\n' in chinese + english:
-                raise ValueError('Expected a bilingual section under ' + heading)
-            rows.append(((left, chinese), (right, english)))
-        if len(rows) != 4:
-            raise ValueError('Expected four sections under ' + title)
-        pages.append(((zh, en), rows))
-    if len(pages) != 6:
-        raise ValueError('Expected six user guide chapters')
+            heading, *paragraphs = entry.strip().split('\n\n')
+            if not paragraphs or any(not p.strip() or '\n' in p for p in paragraphs):
+                raise ValueError('请检查指南段落：' + heading)
+            rows.append((heading, paragraphs))
+        if not rows or any('|' in s or not re.search('[一-龥]', s)
+                           for s in (title, summary, *(x for h, ps in rows for x in [h, *ps]))):
+            raise ValueError('指南仅使用中文标题和正文')
+        pages.append((title, summary, rows))
     return pages
-
-
-def runs(line):
-    for part in re.findall(r'[ -~]+|[^ -~]+', line):
-        yield part, 'Helvetica' if part.isascii() else 'STSong-Light'
 
 
 def lines(text, size, width):
     line = ''
-    for token in re.findall(r'[!-~]+|\s+|.[，。、“”？）]*', text):
-        proposed = line + token
-        if sum(pdfmetrics.stringWidth(s, f, size) for s, f in runs(proposed)) > width:
-            if not line or sum(pdfmetrics.stringWidth(s, f, size) for s, f in runs(token)) > width:
-                raise ValueError('Guide token too long: ' + token)
+    for token in re.findall(r'[!-~]+[，。、“”？）]*|\s+|[“（]?.[，。、”？）！]*', text):
+        if pdfmetrics.stringWidth(line + token, 'Guide', size) > width:
+            if not line or pdfmetrics.stringWidth(token, 'Guide', size) > width:
+                raise ValueError('指南文字超出行宽：' + token)
             yield line.rstrip()
             line = ''
         line += token if line else token.lstrip()
-    yield line.rstrip()
+    if line:
+        yield line.rstrip()
 
 
 def write_manual(source, output, label):
     pages = sections(Path(source).read_text(encoding='utf-8'))
-    if not re.fullmatch(r'AI_CAD_v\d+\.\d+\.\d+_\d{8}', label):
-        label = 'Development build'
-    pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))
-    width, height = landscape(A4)
-    pdf = Canvas(str(output), pagesize=(width, height), invariant=1)
-    pdf.setTitle('AI CAD | Steering wheel armature user guide')
+    fonts = Path(os.environ.get('WINDIR', 'C:/Windows'))/'Fonts'
+    for family, file in [('Guide', 'msyh.ttc'), ('GuideBold', 'msyhbd.ttc')]:
+        pdfmetrics.registerFont(TTFont(family, str(fonts/file)))
+    w, h = A4
+    left, right = 45, w-45
+    area = right-left
+    pdf = Canvas(str(output), pagesize=A4, invariant=1)
+    pdf.setTitle(TITLE)
     pdf.setAuthor('AI CAD')
-    ink, teal, body = map(HexColor, ('#102D46', '#006E70', '#233E52'))
-    columns = (47, 438)
-    for n, (titles, rows) in enumerate(pages, 1):
+    ink, teal, body, muted, rule, tint = map(HexColor, (
+        '#102D46', '#006960', '#223E54', '#496477', '#CFDFE2', '#E8F5F2'))
+    version = re.fullmatch(r'AI_CAD_(v\d+\.\d+\.\d+)_\d{8}', label)
+    edition = version.group(1) if version else '试用版'
+
+    def draw(x, y, text, size, color=body, bold=False):
+        font = 'GuideBold' if bold else 'Guide'
+        if x + pdfmetrics.stringWidth(text, font, size) > right+1:
+            raise ValueError('指南文字过宽：' + text)
+        pdf.setFillColor(color)
+        pdf.setFont(font, size)
+        pdf.drawString(x, y, text)
+
+    def picture(key, y):
+        file, caption = FIGURES[key]
+        img = ImageReader(str(Path(__file__).with_name('guide_assets')/file))
+        iw, ih = img.getSize()
+        height = 212
+        width = height*iw/ih
+        x = (w-width)/2
+        pdf.setStrokeColor(rule)
+        pdf.rect(x-1, y-height-1, width+2, height+2)
+        pdf.drawImage(img, x, y-height, width, height)
+        draw((w-pdfmetrics.stringWidth(caption, 'Guide', 9))/2, y-height-16, caption, 9, muted)
+        return y-height-30
+
+    for n, (title, summary, rows) in enumerate(pages, 1):
         pdf.bookmarkPage(str(n))
-        pdf.addOutlineEntry(titles[1], str(n))
+        pdf.addOutlineEntry(title, str(n))
         pdf.setFillColor(teal)
-        pdf.rect(0, height-6, width, 6, fill=1, stroke=0)
-        pdf.setFont('Helvetica-Bold', 10)
-        pdf.drawString(columns[0], 560, 'AI CAD    /    CATIA V5')
-        pdf.drawRightString(width-38, 560, 'USER GUIDE     /     %02d' % n)
-        pdf.setFillColor(ink)
-        for x, title, font in zip(columns, titles, ('STSong-Light', 'Helvetica-Bold')):
-            pdf.setFont(font, 21)
-            pdf.drawString(x, 522, title)
-        pdf.setStrokeColor(HexColor('#C4D9DE'))
-        pdf.setLineWidth(.65)
-        for i, pair in enumerate(rows):
-            y = 500 - i*112
-            pdf.line(28, y, width-32, y)
-            pdf.setFillColor(teal)
-            pdf.setFont('Helvetica-Bold', 9)
-            pdf.drawString(23, y-21, '%02d' % (i+1))
-            for x, (heading, text), font in zip(columns, pair, ('STSong-Light', 'Helvetica-Bold')):
-                pdf.setFillColor(teal)
-                pdf.setFont(font, 13)
-                pdf.drawString(x, y-21, heading)
-                pdf.setFillColor(body)
-                for j, line in enumerate(lines(text, 10.5, 363)):
-                    if j >= 5:
-                        raise ValueError('Guide section exceeds page space: ' + heading)
-                    paragraph = pdf.beginText(x, y-40-j*14)
-                    for part, face in runs(line):
-                        paragraph.setFont(face, 10.5)
-                        paragraph.textOut(part)
-                    pdf.drawText(paragraph)
-        pdf.line(28, 52, width-32, 52)
-        pdf.setFont('Helvetica', 9)
-        pdf.drawString(columns[0], 29, label)
-        pdf.drawRightString(width-38, 29, '%02d    /    %02d' % (n, len(pages)))
+        pdf.rect(left, h-46, 4, 14, fill=1, stroke=0)
+        draw(left+12, h-44, TITLE, 11, teal, True)
+        draw(left, h-98, title, 25, ink, True)
+        y = h-129
+        for line in lines(summary, 11.5, area):
+            draw(left, y, line, 11.5, muted)
+            y -= 19
+        pdf.setStrokeColor(rule)
+        pdf.line(left, y-2, right, y-2)
+        y -= 34
+        gap = 16 if any(key in FIGURES for key, _ in rows) else 32
+        for heading, paragraphs in rows:
+            draw(left, y, heading, 14, teal, True)
+            y -= 24
+            for paragraph in paragraphs:
+                if paragraph.startswith('> '):
+                    pdf.setFillColor(tint)
+                    pdf.roundRect(left, y-20, area, 38, 5, fill=1, stroke=0)
+                    draw(left+15, y-5, '“' + paragraph[2:] + '”', 12, teal, True)
+                    y -= 42
+                else:
+                    for line in lines(paragraph, 11.5, area):
+                        draw(left, y, line, 11.5)
+                        y -= 20
+                    y -= 5
+            if heading in FIGURES:
+                y = picture(heading, y+2)
+            if y < 43:
+                raise ValueError('指南页面内容过多：' + heading)
+            y -= gap
+        pdf.setStrokeColor(rule)
+        pdf.line(left, 49, right, 49)
+        draw(left, 30, edition, 9, muted)
+        pdf.setFont('Guide', 9)
+        pdf.drawRightString(right, 30, f'第 {n} 页，共 {len(pages)} 页')
         pdf.showPage()
     pdf.save()

@@ -50,30 +50,39 @@ class PackageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_archive('example.exe', {'ai_cad.interaction':'interaction.pyd'})
 
-    def test_offline_manual_matches_all_paired_sections(self):
-        from tools.user_manual import sections, write_manual
+    def test_chinese_guide_matches_reader_actions_and_package_readme(self):
+        from tools.user_manual import sections, write_manual, TITLE, FILENAME
         from pypdf import PdfReader
         source = Path(__file__).resolve().parents[1] / 'clients/PACKAGE_README.md'
         text = source.read_text(encoding='utf-8')
-        self.assertIn('(AI_CAD_User_Guide.pdf)', text)
+        self.assertEqual(FILENAME, '用户指南.pdf')
+        self.assertIn(f'[打开用户指南]({FILENAME})', text)
+        self.assertNotRegex(text, r'第\s*\d+\s*步|\d+\s*(毫米|mm)|参数|校验|流程演示|用户手册|核对新件选区|截交曲线')
         with tempfile.TemporaryDirectory() as directory:
-            pdf = Path(directory) / 'guide.pdf'
-            label = 'AI_CAD_v0.2.40_20261212'
-            write_manual(source, pdf, label)
-            pages = PdfReader(pdf).pages
-            self.assertEqual(len(pages), 6)
-            for page, (titles, rows) in zip(pages, sections(text)):
+            pdf = Path(directory) / FILENAME
+            write_manual(source, pdf, 'AI_CAD_v0.5.6_20261217')
+            doc = PdfReader(pdf)
+            self.assertEqual(doc.metadata.title, TITLE)
+            self.assertEqual(len(doc.pages), 4)
+            self.assertEqual([item.title for item in doc.outline],
+                             [title for title, _, _ in sections(text)])
+            for page, (title, summary, rows) in zip(doc.pages, sections(text), strict=True):
                 content = ''.join(page.extract_text().split())
-                self.assertIn(label, content)
-                for part in [*titles, *(s for row in rows for pair in row for s in pair)]:
-                    self.assertIn(''.join(part.split()), content)
+                self.assertIn('v0.5.6', content)
+                self.assertNotIn('USERGUIDE', content.upper())
+                for part in [title, summary, *(s for heading, ps in rows for s in [heading, *ps])]:
+                    self.assertIn(''.join(part.removeprefix('> ').split()), content)
+            self.assertIn('辐板太厚了，薄一点', text)
+            self.assertIn('打开组件目录', text)
 
-    def test_missing_translation_stops_publication(self):
+    def test_guide_rejects_bilingual_heading_and_untranslated_body(self):
         from tools.user_manual import sections
         source = Path(__file__).resolve().parents[1] / 'clients/PACKAGE_README.md'
-        with self.assertRaises(ValueError):
-            sections(source.read_text(encoding='utf-8').strip().rsplit('\n\n', 1)[0])
-
+        text = source.read_text(encoding='utf-8')
+        for bad in (text.replace('安装并打开插件', '安装并打开插件 | Install'),
+                    text + '\nClick here to start.', text + '\n### 空标题'):
+            with self.assertRaises(ValueError):
+                sections(bad)
 
     def test_zip_lock_is_retried_without_rebuilding_or_moving_directory_again(self):
         root=Path(__file__).resolve().parents[1]

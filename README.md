@@ -1,6 +1,8 @@
 # AI CAD
 
-## v0.5.5 工程师试用
+## v0.5.6 工程师试用
+
+解压后打开《用户指南.pdf》，查看插件安装、设计输入、阶段确认、修改意见和报告位置。随包 [中文说明](clients/PACKAGE_README.md) 与 PDF 共用一份正文。
 
 v0.5.5 仅提供 AI 驱动设计。选择输入并填写要求后点击“开始任务”，空白要求不会触发建模。v0.5.2 含 CAA 源码，请勿外发。v0.5.3 已移除直接源码，仍分发明文 Skill 和工作流。v0.5.4 将核心模块和固定资源编译进扩展，外部只需配置输入路径。
 
@@ -285,7 +287,7 @@ reference_rim_guides现登记十六步：六输入→关联基准/引导→三�
 在装有 64 位 Python、MSVC C++ 工具和 Windows SDK 的构建机上，从仓库根目录执行下列命令。完整插件包还需要匹配标准 V5 的 CAA 和 RADE。每次选择新的输出名，已有目录和同名 ZIP 会被保留。
 
 ```powershell
-.\build.cmd --with-native --zip --output ".\delivery\AI_CAD_v0.5.5_20261217"
+.\build.cmd --with-native --zip --output ".\delivery\AI_CAD_v0.5.6_20261217"
 ```
 
 `build.cmd` 自动准备仓库虚拟环境，调用 Cython 和 MSVC 编译 `src/ai_cad` 下除包初始化文件外的 Python 模块，再由 PyInstaller 冻结。去掉 `--with-native` 可生成不带 CAA 插件的测试版，核心模块仍会编译。去掉 `--zip` 只发布目录。构建过程不启动 CATIA，目标机无需安装 Python 或编译器。
