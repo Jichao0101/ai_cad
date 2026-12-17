@@ -277,7 +277,7 @@ def bind_surface_selections(parameters, candidates):
         role = labels.get(name,name)
         indices = [selected_edge(f'{role}第 {i} 条边',edge,candidates) for i,edge in enumerate(edges,1)]
         if len(set(indices)) != len(indices):
-            raise InputSelectionError(role,role+'的多条选边指向同一条实际边，请重新选边。')
+            raise InputSelectionError(role,role+'的多条选边指向同一条实际边，自动识别未通过。')
         return indices
     shared = shared_contour(parameters['guides'])
     if shared:

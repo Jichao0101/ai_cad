@@ -437,7 +437,7 @@ def search_offset(symmetry, edges, shared=False):
         points = edge['samples_mm']
         if (type(length) not in (int,float) or not math.isfinite(length) or length <= 1e-5
                 or len(points) != 9 or math.dist(points[:3], points[6:]) > length + 1e-5):
-            raise InputSelectionError('nine','9 点选边的长度与端点不符，请重新选择。')
+            raise InputSelectionError('nine','9 点引导边的长度与端点不符，自动识别未通过。')
     radius = max(side*v for v in samples)
     offset = radius + max(lengths)
     if not math.isfinite(offset) or offset <= radius:
@@ -501,7 +501,7 @@ def guide_trim_plan(basis, guides):
                     raise InputSelectionError(name,'连续半圈两端须分别位于 12 点与 6 点方向')
                 start = int(name == 'six')
             elif abs(distances[0]-distances[1]) <= .001 or max(distances)<=.001:
-                raise InputSelectionError(name,'无法区分跨面端与 9 点侧保留端，请复核选边')
+                raise InputSelectionError(name,'无法区分跨面端与 9 点侧保留端，自动识别未通过')
             else:
                 start = int(distances[1] < distances[0])
             spec['extension']['boundary_end'] = start

@@ -26,6 +26,12 @@ def _validate_review(review, snapshot):
     if not isinstance(review, dict) or not counts or set(review) != set(counts):
         raise ValueError('选区记录必须与已确认的各组选区对应')
     for group, row in review.items():
+        if isinstance(row, dict) and row.get('method') == 'automatic':
+            if (set(row) != {'method','pool','choices','candidates'} or row['choices'] != []
+                    or type(row['pool']) is not int or row['pool'] < counts[group]
+                    or type(row['candidates']) is not int or row['candidates'] < 1):
+                raise ValueError('无效自动识别记录')
+            continue
         if (not isinstance(row, dict) or set(row) != {'method','pool','choices'}
                 or row['method'] not in ('manual','accepted','edited')
                 or type(row['pool']) is not int or row['pool'] < counts[group]

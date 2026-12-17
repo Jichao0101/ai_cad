@@ -294,12 +294,21 @@ def summary_lines(report):
     if report.get('selection_review'):
         labels = {'continuous':'连续半圈引导','twelve':'12 点引导', 'nine':'9 点引导', 'six':'6 点引导',
                   'middle':'辐条中间段', 'baffle':'辐板段', 'sections':'截交曲线'}
-        methods = {'manual':'手动选择', 'accepted':'采纳建议', 'edited':'建议后调整'}
+        methods = {'automatic':'程序自动识别', 'manual':'手动选择', 'accepted':'采纳建议', 'edited':'建议后调整'}
         lines.append('面板选区记录（输入与选区摘要 ' + report['selection_sha256'] + '）')
         for key, label in labels.items():
             if key not in report['selection_review']:
                 continue
             row = report['selection_review'][key]
+            if row['method'] == 'automatic':
+                if key in ('middle','baffle'):
+                    detail = f"上下边界组合 {row['candidates']}，按共同跨度和三段长度一致性试算，尚未验证跨件适用性"
+                elif key == 'sections':
+                    detail = f"按引导端点、闭环和绕行方向确定 {row['candidates']} 条构造曲线"
+                else:
+                    detail = f"外缘候选 {row['candidates']}，按投影、空间连通性及同端点轴向范围筛选"
+                lines.append(f"{label}，程序自动识别，候选总数 {row['pool']}，{detail}。")
+                continue
             choices = '、'.join(f'{rank}/{total}' for rank,total in row['choices'])
             detail = f'，填入时选择序号/备选数 {choices}' if choices else ''
             lines.append(f"{label}，{methods[row['method']]}，候选总数 {row['pool']}{detail}。")

@@ -100,7 +100,7 @@ def placement_binding(curves, observation, *, clocks=('12','6')):
             tips = ends(curves[name])
             matches = [i for i,point in enumerate(tips) if math.dist(point,expected)<=.001]
             if len(matches)!=1:
-                raise InputSelectionError(name,f'{name} 未唯一连接本件 {clock} 点外侧极值，请核对截交分段。')
+                raise InputSelectionError(name,f'{name} 未唯一连接本件 {clock} 点外侧极值，当前截面分段尚不支持。')
             pair.append(tips[matches[0]])
             anchors[name] = matches[0]
         if math.dist(*pair)>TOLERANCE:
@@ -111,7 +111,7 @@ def placement_binding(curves, observation, *, clocks=('12','6')):
 def bind_candidates(selectors,candidates,observation=None):
     bindings = {name:selected_edge(name,selector,candidates) for name,selector in selectors.items()}
     if len(set(bindings.values())) != len(bindings):
-        raise InputSelectionError('截交曲线','多个截交角色对应同一条边，请重新选择。')
+        raise InputSelectionError('截交曲线','多个截交角色对应同一条边，自动识别未通过。')
     actual = {name:candidates[i] for name,i in bindings.items()}
     reversed_roles = []
     for name,edge in selectors.items():

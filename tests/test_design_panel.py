@@ -256,14 +256,7 @@ class PanelInteractionTests(unittest.TestCase):
             with self.subTest(outcome=outcome):
                 self.exercise_panel(outcome)
 
-    def test_resume_cancelled_selection_rechecks_pool_and_skips_confirmed_groups(self):
-        for stage in ('guides','spokes','sections'):
-            with self.subTest(stage=stage):
-                self.exercise_panel('cancel_'+stage, resume='same')
-        self.exercise_panel('cancel_sections', resume='reordered')
-        self.exercise_panel('cancel_sections', resume='stale')
-
-    def exercise_panel(self, outcome=None, technical_failure=False, resume=None):
+    def exercise_panel(self, outcome=None, technical_failure=False):
         import tkinter as tk
         from tkinter import ttk
         with tempfile.TemporaryDirectory() as folder:
@@ -308,18 +301,6 @@ class PanelInteractionTests(unittest.TestCase):
             def wait_for_ui(key):
                 entered[key].set()
                 if not released[key].wait(5): raise RuntimeError('UI did not release '+key)
-            picked = []
-            reads = []
-            def choose(parent, curves, **options):
-                if options.get('sections') or options.get('spoke_boundaries'):
-                    self.assertEqual(options['guides'], guides)
-                key = 'sections' if options.get('sections') else 'spokes' if options.get('spoke_boundaries') else 'guides'
-                picked.append(key)
-                if outcome != 'cancel_'+key or picked.count(key)>1:
-                    groups = {'guides': ('twelve','nine','six'), 'spokes': ('middle','baffle'), 'sections': ('sections',)}
-                    for group in groups[key]:
-                        options['review'][group] = {'method':'manual','pool':len(curves),'choices':[]}
-                return None if outcome == 'cancel_'+key and picked.count(key)==1 else copy.deepcopy({'guides': guides, 'spokes': spokes, 'sections': sections}[key])
             def transport(conn, method, route, payload=None, **options):
                 if route == '/capabilities': return {'reference_generated_armature': {}}
                 if route == '/input-selection': return {'ready': False, 'files': [{'path': str(root/'A.CATPart'), 'name': 'A.CATPart', 'roles': []}], 'issues': ['需要角色绑定'], 'input_paths': {}, 'primary_input': None}
@@ -328,20 +309,18 @@ class PanelInteractionTests(unittest.TestCase):
                         self.assertEqual(payload['design_inputs']['bindings']['A面']['object_path'],
                                          payload['surface']['object_path'])
                         self.assertEqual(set(payload['design_inputs']), {'sources','bindings'})
-                        reads.append('surface')
+                        self.assertIs(payload['automatic'], True)
                         wait_for_ui('guides')
-                        surface = {**payload['surface'], 'candidates': candidates}
-                        if len(reads)>1 and resume=='reordered':
-                            surface['candidates'] = list(reversed(candidates))
-                        if outcome == 'stale_guides' or (len(reads)>1 and resume=='stale'):
-                            surface['sha256'] = 'b'*64
-                        return {'surface_edges': surface, 'spoke_boundaries': True, 'section_roles': roles}
-                    if 'sections' in payload:
-                        wait_for_ui('sections')
+                        if outcome not in ('cancel_guides', 'cancel_spokes', 'stale_guides'):
+                            wait_for_ui('sections')
                         if outcome == 'section_error': raise RuntimeError('Intersection could not be created')
-                        frozen = copy.deepcopy(payload['sections'])
-                        if outcome == 'stale_sections': frozen['sources']['new']['sha256'] = 'b'*64
-                        return {'section_curves': {'input_snapshot': frozen, 'roles': roles, 'candidates': candidates}}
+                        frozen = copy.deepcopy(payload['design_inputs'])
+                        if outcome.startswith('stale'): frozen['sources']['new']['sha256'] = 'b'*64
+                        if not outcome.startswith('cancel'):
+                            frozen.update(guide_selections=guides,spoke_selections=spokes,section_selections=sections,
+                                selection_review={k:dict(method='automatic',choices=[],pool=10,candidates=1)
+                                                  for k in ('twelve','nine','six','middle','baffle','sections')})
+                        return {'resolved_inputs': frozen, 'spoke_boundaries': True, 'section_roles': roles}
                     return {'sources': {'new': {'path': str(root/'A.CATPart'), 'sha256': 'a'*64}}, 'objects': [{'file': 'A.CATPart', 'label': '输入 / 外形', 'source': 'new', 'object_path': [{'collection': 'HybridShapes', 'name': '外形'}]}], 'roles': {'A面': 'surface'}, 'issues': [], 'guide_roles': ['twelve', 'nine', 'six'] if outcome else []}
                 if route.startswith('/reports/') and state['status']=='execution_error':
                     return [{'kind':'execution_recovery','run_id':'run','revision':state['revision'],
@@ -396,22 +375,7 @@ class PanelInteractionTests(unittest.TestCase):
                             button('开始任务').invoke(); window.update()
                             client.propose.assert_not_called(); client.submit.assert_not_called()
                             client.review_proposal.assert_not_called()
-                            if not resume: return
-                            before = list(picked)
-                            released['sections'].set()
-                            with patch('tkinter.messagebox.askyesnocancel',side_effect=[None,True]):
-                                button('选择对象角色').invoke()
-                                self.assertEqual(reads,['surface'])
-                                button('选择对象角色').invoke()
-                            wait(lambda: len(reads)==2 and str(button('选择对象角色').cget('state'))=='normal')
-                            if resume=='stale':
-                                self.assertEqual(before,picked)
-                                self.assertEqual(str(button('开始任务').cget('state')), 'disabled')
-                                client.propose.assert_not_called()
-                                return
-                            order = ['guides','spokes','sections']
-                            remaining = order if resume=='reordered' else order[order.index(before[-1]):]
-                            self.assertEqual(picked,before+remaining)
+                            return
                     wait(lambda: str(button('开始任务').cget('state')) == 'normal')
                     self.assertTrue(any(isinstance(w, ttk.Label) and w.cget('text') == '设计输入已就绪，可以开始任务。'
                                         for w in widgets(window)))
@@ -458,7 +422,7 @@ class PanelInteractionTests(unittest.TestCase):
                     for event in released.values(): event.set()
                     window.destroy()
             argv = ['panel', '--connection', str(connection), '--pid', '123', '--journals', str(root)]
-            with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch.object(panel, 'choose_guides', side_effect=choose), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
+            with patch('sys.argv', argv), patch.object(panel, 'TaskClient', return_value=client), patch.object(panel, 'call', side_effect=transport), patch('tkinter.filedialog.askopenfilenames', return_value=[str(root/'A.CATPart')]), patch.object(tk.Tk, 'mainloop', loop):
                 panel.main()
             # 在主线程回收Tk回调闭包，避免后续CAD worker触发跨线程Tcl析构。
             import gc

@@ -19,7 +19,7 @@ def selected_edge(role, selector, candidates):
     indices = matching_edges(selector,candidates)
     if len(indices) != 1:
         detail = f'有 {len(indices)} 条匹配边' if indices else '没有匹配边'
-        raise InputSelectionError(role, f'{role}在当前几何中{detail}，请核对输入版本并重新选边。')
+        raise InputSelectionError(role, f'{role}在当前几何中{detail}，请重新载入设计输入以更新自动识别结果。')
     return indices[0]
 
 

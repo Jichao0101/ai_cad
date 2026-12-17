@@ -45,7 +45,7 @@ def package_files(root):
     root=Path(root)
     selected=list((root/'src/ai_cad').rglob('*.py'))
     selected += [root/name for name in ['tools/compile_core.py','tools/ai-cad.spec','tools/build_steering_package.py','requirements-build.txt','pyproject.toml','requirements.txt',
-        'clients/cli.py','clients/plugin_panel.py','clients/guide_selection.py','clients/caa/configure.py',
+        'clients/cli.py','clients/plugin_panel.py','clients/caa/configure.py',
         'clients/entrypoint.py','clients/model_cli.py','clients/check_install.py','clients/setup.py','clients/installation.py',
         'clients/workflows.json','tools/check_steering_install.py',
         'clients/PACKAGE_README.md','tools/user_manual.py',

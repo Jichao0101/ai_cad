@@ -158,6 +158,22 @@ class CatalogTests(unittest.TestCase):
                  patch.object(input_catalog, 'surface_edges', return_value=[{'candidate_id': '1'}]) as edges:
                 self.assertEqual(app.input_catalog(req)['surface_edges']['candidates'][0]['candidate_id'], '1')
                 self.assertEqual(measure.call_count, 7)
+                from tests.test_auto_selection import geometry
+                from ai_cad.input_bindings import compile_design_request, verify
+                catalog_edges, curves = geometry()
+                def intersection(app, workflow):
+                    return dict(input_snapshot=workflow['input_snapshot'], candidates=curves)
+                with patch.object(input_catalog, 'surface_edges', return_value=catalog_edges), \
+                     patch.object(input_catalog, 'section_curves', side_effect=intersection):
+                    resolved = app.input_catalog(dict(req, automatic=True))['resolved_inputs']
+                    compiled, _ = compile_design_request(definition, resolved)
+                    frozen = compiled['input_snapshot']
+                    verify(frozen)
+                    self.assertEqual(frozen['selection_review']['sections']['method'], 'automatic')
+                    curves.pop()
+                    with self.assertRaisesRegex(ValueError, '截交'):
+                        app.input_catalog(dict(req, automatic=True))
+                    self.assertIsNone(app.active)
                 axis.return_value = [0,1,0]
                 with self.assertRaisesRegex(ValueError,'管柱轴线与对称基准'):
                     app.input_catalog(req)

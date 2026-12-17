@@ -10,10 +10,8 @@ from pathlib import Path
 
 if __package__:
     from .cli import call
-    from .guide_selection import choose as choose_guides
 else:
     from cli import call
-    from guide_selection import choose as choose_guides
 
 
 class TaskClient:
@@ -549,33 +547,20 @@ def main():
         request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding,
                    'design_inputs': {key:inputs[key] for key in ('sources','bindings')},
                    'surface': {**surface, 'sha256': inputs['sources'][surface['source']]['sha256']}}
-        input_note.set('正在核对输入角色的几何类型并读取 A 面边候选。')
-        launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
-
-    def pause_selection(stage):
-        selection['ready'] = False
-        selection['resume'] = stage
-        input_note.set(stage + '未确认。点击“选择对象角色”可继续选区或重新绑定。')
-        status.set('已保留本窗口内确认的选择，尚未提交任务。')
+        request['automatic'] = True
+        input_note.set('正在自动识别轮圈、截面和辐条边界，请稍候。')
+        launch(lambda: {'guide_catalog': call(connection, 'POST', '/input-catalog', request, timeout=300)})
 
     def bind_files():
         if not selected_paths:
             status.set('请先选择设计输入文件。'); return
-        if selection and selection.get('resume'):
-            from tkinter import messagebox
-            resume = messagebox.askyesnocancel('继续选区',
-                '是否从“' + selection['resume'] + '”继续？选择“否”可重新绑定对象。', parent=window)
-            if resume is None: return
-            if resume:
-                read_surface()
-                return
         request = {'workflow': workflow, 'files': list(selected_paths), 'binding': client.binding}
         status.set('正在读取输入构造树，请等待…')
         launch(lambda: {'catalog': call(connection, 'POST', '/input-catalog', request, timeout=120)})
 
     def choose_roles(catalog):
         dialog = tk.Toplevel(window); dialog.title('选择设计输入对象'); dialog.transient(window); dialog.grab_set()
-        ttk.Label(dialog, text='请为每个角色选择不同对象，可来自同一零件。同名特征优先展示，选边前核对几何类型。',
+        ttk.Label(dialog, text='请为每个角色选择不同对象，可来自同一零件。同名特征优先展示，程序将自动校验几何类型。',
                   wraplength=740, padding=12).grid(row=0, column=0, columnspan=2, sticky='w')
         candidates = catalog['objects']
         choices = {}
@@ -618,7 +603,7 @@ def main():
                 roles = [role for role, binding in bindings.items() if binding['source'] == key]
                 files.insert('', 'end', iid=str(index), values=(Path(source['path']).name, '、'.join(roles)))
             input_note.set('对象角色已绑定，开始任务后校验几何并导入。')
-            status.set('请确认选区。' if catalog.get('guide_roles') else '设计输入已就绪，可以开始任务。')
+            status.set('正在自动识别建模边界。' if catalog.get('guide_roles') else '设计输入已就绪，可以开始任务。')
             dialog.destroy(); update_controls()
             if catalog.get('guide_roles'):
                 read_surface()
@@ -764,71 +749,19 @@ def main():
                 launch(client.refresh_proposal if client.proposal_record else client.refresh)
         elif 'guide_catalog' in value:
             catalog = value['guide_catalog']
-            edges = catalog['surface_edges']
-            resuming = selection.pop('resume', None)
             inputs = selection['design_inputs']
-            binding = inputs['bindings']['A面']
-            if (edges['source'] != binding['source'] or edges['object_path'] != binding['object_path']
-                    or edges['sha256'] != inputs['sources'][binding['source']]['sha256']):
+            resolved = catalog.get('resolved_inputs') or {}
+            required = ['guide_selections']
+            if catalog.get('section_roles'): required.append('section_selections')
+            if catalog.get('spoke_boundaries'): required.append('spoke_selections')
+            if (any(inputs[key] != resolved.get(key) for key in ('sources','bindings'))
+                    or not all(resolved.get(k) for k in required)):
                 selection['ready'] = False
-                input_note.set('输入已变化，请重新选择对象角色。')
-                update_controls(); window.after(100, receive); return
-            # 选择记录中的候选序号只在同一候选池内有效。重新枚举不一致时从引导边重选。
-            digest = hashlib.sha256(json.dumps([edges, catalog.get('spoke_boundaries'), catalog.get('section_roles')],
-                                                sort_keys=True, allow_nan=False).encode()).hexdigest()
-            if resuming and digest != selection.get('surface_digest'):
-                for key in ('guide_selections','spoke_selections','selection_review'):
-                    inputs.pop(key, None)
-                input_note.set('候选已变化，请重新选择引导边和辐条边界。')
-            selection['surface_digest'] = digest
-            review = dict(inputs.get('selection_review', {}))
-            chosen = inputs.get('guide_selections')
-            if chosen is None:
-                chosen = choose_guides(window, edges['candidates'], review=review)
-            if chosen is not None:
-                inputs['guide_selections'] = chosen
-                if review: inputs['selection_review'] = dict(review)
-                boundaries = inputs.get('spoke_selections', {})
-                if catalog.get('spoke_boundaries') and not boundaries:
-                    boundaries = choose_guides(window, edges['candidates'], spoke_boundaries=True, guides=chosen, review=review)
-                if boundaries is None:
-                    pause_selection('辐条切除选区')
-                else:
-                    if review: inputs['selection_review'] = review
-                    if boundaries: inputs['spoke_selections'] = boundaries
-                    if value['guide_catalog'].get('section_roles'):
-                        selection['ready'] = False
-                        request = {'workflow':workflow,'files':list(selected_paths),'binding':client.binding,
-                                   'sections':{key:inputs[key] for key in ('sources','bindings')}}
-                        input_note.set('正在按当前输入生成关联对称面并读取截交曲线，请稍候。')
-                        launch(lambda: {'section_catalog':call(connection,'POST','/input-catalog',request,timeout=120)})
-                    else:
-                        selection['ready'] = True
-                        input_note.set('输入对象与A面选区已确认。')
-                        status.set('设计输入已就绪，可以开始任务。')
+                input_note.set('设计输入已变化或自动识别未完成，请重新载入设计输入。')
             else:
-                pause_selection('轮圈引导边')
-            update_controls()
-        elif 'section_catalog' in value:
-            curves = value['section_catalog']['section_curves']
-            inputs = selection['design_inputs']
-            frozen = curves['input_snapshot']
-            if (any(frozen[key] != inputs[key] for key in ('sources','bindings'))
-                    or curves['roles'] != [f'Section{clock}Source{i}' for clock in ('12','6') for i in range(1,6)]):
-                selection['ready'] = False
-                input_note.set('截交候选与当前输入不一致，请重新选择对象角色。')
-                update_controls(); window.after(100,receive); return
-            review = dict(inputs.get('selection_review', {}))
-            chosen = choose_guides(window, curves['candidates'], sections=True,
-                                   guides=inputs['guide_selections'], review=review)
-            selection['ready'] = chosen is not None
-            if chosen is not None:
-                inputs['section_selections'] = chosen
-                if review: inputs['selection_review'] = review
-                input_note.set('输入对象、A面选边及截交曲线已确认。')
+                selection.update(ready=True, design_inputs=resolved)
+                input_note.set('程序已根据当前输入自动识别建模边界。')
                 status.set('设计输入已就绪，可以开始任务。')
-            else:
-                pause_selection('截交曲线')
             update_controls()
         elif 'catalog' in value:
             status.set('请选择各设计角色对应的对象。')
@@ -900,7 +833,7 @@ def main():
                     selected_paths.append(asset['path'])
                     roles = ['开关包络' if role == 'switch_envelope' else role for role in asset['objects']]
                     files.insert('', 'end', iid=str(number), values=(Path(asset['path']).name, '、'.join(roles)))
-                input_note.set('已恢复任务输入。新建任务时请重新核对文件和选区。')
+                input_note.set('已恢复任务输入。新建任务时请重新选择设计输入。')
                 restoring = False
             elif restoring and value.get('receipt',{}).get('phase') == 'rejected_or_failed':
                 restoring = False

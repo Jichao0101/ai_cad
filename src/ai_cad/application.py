@@ -220,7 +220,8 @@ class Application:
         """对象选择与建模共用串行worker；HTTP等待期间不允许第二个CAD任务。"""
         if (set(request) not in ({'workflow', 'files', 'binding'}, {'workflow', 'files', 'binding', 'surface'},
                                 {'workflow', 'files', 'binding', 'sections'},
-                                {'workflow', 'files', 'binding', 'surface', 'design_inputs'})
+                                {'workflow', 'files', 'binding', 'surface', 'design_inputs'},
+                                {'workflow', 'files', 'binding', 'surface', 'design_inputs', 'automatic'})
                 or request['workflow'] not in self.workflows):
             raise ValueError('Invalid input catalog request')
         roles = self.workflows[request['workflow']].get('input_roles')
@@ -264,6 +265,12 @@ class Application:
             if surface != {**preview['bindings']['A面'], 'sha256': preview['sources'][surface['source']]['sha256']}:
                 raise ValueError('选边曲面与已选 A 面不一致')
         section_definition = None
+        if 'automatic' in request:
+            if request['automatic'] is not True:
+                raise ValueError('Invalid automatic selection request')
+            from .input_bindings import compile_workflow
+            section_definition, _ = compile_workflow(self.workflows[request['workflow']],
+                                                      supplied['sources'], supplied['bindings'])
         if 'sections' in request:
             from .input_bindings import compile_workflow
             supplied = request['sections']
@@ -305,6 +312,25 @@ class Application:
                 pythoncom.CoInitialize()
             initialized = True
             from .input_catalog import inspect, section_curves
+            if section_definition is not None and preview is not None:
+                from .auto_selection import resolve
+                from .input_bindings import snapshot
+                app = connector()
+                edges = inspect(app, paths, surface, preview)['surface_edges']
+                if any(edges[k] != v for k, v in surface.items()):
+                    raise ValueError('A 面来源已变化，请重新载入设计输入。')
+                operations = {step['operation'] for step in section_definition['steps']}
+                frozen = section_definition['input_snapshot']
+                curves = None
+                if 'section_sources' in operations:
+                    sections = section_curves(app, section_definition)
+                    if sections['input_snapshot'] != frozen:
+                        raise ValueError('截交曲线来源已变化，请重新载入设计输入。')
+                    curves = sections['candidates']
+                picks = resolve(edges['candidates'], curves, 'reference_spoke_locators' in operations)
+                checked = snapshot(**frozen, **picks)
+                checked.pop('required_roles')
+                return {'resolved_inputs': checked}
             if section_definition is not None:
                 return {'section_curves':section_curves(connector(),section_definition)}
             return inspect(connector(), paths, surface, preview)
