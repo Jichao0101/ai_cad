@@ -89,6 +89,20 @@ def refinements(anchor, location, spec, objective):
         yield u,v
 
 
+def contact_offsets(anchor, spec):
+    """测得零间距时没有穿透深度，沿可用余量法向推进，同时沿壁面两侧试探。"""
+    angle = math.radians(spec['angle_deg'])
+    span = min(spec['wall_1_mm'], spec['length_mm']/2)
+    for fraction in (.5, .75, .25):
+        normal = min(anchor['A面'], span)*fraction
+        for tangent in (0, -span/4, span/4, -span/2, span/2):
+            for sign in (1,-1):
+                u = anchor['u_mm'] + sign*normal*math.sin(angle) + tangent*math.cos(angle)
+                v = anchor['v_mm'] - sign*normal*math.cos(angle) + tangent*math.sin(angle)
+                if min(u,v)>0:
+                    yield u,v
+
+
 def growth_candidates(anchor, spec):
     # 一次局部搜索限制在现有单侧壁厚内。分别固定起点和终点，不改变方向或壁厚。
     span=min(spec['wall_1_mm'],spec['wall_2_mm'],spec['length_mm']/2)
@@ -209,6 +223,18 @@ def evaluate(app, path, folder, inputs, params, measured):
                                 if min(x,y)>0:
                                     trial(x,y)
                     best=select_position(initial,trials,limits,priority)
+                    if best is None and priority=='volume_mm3' and not switch_ok:
+                        # 同为零时，回到已测的、最接近 A 面且仍满足下限的位置。
+                        viable = [row for row in trials if row['A面'] >= limits['A面']]
+                        if viable:
+                            edge = min(viable,key=lambda row:row['A面'])
+                            result['contact_retry'] = dict(anchor_mm=[edge['u_mm'],edge['v_mm']], attempts=0)
+                            for u,v in contact_offsets(edge,spec):
+                                trial(u,v)
+                                result['contact_retry']['attempts'] += 1
+                                best=select_position(initial,trials,limits,priority)
+                                if best is not None:
+                                    break
                     if priority=='volume_mm3' and best is not None:
                         for u,v,length in growth_candidates(best,spec):
                             trial(u,v,length)

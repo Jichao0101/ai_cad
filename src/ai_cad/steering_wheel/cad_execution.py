@@ -544,10 +544,11 @@ def execute(folder, step, parameters, inputs, path):
                     from . import wheel_search
                     search=wheel_search.evaluate(app,path,folder,inputs,parameters,search)
                     measured['wheel_feasible']=int(search['status']=='eligible')
+                    measured['wheel_preview_available']=int(search['status'] in ('eligible','preview'))
                 measured['middle_search']=search
                 if parameters.get('middle_limits_mm') and search['status']=='technical_error':
                     raise ValueError('中间段试算技术错误：'+search['reason'])
-                if search['status']!='eligible':
+                if search['status'] not in ('eligible','preview'):
                     break
                 search['baseline']=measured['middle_clearances']
                 middle_search.apply_selected(app,path,search,parameters)
@@ -570,7 +571,8 @@ def execute(folder, step, parameters, inputs, path):
             with acquire_document(app,'NewFrom',(folder/inputs['first']['file']).resolve()) as doc:
                 with acquire_document(app,'NewFrom',(folder/inputs['second']['file']).resolve()) as other:
                     actual=wheel_search.measure(doc,other,parameters['face_path'],object_paths[1])
-            wheel_search.verify(actual,parameters['wheel_expected'],parameters['wheel_limits_mm'])
+            wheel_search.verify(actual,parameters['wheel_expected'],parameters['wheel_limits_mm'],
+                                contact_preview=parameters.get('contact_preview',False))
             measured['wheel_readback']=actual
         path=path.with_suffix('.json')
         path.write_text(json.dumps({'measurements':measured,'inputs':inputs},ensure_ascii=False,indent=2),encoding='utf-8')

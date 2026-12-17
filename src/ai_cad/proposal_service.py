@@ -135,7 +135,7 @@ def _trial_basis(record, definition):
         if preference:
             basis['middle_priority'] = preference
         if limits or preference or wheel_goal:
-            if 'task_id' in record['request'] or 'input_snapshot' not in record:
+            if 'task_id' in record['request'] or ('input_snapshot' not in record and not record['request'].get('input_paths')):
                 raise flow.ParameterPolicyError('间距与填充目标需在选择设计输入后新建任务指定。', constraint='new_design_required')
             basis['middle_limits_mm'] = limits
     return basis
@@ -266,8 +266,17 @@ class ProposalService:
         try:
             if 'input_snapshot' in record:
                 input_bindings.verify(record['input_snapshot'])
-            proposal = self.proposer(requirement=record['request']['requirement'], workflow=workflow,
-                                     state=state, reviews=record['review_history'])
+            from .parameter_intent import whole_fill_request
+            source = record['request']
+            instructions = [source['requirement'], *(item['feedback'] for item in record['review_history'])]
+            if (state is None and self.application.workflows[source['workflow']].get('id') == 'real-design-inputs-generated-armature'
+                    and ('input_snapshot' in record or source.get('input_paths'))
+                    and all(whole_fill_request(text) for text in instructions)):
+                proposal = dict(decision='propose', parameters={},
+                                reason='将在保持轮圈和辐板的条件下试调辐条，比较组合后的骨架体积。临时间距依据和实测结果见报告。')
+            else:
+                proposal = self.proposer(requirement=source['requirement'], workflow=workflow,
+                                         state=state, reviews=record['review_history'])
             record['proposal'] = model_adapter.validate_proposal(proposal, workflow, state)
             if proposal['decision'] in ('thin_baffle','thicken_baffle'):
                 definition = self.application.workflows[record['request']['workflow']]

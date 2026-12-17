@@ -141,6 +141,10 @@ def design_lines(records):
                    f"A 面间距 {whole['A面']:.8g} mm，开关间距 {whole['开关包络']:.8g} mm。")
         if 'wheel_limits_mm' in row:
             yield "整轮填充按完成桥接和镜像后的骨架实体体积择优，未定义可填充域，未计算填充率。"
+            yield "试算范围为辐条中间段的位置与长度，轮圈及辐板保持不变。"
+            for label in ('A面','开关包络'):
+                if label not in row['wheel_limits_mm']:
+                    yield f"整轮至{label}未指定最小间距，暂用 0.00001 mm 数值分离容差作检查，不能证明满足工程间隙。"
             for label,limit in row['wheel_limits_mm'].items():
                 yield f"整轮至{label}最小间距要求 {limit:.9g} mm。"
         elif row.get('middle_priority')=='volume_mm3':
@@ -149,6 +153,11 @@ def design_lines(records):
             yield f"在满足双侧下限的试算位置中，优先增大中间段到{row['middle_priority']}的最小间距。"
         search = row.get('middle_search')
         if search and search['status']!='not_applicable':
+            if search.get('contact_retry'):
+                retry = search['contact_retry']
+                u,v = retry['anchor_mm']
+                yield (f"开关侧间距不足，首次位置搜索未找到可用结果。回到起点距离 {u:.6g}、{v:.6g} mm，"
+                       f"沿壁面及法向联合试算 {retry['attempts']} 次，保留原间距下限。")
             if 'wheel_trials' in search:
                 yield f"整轮组合候选 {len(search['wheel_trials'])} 个。"
                 for candidate in search['wheel_trials']:
@@ -227,6 +236,12 @@ def review_lines(review):
         return
     yield f"AI CAD v{review['version']} · 任务状态 {review['status']} · 已登记产物 {len(review['steps'])} 项"
     for step in review['steps']:
+        search = step.get('measurements',{}).get('middle_search',{})
+        if search.get('contact_preview'):
+            gap = search['selected']['wheel']['开关包络']
+            yield (f"重点复核 · 仅供试建，整轮至开关包络间距 {gap:.8g} mm，未通过技术分离检查。"
+                   "所有已试组合均未满足双侧分离。未指定工程间距，保留开关间距较大、同间距下体积较大的试验件。"
+                   "可能存在接触或干涉，不可作为合格设计。")
         notice = step.get('trial')
         if notice:
             yield (f"重点复核 · {step['step']}（明细 {notice['rows']}）{notice['reason']}。"

@@ -91,12 +91,23 @@ def middle_requirements(text):
     return limits,preference
 
 
+def whole_fill_request(text):
+    """只匹配完整的正向设计要求，不能吞掉否定、附加限制或其他设计任务。"""
+    compact = re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).rstrip('。.')
+    fill = r'(?:尽量|尽可能)(?:填充满|填满|填充)'
+    return bool(re.fullmatch(r'(?:请)?(?:构建|生成|设计|绘制|创建)?(?:一个)?(?:'
+                             r'整轮(?:骨架)?'+fill+r'(?:的方向盘)?|'
+                             r'方向盘(?:骨架)?'+fill+r'|'+fill+r'的方向盘(?:骨架)?)', compact))
+
+
 def design_objectives(text):
     clauses=re.split(r'[,。;\n、]',unicodedata.normalize('NFKC',text))
     wheel=[]
     middle=[]
     for clause in clauses:
-        if '整轮' in clause and re.search('填满|填充满|间距|间隙|距离',clause):
+        if whole_fill_request(clause):
+            wheel.append('中间段尽可能填满')
+        elif '整轮' in clause and re.search('填满|填充满|间距|间隙|距离',clause):
             wheel.append(re.sub('整轮(?:骨架)?','中间段',clause))
         else:
             middle.append(clause)

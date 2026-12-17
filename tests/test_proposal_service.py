@@ -92,6 +92,63 @@ class ProposalTests(unittest.TestCase):
             if record['status']!='generating':return record
             time.sleep(.01)
         self.fail('Proposal did not return')
+    def test_contact_preview_keeps_separation_failure_visible(self):
+        from ai_cad.steering_wheel import wheel_search as ws, design_parameters as dp, runtime
+        from ai_cad.engineering_report import review_lines
+        definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        for wheel,middle,expected in [({}, {},'wheel_preview_available'),({'开关包络':.2},{},'wheel_feasible'),({}, {'A面':.2},'wheel_feasible')]:
+            prepared=copy.deepcopy(definition)
+            dp.configure_design(definition,prepared,dict(wheel_limits_mm=wheel,middle_limits_mm=middle))
+            self.assertEqual(prepared['steps'][19]['checks'][-1]['measurement'],expected)
+        limits={'开关包络':1e-5,'A面':1e-5}
+        obs=dict(volume_mm3=20,A面=.15,开关包络=0)
+        item=dict(bridge_supports='verified',wheel=obs)
+        self.assertIsNone(ws.select([item],limits))
+        self.assertIs(ws.contact_candidate([item],limits),item)
+        with self.assertRaises(ValueError): ws.verify(obs,obs,limits)
+        ws.verify(obs,obs,limits,contact_preview=True)
+        with self.assertRaises(ValueError): ws.verify(dict(obs,A面=0),obs,limits,contact_preview=True)
+        review=dict(version='test',status='completed',steps=[dict(step='locators',file='test',measurements=dict(
+            middle_search=dict(contact_preview=True,selected=item)))],issues=[],instructions=[],changes=[])
+        self.assertIn('未通过技术分离检查',''.join(review_lines(review)))
+
+    def test_contact_retry_uses_current_wall_and_reports_attempts(self):
+        from ai_cad.steering_wheel.middle_search import contact_offsets
+        from ai_cad.engineering_report import design_lines
+        anchor=dict(u_mm=10,v_mm=12,A面=2)
+        spec=dict(angle_deg=0,wall_1_mm=4,length_mm=25)
+        choices=list(contact_offsets(anchor,spec))
+        self.assertEqual(choices[:4],[(10,11),(10,13),(9,11),(9,13)])
+        self.assertLessEqual(len(choices),30)
+        search=dict(status='limits_not_met',applied=False,trials=[],contact_retry=dict(anchor_mm=[10,12],attempts=3))
+        self.assertIn('联合试算 3 次',''.join(design_lines([dict(middle_search=search)])))
+
+    def test_whole_fill_registered_files_and_rewording(self):
+        from ai_cad.steering_wheel import runtime
+        from ai_cad.parameter_intent import whole_fill_request
+        from ai_cad.engineering_report import design_lines
+        definition=runtime.read(Path(__file__).parents[1]/'src/ai_cad/steering_wheel/workflows/reference_generated_armature_flow.json')
+        self.app.workflows['sample']=definition
+        paths={}
+        for name,asset in definition['external_objects'].items():
+            path=Path(self.temp.name)/(name+'.CATPart')
+            path.write_bytes(name.encode())
+            asset['sha256']=runtime.digest(path)
+            paths[name]=str(path)
+        self.model.return_value=dict(decision='stop',parameters={},reason='未指定间距')
+        req=dict(self.request(),requirement='构建尽可能填充的方向盘',input_paths=paths)
+        first=self.ready(req)
+        self.assertEqual(first['proposal']['decision'],'propose')
+        self.assertEqual(first['trial_basis']['wheel_limits_mm'],{})
+        self.app.proposals.review(dict(proposal_id=first['id'],decision='reject',feedback='构建整轮骨架尽可能填满的方向盘'))
+        second=self.ready(dict(req,proposal_id=uuid.uuid4().hex,previous_proposal=first['id']))
+        self.assertEqual(second['trial_basis'],first['trial_basis'])
+        self.model.assert_not_called()
+        for text in ('不要尽可能填满的方向盘','整轮骨架尽可能填满，辐板厚度9毫米','尽可能填满'):
+            self.assertFalse(whole_fill_request(text))
+        lines=''.join(design_lines([dict(wheel_limits_mm={})]))
+        self.assertEqual(lines.count('0.00001 mm'),2)
+
     def test_proposal_stops_on_frozen_default_or_unapproved_value(self):
         from ai_cad.model_adapter import workflow_context
         spec = self.app.workflows['sample']['parameters']['size']

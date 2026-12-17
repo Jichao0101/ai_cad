@@ -88,8 +88,12 @@ def configure_design(registered, definition, basis):
         locator=by_id['spoke_locators']
         # 声明实际消费关系，张力改动时从整轮候选比较重新执行。
         locator['parameters']['wheel_groups']=by_id['spoke_bridges']['parameters']['groups']
-        locator['checks'].append(dict(id='wheel_feasible',measurement='wheel_feasible',minimum=1,
-            unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
+        if not wheel and not limits:
+            locator['checks'].append(dict(id='wheel_preview_available',measurement='wheel_preview_available',minimum=1,
+                unit='boolean',source='无指定间距时仅要求可生成完整试验组合，间距单独报告',version='1'))
+        else:
+            locator['checks'].append(dict(id='wheel_feasible',measurement='wheel_feasible',minimum=1,
+                unit='boolean',source='本次整轮约束与完整组合试算',version='1'))
     definition['design_policy'] = {
         'middle_guards_mm':guards,'wheel_limits_mm':wheel,
         'new_input': new_input, 'section12_spec':profile, 'cover_foam_mm':cover,
@@ -605,6 +609,8 @@ def prepare(step, values, state, inputs):
             if wheel is not None:
                 values['wheel_limits_mm']={k:wheel.get(k,1e-5) for k in ('A面','开关包络')}
                 decision['wheel_limits_mm']=dict(wheel)
+                if not wheel and not limits and state['flow']['design_policy'].get('engineering_trial'):
+                    values['allow_contact_preview']=True
             priority = state['flow']['design_policy'].get('middle_priority')
             if priority:
                 values['middle_priority']=decision['middle_priority']=priority
@@ -707,6 +713,8 @@ def prepare(step, values, state, inputs):
         trial=state['outputs'][locator['output']]['measurements']['middle_search']
         values=dict(values,wheel_expected=trial['selected']['wheel'],wheel_limits_mm=trial['wheel_limits_mm'],
                     face_path=locator['parameters']['middle']['boundary']['surface_path'])
+        if trial.get('contact_preview'):
+            values['contact_preview']=True
         decision['wheel_expected']=trial['selected']['wheel']
     if step['operation']=='reference_baffle_assembly' and state['flow'].get('id')=='real-design-inputs-generated-armature':
         steps = {s['operation']:s for s in state['flow']['steps']}

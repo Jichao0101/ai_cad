@@ -25,6 +25,15 @@ def select(rows, limits):
     return max(eligible,key=lambda r:r['wheel']['volume_mm3'],default=None)
 
 
+def contact_candidate(rows, limits):
+    """仅供无指定间距的试建。保留距 A 面的技术分离条件，单独标注开关侧未通过。"""
+    usable = [r for r in rows if r.get('bridge_supports')=='verified' and 'wheel' in r
+              and math.isfinite(r['wheel']['volume_mm3']) and r['wheel']['volume_mm3']>0
+              and math.isfinite(r['wheel']['A面']) and r['wheel']['A面']>=limits['A面']
+              and 0<=r['wheel']['开关包络']<limits['开关包络']]
+    return max(usable,key=lambda r:(r['wheel']['开关包络'],r['wheel']['volume_mm3']),default=None)
+
+
 def evaluate(app,path,folder,inputs,params,search):
     search['wheel_limits_mm']=params['wheel_limits_mm']
     if search['status'] not in ('eligible','retained'):
@@ -58,13 +67,20 @@ def evaluate(app,path,folder,inputs,params,search):
                 reference_spoke.assemble_spokes(doc)
                 row['wheel']=measure(doc,other,face,switch)
     best=select(rows,limits)
+    if best is None and params.get('allow_contact_preview'):
+        best=contact_candidate(rows,limits)
+        if best is not None:
+            return dict(search,status='preview',contact_preview=True,selected=best)
     if best is None:
         return dict(search,status='wheel_limits_not_met')
     return dict(search,status='eligible',selected=best)
 
 
-def verify(actual, expected, limits):
-    if not middle_search.meets_limits(actual,limits):
+def verify(actual, expected, limits, *, contact_preview=False):
+    if contact_preview:
+        if not contact_candidate([dict(bridge_supports='verified',wheel=actual)],limits):
+            raise ValueError('重开试验组合的距离状态发生变化')
+    elif not middle_search.meets_limits(actual,limits):
         raise ValueError('重开整轮未满足间距约束')
     for key in ('A面','开关包络','volume_mm3'):
         if not math.isclose(actual[key],expected[key],abs_tol=1e-5,rel_tol=1e-8):

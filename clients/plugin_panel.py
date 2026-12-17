@@ -711,6 +711,13 @@ def main():
         noticed.add(key)
         dialog = tk.Toplevel(window); dialog.title('阶段检查报告'); dialog.transient(window); dialog.grab_set()
         text = stage_notice(state, reports, client.proposal_snapshot)
+        for output in state.get('outputs',{}).values():
+            search = output.get('measurements',{}).get('middle_search',{})
+            if search.get('contact_preview'):
+                gap=search['selected']['wheel']['开关包络']
+                text = (f'仅供试建。整轮至开关包络间距 {gap:.6g} mm，分离检查未通过，可能存在接触或干涉。'
+                        '确认仅保留本次试验结果。\n\n' + text)
+                break
         if guidance:
             text += '\n\n' + guidance
         ttk.Label(dialog, text=text, wraplength=430, padding=20).pack()
