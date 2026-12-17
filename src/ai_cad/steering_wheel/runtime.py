@@ -201,6 +201,8 @@ def drive(folder,state):
     execution=None
     def record_effect(record):
         if record['kind']=='scope':execution['effect_scope']=record['contract']
+        elif record['kind']=='wheel_trial':
+            execution.setdefault('wheel_progress',{})[str(record['index'])]=record
         else:execution.setdefault('saves' if record['kind']=='save' else 'documents',[]).append(record)
         publish(folder,state)
     try:

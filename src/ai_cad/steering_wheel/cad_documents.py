@@ -17,6 +17,13 @@ def observe_effects(observer):
         _effect_observer.reset(token)
 
 
+def record_wheel_trial(index,total,file,phase,row):
+    observer=_effect_observer.get()
+    if observer is not None:
+        observer(dict(kind='wheel_trial',index=index,total=total,file=file,phase=phase,
+                      **{key:row[key] for key in ('u_mm','v_mm','length_mm','wheel','rejected') if key in row}))
+
+
 def declare_stage_scope(folder, path, inputs):
     """登记受审计执行路径：自有文档、只读上游与全新的阶段产物。"""
     root = Path(folder).resolve()
@@ -86,7 +93,8 @@ def acquire_document(app, method, source='Part'):
     except BaseException as error:
         cleanup = getattr(error, 'cad_cleanup', [])
         record['phase'] = cleanup[-1]['status'] if cleanup else 'release_unknown'
-        error.cad_document = dict(record)
+        if not hasattr(error,'cad_document'):
+            error.cad_document = dict(record)
         # 保留主异常；记录失败时，先前acquired证据仍要求后续核对。
         if observer is not None:
             try: observer(dict(record))

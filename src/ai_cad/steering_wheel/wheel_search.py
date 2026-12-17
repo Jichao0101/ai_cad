@@ -1,7 +1,8 @@
 """整轮体积目标。只对完成桥接和镜像的实体计分。"""
 import math
+from uuid import uuid4
 from . import clearance, middle_search, reference_spoke, reference_spoke_bridges as bridges
-from .cad_documents import acquire_document
+from .cad_documents import acquire_document, record_wheel_trial
 
 
 def measure(doc, other, face, switch):
@@ -34,6 +35,37 @@ def contact_candidate(rows, limits):
     return max(usable,key=lambda r:(r['wheel']['开关包络'],r['wheel']['volume_mm3']),default=None)
 
 
+def _evaluate_copy(app,other,path,baseline,params,row,face,switch,index,total):
+    # 每轮从同一份已保存的定位体字节创建临时文件。仅在确认文档关闭后移除本轮文件。
+    trial=path.with_name('trial-'+uuid4().hex+'.CATPart')
+    with trial.open('xb') as stream:
+        stream.write(baseline)
+    def progress(phase):
+        record_wheel_trial(index,total,trial.name,phase,row)
+    progress('opening')
+    with acquire_document(app,'Open',trial.resolve()) as doc:
+        progress('position')
+        middle_search.set_position(doc,row,params)
+        try:
+            bridges.verify_middle_supports(doc,params['middle_supports'])
+        except ValueError as exc:
+            row['rejected']=str(exc)
+        else:
+            row['bridge_supports']='verified'
+            progress('bridging')
+            for group in params['wheel_groups']:
+                bridges.create_splines(doc,group)
+                bridges.create_fills(doc,group)
+                bridges.close_bridge(doc,group)
+            doc.Part.Update()
+            reference_spoke.assemble_spokes(doc)
+            progress('measuring')
+            row['wheel']=measure(doc,other,face,switch)
+        progress('closing')
+    trial.unlink()
+    progress('closed')
+
+
 def evaluate(app,path,folder,inputs,params,search):
     search['wheel_limits_mm']=params['wheel_limits_mm']
     if search['status'] not in ('eligible','retained'):
@@ -45,27 +77,15 @@ def evaluate(app,path,folder,inputs,params,search):
     rows=[]
     search['wheel_trials']=rows
     search.pop('selected',None)
-    with acquire_document(app,'NewFrom',(folder/source['file']).resolve()) as other:
-        for candidate in [search['initial'],*search['trials']]:
-            if not middle_search.meets_limits(candidate,params['middle_limits_mm']):
-                continue
-            row=dict(candidate)
-            rows.append(row)
-            with acquire_document(app,'NewFrom',path.resolve()) as doc:
-                middle_search.set_position(doc,row,params)
-                try:
-                    bridges.verify_middle_supports(doc,params['middle_supports'])
-                except ValueError as exc:
-                    row['rejected']=str(exc)
-                    continue
-                row['bridge_supports']='verified'
-                for group in params['wheel_groups']:
-                    bridges.create_splines(doc,group)
-                    bridges.create_fills(doc,group)
-                    bridges.close_bridge(doc,group)
-                doc.Part.Update()
-                reference_spoke.assemble_spokes(doc)
-                row['wheel']=measure(doc,other,face,switch)
+    candidates=[c for c in [search['initial'],*search['trials']]
+                if middle_search.meets_limits(c,params['middle_limits_mm'])]
+    if candidates:
+        baseline=path.read_bytes()
+        with acquire_document(app,'NewFrom',(folder/source['file']).resolve()) as other:
+            for index,candidate in enumerate(candidates,1):
+                row=dict(candidate)
+                rows.append(row)
+                _evaluate_copy(app,other,path,baseline,params,row,face,switch,index,len(candidates))
     best=select(rows,limits)
     if best is None and params.get('allow_contact_preview'):
         best=contact_candidate(rows,limits)

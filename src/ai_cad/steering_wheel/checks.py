@@ -130,7 +130,9 @@ def review_details(state):
         records.append(dict(step=step['id'], file=out.get('file'), sha256=out.get('sha256'),
                             elapsed_s=record.get('elapsed_s'), trial=out.get('design_decision',{}).get('engineering_trial'),
                             parameters=record.get('parameters',{}), measurements=out.get('measurements',{})))
-    return dict(version='0.5.11', status=state.get('status'), steps=records,
+    latest=(state.get('executions') or [{}])[-1]
+    return dict(version='0.5.15', status=state.get('status'), steps=records,
+                failed_trial=latest.get('wheel_progress') if state.get('status')=='execution_error' else None,
                 instructions=state.get('instructions', []), recovery=state.get('recovery'),
                 changes=[e for e in state.get('events',[]) if e.get('event') in
                          ('parameter_retry','technical_retry','explicit_trial','confirmed')],

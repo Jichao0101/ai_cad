@@ -236,6 +236,18 @@ def review_lines(review):
     if not review:
         return
     yield f"AI CAD v{review['version']} · 任务状态 {review['status']} · 已登记产物 {len(review['steps'])} 项"
+    if review.get('failed_trial'):
+        stages={'opening':'打开副本','position':'调整位置','bridging':'构建桥接及组合',
+                'measuring':'测量整轮','closing':'释放副本','closed':'已关闭副本'}
+        for trial in sorted(review['failed_trial'].values(),key=lambda item:item['index']):
+            msg=f"整轮试算 {trial['index']}/{trial['total']} · {stages[trial['phase']]}"
+            if 'wheel' in trial:
+                m=trial['wheel']
+                msg+=f" · 体积 {m['volume_mm3']:.6g} mm³，至 A 面 {m['A面']:.6g} mm，至开关 {m['开关包络']:.6g} mm"
+            if 'rejected' in trial:
+                msg+=' · '+trial['rejected']
+            yield msg
+        yield '试算中断，以上记录供排查。候选未作为最终结果提交。'
     for step in review['steps']:
         search = step.get('measurements',{}).get('middle_search',{})
         if search.get('contact_preview'):

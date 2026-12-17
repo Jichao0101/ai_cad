@@ -12,6 +12,62 @@ from ai_cad.steering_wheel import column_axis, symmetry_points, surface_projecti
 
 
 class DocumentCleanupTests(unittest.TestCase):
+    def test_wheel_trials_open_independent_copies_and_preserve_interruption(self):
+        from ai_cad.steering_wheel import wheel_search as ws
+        from ai_cad.engineering_report import review_lines
+        for fail in (False, True):
+            with self.subTest(interrupted=fail),tempfile.TemporaryDirectory() as tmp,ExitStack() as stack:
+                root=Path(tmp)
+                source=root/'locators.CATPart'
+                source.write_bytes(b'baseline')
+                host=Mock()
+                paths=[]
+                def open_copy(filename):
+                    path=Path(filename)
+                    self.assertNotEqual(path,source)
+                    self.assertEqual(path.read_bytes(),b'baseline')
+                    paths.append(path)
+                    if fail and len(paths)==3:
+                        raise AttributeError('<unknown>.Open')
+                    doc=Mock(FullName=filename)
+                    doc.Close.side_effect=lambda: self.assertTrue(path.exists())
+                    return doc
+                host.Documents.Open.side_effect=open_copy
+                if fail:
+                    host.Documents.NewFrom.return_value.Close.side_effect=RuntimeError('host unavailable')
+                limits={'A面':.1,'开关包络':.1}
+                for obj,method in [(ws.middle_search,'set_position'),(ws.bridges,'verify_middle_supports'),
+                                   (ws.reference_spoke,'assemble_spokes')]:
+                    stack.enter_context(patch.object(obj,method))
+                stack.enter_context(patch.object(ws,'measure',side_effect=[dict(limits,volume_mm3=v) for v in (3,7,5)]))
+                params=dict(wheel_limits_mm=limits,middle_limits_mm=limits,middle_supports=[],
+                            middle={'boundary':{'surface_path':[]}},switch_binding='envelope',wheel_groups=[])
+                inputs={'switch':dict(file='switch.CATPart',input_manifest={'objects':{'envelope':[]}})}
+                search=dict(status='eligible',initial=limits,trials=[limits,limits])
+                progress={}
+                def observe(r):
+                    if r['kind']=='wheel_trial': progress[r['index']]=r
+                stack.enter_context(cad_documents.observe_effects(observe))
+                args=host,source,root,inputs,params,search
+                if fail:
+                    with self.assertRaises(AttributeError) as caught:
+                        ws.evaluate(*args)
+                    self.assertEqual(caught.exception.cad_document['phase'],'acquisition_unknown')
+                    self.assertEqual(caught.exception.cad_cleanup[-1]['status'],'close_failed')
+                    self.assertEqual(progress[3]['phase'],'opening')
+                    self.assertTrue(paths[-1].exists())
+                    review=dict(version='test',steps=[],instructions=[],issues=[],changes=[],
+                                failed_trial=progress,status='execution_error')
+                    self.assertIn('3/3 · 打开副本',''.join(review_lines(review)))
+                else:
+                    result=ws.evaluate(*args)
+                    self.assertEqual(result['selected']['wheel']['volume_mm3'],7)
+                    self.assertTrue(all(not path.exists() for path in paths))
+                self.assertEqual(progress[2]['wheel']['volume_mm3'],7)
+                self.assertEqual(len(set(paths)),3)
+                self.assertEqual(source.read_bytes(),b'baseline')
+                host.Documents.NewFrom.assert_called_once_with(str(root/'switch.CATPart'))
+
     def test_stage_scope_rejects_external_inputs_and_existing_outputs_before_cad(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);folder=root/'run';folder.mkdir()
