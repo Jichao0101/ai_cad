@@ -451,7 +451,20 @@ def main():
         if pending:
             header += f"待确认阶段 {pending.get('step', '')}  ·  报告指纹 {pending['fingerprint']}\n"
         text.insert('1.0', header + report_text(reports)); text.config(state='disabled')
-        ttk.Button(dialog, text='关闭报告', command=dialog.destroy).pack(pady=(0, 12))
+        import os
+        folder = Path(client.snapshot['runtime_root']) / state['run_id']
+        bar = ttk.Frame(dialog)
+        bar.pack(pady=(0, 12))
+        def show(path):
+            try:
+                os.startfile(str(path))
+            except OSError as exc:
+                append('打开失败：' + str(exc))
+        report = folder / f"engineering-checks-r{state['revision']}.html"
+        if report.is_file():
+            ttk.Button(bar, text='查看详细报告', command=lambda: show(report)).pack(side='left')
+        ttk.Button(bar, text='打开组件目录', command=lambda: show(folder)).pack(side='left')
+        ttk.Button(bar, text='关闭报告', command=dialog.destroy).pack(side='left')
 
     report_button = ttk.Button(history_bar, text='阅读检查报告', command=read_report)
     report_button.pack(side='right')

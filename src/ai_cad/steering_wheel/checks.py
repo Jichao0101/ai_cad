@@ -102,6 +102,30 @@ def design_scope(state, through=None):
     return scope
 
 
+def review_details(state):
+    from pathlib import PureWindowsPath
+    definition = state['flow']
+    records = []
+    for step in definition.get('steps', []):
+        out = state.get('outputs', {}).get(step.get('output'))
+        if not out:
+            continue
+        record = next((e for e in reversed(state.get('executions', []))
+                       if e.get('file') == out.get('file') and e.get('step') == step['id']), {})
+        records.append(dict(step=step['id'], file=out.get('file'), sha256=out.get('sha256'),
+                            elapsed_s=record.get('elapsed_s'), trial=out.get('design_decision',{}).get('engineering_trial'),
+                            parameters=record.get('parameters',{}), measurements=out.get('measurements',{})))
+    return dict(version='0.5.0', status=state.get('status'), steps=records,
+                instructions=state.get('instructions', []), recovery=state.get('recovery'),
+                changes=[e for e in state.get('events',[]) if e.get('event') in
+                         ('parameter_retry','technical_retry','explicit_trial','confirmed')],
+                parameters=state.get('parameters',{}), origins=state.get('parameter_sources',{}),
+                inputs={k:dict(file=PureWindowsPath(v.get('file') or v.get('path') or '').name,
+                               sha256=v.get('sha256'),unit=v.get('unit')) for k,v in
+                        definition.get('external_objects',{}).items()},
+                roles=definition.get('input_roles',{}), issues=state.get('input_issues',[]))
+
+
 def engineering_report(state):
     """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
     identities = state.get('flow', {}).get('engineering_checks', [])
@@ -267,7 +291,7 @@ def engineering_report(state):
     tree = audit(results, cover_foam_mm=definition.get('design_policy',{}).get('cover_foam_mm'),
                  sample=definition.get('id')=='real-design-inputs-generated-armature'
                  and not requires_sources(definition))
-    return {'design_scope':design_scope(state), 'tree_audit':tree, **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+    return {'review':review_details(state), 'design_scope':design_scope(state), 'tree_audit':tree, **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
             'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
             'scope_gaps': state['flow'].get('scope_gaps', []),
             'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',

@@ -1,6 +1,7 @@
 """阶段资产执行器：参数变更按依赖失效，未变分支保留原文件。"""
 import hashlib,json,re,uuid,traceback,math
 import sys
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from ai_cad.publication import replace_metadata
@@ -238,11 +239,18 @@ def drive(folder,state):
             execution={'id':path.name,'step':step['id'],'operation':step['operation'],
                        'attempt':len(state['attempts']),'parameters':parameters,
                        'inputs':inputs,'output_stem':path.name,'phase':'in_flight'}
+            notice = design_parameters.trial_notice(state['flow'], step)
+            if notice:
+                decision['engineering_trial'] = notice
             if decision:execution['design_decision']=decision
             state.setdefault('executions',[]).append(execution)
             publish(folder,state)
-            with observe_effects(record_effect):
-                path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
+            started = time.monotonic()
+            try:
+                with observe_effects(record_effect):
+                    path,measured=cad_execution.execute(folder,step,parameters,inputs,path)
+            finally:
+                execution['elapsed_s'] = round(time.monotonic()-started, 3)
             q04 = measured.get('q04_measurement',{})
             if q04.get('direction_search'):
                 decision['derived']['value_mm']=q04['signed_offsets_mm']
@@ -299,7 +307,7 @@ def drive(folder,state):
         return state
 
 
-def start(definition,parameters,root):
+def start(definition,parameters,root,*,instruction=None):
     definition=flow.expand_spoke_layouts(definition)
     checks.engineering_report({'flow': definition, 'run_id': 'validation', 'revision': 0})
     ordered=flow.ordered_steps(definition)
@@ -320,6 +328,8 @@ def start(definition,parameters,root):
         'parameters':values,'completed':[],'outputs':{},'attempts':[values.copy()],
         'events':[],'confirmations':{},'ds_status':'not_evaluated','execution_signature':execution_signature(),
         'flow_signature':hashlib.sha256(json.dumps(definition,sort_keys=True).encode()).hexdigest()}
+    if instruction:
+        state['instructions'] = [dict(instruction, revision=0)]
     with lock(folder):
         publish(folder,state)
         if not load_inputs(folder,state):return folder,state
@@ -630,12 +640,15 @@ def plan_resume(state, changes):
     return values, plan
 
 
-def resume(folder,expected_revision,changes):
+def resume(folder,expected_revision,changes,*,instruction=None):
     folder=Path(folder).resolve()
     with lock(folder):
         state=read(folder/'state.json')
         if state['revision']!=expected_revision:raise ValueError('Stale revision')
         values,plan=plan_resume(state,changes)
+        if instruction:
+            state.setdefault('instructions', []).append(dict(instruction, revision=expected_revision,
+                previous={key: state['parameters'].get(key) for key in changes}))
         for record in state['outputs'].values():
             if digest(folder/record['file'])!=record['sha256']:raise ValueError('Stage asset changed outside executor')
         retry_detail = {}

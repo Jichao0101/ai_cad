@@ -222,11 +222,38 @@ def design_lines(records):
                    f" = {abs(value[-1]):.9g} mm，{direction}偏置 {offsets} mm")
 
 
+def review_lines(review):
+    if not review:
+        return
+    yield f"AI CAD v{review['version']} · 任务状态 {review['status']} · 已登记产物 {len(review['steps'])} 项"
+    for step in review['steps']:
+        notice = step.get('trial')
+        if notice:
+            yield (f"重点复核 · {step['step']}（明细 {notice['rows']}）{notice['reason']}。"
+                   f"{notice['method']} 仅作本次试建，待工程师核对。")
+    for issue in review['issues']:
+        yield '待处理 · ' + str(issue.get('message', issue))
+    for i in review['instructions']:
+        yield f"设计指令（基于版本 {i['revision']}）{i['text']}"
+        for feedback in i['feedback']:
+            yield '修改意见 · ' + feedback
+        yield '模型解释 · ' + i['reason']
+        for key,value in i['changes'].items():
+            yield f"提交参数 {key} 从 {i.get('previous',{}).get(key,'初始')} 到 {value}"
+    for event in review['changes']:
+        if event.get('event') == 'parameter_retry':
+            yield f"改参 {event['parameter']}，失效步骤 " + '、'.join(event.get('invalidated',[]))
+    for step in review['steps']:
+        duration = step.get('elapsed_s')
+        yield f"{step['step']} · {step['file']} · " + (f"{duration:g} 秒" if duration is not None else '耗时未记录')
+
+
 def summary_lines(report):
+    review = list(review_lines(report.get('review')))
     counts = report.get('rule_counts')
     if not counts:
-        return []
-    lines = [
+        return review
+    lines = review + [
         f"工程组 {report['total']} 项，通过 {report['passed']}，未通过 {report['failed']}，"
         f"部分覆盖待判定 {report['partial']}，待实现 {report['not_implemented']}，未执行 {report['not_executed']}。",
         f"已登记子规则通过 {counts['passed']}，未通过 {counts['failed']}，未执行 {counts['not_executed']}。"
@@ -378,6 +405,28 @@ def rate_label(report):
     return '未计算（检查尚未完整执行）' if rate is None else str(rate)
 
 
+def review_html(review):
+    import json
+    from urllib.parse import quote
+    if not review:
+        return ''
+    def block(label, data):
+        return ('<details><summary>'+escape(label)+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'
+                +escape(json.dumps(data,ensure_ascii=False,indent=2))+'</pre></details>')
+    parts = ['<h2>输入、取值与重建范围</h2>',
+             block('文件与对象角色', [review['inputs'],review['roles']]),
+             block('实际参数和来源', [review['parameters'],review['origins']]),
+             block('回退与确认', [review['recovery'],review['changes']]),
+             '<h2>本版本组件与实际读数</h2>']
+    for row in review['steps']:
+        name = row.get('file') or ''
+        if name.endswith('.CATPart') and not any(c in name for c in '/\\:'):
+            parts.append('<p><a href="'+quote(name)+'">'+escape(name)+'</a></p>')
+        parts.append(block(row['step']+' · 展开构造参数、测量和文件指纹',row))
+    parts.append('<p>此页对应固定版本。最新任务状态见 state.json，历史组件请按文件指纹核对。</p>')
+    return ''.join(parts)
+
+
 def render_html(engineering, evidence_file, downloads=()):
     rows = []
     for color, values in table_rows(engineering):
@@ -387,7 +436,9 @@ def render_html(engineering, evidence_file, downloads=()):
     gaps = ''.join('<li>'+escape(str(gap.get('subject', ''))+'：'+str(gap.get('reason', ''))+
                   '；下一动作：'+str(gap.get('next_action', '')))+'</li>'
                   for gap in engineering.get('scope_gaps', []))
-    summary = ''.join('<p>'+escape(line)+'</p>' for line in summary_lines(engineering))
+    summary = ''.join(('<p style="background:#fff0bc;padding:.65em"><strong>'+escape(line)+'</strong></p>'
+                       if line.startswith('重点复核') else '<p>'+escape(line)+'</p>')
+                      for line in summary_lines(engineering))
     rate_text = rate_label(engineering)
     html = ('<!doctype html><html lang="zh-CN"><meta charset="utf-8">'
             '<title>工程检查报告</title><style>body{font-family:sans-serif;margin:2em}'
@@ -398,5 +449,5 @@ def render_html(engineering, evidence_file, downloads=()):
             '</p>'+summary+'<p>通过率：'+escape(rate_text)+'</p><p>开发阶段报告，不授予工程发布状态。</p>'
             '<p>'+links+'</p><table><thead><tr><th>'+'</th><th>'.join(COLUMNS)+'</th></tr></thead><tbody>'+''.join(rows)+
             '</tbody></table><h2>范围缺项</h2><ul>'+gaps+'</ul>'
-            '<p>完整来源、测量证据和文件哈希见 '+escape(evidence_file)+'。</p></body></html>')
+            +review_html(engineering.get('review'))+'<p>完整来源、测量证据和文件哈希见 '+escape(evidence_file)+'。</p></body></html>')
     return html

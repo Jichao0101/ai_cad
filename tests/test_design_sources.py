@@ -17,6 +17,34 @@ class DesignSources(unittest.TestCase):
         self.steps = self.definition['steps']
         self.definition['design_policy'] = {'new_input':True}
 
+    def test_engineering_trial_discloses_methods_and_preserves_signed_input_gate(self):
+        self.definition['design_policy']['engineering_trial'] = True
+        for i in (10,16,17,18,19,20):
+            step = self.steps[i]
+            self.assertIsNone(dp.source_issue(self.definition,step))
+            self.assertTrue(dp.trial_notice(self.definition,step)['method'])
+        state = dict(flow=self.definition, parameter_sources={}, embedded_trials={})
+        for i in range(1,6):
+            key = f'section6_signed_{i}'
+            self.assertEqual(dp.missing_trial(state,self.steps[10])['parameter'],key)
+            state['embedded_trials'][key] = i
+        self.assertIsNone(dp.missing_trial(state,self.steps[10]))
+
+    def test_trial_report_preserves_review_and_escapes_user_text(self):
+        from ai_cad.engineering_report import render_html
+        from ai_cad.steering_wheel.checks import engineering_report
+        self.definition['design_policy']['engineering_trial'] = True
+        step = self.steps[16]
+        out = dict(file='proof.CATPart',sha256='a'*64,measurements={},
+                   design_decision=dict(engineering_trial=dp.trial_notice(self.definition,step)))
+        state=dict(flow=self.definition,run_id='trial',revision=7,outputs={step['output']:out},
+                   instructions=[dict(text='<script>alert(1)</script>',feedback=[],reason='读回后调整',
+                                      changes={'baffle_thickness_mm':8.4},revision=4)])
+        text=render_html(engineering_report(state),'report.json')
+        for label in ['重点复核','100–102','proof.CATPart','&lt;script&gt;','读回后调整']:
+            self.assertIn(label,text)
+        self.assertNotIn('<script>',text)
+
     def test_source_stop_precedes_cad_and_is_reported(self):
         for i in (10,16,17,18,19,20):
             step = dict(self.steps[i],inputs={},engineering_rules=[])

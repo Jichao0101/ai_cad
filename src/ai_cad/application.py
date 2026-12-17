@@ -488,7 +488,7 @@ class Application:
                 from .steering_wheel.design_parameters import configure_design
                 configure_design(self.workflows[request['workflow']], definition, trial_basis or {})
                 if trial_basis is not None:
-                    definition['design_policy']['new_input'] = True
+                    definition['design_policy']['engineering_trial'] = True
             runtime_root = directory / 'runtime'
             external = definition.get('external_objects', {})
             if primary is not None and (not isinstance(primary, str) or primary not in external):
@@ -610,14 +610,24 @@ class Application:
                     return
                 connector()  # 在任何运行产物或CAD修改前验证宿主。
                 command = request["command"]
+                options = {}
+                proposal_path = self.proposals.root / (request['request_id'] + '.json')
+                if command in ('start','resume') and proposal_path.is_file():
+                    proposal = runtime.read(proposal_path)
+                    if proposal.get('execution_request') == request:
+                        options['instruction'] = {
+                            'text': proposal['request']['requirement'],
+                            'feedback': [r['feedback'] for r in proposal.get('review_history', [])],
+                            'reason': proposal['proposal']['reason'],
+                            'changes': proposal['proposal']['parameters']}
                 if command == "start":
-                    runtime.start(task["definition"], request["parameters"], self._runtime_root(task_id))
+                    runtime.start(task["definition"], request["parameters"], self._runtime_root(task_id), **options)
                 else:
                     state = self.inspect(task_id)["state"]
                     folder = self._runtime_root(task_id) / state["run_id"]
                     revision = request["expected_revision"]
                     if command == "resume":
-                        runtime.resume(folder, revision, request["parameter_changes"])
+                        runtime.resume(folder, revision, request["parameter_changes"], **options)
                     elif command == "confirm":
                         runtime.confirm(folder, revision, request["fingerprint"], request["confirmed_by"],
                                         width_change=request.get('width_change'))

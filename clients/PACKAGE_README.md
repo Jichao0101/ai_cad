@@ -102,9 +102,9 @@ At step 19 inspect web thickness, the neutral plane and the combined result. Con
 
 ### 核对报告版本 | Match the revision
 
-在任务的运行目录打开 engineering-checks.html，按运行编号和版本核对 PDF、Excel 和 JSON。阶段索引指向原始产物。若任务在别处已更新，先读取最新报告，再决定是否继续。
+点“查看详细报告”或“打开组件目录”。工程试建可沿用样件方法，请先看“重点复核”及实际取值。新件6点偏置需逐条指定带符号试验值。核对组件旁 engineering-checks.html 及同版本 PDF、Excel、JSON。报告含设计指令，请妥善保存。
 
-Open engineering-checks.html in the run folder. Match the run ID and revision to the PDF, Excel and JSON files. Stage indexes point to the original outputs. If another action has updated the task, read the latest report before deciding whether to proceed.
+Click 查看详细报告 or 打开组件目录. Review highlighted trial assumptions and actual values first. Specify signed offsets individually at 6 o’clock for new inputs. Match engineering-checks.html with the PDF, Excel and JSON revision. Keep design instructions private.
 
 ## 改参与检查 | Change a parameter
 

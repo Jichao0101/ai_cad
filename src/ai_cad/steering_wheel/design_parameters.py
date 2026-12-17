@@ -295,11 +295,31 @@ def requires_sources(definition):
         ('input_snapshot' in definition and 'new_input' not in policy))
 
 
+_TRIAL_METHODS = {
+    'section6_offsets': '逐条使用工程师明确指定的带符号试验偏置，核对 6 点物理侧和层厚。C07.4 未裁决。',
+    'baffle_profile': '沿用样件上下边距和本次轮廓宽度。中性面按底部预留加半厚构建，核对安装边界。',
+    'baffle_solid': '沿用样件圆角及本次拔模设置，复核工艺半径、脱模向和局部干涉。',
+    'baffle_assembly': '按本轮确认的改宽方案组合，复核接口宽度和定位体位置。',
+    'spoke_locators': '沿用样件边界角、退距及壁厚构造。中间段定位见本次估算或试验值，核对投影边、厚度和开关间隙。',
+    'spoke_bridges': '按当前端点和切向生成桥接，采用本次张力。复核连续性、封闭及最小截面。',
+}
+
+
+def trial_notice(definition, step):
+    key = step['id']
+    if definition.get('design_policy', {}).get('engineering_trial') and key in _TRIAL_METHODS:
+        rows, reason = _SOURCE_GAPS[key]
+        method = _TRIAL_METHODS[key]
+        if key == 'section6_offsets' and not definition['design_policy'].get('new_input'):
+            method = '按登记样件的五条曲线顺序和带符号偏置试建，核对材料层和物理侧。C07.4 未裁决。'
+        return dict(rows=rows, reason=reason, method=method)
+
+
 def source_issue(definition, step):
     if not requires_sources(definition):
         return None
     gap = _SOURCE_GAPS.get(step['id'])
-    if gap:
+    if gap and not trial_notice(definition, step):
         rows, reason = gap
         return dict(category='design_source', binding=step['id'], rows=rows,
                     message=f'{reason}（明细 {rows}）。已保留上游产物，待补齐规则后再构建。')

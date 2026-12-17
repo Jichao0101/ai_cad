@@ -42,7 +42,9 @@ def write_index(folder, state):
             _publish(path, content)
             downloads[path.suffix[1:]] = {'file':'../../'+name, 'sha256':runtime.digest(path)}
         path = folder/'engineering-checks.html'
-        _publish(path, render_html(report, 'state.json', documents).encode('utf-8'))
+        page = render_html(report, snapshot, documents).encode('utf-8')
+        _publish(folder/(stem+'.html'), page)
+        _publish(path, page)
         engineering_html = {'file': '../../'+path.name, 'sha256': runtime.digest(path),
                             'scope': 'whole run at current revision; not this stage alone'}
     groups=[];current=[]
