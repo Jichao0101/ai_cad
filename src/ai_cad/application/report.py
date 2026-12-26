@@ -61,7 +61,8 @@ def render(data, details):
         return f"{value:.9g}" if number(value) else None
 
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
-             "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交"}
+             "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
+             "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈"}
     sources = {"trial": "本次试验", "specified": "明确指定", "calculated": "计算", "searched": "搜索"}
     comparison = data.get("comparison") or {}
     assessment = {r["artifact"]: r["assessment"] for r in comparison.get("candidates", [])}
