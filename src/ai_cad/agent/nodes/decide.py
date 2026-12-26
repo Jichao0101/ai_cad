@@ -1,5 +1,4 @@
-from ai_cad.contracts import Execute, State
-from ai_cad.contracts.plan import parse_action
+from ai_cad.contracts import Execute, RequestRejected, State
 
 
 def decide(state: State, call: Execute) -> State:
@@ -16,7 +15,9 @@ def decide(state: State, call: Execute) -> State:
             return {"outcome": "stopped", "reason": "check_failed"}
         return {"outcome": "review", "reason": result["finish"]}
     try:
-        action = parse_action(result)
+        prepared = call.prepare(result, state)
+    except RequestRejected as exc:
+        return {"outcome": "rejected", "reason": str(exc)}
     except ValueError:
         return {"outcome": "rejected", "reason": "invalid_proposal"}
-    return {"action": action, "remaining": state["remaining"] - 1, "outcome": "requested"}
+    return {**prepared, "remaining": state["remaining"] - 1, "outcome": "requested"}

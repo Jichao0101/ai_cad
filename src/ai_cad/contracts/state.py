@@ -22,6 +22,10 @@ class State(TypedDict, total=False):
     remaining: int
     observations: list[dict]
     action: Action
+    queue: list[dict]
+    workflow: str
+    results: dict
+    step: dict
     outcome: str
     reason: str
     report_id: str

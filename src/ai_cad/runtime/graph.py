@@ -21,7 +21,7 @@ def compile_graph(call: Execute, saver):
     engineering.add_node("evaluate", evaluate)
     engineering.add_edge(START, "operate")
     engineering.add_edge("operate", "evaluate")
-    engineering.add_edge("evaluate", END)
+    engineering.add_conditional_edges("evaluate", lambda s: "operate" if s["outcome"] == "next_operation" else END)
 
     agent = StateGraph(State)
     agent.add_node("decide", partial(decide, call=call))

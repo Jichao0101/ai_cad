@@ -2,7 +2,10 @@
 import json
 
 from ai_cad.contracts import RequestRejected, State, Task
+from ai_cad.contracts.plan import parse_action
 from ai_cad.core.catalog import Catalog
+from ai_cad.workflow.dynamic.execute import begin
+from ai_cad.workflow.dynamic.validate import compile_steps, fields
 from ai_cad.core.journal import Journal
 
 
@@ -20,9 +23,34 @@ class Executor:
         self._run = run
         self._journal = journal
 
+    def prepare(self, proposal, state):
+        workflow = ""
+        if set(proposal) == {"plan"}:
+            steps = proposal["plan"]
+        else:
+            action = parse_action(proposal)
+            binding = self._catalog.entries.get(action["tool"])
+            if not binding or binding.tool.kind != "workflow":
+                return {"action": action, "queue": [], "step": {}, "results": {}, "workflow": ""}
+            workflow = binding.tool.name
+            if not self._catalog.describe(self._task, workflow)["available"]:
+                raise RequestRejected("workflow_unavailable")
+            if set(action["args"]) != set(fields(binding.tool.inputs)):
+                raise RequestRejected("invalid_workflow_inputs")
+            steps = json.loads(binding.recipe)
+            for row in steps:
+                for key, arg in row["args"].items():
+                    if type(arg) is dict and set(arg) == {"input"}:
+                        value = action["args"].get(arg["input"])
+                        if type(value) is not str:
+                            raise RequestRejected("invalid_workflow_binding")
+                        row["args"][key] = value
+        admitted = compile_steps(steps, self._catalog, self._task, state["remaining"])
+        return begin(admitted, workflow)
+
     def __call__(self, name: str, payload: dict, *, state: State | None = None) -> dict:
         binding = self._catalog.entries.get(name)
-        if not binding or name not in self._task.permitted:
+        if not binding or name not in self._task.permitted or binding.tool.kind == "workflow":
             raise RequestRejected(f"Unavailable capability: {name}")
         args = data(payload)
         if args.get("input_version") != self._task.input_version:

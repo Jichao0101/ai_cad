@@ -56,25 +56,49 @@ def scenario(request):
     return {"tool": name, "args": args}
 
 
-def observe(path, pid, exe):
+def observe(path, pid, exe, mode="single"):
     source = Source(pid, exe, "sheet", path, digest(path),
                     tuple(Role(s.lower(), s, ("SheetGeometry",)) for s in ("Fold", "Floor", "Roof", "Side")))
     target = path.parent / f"observation-{uuid4().hex}"
-    model = Binding(Tool("model.decide", "model", "controlled test sequence"), scenario)
-    app = assemble(model, *geometry(source), root=target)
-    scope = frozenset({"model.decide", "cad.topology", "cad.distance"})
+    plan = [{"id": "Fold", "tool": "cad.topology", "args": {"surface": "fold"}, "expect": "edges"},
+            {"id": "Gap", "tool": "cad.distance", "args": {"first": "floor", "second": "roof"},
+             "expect": "minimum_mm"},
+            {"id": "Seam", "tool": "cad.distance", "args": {"first": "floor", "second": "side"},
+             "expect": "minimum_mm"}]
+    calls = []
+
+    def choose(request):
+        calls.append(len(request["observations"]))
+        if mode == "single":
+            return scenario(request)
+        if request["observations"]:
+            return {"finish": "Controlled measurements only"}
+        if mode == "dynamic":
+            return {"plan": plan}
+        return {"tool": "sheet.inspect", "args": {}}
+
+    model = Binding(Tool("model.decide", "model", "controlled test sequence"), choose)
+    bindings = [model, *geometry(source)]
+    if mode == "workflow":
+        bindings.append(Binding(Tool("sheet.inspect", "cad", "Controlled sheet checks",
+                                     kind="workflow", version="sheet-v1"), None,
+                                recipe=json.dumps(plan), measured_at=("controlled:267cba6",)))
+    app = assemble(*bindings, root=target)
+    scope = frozenset(b.tool.name for b in bindings)
     run = app.create(Task("Measure folded sheet", source.version, scope, 4, str(pid), source.document))
     print("evidence", target.name, run, flush=True)
     catalog = [app.describe(run, name) for name in sorted(scope) if name.startswith("cad.")]
     if not all(item["available"] for item in catalog):
         raise RuntimeError([item["reason"] for item in catalog])
     view = app.advance(run)
-    report = {"catalog": catalog, "task": view, "trace": app.trace(run), "pid": pid}
+    report = {"mode": mode, "decision_points": calls, "catalog": catalog, "task": view, "trace": app.trace(run), "pid": pid}
     (target / "readback.json").write_text(json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2),
                                          encoding="utf8")
     if view["outcome"] != "review":
         raise ValueError("Measurement sequence did not finish")
     check(view["observations"])
+    if calls != ([0, 1, 2, 3] if mode == "single" else [0, 3]) or view["remaining"] != 1:
+        raise AssertionError("Unexpected scheduling or budget")
     source.verify()
     print("Verified 2 faces, 6 free edges, one shared edge, 5 mm gap and 0 mm contact")
 
@@ -82,7 +106,8 @@ def observe(path, pid, exe):
 if __name__ == "__main__":
     p = ArgumentParser()
     p.add_argument("file", type=Path)
+    p.add_argument("--mode", choices=("single", "dynamic", "workflow"), default="single")
     p.add_argument("--pid", type=int, required=True)
     p.add_argument("--exe", type=Path, required=True)
     args = p.parse_args()
-    observe(args.file.resolve(), args.pid, args.exe)
+    observe(args.file.resolve(), args.pid, args.exe, args.mode)

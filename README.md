@@ -45,7 +45,7 @@ Controller 和模型读取同一份任务能力清单。模型只能看到授权
 
 新增工程操作时，先明确输入引用、单位、输出、可修改范围和结果检查。在 `operators/` 维护工程约束，在 `backends/` 实现宿主调用，再由 `bootstrap/` 绑定实现和 Tool。通用操作节点可复用，新节点只在需要独立评价、等待或恢复时增加。知识依据由装配层限定项目、阶段和版本，模型只提交主题。
 
-目前已支持单项请求和只读复合工具的绑定。多项写入依赖受控子图，普通回调无法发布为工作流。动态计划解释和已验证子图的选择留在 P3。待实现的业务目录随实际能力创建。
+当前可执行单项请求、带类型引用的只读计划和已登记的只读工序。动态计划与冻结工序共用工程子图，执行前整体验证，消费前核对实际返回值。多项写入仍待 P4 授权与恢复验证。普通回调无法发布为工作流。
 
 ## 本地复现
 
@@ -100,3 +100,14 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 同一份 `skills/cad_design/SKILL.md` 处理测距、疑似缺面和保留镜像端部。默认运行三个合成场景，可用 `--case distance`、`--case repair` 或 `--case mirror` 单独运行。评测只发布只读工具，报告存入 `runs/model-evaluation/`。请分别核对模型实际调用、说明中的测量依据与未知条件。协议字段通过只能证明请求及结果满足本例的检查，不代表客户数模已验收。
 
 产品入口限制为回环地址。开发评测中的公网选项独立于产品装配，默认关闭。需获得适用于具体内容与目的地的授权后使用。仓库不携带模型凭据。
+
+## 只读计划与工序回放
+
+以同一受控折面运行下列两条命令。第一条由评价端一次给出计划。第二条只请求 `sheet.inspect`，执行器按登记的固定版本展开。两次均执行拓扑查询、间距测量和相接面测量，测试将核对实际决策次数和消耗的预算。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe --mode dynamic
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe --mode workflow
+```
+
+计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。直接数值暂时禁止。证据中保留原始引用、实际参数和结果。例子见 [计划测试](tests/test_plans.py)。

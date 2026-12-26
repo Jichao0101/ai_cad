@@ -7,4 +7,7 @@ def operate(state: State, call: Execute) -> State:
         reply = call(action["tool"], {**action["args"], "input_version": state["input_version"]}, state=state)
     except RequestRejected as exc:
         return {"outcome": "rejected", "reason": str(exc)}
-    return {"observations": [*state["observations"], {"tool": action["tool"], "args": action["args"], "result": reply}]}
+    record = {**action, "result": reply}
+    if state.get("step"):
+        record.update(step=state["step"], workflow=state["workflow"])
+    return {"observations": [*state["observations"], record]}

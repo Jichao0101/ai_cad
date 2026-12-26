@@ -22,8 +22,9 @@ def geometry(source: Source):
              checks=("边界类型", "共享边两面引用", "测量单位 mm 和 mm²"), **common),
         Tool(name="cad.distance", description="测量两曲面间的最小距离和最近点",
              inputs=("first:role", "second:role"),
-             outputs=("minimum_mm", "first_mm", "second_mm", "delta_mm", "frame"),
+             outputs=("minimum_mm:mm", "first_mm", "second_mm", "delta_mm", "frame"),
              checks=("距离与最近点坐标一致",), **common),
     )
-    return tuple(Binding(tool, partial(source.read, tool.name.split(".")[1]), unavailable=source.unavailable)
+    roles = tuple(sorted(role.role for role in source.roles))
+    return tuple(Binding(tool, partial(source.read, tool.name.split(".")[1]), unavailable=source.unavailable, roles=roles)
                  for tool in tools)

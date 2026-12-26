@@ -18,12 +18,14 @@ class Binding:
     measured_at: tuple[str, ...] = ()
     contextual: bool = False
     read_only_planner: bool = False
+    roles: tuple[str, ...] = ()
+    recipe: str = ""
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
             return "outside_task_scope"
         if self.tool.kind == "workflow":
-            return "workflow_not_bound"
+            return None if self.recipe else "workflow_not_bound"
         if self.implementation is None:
             return "not_implemented"
         if self.unavailable:
@@ -51,6 +53,8 @@ class Catalog:
                 raise ValueError("Model namespace is reserved")
             if tool.name in {"decide", "operate", "evaluate", "review", "engineering"}:
                 raise ValueError("Internal node name is reserved")
+            if item.recipe and (tool.kind != "workflow" or tool.writes or not item.measured_at):
+                raise ValueError("A frozen read workflow needs a validation reference")
             if tool.kind == "workflow" and item.implementation is not None:
                 raise ValueError("A workflow requires a graph binding, not a direct callback")
             if tool.kind == "composite" and tool.writes and item.implementation is not None:
@@ -58,10 +62,19 @@ class Catalog:
             if item.contextual and (tool.kind != "composite" or tool.writes or tool.backend == "model"):
                 raise ValueError("Only read-only composite tools consume task evidence")
             entries[tool.name] = item
+        for item in entries.values():
+            if item.recipe:
+                steps = json.loads(item.recipe)
+                if not isinstance(steps, list) or not steps:
+                    raise ValueError("Invalid workflow recipe")
+                for row in steps:
+                    op = entries.get(row["tool"])
+                    if not op or op.tool.backend == "model" or op.tool.writes or op.tool.kind == "workflow":
+                        raise ValueError("Invalid workflow dependency")
         self.entries = MappingProxyType(entries)
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
-             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner)
+             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner, b.roles, b.recipe)
             for _, b in sorted(entries.items())
         ])
 
@@ -70,6 +83,11 @@ class Catalog:
         if not binding:
             return {"registered": False, "available": False, "reason": "not_found", "measured_at": []}
         reason = binding.limitation(task)
+        if not reason and binding.recipe:
+            for row in json.loads(binding.recipe):
+                if self.entries[row["tool"]].limitation(task):
+                    reason = "workflow_dependency_unavailable"
+                    break
         return {"registered": True, "available": reason is None, "reason": reason,
                 "measured_at": list(binding.measured_at), "contract": json.loads(canonical(asdict(binding.tool)))}
 
