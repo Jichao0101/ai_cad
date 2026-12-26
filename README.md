@@ -152,3 +152,9 @@ $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 在已核对的标准 V5 中，用 `python -B -m tools.evaluation.repair_frame --pid $hostId --exe $hostExe` 创建独立的合成框架并运行测试。使用上文的 2.0 虚拟环境。试件在四条支撑面之间留出矩形空区，另设一张同面积的平行参考面。第一次按参考面填充后，检查器以受保护支撑边为准，在重开件上测量端点和中点的偏差。随后故意漏选一边，验证 `cad.boundary` 返回断点并阻止填充。受控决策脚本依据断点补查，重新闭合后从原输入另建副本。
 
 在同一份 `readback.json` 中核对两次填充的 `parent_version`、`readback.seam` 及断边记录的 `feedback.skipped`。本例通过已知支撑面和定位点定义检查位置。采样检查仅证明这些位置符合试验限值，切向连续性及全边最大偏差另行评价。
+
+### 在同一基线上比较试算结果
+
+`Task.study` 可登记一项 `AreaStudy`，固定操作、曲面、唯一可变的数值参数、规则来源和面积上下限。将 `preference` 设为 `maximize` 或 `minimize` 时，工程评价节点对合格候选的重开实测面积进行比较。存在多个合格结果但未声明偏好、最佳结果并列、证据不足或没有可行候选时，任务保留差异并停止。比较期间只开放一项独立构造，换边或改动其他固定参数会在派发前被拒绝。
+
+在标准 V5 受控折面环境下运行 `python -B -m tools.evaluation.compare_sheet $sheet --pid $hostId --exe $hostExe`。评价脚本使用自动测试身份确认合成试件。上层通过 `Controller.selected(run)` 获取已确认候选的标识、版本、测量及试验标记。确认前和取用时均核对回执与文件。其他候选留作审阅证据。

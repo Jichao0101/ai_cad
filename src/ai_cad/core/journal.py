@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 from ai_cad.contracts import Task
 from ai_cad.contracts.parameter import Parameter
+from ai_cad.contracts.study import AreaStudy
 
 
 def canonical(value):
@@ -78,12 +79,21 @@ class Journal:
         spec = json.loads(row[0])
         spec["permitted"] = frozenset(spec["permitted"])
         spec["parameters"] = tuple(Parameter(**p) for p in spec.get("parameters", ()))
+        if spec.get("study") is not None:
+            spec["study"] = AreaStudy(**spec["study"])
         return Task(**spec)
 
     def release(self, run):
         with self.transaction() as db:
             db.execute("UPDATE tasks SET held_session=NULL WHERE id=? AND NOT EXISTS "
                        "(SELECT 1 FROM effects WHERE run=? AND reply IS NULL)", (run, run))
+
+    def effect(self, run, key):
+        with self.transaction() as db:
+            row = db.execute("SELECT request,reply FROM effects WHERE run=? AND id=?", (run, key)).fetchone()
+        if not row or not row[1]:
+            raise ValueError("Missing verified effect")
+        return json.loads(row[0]), json.loads(row[1])
 
     def recorded(self, run, key):
         with self.transaction() as db:

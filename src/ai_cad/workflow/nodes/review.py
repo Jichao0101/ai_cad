@@ -3,7 +3,8 @@ from ai_cad.core.journal import fingerprint
 
 
 def report_id(state):
-    return fingerprint({k: state[k] for k in ("run_id", "input_version", "reason", "observations")})
+    keys = ("run_id", "input_version", "reason", "observations", "comparison")
+    return fingerprint({k: state[k] for k in keys if k in state})
 
 
 def review(state: State, wait) -> State:

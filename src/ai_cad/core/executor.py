@@ -1,4 +1,5 @@
 """Dispatch authorized operations, accounting for every trial effect."""
+from dataclasses import asdict
 import json
 
 from ai_cad.contracts import RequestRejected, State, Task
@@ -103,6 +104,8 @@ class Executor:
                                     "capabilities": self._catalog.visible(self._task)}
             if name == "model.decide":
                 args["capabilities"] = self._catalog.visible(self._task)
+                if self._task.study:
+                    args["study"] = asdict(self._task.study)
                 if self._task.parameters:
                     args["parameters"] = parameter_view(self._task)
                     # Keep full measurement records and approval identities in the local report.
@@ -134,6 +137,8 @@ class Executor:
             if reason:
                 return {"status": "unavailable", "reason": reason}
             validate()
+            if self._task.study and not self._task.study.accepts(name, args, state["observations"]):
+                raise RequestRejected("comparison_scope_changed")
         first, reply = self._journal.claim(self._run, self._task, key, command)
         if reply is not None:
             return reply

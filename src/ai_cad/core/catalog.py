@@ -53,7 +53,7 @@ class Catalog:
                 raise ValueError("Invalid backend")
             if tool.name.startswith("model.") != (tool.backend == "model"):
                 raise ValueError("Model namespace is reserved")
-            if tool.name in {"decide", "operate", "evaluate", "review", "engineering"}:
+            if tool.name in {"decide", "operate", "evaluate", "compare", "review", "engineering"}:
                 raise ValueError("Internal node name is reserved")
             if item.planned_trial and (not tool.writes or tool.backend != "cad" or not item.validate
                                        or not item.query or not item.implementation
