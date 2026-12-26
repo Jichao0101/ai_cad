@@ -94,3 +94,39 @@ class LocalGeometry(TestCase):
         self.rows["S3"]["edges"][0]["end_mm"] = [0, 2, 0]
         self.assertEqual(self.query("cad.component", owner="S1")["owners"], ["S1", "S3"])
         self.assertEqual(self.query("cad.region", owners=["S1"])["external_contacts"], ["S3"])
+
+    def test_examples_stay_within_observed_page(self):
+        from tools.evaluation.qwen_geometry import local_examples
+        page = region(self.view, ["S1", "S3"])
+        examples = local_examples(page)
+        self.assertEqual(len(examples), 1)
+        self.assertEqual(set(examples[0]["args"].values()), {"E1", "E3"})
+
+    def test_discovery_gates_all_writes_equally(self):
+        from tools.evaluation.qwen_geometry import SPECS
+        def visible():
+            payload = dict(observations=self.history, remaining=5, goal="observe", capabilities=[
+                dict(available=True, contract=dict(name=name, description="", inputs=[], outputs=[], writes=True))
+                for name in SPECS])
+            return {t["name"] for t in project(payload)["capabilities"]}
+        self.assertFalse(visible())
+        self.history.append(dict(tool="knowledge.lookup", result={"decision": "resolved"}))
+        self.assertFalse(visible())
+        self.query("cad.region", owners=["S1"])
+        self.assertEqual(visible(), set(SPECS))
+
+    def test_repeat_guard_ignores_order_and_keeps_pagination(self):
+        from tools.evaluation.qwen_geometry import check_repetition
+        self.query("cad.region", owners=["S1", "S2"])
+        with self.assertRaises(ValueError):
+            check_repetition(dict(tool="cad.region", args={"owners": ["S2", "S1"]}), self.history)
+        check_repetition(dict(tool="cad.region", args={"owners": ["S3"]}), self.history)
+        self.history[-1]["result"]["complete"] = False
+        check_repetition(dict(tool="cad.region", args={"owners": ["S1", "S2"]}), self.history)
+
+    def test_failed_trace_rejects_permutations(self):
+        from tools.evaluation.qwen_geometry import check_repetition
+        self.query("cad.region", owners=list(self.rows))
+        self.query("cad.trace", edges=["E1", "E2", "E3"])
+        with self.assertRaises(ValueError):
+            check_repetition(dict(tool="cad.trace", args={"edges": ["E2", "E3", "E1"]}), self.history)

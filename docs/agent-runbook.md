@@ -427,3 +427,7 @@ foreach ($case in 'closed', 'open', 'shifted') {
 用 --case e 观察两侧支撑面的跨距选择，用 --case a --tangent 检查显式相切关联。方法和初次失败均由模型决定，复测可选择不同方案。核对 audit.json 的 attempts、switched 及 state.json 的 readback.constraints。对通过的运行执行 python -m tools.evaluation.seam_readback <PID> <试验目录名> ...，查看新增 seams-*.json。每个支撑面都保留最近边对，含不接触的干扰面。
 
 客户件本地抽查使用 python -m tools.evaluation.customer_boundaries <PID>。仅读取 runs/p0-evaluation 中与初查指纹一致的五份只读副本。仅选输入下的方向盘 A 面集合，每件前三个特征。大特征最多分散抽取 48 个边标签，小特征读取完整拓扑。端点间距按本次观察范围统计，不代表整件最小距离。
+
+局部查询复测沿用 qwen_geometry。先看 decision-*.json 中模型的原始请求，再按 state.json 的 observations 核实哪些请求进入执行器。审阅报告只记录已执行动作，不能用其数量代替模型调用次数。首次目录不含边号，局部查询限定一次 1–4 张面、每页 20 条边。近邻查询按每边三点采样的距离列出其他支撑面，精确共点单独查询。局部闭环按每条边的最短路径统计，未返回某环不表示其不存在。
+
+校验失败时记录 examples，按同一组构造前提筛除不可执行引用。模型可重新选择、补查或自行提交其他参数。区分三类结果。提交前的格式或引用错误没有 CAD 效果。闭环校验失败会跳过队列中的构造。只有写入后读回不合格并从基线重新构造，才能作为构造失败后恢复的证据。客户快照仅在本机以 customer_boundaries.local_summary 处理 observation 字段，不得传入开发云端入口。

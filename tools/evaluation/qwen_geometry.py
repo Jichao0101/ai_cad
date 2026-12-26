@@ -1,6 +1,7 @@
 """Development only. Generate synthetic reference rails locally; never accept user CAD files."""
 from argparse import ArgumentParser
 from functools import partial
+from itertools import combinations
 from math import dist
 from http.client import HTTPSConnection
 import json
@@ -16,6 +17,7 @@ from ai_cad.bootstrap.knowledge import knowledge
 from ai_cad.bootstrap.model import decision_binding
 from ai_cad.bootstrap.surface import callbacks
 from ai_cad.contracts import Task, Tool
+from ai_cad.contracts.tool import BudgetExhausted
 from ai_cad.core.catalog import Binding, Catalog
 from ai_cad.workflow.dynamic.validate import compile_steps
 from ai_cad.core.journal import fingerprint
@@ -41,7 +43,7 @@ SPECS = {
     "cad.supported": ("对闭环边以各自所属面为支撑施加相切填充", ("edges:observed_ids",)),
     "cad.bridge": ("跨两条平行对边建多截面桥接曲面，按同向对齐", ("first:observed_id", "second:observed_id")),
     "cad.fill": ("用闭环边号数组，创建仅位置连续的填充面。不得覆盖既有面", ("edges:observed_ids",)),
-    "cad.sweep": ("沿两实测点 start 到 end 的位移向量拉伸所选直边 edge，使用观测返回的边号、起止点号，长度由点距计算。",
+    "cad.sweep": ("沿两实测点 start 到 end 的位移向量拉伸所选直边 edge，长度由点距计算。可直接使用 displacements 中同一行的 edge、start、end 三个字符串，无需虚构缺失边。",
                   ("edge:observed_id", "start:observed_id", "end:observed_id")),
 }
 
@@ -150,24 +152,73 @@ def inspect(ops, command, initial, *, target):
                 passed=linked and preserved and consistent and check["matched"])
 
 
+def local_examples(local):
+    """Unranked, non-exhaustive arguments built only from the requested page."""
+    examples = []
+    for c in local["cycles"]:
+        for op in ("cad.fill", "cad.supported"):
+            examples.append(dict(tool=op, args=dict(edges=c["edges"]), owners=c["owners"],
+                                 identical_perimeter=c["same_perimeter"]))
+    for a, b in combinations(local["edges"], 2):
+        try:
+            examples.append(span_preview(local, a, b))
+        except ValueError:
+            continue
+    for span in local["displacements"]:
+        examples.append(dict(tool="cad.sweep", args={k: span[k] for k in ("edge", "start", "end")},
+                             owners=span["owners"], coincident=span["coincident"], length_mm=span["length_mm"]))
+    return examples
+
+
 def project(payload):
     rows = []
     for o in payload["observations"]:
         result = o["result"]
         fields = ("status", "decision", "sources", "surfaces")
         if o["tool"] in QUERIES:
-            fields += ("seed", "breakpoints", "owners", "owner", "external_contacts", "neighbors", "edges", "points", "cycles", "displacements",
+            fields += ("attempted", "seed", "breakpoints", "owners", "owner", "external_contacts", "neighbors", "edges", "points", "cycles", "displacements",
                        "total", "complete", "next_edge", "profile", "issue", "ordered", "closure")
         data = {k: result[k] for k in fields if k in result}
+        if o["tool"] in ("cad.region", "cad.page") and data.get("complete"):
+            data["summary"] = dict(
+                observed_cycles=len(data["cycles"]),
+                existing_perimeters=sum(bool(c["same_perimeter"]) for c in data["cycles"]),
+                displacement_count=len(data["displacements"]))
         if "readback" in result:
             rb = result["readback"]
             data.update(tangent_constraint_met=rb["tangent_constraint_met"], gauge=rb["gauge"], area_mm2=rb["surface"]["area_mm2"],
                         protected_unchanged=rb["protected_unchanged"])
         rows.append(dict(tool=o["tool"], result=data, feedback=o.get("feedback")))
+    # Discover tools by the types of evidence in hand. No method is ranked or auto-selected.
+    hidden = set()
+    if not any("surfaces" in r["result"] for r in rows):
+        hidden.update(QUERIES)
+    if not any("edges" in r["result"] for r in rows):
+        hidden.update({"cad.trace", "cad.profile"})
+        hidden.update(SPECS)
+    if not any(r["result"].get("next_edge") for r in rows):
+        hidden.add("cad.page")
+    if not any(r["result"].get("decision") == "resolved" for r in rows):
+        hidden.update(SPECS)
     return dict(goal=payload["goal"], remaining=payload["remaining"],
                 observations=rows, capabilities=[
                     {k: c["contract"][k] for k in ("name", "description", "inputs", "outputs", "writes")}
-                    for c in payload["capabilities"] if c["available"]])
+                    for c in payload["capabilities"] if c["available"] and c["contract"]["name"] not in hidden])
+
+
+def check_repetition(step, observations):
+    args = step.get("args", {})
+    if step.get("tool") == "cad.region" and isinstance(args.get("owners"), list):
+        owners = args["owners"]
+        if not 1 <= len(owners) <= 4:
+            raise ValueError("局部查询最多四个面，可按需分批")
+        if any(o["tool"] == "cad.region" and set(o["result"].get("owners", [])) == set(owners)
+               and o["result"].get("complete") for o in observations):
+            raise ValueError("这组面已有完整观察，重复查询不会改变结果")
+    if step.get("tool") == "cad.trace" and isinstance(args.get("edges"), list):
+        if any(set(o["result"].get("attempted", [])) == set(args["edges"])
+               for o in observations if o["tool"] == "cad.trace"):
+            raise ValueError("所选边组合已失败，请重新评估其他方案")
 
 
 class Patch:
@@ -198,26 +249,71 @@ def run(pid, env, case, tangent=False):
     def invoke(messages):
         payload = json.loads(messages[-1]["content"])
         context = project(payload)
-        messages[-1]["content"] = json.dumps(context, ensure_ascii=False) + "\n" + GOAL + ("\n"+spec if any(o["tool"] == "knowledge.lookup" for o in context["observations"]) else "")
+        # Keep each observation once, with the most recent comparison next to the task.
+        comparison = ""
+        examples = []
+        prompt = json.loads(json.dumps(context))
+        for obs in prompt["observations"]:
+            if obs["feedback"] and "skipped" in obs["feedback"]:
+                obs["feedback"]["skipped"] = [item["tool"] for item in obs["feedback"]["skipped"]]
+        for obs in reversed(prompt["observations"]):
+            if "summary" in obs["result"]:
+                if any(o["result"].get("issue") or o["feedback"] for o in context["observations"]):
+                    examples = local_examples(obs["result"])
+                comparison = "\n最近局部几何对照（局部最短环可能不完备，owners 是共边面号）" + json.dumps(
+                    {k: obs["result"].pop(k) for k in ("owners", "summary", "external_contacts", "cycles", "displacements")},
+                    ensure_ascii=False)
+                break
+        retrieved = any(o["tool"] == "knowledge.lookup" and o["result"].get("decision") == "resolved"
+                        for o in context["observations"])
+        messages[-1]["content"] = (json.dumps(prompt, ensure_ascii=False) + comparison + "\n" + GOAL
+                                   + ("\n"+spec if retrieved else ""))
+        if examples:
+            # Apply the very same public preconditions to every proposal. No access to the gauge.
+            allowed = []
+            for option in examples:
+                try:
+                    checked(option["tool"], option["args"], payload["observations"], payload["input_version"])
+                except ValueError:
+                    continue
+                allowed.append(option)
+            examples = allowed
+            if examples:
+                # A separate, bounded comparison. Keep rejected actions out of the executable examples.
+                failures = [dict(tool=o["tool"], result=o["result"])
+                            for o in prompt["observations"] if o["result"].get("issue") or o["feedback"]]
+                local = next(o["result"] for o in reversed(context["observations"]) if "summary" in o["result"])
+                messages[-1]["content"] = json.dumps(dict(
+                    task=spec if retrieved else GOAL, remaining=context["remaining"],
+                    failures=failures[-2:], capabilities=context["capabilities"],
+                    coordinates=local["points"], boundaries=local["edges"],
+                    unranked_examples=examples,
+                    request="上次操作失败，请独立比较以上试算选项。以覆盖范围、支撑关系和输入保护为依据，"
+                            "返回选中的 tool 和 args 两个字段，直接使用该项对应的参数。若选项不合适，仍可自行请求其他操作或补查。"),
+                    ensure_ascii=False)
         for retry in range(3):
             reply = request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
                                  "/compatible-mode/v1/chat/completions", model_name, messages, key)
             calls.append(reply)
             save(f"decision-{len(calls)}.json", dict(response=reply, request_hash=fingerprint(messages),
                                                         observed=context["observations"],
-                                                        catalog=fingerprint(context["capabilities"])))
+                                                        examples=examples, catalog=fingerprint(context["capabilities"])))
             print("decision", len(calls), reply.get("tool", list(reply)), flush=True)
             if not isinstance(reply, dict):
                 return reply
             try:
+                if "clarify" in reply and not retry:
+                    raise ValueError("若存在尚未查询的相关区域，请自行获取可观测的几何证据。只有设计意图不明确才请用户决定。")
+                available = {t["name"] for t in context["capabilities"]}
                 if "plan" in reply:
                     compile_steps(reply["plan"], catalog, task, payload["remaining"])
                 steps = reply.get("plan", [reply])
                 if not isinstance(steps, list) or not steps:
                     return reply
                 for step in steps:
-                    if step.get("tool") == "cad.region" and isinstance(step["args"]["owners"], list) and not 1 <= len(step["args"]["owners"]) <= 4:
-                        raise ValueError("局部查询最多四个面，可按需分批")
+                    if "tool" in step and step["tool"] not in available:
+                        raise ValueError("操作尚缺证据，请只使用本轮清单中的工具")
+                    check_repetition(step, context["observations"])
                 item = steps[-1]
                 op = item.get("tool")
                 if op not in SPECS:
@@ -228,10 +324,10 @@ def run(pid, env, case, tangent=False):
                 return reply
             except (AttributeError, KeyError, TypeError, ValueError, PermissionError) as exc:
                 if retry == 2:
-                    return reply
-                messages.extend([dict(role="assistant", content=json.dumps(reply, ensure_ascii=False)),
-                                 dict(role="user", content="写入前校验失败，未执行。"+str(exc)[:100]+
-                                      "。请核对工具类型和几何证据。信息不足时只提交下一项查询。")])
+                    raise BudgetExhausted("proposal_validation_limit") from exc
+                messages.append(dict(role="assistant", content=json.dumps(reply, ensure_ascii=False)))
+                messages.append(dict(role="user", content="本次请求未执行，校验反馈为 " + str(exc)[:100]
+                                     + "。根据已有证据选择不同的请求，核对参数类型。"))
 
 
     model = decision_binding(skill, model_name, "qwen-synthetic-geometry", invoke, trials=True)
@@ -276,7 +372,7 @@ def run(pid, env, case, tangent=False):
                   and attempts and attempts[-1]["gauge"]["matched"])
     switched = (passed and len(attempts) > 1 and attempts[-2]["status"] == "check_failed"
                 and attempts[-2]["method"] != attempts[-1]["method"])
-    save("audit.json", dict(local_queries=[o["tool"] for o in state["observations"] if o["tool"] in QUERIES],
+    save("audit.json", dict(model_requests=len(calls), local_queries=[o["tool"] for o in state["observations"] if o["tool"] in QUERIES],
                             case=case, model=model_name, policy=model.tool.version, task=run_id,
                             target=target, attempts=attempts, passed=passed, switched=switched,
                             report=app.report_path(run_id).name if passed else None))

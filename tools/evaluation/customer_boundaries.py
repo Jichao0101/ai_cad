@@ -12,6 +12,7 @@ from ai_cad.backends.catia.inventory import open_readonly
 from ai_cad.backends.catia.reader import digest
 from ai_cad.backends.catia.session import connect
 from ai_cad.operators.geometry.scene import scene, incidence
+from ai_cad.operators.geometry.neighborhood import nearest, connected, profile, region
 
 
 def count(doc, obj, kind):
@@ -33,6 +34,31 @@ def endpoint_summary(view):
              if set(owners[a]).isdisjoint(owners[b]))
     return dict(shared_points=sum(len(v)>1 for v in owners.values()),
                 nearest_distinct_cross_feature_mm=min(pairs, default=None))
+
+
+def local_summary(view):
+    """Replay bounded local queries; no network, inferred weld, or repair target."""
+    owners = sorted({e["owner"] for e in view["edges"].values()})
+    hits = [hit for s in owners for hit in nearest(view, s)]
+    closest = min(hits, key=lambda hit: hit["sample_distance_mm"], default=None)
+    pages = 0
+    seen = set()
+    for owner in owners:
+        cursor = None
+        while True:
+            page = region(view, [owner], cursor)
+            pages += 1
+            if seen.intersection(page["edges"]):
+                raise ValueError("Repeated observation")
+            seen.update(page["edges"])
+            cursor = page["next_edge"]
+            if cursor is None:
+                break
+    if seen != set(view["edges"]):
+        raise ValueError("Incomplete page coverage")
+    return dict(pages=pages, closest_samples=closest,
+                component_sizes=[len(connected(view, s)) for s in owners],
+                profiled=sum(profile(view, e)["three_point_curvature_per_mm"] is not None for e in seen))
 
 
 def run(pid):
@@ -73,7 +99,7 @@ def run(pid):
         graph = incidence(view)
         result = dict(case=n, total=total, sample=stats, observed_free=len(view["edges"]),
                       points=len(view["points"]), cycles=len(graph["cycles"]),
-                      **endpoint_summary(view))
+                      **endpoint_summary(view), local=local_summary(view))
         print(result, flush=True)
         with (dest/f"{n}.json").open("x") as f:
             json.dump(dict(result, sha256=checksum, observation=view), f, indent=2)

@@ -63,7 +63,7 @@ def read(args, *, operation):
             result.update(owner=args["owner"], neighbors=nearest(view, args["owner"]))
         elif operation in ("cad.region", "cad.page"):
             owners = args["owners"]
-            if not isinstance(owners, list) or operation == "cad.page" and not args.get("cursor"):
+            if not isinstance(owners, list) or (operation == "cad.page" and not args.get("cursor")):
                 raise ValueError("Expected a surface list")
             if operation == "cad.page" and not any(
                     e["tool"] in ("cad.region", "cad.page") and e["result"].get("version_scope") == version
@@ -79,6 +79,7 @@ def read(args, *, operation):
             if not set(args["edges"]) <= facts["edges"]:
                 raise ValueError("Missing local edge observation")
             failure["breakpoints"] = breakpoints(view, args["edges"])
+            failure["attempted"] = args["edges"]
             index = {e["id"]: k for k, e in refs.items()}
             loop = resolve(facts["rows"], args["edges"])
             result.update(ordered=[index[e["id"]] for e in loop], closure="closed")

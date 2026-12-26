@@ -68,10 +68,13 @@ def region(view, owners, cursor=None, size=20):
     # Page fragments cannot prove closure. Degenerate chords still have a readable profile.
     straight = {k: e for k, e in local["edges"].items()
                 if len(set(e["ends"])) == 2 and abs(profile(local, k)["chord_mm"]-e["length_mm"]) < 1e-7}
+    spans = translations(dict(points=points, edges=straight)) if complete else []
+    for span in spans:
+        span["owners"] = sorted({all_edges[e]["owner"] for e in span["coincident"] if e})
     return dict(local, owners=owners, total=len(keys), complete=complete,
                 next_edge=keys[begin+size] if begin+size < len(keys) else None,
                 cycles=graph["cycles"] if complete else [],
-                displacements=translations(dict(points=points, edges=straight)) if complete else [])
+                displacements=spans)
 
 
 def connected(view, owner):
