@@ -65,7 +65,7 @@ def render(data, details):
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
              "cad.rim_crossings": "半圈两端外推", "cad.rim_stations": "截面站位",
              "cad.rim_trim": "连续半圈引导线分割", "cad.rim_sections": "轮圈截线与外侧极值",
-             "cad.rim_placement": "轮圈三站定位",
+             "cad.rim_placement": "轮圈三站定位", "cad.section_sources": "两端截线提取",
              "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
@@ -141,6 +141,12 @@ def render(data, details):
                 x, z = result["targets_uv_mm"][k]
                 notes.append(f"{clock} 点原中心（{u:.6f}，{v:.6f}）mm，定位点（{x:.1f}，{z:.1f}）mm，"
                              f"重开位置偏差 {result['errors_mm'][k]:.5g} mm。")
+        if r["operation"] == "cad.section_sources":
+            for k, clock in (("twelve", 12), ("six", 6)):
+                values = [result["curves"][f"{k}_Source{i}"]["length_mm"] for i in range(1, 6)]
+                notes.append(f"{clock} 点材料参考边弧长（mm）为 " + "、".join(f"{x:.6f}" for x in values) + "。")
+            notes.append("知识树 V42 与 V44 分别给出样件叠层。第 44 行的检查对象及符号冲突，九点材料依据缺失。"
+                         "参考边提取不代表已核定内侧或包覆厚度。")
         if r["operation"] == "cad.rim_trim":
             notes.append(f"依据《{result['rule']}》，以外推前半圈 {result['raw_mm']:.6f} mm 为基准，"
                          "两端站位各向内取 15%，九点向两侧各取 20%。")

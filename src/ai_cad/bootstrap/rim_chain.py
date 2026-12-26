@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement
+from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement, section_roles
 from ai_cad.operators.geometry.rim_placement import HEIGHTS, OVERRIDE, position
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
@@ -74,6 +74,12 @@ def placement_trial(workspace, *, explicit_center=False):
     return downstream(workspace, rim_placement, "cad.rim_placement", "cad.rim_sections",
                       "轮圈三站截面中心定位", "截线与极值", ("中心来源", "向内解", "轴系引用", "重开坐标"),
                       "rim-placement-v1", fields)
+
+
+def material_sources(workspace):
+    return downstream(workspace, section_roles, "cad.section_sources", "cad.rim_placement",
+                      "按截线闭环地标提取两端材料参考边", "已核对的三站定位点",
+                      ("外侧极值接点", "截面轮廓顺序", "独立引用", "保存重开"), "material-edges-v1")
 
 
 def validate_rim(task, args, history, *, workspace, role, parent_tool, fields):
