@@ -1,0 +1,181 @@
+# AI CAD 2.0 开发与复测手册
+
+本手册供接续开发的 Agent 和工程人员使用。先读[仓库约定](../AGENTS.md)，再对照[实施记录](progress.md)与当前工作树，确定本次任务的起点。下面的路径与命令均以新版工作树根目录为起点。
+
+## 工程边界与实现位置
+
+产品仓分支 `v2/develop`，独立工作树 `D:\ai_cad_2.0`。基线来自 `8edcfba`，只继承配置保护约定和 Git 历史。旧版本仅用于测试对照。新版本独立安装、运行和验收。
+
+```text
+clients/
+  cli/                      离线装配检查
+  caa/                      标准 V5 插件入口边界，待实现
+  panel/                    任务状态查询函数，图形界面待实现
+src/ai_cad/
+  bootstrap/                静态装配工具实现、知识版本和任务权限
+  application/              接纳任务、限制权限、管理重审及本地阶段报告
+  contracts/
+    tool.py                 模型可请求的能力、读写范围与检查约定
+    plan.py                 工具请求格式
+    parameter.py            任务参数及来源解析
+    study.py                同源候选可变项、面积约束与偏好
+    node.py、state.py        节点调用契约与图状态
+  agent/nodes/              决策节点，提出请求、澄清或结束
+  workflow/nodes/           操作、评价、候选比较与人工审阅节点
+  workflow/dynamic/         校验依赖和参数，按前序读数执行计划
+  runtime/
+    graph.py                组合父子图，统一调度与路由
+    checkpoint.py           持久等待、重连和回放
+  core/
+    catalog.py              静态绑定及当前任务可见的能力清单
+    executor.py             核验授权、执行操作和核对实际效果
+    journal.py              会话占用、任务记录与调用回执
+  operators/geometry/       边界观察、闭环排序、构造前置条件及边界读回核对
+  backends/
+    model/                  模型适配边界
+    knowledge/              按主题和版本查询已装配的工程依据
+    catia/                  标准 V5 绑定、观察与测距、隔离副本构造与保存读回
+  domain/steering_wheel/    原始面、修复面与发泡设计面身份
+skills/cad_design/           唯一通用 CAD Skill 草案
+tests/                      架构约束、控制行为与后续工程验证
+packaging/                  产品构建边界，待实现
+runs/                       本地证据和缓存，Git 忽略
+```
+
+客户端 → Controller → 共享图运行时 → 能力执行器 → 后端。模型节点只提交结构化请求，工程节点通过受控接口取得证据。CAD 后端向上提供观察、构造、测量和工作区操作，向下由适配层串行调用 COM 或 CAA。图状态不保存宿主对象。静态注入取代动态插件发现。每次运行只有一个调度者，禁止导入原产品模块、调用旧 HTTP 服务或把旧 Runtime 包进节点。
+
+## 模型如何选择工程能力
+
+Controller 和模型读取同一份任务能力清单。模型只能看到授权范围内的工具。查询结果分别列出是否登记、当前能否执行、已有实测记录及调用契约。环境变化后执行器会在下发前重新检查。节点负责调度，与公开工具各自命名。
+
+新增工程操作时，先明确输入引用、单位、输出、可修改范围和结果检查。在 `operators/` 维护工程约束，在 `backends/` 实现宿主调用，再由 `bootstrap/` 绑定实现和 Tool。通用操作节点可复用，新节点只在需要独立评价、等待或恢复时增加。知识依据由装配层限定项目、阶段和版本，模型只提交主题。
+
+当前可执行单项请求、带类型引用的只读计划和已登记的只读工序。动态计划与冻结工序共用工程子图，执行前整体验证，消费前核对实际返回值。P4 在试算装配中接受一条有依赖的写入链。装配必须显式登记允许参与计划试算的工具，授权范围由任务和装配共同限定。阶段之间通过已核验的产物标识传递候选。普通回调无法发布为工作流。
+
+## 本地复现
+
+在工作树根目录使用 Windows x64 Python 3.13。依赖按锁文件安装。以下命令仅检查架构，使用静态替身，无需打开 CATIA、模型或任何产品服务。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-win-py313.lock
+.\.venv\Scripts\python.exe -m pip check
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -B -m clients.cli
+```
+
+默认装配只读。离线回归包含使用文件替身的受控试算、中断核对和等待确认。运行 `.\.venv\Scripts\python.exe -B tests/replay_runtime.py` 可与 [三组回放](p1-evidence.json) 对照。标准 V5 已在受控折面副本执行原生构造，真实模型调用仍待验证。阶段记录见 [进度](progress.md)。正式环境纯本地，禁止自动读取其他目录的配置。参见 [开发约定](../AGENTS.md)。
+
+## 受控几何复现
+
+仅在已核对的唯一标准 V5 中运行。用实际进程号和程序绝对路径设置 `$hostId`、`$hostExe`。第一条命令只创建新的解析测试件并关闭它，用输出的 CATPart 路径设置 `$sheet`。已有测试件可直接运行第二条命令。由工程师核对独立读数，详见 [P2.3 记录](progress.md)。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.sheet --pid $hostId --exe $hostExe
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe
+```
+
+评价端指定几何角色和操作顺序。模型可见的是本次授权的角色和能力契约，文件位置由本地装配提供。可在指定的几何集合内递归匹配特征名，并用任务给定的面积、面心区间区分候选。几何条件需有适用依据，受控件的尺寸仅用于评价。
+
+复核同名曲面时，以同样的宿主参数调用 `tools.evaluation.sheet` 并加 `--variant` 生成独立变体。将原测试件、变体路径分别设为 `$sheet`、`$variant`，再执行以下命令。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.verify_roles $sheet $variant --pid $hostId --exe $hostExe
+```
+
+结果写入本地 `runs/p2-evaluation/binding-*/bindings.json`，记录候选引用、集合层级、测量值、条件差异和拒绝原因。改名复用以内容版本不变为前提。
+
+复核三类证据的组合时，使用基础折面分别运行受控修复与镜像查询。工具按任务的规则版本读取原文和检查需求，核对实际自由边及可用工具，列出尚缺的证据。试验条件只在评价端使用。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.compare_purposes $sheet --pid $hostId --exe $hostExe
+```
+
+两份记录分别写入本地 `runs/p2-evaluation/purpose-*/repair.json` 和 `mirror.json`。查看末项观察的 `knowledge`、`edge`、`checks` 和 `missing` 可复核原文、对象、检查能力及缺项。
+
+## 本地模型的只读评测
+
+在工作树根目录设置前文的 PYTHONPATH。模型服务需提供兼容的对话接口和 JSON 对象输出。给出本机服务基础地址和实际模型名即可，下面的端口仅为示例。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.model_cases --local-url http://127.0.0.1:11434/v1 --model $modelName
+```
+
+同一份 `skills/cad_design/SKILL.md` 处理测距、疑似缺面和保留镜像端部。默认运行三个合成场景，可用 `--case distance`、`--case repair` 或 `--case mirror` 单独运行。评测只发布只读工具，报告存入 `runs/model-evaluation/`。请分别核对模型实际调用、说明中的测量依据与未知条件。协议字段通过只能证明请求及结果满足本例的检查，不代表客户数模已验收。
+
+产品入口限制为回环地址。开发评测中的公网选项独立于产品装配，默认关闭。需获得适用于具体内容与目的地的授权后使用。仓库不携带模型凭据。
+
+## 只读计划与工序回放
+
+以同一受控折面运行下列两条命令。第一条由评价端一次给出计划。第二条只请求 `sheet.inspect`，执行器按登记的固定版本展开。两次均执行拓扑查询、间距测量和相接面测量，测试将核对实际决策次数和消耗的预算。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe --mode dynamic
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe --mode workflow
+```
+
+计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。数值也可通过 `{"parameter":"span"}` 引用应用创建任务时登记的参数。单项、动态计划与登记工序都检查声明的数值字段。例子见 [计划测试](../tests/test_plans.py) 和 [参数测试](../tests/test_parameters.py)。
+
+[Parameter](../src/ai_cad/contracts/parameter.py) 绑定输入版本、实际消费工具、字段与单位。应用负责提供可信的指定者、授权和读数记录。模型只能选用已有引用，历史值仅供查看。执行端依据任务快照重新计算，保留取值依据与试算标记。依据明细留在本地观察记录内，参与报告指纹计算。试算写入中的尺寸必须使用按消费字段登记的任务参数。前序实测值可以用于只读计算，尚不能直接作为写入尺寸。
+
+## 反馈与计划调整
+
+检索结果、证据汇总可以分别声明继续执行所需的返回值。运行中出现规则冲突、依据不足或工具不可用时，工程子图中止余下操作。父图收到具体位置、原因和未执行项。新计划须重新校验，先前跳过的步骤没有可用结果。需要工程师作决定时，模型可返回 `clarify`。当前只读任务停止并记录问题，澄清后需用更新的依据创建新任务。
+
+在仓库根目录按前文设置 Python 环境后，可运行同一目标的三种对照。第一条使用固定决策替身，第二条使用已启动的本地模型，需将示例端口与模型名换成实际值。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tests.test_feedback
+.\.venv\Scripts\python.exe -B -m tools.evaluation.feedback --local-url http://127.0.0.1:11434/v1 --model YOUR_MODEL
+```
+
+在 `runs/model-evaluation/<本次目录>/feedback.json` 查看真实调用顺序、工具结果、已跳过操作及后续请求。`protocol_pass` 只核对调用和停止行为，`revision_recorded` 单独记录原计划是否出现可对照的变化。需要结合问题及解释原文判断设计理由是否充分。两条命令均使用合成几何。
+
+## 标准 V5 受控构造
+
+[评价入口](../tools/evaluation/construct_sheet.py) 仅接受本机 P2 已固定哈希的只读折面。以下命令复用前文核对的唯一标准 V5 会话，分别验证关联提取与连接、单一闭环填充、按计划外推后分割，以及失效边界的拒绝。每次在新目录创建候选，结束时关闭本次已保存的文档。原件、历史候选和其他打开的文档不参与改参。
+
+```powershell
+$sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --fill
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --extension
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --stale-edge
+```
+
+[试算装配](../src/ai_cad/bootstrap/construction.py) 限定可用角色和被保护的面。执行器登记调用后，[工作区](../src/ai_cad/backends/catia/workspace.py) 为每项操作创建独立副本。上下游通过产物标识和已核验的回执衔接。发生中断时应先核对该运行的调用记录、文件和读回证据。证据不足时保持隔离，禁止直接重复试算。
+
+结果位于 `runs/p4-evaluation/<本次目录>/readback.json`。验收时同时查看面积、面心、边界或共享边、特征类型和上游文件版本。填充案例使用完整平面的外轮廓，当前只核对位置，不评价切向连续性。
+
+外推试验只在合成折面上登记 5 mm 长度和 ZX 基准面正向。评价端在读到边界后一次提交外推与分割，分割参数 `{"from":"extend","field":"artifact"}` 引用实际外推件。执行器需要核对本次任务的回执、文档和文件版本。没有有效引用时，查看报告中的 `state.refusal`、`effect_claims` 和 `candidates`，确认首个依赖点已拒绝且没有登记写入或创建候选。只读模型装配仍不能获得试算权限。
+
+### 断边与错位回归
+
+在已核对的标准 V5 中，用 `python -B -m tools.evaluation.repair_frame --pid $hostId --exe $hostExe` 创建独立的合成框架并运行测试。使用上文的 2.0 虚拟环境。试件在四条支撑面之间留出矩形空区，另设一张同面积的平行参考面。第一次按参考面填充后，检查器以受保护支撑边为准，在重开件上测量端点和中点的偏差。随后故意漏选一边，验证 `cad.boundary` 返回断点并阻止填充。受控决策脚本依据断点补查，重新闭合后从原输入另建副本。
+
+在同一份 `readback.json` 中核对两次填充的 `parent_version`、`readback.seam` 及断边记录的 `feedback.skipped`。本例通过已知支撑面和定位点定义检查位置。采样检查仅证明这些位置符合试验限值，切向连续性及全边最大偏差另行评价。
+
+### 在同一基线上比较试算结果
+
+`Task.study` 可登记一项 `AreaStudy`，固定操作、曲面、唯一可变的数值参数、规则来源和面积上下限。将 `preference` 设为 `maximize` 或 `minimize` 时，工程评价节点对合格候选的重开实测面积进行比较。存在多个合格结果但未声明偏好、最佳结果并列、证据不足或没有可行候选时，任务保留差异并停止。比较期间只开放一项独立构造，换边或改动其他固定参数会在派发前被拒绝。
+
+在标准 V5 受控折面环境下运行 `python -B -m tools.evaluation.compare_sheet $sheet --pid $hostId --exe $hostExe`。评价脚本使用自动测试身份确认合成试件。上层通过 `Controller.selected(run)` 获取已确认候选的标识、版本、测量及试验标记。确认前和取用时均核对回执与文件。其他候选留作审阅证据。
+
+### 重试和时间预算
+
+每个修补任务对应一个目标。首次构造后最多重试三次。几何检查失败和试算面积越界都写入 `failed_attempt`，换方法、改值或新建副本沿用该任务的失败次数。相同已失败试算再次提交时，执行器在创建副本前停止。边界补查和查询既有回执不计作建模重试。
+
+可通过 `Task.deadline_unix` 传入绝对截止时间。超时后停止派发新动作，保留已发出操作的核对路径。正在进行的宿主调用会等待返回。将 `--infeasible` 追加到上述比较命令，检查连续四次越界后的状态和报告。
+
+### 中断后的核对顺序
+
+使用 `python -B -m tools.evaluation.reconcile_sheet $sheet --pid $hostId --exe $hostExe` 在受控试件验证错误绑定、关闭副本后丢失回执及构造前中断。注入位置在 CAD 适配器，标准 V5 持续运行。可用 `--fault host`、`--fault document`、`--fault saved`、`--fault before` 分别运行。
+
+调用登记已存在时只核对结果。若候选已保存、关闭并留下 `*.saved.json`，工程端先验证调用、来源和候选版本，再只读重开复测并补齐回执。保存证据不全、文件改变或绑定不一致时，保留待核对的记录并隔离对应工作区。请勿通过重新提交任务代替核对。
+
+### 阶段报告和按意见重审
+
+完成试算后，`Controller.report_path(run)` 返回与候选 CATPart 同目录的中文 HTML。报告按任务、轮次及审阅状态分别保留。首页给出规则、候选变化、测量值、意见与待核实项。展开可复核每项操作的取值依据、读回及拒绝原因，同名 JSON 供程序使用。构造前被拒绝的任务仅在任务库中留痕。
+
+`confirm` 接受或终止当前审阅。若需要修改，调用 `revise` 并提交本轮 `wait_id`、`report_id`、审阅身份和意见。新一轮从相同输入出发，使用原有权限、规则、可用参数和剩余预算。旧候选保留记录，禁止作为新一轮父件。批准和交接时检查当前报告及对应文件。用 `--revise` 运行前述比较命令可验证这一过程。该用例采用测试决策和自动审阅身份。
