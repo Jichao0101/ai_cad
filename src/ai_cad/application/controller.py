@@ -58,6 +58,10 @@ class Controller:
         self._check_input(task)
         validate_parameters(task, self._catalog)
         writes = [b for b in self._catalog.entries.values() if b.tool.writes and b.tool.name in task.permitted]
+        workflows = [b for b in writes if b.tool.kind == "workflow"]
+        if any(not self._catalog.describe(task, b.tool.name)["available"] for b in workflows):
+            raise PermissionError("Missing trial workflow dependency")
+        writes = [b for b in writes if b.tool.kind != "workflow"]
         if writes and (not task.session.strip() or not task.document.strip()
                        or any(not b.query or not b.validate or b.tool.backend != "cad" for b in writes)):
             raise PermissionError("A trial needs a bound session, document, validator and receipt query")

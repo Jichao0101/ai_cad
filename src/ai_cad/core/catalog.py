@@ -69,8 +69,9 @@ class Catalog:
                         or not all(type(s) is str and s.strip() for s in gate)
                         or gate[0] not in {s.partition(":")[0] for s in tool.outputs}):
                     raise ValueError("Expected a declared read result and its continuation value")
-            if item.recipe and (tool.kind != "workflow" or tool.writes or not item.measured_at):
-                raise ValueError("A frozen read workflow needs a validation reference")
+            if item.recipe and (tool.kind != "workflow" or not item.measured_at or not all(
+                    isinstance(ref, str) and ref.strip() for ref in item.measured_at)):
+                raise ValueError("A frozen workflow needs a validation reference")
             if tool.kind == "workflow" and item.implementation is not None:
                 raise ValueError("A workflow requires a graph binding, not a direct callback")
             if (tool.kind == "composite" and tool.writes and item.implementation is not None
@@ -84,10 +85,16 @@ class Catalog:
                 steps = json.loads(item.recipe)
                 if not isinstance(steps, list) or not steps:
                     raise ValueError("Invalid workflow recipe")
+                writes = False
                 for row in steps:
                     op = entries.get(row["tool"])
-                    if not op or op.tool.backend == "model" or op.tool.writes or op.tool.kind == "workflow":
+                    if not op or op.tool.backend == "model" or op.tool.kind == "workflow":
                         raise ValueError("Invalid workflow dependency")
+                    if op.tool.writes and not op.planned_trial:
+                        raise ValueError("Workflow needs an admitted trial operation")
+                    writes |= op.tool.writes
+                if writes != item.tool.writes or (writes and item.tool.backend != "cad"):
+                    raise ValueError("Workflow effects do not match declared scope")
         self.entries = MappingProxyType(entries)
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,

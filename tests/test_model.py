@@ -11,13 +11,13 @@ from unittest.mock import Mock
 from ai_cad.backends.model.chat import ModelFailure, local_chat, request_json
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.model import local_model
-from ai_cad.contracts import Tool
+from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding
 from tools.evaluation.model_cases import run_case
 
 
 @contextmanager
-def loopback():
+def loopback(respond=None):
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -29,6 +29,8 @@ def loopback():
             requests.append((self.path, self.headers.get("Authorization"), body))
             decision = ({"tool": "cad.distance", "args": {"first": "底面", "second": "上表面"}}
                         if len(requests) == 1 else {"finish": "最小距离 5 毫米"})
+            if respond:
+                decision = respond(body["messages"])
             data = {"choices": [{"message": {"content": json.dumps(decision)}}]}
             self.send_response(200)
             self.end_headers()
@@ -60,6 +62,35 @@ class ModelTests(TestCase):
             self.assertEqual(state["remaining"], 6)
             self.assertNotIn(root, str(state))
             self.assertNotEqual(decision.tool.version, local_model("changed", url, "fixture").tool.version)
+
+    def test_trial_protocol_uses_geometry_and_keeps_model_out_of_confirmation(self):
+        def respond(messages):
+            rows = json.loads(messages[1]["content"])["observations"]
+            if not rows:
+                return {"tool": "inspect", "args": {}}
+            if len(rows) == 1:
+                method = "fill" if rows[0]["result"]["closed"] else "extend"
+                return {"tool": method, "args": {}}
+            return {"finish": "review"}
+
+        def effect(cmd):
+            return dict(cmd, status="trial_ready", artifact=cmd["tool"])
+
+        tools = [Binding(Tool(op, "cad", op, True, outputs=("artifact:observed_id",)), effect,
+                         lambda *_: None, lambda _: None, planned_trial=True) for op in ("fill", "extend")]
+        with loopback(respond) as (url, calls), TemporaryDirectory() as root:
+            planner = local_model("测试", url, "fixture", trials=True)
+            self.assertNotEqual(planner.tool.version, local_model("测试", url, "fixture").tool.version)
+            for closed, expected in ((True, "fill"), (False, "extend")):
+                inspect = Binding(Tool("inspect", "cad", "observation"),
+                                  lambda _: dict(status="observed", closed=closed))
+                app = assemble(planner, inspect, *tools, root=Path(root)/expected,
+                               revision="controlled", trial_tools={"fill", "extend"})
+                task = Task("修补", expected, frozenset(("model.decide", "inspect", "fill", "extend")), 4, "pid", "doc")
+                view = app.run(task)
+                self.assertEqual(view["outcome"], "review")
+                self.assertEqual(view["observations"][-1]["tool"], expected)
+            self.assertEqual(len(calls), 6)
 
     def test_read_only_model_refuses_trial_capabilities(self):
         decision = local_model("test", "http://127.0.0.1:1234/v1", "fixture")

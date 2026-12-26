@@ -91,8 +91,7 @@ class Executor:
         def validate():
             if binding.validate:
                 history = data({"items": state["observations"]})["items"] if state else []
-                if binding.tool.writes:
-                    history = history[state.get("revision_start", 0):]
+                history = history[state.get("revision_start", 0):] if state else []
                 try:
                     binding.validate(self._task, data(args), history)
                 except (TypeError, ValueError, PermissionError) as exc:

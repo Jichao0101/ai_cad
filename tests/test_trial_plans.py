@@ -1,10 +1,14 @@
 """Managed plan regression with in-memory effects. No CAD and no external planner."""
+import json
+from types import SimpleNamespace
 from copy import deepcopy
 from dataclasses import replace
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from ai_cad.bootstrap import assemble
+from ai_cad.bootstrap.model import decision_binding
+from ai_cad.bootstrap.upstream import candidate_readback
 from ai_cad.contracts import Task, Tool
 from ai_cad.contracts.parameter import Parameter
 from ai_cad.core.catalog import Binding, Catalog
@@ -122,3 +126,51 @@ class TrialPlanTests(TestCase):
         with self.assertRaises(PermissionError):
             self.app.run(replace(self.task, session=""))
         self.assertFalse(self.events)
+
+    def test_scoped_workflow_replans_after_failed_child_and_candidate_inspection(self):
+        calls, receipts = [], {}
+        source = SimpleNamespace(pid="host", document="doc", version="v1")
+        ws = SimpleNamespace(source=source, lookup=lambda key: (None, receipts[key]))
+
+        def respond(messages):
+            self.assertIn("授权的副本", messages[0]["content"])
+            payload = json.loads(messages[-1]["content"])
+            rows = payload["observations"]
+            calls.append(len(rows))
+            if not rows:
+                return {"tool": "routine", "args": {}}
+            if len(rows) == 2:
+                self.assertEqual(rows[-1]["feedback"]["status"], "check_failed")
+                return {"tool": "cad.candidate_readback", "args": {"artifact": rows[0]["result"]["artifact"]}}
+            if len(rows) == 3:
+                self.assertEqual(rows[-1]["result"]["measurement"], {"gap": 2})
+                return {"tool": "alternate", "args": {"parent": rows[-1]["result"]["candidate"], "cutter": "plane"}}
+            return {"finish": "review"}
+
+        def effect(cmd):
+            self.events.append(cmd["tool"])
+            status = "check_failed" if cmd["tool"] == "cut" else "trial_ready"
+            key = cmd["tool"] + "-result"
+            receipts[key] = dict(cmd, artifact=key, status=status, version="v2", readback={"gap": 2})
+            return receipts[key]
+
+        model = decision_binding("受控测试", "substitute", "offline", respond, trials=True)
+        extend, cut = [replace(x, implementation=effect, validate=lambda *_: None) for x in self.tools[1:3]]
+        alternate = replace(cut, tool=replace(cut.tool, name="alternate", kind="composite"),
+                            report_root=self.root)
+        recipe = Binding(Tool("routine", "cad", "routine", writes=True, kind="workflow"),
+                         None, recipe=json.dumps([EXTEND, CUT]), measured_at=("fixture:recipe",))
+        with self.assertRaises(ValueError):
+            Catalog((extend, cut, replace(recipe, tool=replace(recipe.tool, writes=False))))
+        allowed = {"extend", "cut", "alternate", "routine"}
+        app = assemble(model, replace(extend, report_root=self.root), replace(cut, report_root=self.root),
+                       alternate, recipe, candidate_readback(ws), root=self.root, revision="r3", trial_tools=allowed)
+        task = replace(self.task, permitted=frozenset(allowed | {"model.decide", "cad.candidate_readback"}), budget=8)
+        with self.assertRaises(PermissionError):
+            app.create(replace(task, permitted=task.permitted - {"cut"}))
+        self.assertFalse(self.events)
+        view = app.run(task)
+        self.assertEqual(view["outcome"], "review")
+        self.assertEqual(calls, [0, 2, 3, 4])
+        self.assertEqual(self.events, ["extend", "cut", "alternate"])
+        self.assertEqual(view["observations"][0]["workflow"], "routine")
