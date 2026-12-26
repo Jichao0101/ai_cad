@@ -1,5 +1,7 @@
 """Separate a locked G3 downstream check from an editable synthetic displacement trial."""
 from argparse import ArgumentParser
+from dataclasses import replace
+from functools import partial
 from math import dist
 from pathlib import Path
 import stat
@@ -12,6 +14,7 @@ from ai_cad.backends.catia.session import connect
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
+from ai_cad.bootstrap.projected_gap import projected_gap
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -54,12 +57,16 @@ def fixture(pid, exe, path):
     path.chmod(stat.S_IREAD)
 
 
-def plan(request):
+def plan(request, *, projection=False):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
                                    args={"parent": {"from": "plane", "field": "artifact"},
                                          "offset": {"parameter": "test_offset"}}))
+        if projection:
+            result["plan"].append(dict(id="gap", tool="cad.projected_gap", expect="artifact",
+                                       args={"parent": {"from": "offset", "field": "artifact"},
+                                             "surface": "skin"}))
     return result
 
 
@@ -105,12 +112,14 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    if case == "g3":
+    projection = case in ("near", "far")
+    if case == "g3" or projection:
         path = folder / "g3-basis" / "design.CATPart"
         labels = [f"左侧特征点{i}" for i in (1, 3, 2, 4)] + ["管柱轴线"]
         roles = tuple(Role(k, v, ("B00_DesignInputs",)) for k, v in zip(ROLES, labels, strict=True))
         source = Source(pid, exe, "G3-B00", path, FILES["design.CATPart"], roles)
-        offset = -300.
+        # Two locked test stations only. The plan sees the task parameter name.
+        offset = -311.38823782526526 if case == "far" else -300.
     else:
         path = root / ("fixture-" + uuid4().hex + ".CATPart")
         fixture(pid, exe, path)
@@ -120,9 +129,13 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), plan)
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
+    if projection:
+        skin = Role("skin", "A面", ("B00_DesignInputs",))
+        bound = replace(source, roles=(*source.roles, skin))
+        ops.append(projected_gap(replace(workspace, source=bound, protected=(*ROLES, skin.role)), POSITIVE))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
@@ -133,7 +146,7 @@ def run(pid, exe, case):
     view = app.advance(key)
     exclusive(root/"readback.json", dict(case=case, task=key, state=view, controlled=True))
     rows = view["observations"]
-    if view["outcome"] != "review" or len(rows) != 4:
+    if view["outcome"] != "review" or len(rows) != 1+len(ops):
         raise ValueError("Incomplete trial: "+view["outcome"])
     parent = source.version
     for row, op in zip(rows[1:], ops, strict=True):
@@ -146,6 +159,9 @@ def run(pid, exe, case):
         parent = r["version"]
     app.report_path(key)
     print(key, r["readback"]["signed_distance_mm"], flush=True)
+    if projection:
+        result = r["readback"]
+        print(result["minimum_distance_mm"], result["surface_point_mm"], result["maximum_residual_mm"])
     if case == "editable":
         moved = move_fixture(source, base, r, offset)
         exclusive(root/"movement.json", moved)
@@ -157,6 +173,6 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--case", choices=("g3", "editable"), required=True)
+    parser.add_argument("--case", choices=("g3", "editable", "near", "far"), required=True)
     args = parser.parse_args()
     run(args.pid, args.exe.resolve(strict=True), args.case)

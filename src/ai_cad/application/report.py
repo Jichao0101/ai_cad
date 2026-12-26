@@ -63,6 +63,8 @@ def render(data, details):
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
              "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
+             "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
+             "cad.pair_midpoints": "点对中点", "cad.symmetry_plane": "关联对称面",
              "cad.thicken": "单侧加厚", "cad.mirror_solid": "实体镜像"}
     sources = {"trial": "本次试验", "specified": "明确指定", "calculated": "计算", "searched": "搜索"}
     comparison = data.get("comparison") or {}
@@ -91,6 +93,17 @@ def render(data, details):
         parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
                       for p in r["parameters"].values()]
         operation = names.get(r["operation"], r["operation"])
+        if r["operation"] == "cad.projected_gap":
+            notes.append(f"极值候选顶点 {result['candidate_count']} 个，"
+                         f"辅助面到指定曲面的独立最短距离 {result['minimum_distance_mm']:.9f} mm。")
+            if "line_length_mm" in result:
+                notes.append(f"投影线长 {result['line_length_mm']:.9f} mm，"
+                             f"最大几何残差 {result['maximum_residual_mm']:.4g} mm。"
+                             "本项仅检查选侧、距离和几何引用，辅助面位置的工程依据另验。")
+            elif result.get("reason") == "no_unique_nearest_extremum":
+                notes.append("未找到唯一符合最短距离的极值点，已停止构造投影线。")
+            else:
+                notes.append("上游基准发生变化，距离线待复核。")
         if "solid" in result:
             solid = result["solid"]
             notes.append(f"{operation}　体积 {solid['volume_mm3']:.6g} mm³，外表面积 {solid['area_mm2']:.6g} mm²，"
