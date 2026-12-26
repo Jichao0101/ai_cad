@@ -63,6 +63,7 @@ def render(data, details):
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
              "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
+             "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
              "cad.pair_midpoints": "点对中点", "cad.symmetry_plane": "关联对称面",
@@ -94,6 +95,12 @@ def render(data, details):
         parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
                       for p in r["parameters"].values()]
         operation = names.get(r["operation"], r["operation"])
+        if r["operation"] == "cad.half_rim":
+            chain = result["chain"]
+            notes.append(f"从 {chain['scanned']} 条边中按局部轴系、端点连通与九点位置选出 "
+                         f"{result['constraint_count']} 条边。半圈弧长 {result['curve_mm']:.6f} mm，"
+                         f"九点至引导线距离 {result['seed_gap_mm']:.6g} mm。"
+                         "当前以采样轴向偏差最小为选路依据，尚未判定设计分段。")
         if r["operation"] == "cad.local_origin":
             if "origin_mm" in result:
                 notes.append(f"原点坐标 {result['origin_mm']} mm。法线两端按最近点至对称面的距离"
