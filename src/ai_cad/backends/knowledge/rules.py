@@ -31,6 +31,8 @@ class Rule:
     quote: str
     conclusion: str
     replaces: tuple[str, ...] = ()
+    requires: tuple[str, ...] = ()
+    checks: tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.kind not in PRIORITY + REFERENCE or not isinstance(self.scope, Scope):
@@ -38,6 +40,9 @@ class Rule:
         if not all(type(v) is str and v.strip() for v in
                    (self.key, self.topic, self.source, self.version, self.quote, self.conclusion)):
             raise ValueError("Incomplete source or interpretation")
+        for items in (self.replaces, self.requires, self.checks):
+            if type(items) is not tuple or any(type(s) is not str or not s.strip() for s in items):
+                raise ValueError("Invalid rule dependencies")
         if self.replaces and self.kind != "clarification":
             raise ValueError("Only confirmed clarifications can supersede earlier decisions")
 

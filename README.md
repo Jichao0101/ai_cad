@@ -80,3 +80,11 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 ```
 
 结果写入本地 `runs/p2-evaluation/binding-*/bindings.json`，记录候选引用、集合层级、测量值、条件差异和拒绝原因。改名复用以内容版本不变为前提。
+
+复核三类证据的组合时，使用基础折面分别运行受控修复与镜像查询。工具按任务的规则版本读取原文和检查需求，核对实际自由边及可用工具，列出尚缺的证据。试验条件只在评价端使用。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.compare_purposes $sheet --pid $hostId --exe $hostExe
+```
+
+两份记录分别写入本地 `runs/p2-evaluation/purpose-*/repair.json` 和 `mirror.json`。查看末项观察的 `knowledge`、`edge`、`checks` 和 `missing` 可复核原文、对象、检查能力及缺项。

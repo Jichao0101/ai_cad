@@ -43,6 +43,13 @@ class Executor:
             reason = binding.limitation(self._task)
             if reason:
                 return {"status": "unavailable", "reason": reason}
+            if binding.contextual:
+                if (not state or not self._run or state["run_id"] != self._run
+                        or state["input_version"] != self._task.input_version or "_context" in args):
+                    raise RequestRejected("invalid_evidence_context")
+                args["_context"] = {"document": self._task.document,
+                                    "observations": state["observations"],
+                                    "capabilities": self._catalog.visible(self._task)}
             if name == "model.decide":
                 args["capabilities"] = self._catalog.visible(self._task)
             result = data(binding.implementation(data(args)))

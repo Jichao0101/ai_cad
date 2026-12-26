@@ -16,6 +16,7 @@ class Binding:
     query: Capability | None = None
     unavailable: Callable[[Task], str | None] | None = None
     measured_at: tuple[str, ...] = ()
+    contextual: bool = False
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
@@ -53,11 +54,13 @@ class Catalog:
                 raise ValueError("A workflow requires a graph binding, not a direct callback")
             if tool.kind == "composite" and tool.writes and item.implementation is not None:
                 raise ValueError("Multi-operation writes require a managed subgraph")
+            if item.contextual and (tool.kind != "composite" or tool.writes or tool.backend == "model"):
+                raise ValueError("Only read-only composite tools consume task evidence")
             entries[tool.name] = item
         self.entries = MappingProxyType(entries)
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
-             bool(b.query), bool(b.validate), bool(b.unavailable))
+             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual)
             for _, b in sorted(entries.items())
         ])
 
