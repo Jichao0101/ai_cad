@@ -21,7 +21,8 @@ class ReleaseTests(TestCase):
 
     def branch(self, parent=None, *, stage=None):
         def decide(request):
-            if request["observations"]:
+            start = request.get("revision", {}).get("start", 0)
+            if request["observations"][start:]:
                 return {"finish": "review"}
             return {"plan": [
                 {"id": "first", "tool": "first", "expect": "artifact", "args": {}},
@@ -40,7 +41,8 @@ class ReleaseTests(TestCase):
 
         ops = tuple(Binding(Tool(op, "cad", op, True, ("parent:observed_id",) if prior else (),
                                   ("artifact:observed_id",)), write, lambda *_: None,
-                            lambda cmd: self.rows[cmd["operation_id"]], planned_trial=True, parent_tool=prior)
+                            lambda cmd: self.rows[cmd["operation_id"]], planned_trial=True, parent_tool=prior,
+                            report_root=self.root if stage else "")
                     for op, prior in (("first", ""), ("last", "first")))
         app = assemble(Binding(Tool("model.decide", "model", "controlled"), decide), *ops,
                        root=self.root, revision="test", trial_tools={"first", "last"}, upstream=parent, stage=stage)
@@ -166,3 +168,26 @@ class ReleaseTests(TestCase):
             app.confirm(view["run_id"], wait_id=view["wait_id"], report_id=view["report_id"],
                         accept=True, actor="fixture")
         self.assertEqual(app.query(view["run_id"])["outcome"], "review")
+
+    def test_staged_revision_requires_fresh_report_before_reuse(self):
+        repair = Stage("repair", "original", "last", ("passed",), ("first", "last"))
+        plan = StagePlan("revise", "doc", "baseline", (repair, replace(repair, name="child", source="repair")))
+        app, task = self.branch(stage=plan.bind("repair"))
+        first = app.run(replace(task, budget=8))
+        run = first["run_id"]
+        old_report = app.report_path(run)
+        old = dict(wait_id=first["wait_id"], report_id=first["report_id"], actor="fixture")
+        revised = app.revise(run, **old, opinion="调整后重新提交")
+        self.assertEqual(revised["outcome"], "review")
+        self.assertNotEqual(old_report, app.report_path(run))
+        self.assertTrue(old_report.is_file())
+        self.assertIn("调整后重新提交", app.report_path(run).read_text(encoding="utf8"))
+        with self.assertRaises(ValueError):
+            app.confirm(run, **old, accept=True)
+        with self.assertRaises(PermissionError):
+            app.release(run)
+        app.confirm(run, actor="fixture", wait_id=revised["wait_id"], report_id=revised["report_id"], accept=True)
+        release = app.release(run)
+        self.assertEqual(release.artifact, revised["observations"][-1]["result"]["artifact"])
+        child, task = self.branch(release, stage=plan.bind("child"))
+        self.assertEqual(child.run(task)["outcome"], "review")

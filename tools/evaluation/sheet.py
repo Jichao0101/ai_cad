@@ -8,7 +8,10 @@ from uuid import uuid4
 from ai_cad.backends.catia.session import connect
 
 
-def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False, zones=False, filled=False):
+def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False, zones=False, filled=False,
+                 opening_width=40.):
+    if opening_width != 40. and (not zones or opening_width != 32.):
+        raise ValueError("Unexpected synthetic variant")
     if filled and not zones:
         raise ValueError("Expected multizone fixture")
     if sum((frame, variant, zones)) > 1:
@@ -39,12 +42,13 @@ def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False,
 
     if zones:
         for prefix, x in (("A", 0.), ("B", 60.), ("C", 120.)):
+            span = opening_width if prefix == "A" else 40.
             rectangle((x-5., 0., 0.), (x, 0., 0.), prefix+"West")
-            rectangle((x+40., 0., 0.), (x+45., 0., 0.), prefix+"East")
-            rectangle((x, -5., 0.), (x+40., -5., 0.), prefix+"South", 5.)
-            rectangle((x, 20., 0.), (x+40., 20., 0.), prefix+"North", 5.)
+            rectangle((x+span, 0., 0.), (x+span+5., 0., 0.), prefix+"East")
+            rectangle((x, -5., 0.), (x+span, -5., 0.), prefix+"South", 5.)
+            rectangle((x, 20., 0.), (x+span, 20., 0.), prefix+"North", 5.)
         if filled:
-            rectangle((0., 0., 0.), (40., 0., 0.), "Reference")
+            rectangle((0., 0., 0.), (opening_width, 0., 0.), "Reference")
         rectangle((180., 0., 0.), (220., 0., 0.), "D")
     elif frame:
         # Four independent strips. The center at Z=0 is empty. The guide is on a different plane.

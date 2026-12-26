@@ -370,3 +370,26 @@ editable 新建可编辑点和轴线，仅在最终产物的新副本中平移�
 默认使用 `local_model(skill, url, model)`。仅在任务允许写副本时传入 `trials=True`，端点限本机回环。用 `assemble` 绑定任务目录、修订号和 `trial_tools`，任务权限还要显式包括工作流及其写依赖。写流程声明 `writes=True`、已验证来源和冻结步骤，运行前展开，一律走单步校验。基于同一工作区注册 `candidate_readback(workspace)` 可核对本轮最近成功候选的文件和读回记录。该操作返回保存时的实测值，输入拓扑查询仍指向原始文件。
 
 复测 `tests/test_trial_plans.py` 与 `tests/test_model.py`。回环 HTTP 替身只验证调用协议。真实模型须另行保留相同任务在不同几何条件下的决策记录、失败反馈、修改后的计划和复测证据。
+
+### 阶段计划与修补交接
+
+固定流程用 `StagePlan` 声明每个交付物的上游、允许操作、出口操作和读回布尔检查。动态任务在第一次写入前调用 `bootstrap.model.plan_stages`，传入本地调用器、通用 Skill 和应用侧授权的阶段集合。模型可安排顺序，应用层拒绝漏项、重复、未知阶段和依赖倒置。每个阶段只有一个直接输入，允许多个阶段复用同一已确认版本。
+
+同一计划使用同一个持久化根目录和计划标识。通过 `assemble(..., stage=plan.bind(name), upstream=approved)` 交接，首阶段使用原始输入。每次保留创建时的运行 ID，后续用 `advance`、`query` 或 `revise` 处理原任务。阶段在审阅时暂停，核对报告后以对应等待标识、报告指纹及真实审阅身份确认，再由 `release` 核对版本链。设计版本替换由 `Design.publish` 更新产品依赖，重用时用 `Design.require` 核对当前选择。新一轮已批准的设计变更使用新的计划标识。
+
+受控复测只使用标准 V5。核对唯一宿主后在产品仓根目录运行以下命令，第一组结束后再运行第二组。固定的本地目录只提供合成试验规则。两次都会生成新的只读输入和独立运行目录。测试身份自动确认仅限该评测入口。
+
+```powershell
+$fixture = 'runs/p5-evaluation/0770932b2bca495b86473e9e3d7a7905'
+$env:PYTHONPATH = (Resolve-Path src).Path
+$hostExe = 'D:/catia/win_b64/code/bin/CNEXT.exe'
+$hosts = @(Get-Process CNEXT -ErrorAction Stop)
+if ($hosts.Count -ne 1 -or $hosts[0].Path -ne (Resolve-Path $hostExe).Path -or $hosts[0].MainWindowTitle -notlike 'CATIA V5*' -or !$hosts[0].Responding) { throw '请检查标准 V5 宿主' }
+$hostId = $hosts[0].Id
+foreach ($width in 40, 32) {
+    .\.venv\Scripts\python.exe -B -m tools.evaluation.staged_repair $fixture --pid $hostId --exe $hostExe --width $width
+    if ($LASTEXITCODE) { throw '请先核对本轮产物与回执' }
+}
+```
+
+在 `runs/staged-repair/<计划标识>/` 检查两个阶段各自的 HTML、JSON 与副本。对照 `repair-audit.json`、`reuse-audit.json` 及 `verified.json`，核实区域判断、面积、中心、保护区和上游身份。下游提取是局部复用验证。缺少受控规则或原始版本有变化时停止，另行复核试验输入。
