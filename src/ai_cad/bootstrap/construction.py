@@ -63,7 +63,8 @@ def construction(workspace: Workspace, *, cutters=()):
                     recovery="核验已保存的副本和读回记录，效果未知时停止")
         validate = partial(_validate, operation=name, allowed=allowed, workspace=workspace)
         tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=query,
-                             unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent))
+                             unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent,
+                             report_root=str(workspace.root)))
     return tuple(tools)
 
 

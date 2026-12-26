@@ -9,6 +9,8 @@ def decide(state: State, call: Execute) -> State:
         result = call("model.decide", {
             "goal": state["goal"], "input_version": state["input_version"],
             "observations": state["observations"], "remaining": state["remaining"],
+            **({"revision": {"opinion": state["revisions"][-1]["opinion"],
+                             "start": state["revision_start"]}} if state.get("revisions") else {}),
         })
     except BudgetExhausted as exc:
         return {"outcome": "stopped", "reason": str(exc)}
@@ -17,8 +19,11 @@ def decide(state: State, call: Execute) -> State:
             return {"outcome": "stopped", "reason": "trial_requires_review"}
         return {"outcome": "stopped", "reason": "clarification_required", "question": result["clarify"]}
     if set(result) == {"finish"} and isinstance(result["finish"], str) and result["finish"].strip():
-        latest = next((o["result"]["status"] for o in reversed(state["observations"])
+        current = state["observations"][state.get("revision_start", 0):]
+        latest = next((o["result"]["status"] for o in reversed(current)
                        if o["result"].get("status") in ("trial_ready", "check_failed")), None)
+        if state.get("revisions") and latest is None:
+            return {"outcome": "stopped", "reason": "revision_missing_candidate"}
         if latest == "check_failed":
             return {"outcome": "stopped", "reason": "check_failed"}
         return {"outcome": "review", "reason": result["finish"]}

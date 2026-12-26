@@ -22,6 +22,7 @@ class Binding:
     recipe: str = ""
     planned_trial: bool = False
     parent_tool: str = ""
+    report_root: str = ""
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
@@ -90,7 +91,7 @@ class Catalog:
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
              bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner, b.roles, b.recipe,
-             b.planned_trial, b.parent_tool)
+             b.planned_trial, b.parent_tool, b.report_root)
             for _, b in sorted(entries.items())
         ])
 

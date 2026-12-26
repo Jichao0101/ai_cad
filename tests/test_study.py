@@ -1,5 +1,7 @@
 """Competing candidates share one target. Approval exposes only the verified winner."""
 from dataclasses import replace
+import json
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -16,6 +18,8 @@ class StudyTests(TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.rows = {}
+        self.root = Path(tmp.name).resolve()
+        self.opinions = []
         self.areas = [1000., 920., 1120.]
         self.edge = "e"
         self.bad = set()
@@ -25,6 +29,9 @@ class StudyTests(TestCase):
 
         def propose(payload):
             i = len(payload["observations"])
+            if payload.get("revision"):
+                self.opinions.append(payload["revision"])
+                i -= payload["revision"]["start"]
             self.model_calls += 1
             if i >= len(self.sequence):
                 return {"finish": "prefer last"}
@@ -46,7 +53,7 @@ class StudyTests(TestCase):
         tool = Tool("extend", "cad", "trial", True, ("surface:role", "edge:observed_id", "length:mm"),
                     ("artifact:observed_id",))
         operation = Binding(tool, perform, lambda *_: None, lambda cmd: self.rows[cmd["operation_id"]],
-                            roles=("floor",), planned_trial=True)
+                            roles=("floor",), planned_trial=True, report_root=str(self.root))
         params = tuple(Parameter("length" + str(i), "base", "extend", "length", "mm", "trial",
                                  dict(actor="fixture", authorization="local", value=v))
                        for i, v in enumerate((5., 3., 8., 6., 7.)))
@@ -146,6 +153,58 @@ class StudyTests(TestCase):
             self.assertNotIn("wait_id", view)
         with self.assertRaises(ValueError):
             self.app.create(replace(self.task, deadline_unix=float("nan")))
+
+    def test_revise_current_round_only_and_protect_report(self):
+        self.sequence = [0]
+        first = self.app.run(replace(self.task, budget=6))
+        run = first["run_id"]
+        original = self.app.report_path(run)
+        self.sequence = [1]
+        prior = dict(wait_id=first["wait_id"], report_id=first["report_id"], actor="fixture")
+        changed = self.service().revise(run, **prior, opinion="缩短一点 <script>")
+        self.assertEqual(changed["outcome"], "review")
+        self.assertEqual(changed["remaining"], 4)
+        self.assertNotEqual(first["report_id"], changed["report_id"])
+        self.assertNotEqual(first["wait_id"], changed["wait_id"])
+        self.assertEqual(self.opinions[-1], {"opinion": "缩短一点 <script>", "start": 1})
+        self.assertEqual(len(changed["comparison"]["candidates"]), 1)
+        self.assertEqual(changed["comparison"]["selected"]["artifact"], "file1")
+        later = self.app.report_path(run)
+        self.assertNotEqual(later, original)
+        html = later.read_text(encoding="utf8")
+        self.assertIn("缩短一点 &lt;script&gt;", html)
+        self.assertIn("3 mm（本次试验）", html)
+        self.assertIn("允许面积 900–1050 mm²", html)
+        data = json.loads(later.with_suffix(".json").read_text(encoding="utf8"))
+        self.assertEqual(data["review_history"][0]["report_id"], first["report_id"])
+        self.assertTrue(data["records"][0]["previous_round"])
+        self.assertEqual(data["records"][1]["parameters"]["length"]["source"], "trial")
+        self.assertEqual(data["rule"]["source"], "controlled")
+        self.assertTrue(data["unverified"])
+        with self.assertRaises(ValueError):
+            self.app.confirm(run, **prior, accept=True)
+        data = later.read_bytes()
+        later.write_bytes(b"changed")
+        decision = dict(wait_id=changed["wait_id"], report_id=changed["report_id"], actor="fixture", accept=True)
+        with self.assertRaises(ValueError):
+            self.app.confirm(run, **decision)
+        later.write_bytes(data)
+        self.app.confirm(run, **decision)
+        self.assertEqual(self.app.selected(run)["artifact"], "file1")
+        self.assertEqual(len(self.rows), 2)
+        self.app.report_path(run).write_bytes(b"modified")
+        with self.assertRaises(ValueError):
+            self.app.selected(run)
+
+    def test_finish_after_rejection_cannot_reuse_prior_candidate(self):
+        self.sequence = [0]
+        review = self.app.run(self.task)
+        self.sequence = []
+        result = self.app.revise(review["run_id"], wait_id=review["wait_id"],
+                                 report_id=review["report_id"], actor="fixture", opinion="adjust")
+        self.assertEqual(result["reason"], "revision_missing_candidate")
+        self.assertNotIn("wait_id", result)
+        self.assertEqual(len(self.rows), 1)
 
     def test_invalid_evidence_and_inverted_bounds(self):
         for bad in ({"source": ""}, {"minimum_mm2": 1100.}, {"maximum_mm2": float("inf")},

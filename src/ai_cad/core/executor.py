@@ -4,7 +4,6 @@ import json
 from time import time
 
 from ai_cad.contracts.tool import BudgetExhausted
-
 from ai_cad.contracts import RequestRejected, State, Task
 from ai_cad.contracts.plan import parse_action
 from ai_cad.contracts.parameter import UNITS
@@ -151,6 +150,10 @@ class Executor:
                 raise RequestRejected("comparison_scope_changed")
             if binding.planned_trial:
                 values = {k: v for k, v in args.items() if k != "input_version"}
+                for prior in state["observations"][:state.get("revision_start", 0)]:
+                    old = prior["result"].get("artifact")
+                    if old and values.get("parent") == old:
+                        raise RequestRejected("rejected_parent")
                 for prior in state["observations"]:
                     if (prior["tool"] == name and prior.get("failed_attempt") and prior["args"] == values):
                         raise BudgetExhausted("repeat_failed_trial")

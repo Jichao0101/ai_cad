@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from ai_cad.application.report import selection, stage_files
 from ai_cad.contracts import Task
 from ai_cad.contracts.parameter import UNITS, number
 from ai_cad.contracts.study import AreaStudy
@@ -34,6 +35,9 @@ class Controller:
         if writes and (not task.session.strip() or not task.document.strip()
                        or any(not b.query or not b.validate or b.tool.backend != "cad" for b in writes)):
             raise PermissionError("A trial needs a bound session, document, validator and receipt query")
+        roots = {b.report_root for b in writes}
+        if len(roots) > 1:
+            raise ValueError("All stage candidates must share an output directory")
         if task.study is not None:
             rule = task.study
             if (not isinstance(rule, AreaStudy) or len(writes) != 1 or writes[0].tool.name != rule.tool
@@ -60,17 +64,41 @@ class Controller:
         with self._graph(run) as driver:
             return driver.trace()
 
+    def _report_root(self, task, view):
+        if not any(o["result"].get("operation_id") for o in view.get("observations", ())):
+            return ""
+        return next((b.report_root for b in self._catalog.entries.values()
+                     if b.report_root and b.tool.writes and b.tool.name in task.permitted), "")
+
+    def report_path(self, run):
+        with self._graph(run) as driver:
+            view = driver.snapshot()
+            root = self._report_root(driver.task, view)
+            if not root or view["outcome"] not in ("accepted", "review", "rejected", "stopped"):
+                raise ValueError("No stage report")
+            return stage_files(root, driver.task, view, verify=True)
+
     def _advance(self, run, response=None):
         with self._journal.driver(run), self._graph(run) as driver:
-            if response and response["accept"] and driver.task.study:
-                self._verify_selection(driver.snapshot())
+            if response:
+                view = driver.snapshot()
+                root = self._report_root(driver.task, view)
+                if view.get("wait_id") != response["wait_id"] or view.get("report_id") != response["report_id"]:
+                    raise ValueError("Stale approval")
+                if root:
+                    stage_files(root, driver.task, view, verify=True)
+                if response["accept"] and (driver.task.study or root):
+                    self._verify_selection(view)
             result = driver.advance(response)
+            root = self._report_root(driver.task, result)
+            if root and result["outcome"] in ("accepted", "review", "rejected", "stopped"):
+                stage_files(root, driver.task, result)
             if result["outcome"] in ("accepted", "rejected", "stopped"):
                 self._journal.release(run)
             return result
 
     def _verify_selection(self, view):
-        winner = view.get("comparison", {}).get("selected")
+        winner = selection(view)
         if (not winner or view["outcome"] not in ("review", "accepted")
                 or view["report_id"] != report_fingerprint(view)):
             raise ValueError("No current selection")
@@ -83,10 +111,12 @@ class Controller:
         return dict(winner)
 
     def selected(self, run):
-        """The only handoff from a comparison. Always recheck persisted evidence."""
+        """Return only an approved artifact, after verifying the committed report and receipt."""
         view = self.query(run)
         if view["outcome"] != "accepted":
             raise PermissionError("Selection has not been approved")
+        if self._report_root(self._journal.read(run, self._policy), view):
+            self.report_path(run)
         return self._verify_selection(view)
 
     def advance(self, run):
@@ -96,6 +126,15 @@ class Controller:
         if type(accept) is not bool or not isinstance(actor, str) or not actor.strip():
             raise ValueError("Decision and actor required")
         return self._advance(run, dict(wait_id=wait_id, report_id=report_id, accept=accept, actor=actor))
+
+    def revise(self, run, *, wait_id, report_id, actor, opinion):
+        if not all(isinstance(item, str) and item.strip() for item in (actor, opinion)):
+            raise ValueError("Reviewer and revision request required")
+        task = self._journal.read(run, self._policy)
+        if not (task.study or self._report_root(task, self.query(run))):
+            raise PermissionError("No managed trial to revise")
+        return self._advance(run, dict(wait_id=wait_id, report_id=report_id, accept=False,
+                                       actor=actor, opinion=opinion.strip()))
 
     def run(self, task: Task) -> dict:
         return self.advance(self.create(task))

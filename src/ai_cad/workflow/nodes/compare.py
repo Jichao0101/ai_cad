@@ -22,7 +22,7 @@ def assess(record, study, version):
 
 def compare(state: State, *, study) -> State:
     rows = []
-    for record in state["observations"]:
+    for record in state["observations"][state.get("revision_start", 0):]:
         result = record["result"]
         if record["tool"] != study.tool or result["status"] not in ("trial_ready", "check_failed"):
             continue

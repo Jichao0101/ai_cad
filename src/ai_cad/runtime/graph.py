@@ -41,5 +41,5 @@ def compile_graph(call: Execute, saver, study=None):
     else:
         agent.add_conditional_edges("decide", route)
     agent.add_conditional_edges("engineering", lambda s: "decide" if s["outcome"] == "observed" else END)
-    agent.add_edge("review", END)
+    agent.add_conditional_edges("review", lambda s: "decide" if s["outcome"] == "revise" else END)
     return agent.compile(checkpointer=saver)

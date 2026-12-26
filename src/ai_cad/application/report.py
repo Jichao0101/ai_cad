@@ -1,0 +1,130 @@
+"""Local stage evidence beside the bound candidates. The checkpoint remains authoritative."""
+from dataclasses import asdict
+from html import escape
+import json
+from pathlib import Path
+
+from ai_cad.contracts.parameter import number
+from ai_cad.workflow.nodes.review import report_id
+
+
+STATUS = {"review": "等待审阅", "accepted": "已确认", "stopped": "已停止", "rejected": "已拒绝"}
+ASSESSMENT = {"area_outside_limits": "面积超限", "feasible": "在约束内", "geometry_failed": "几何检查失败",
+              "incomplete_evidence": "证据不足", "trial_ready": "几何已读回", "check_failed": "检查失败"}
+
+
+def selection(view):
+    if view.get("comparison"):
+        return view["comparison"].get("selected")
+    current = view["observations"][view.get("revision_start", 0):]
+    results = [o for o in current if o["result"].get("artifact")]
+    if not results or results[-1]["result"]["status"] != "trial_ready":
+        return None
+    # Within a round the last successful chain may replace failed trials, not independent successes.
+    chain = [o for o in results if o["result"]["status"] == "trial_ready"]
+    if any(b["args"].get("parent") != a["result"]["artifact"] for a, b in zip(chain, chain[1:])):
+        return None
+    last = chain[-1]["result"]
+    return {**{k: last[k] for k in ("artifact", "operation_id", "version")},
+            "trial_only": any(o.get("step", {}).get("trial_only", False) for o in chain)}
+
+
+def evidence(task, view):
+    rows = []
+    for i, record in enumerate(view["observations"]):
+        result = record["result"]
+        step = record.get("step", {})
+        row = {"operation": record["tool"], "arguments": record["args"], "status": result["status"],
+               "previous_round": i < view.get("revision_start", 0),
+               "parameters": step.get("parameters", {}), "checks": step.get("checks", []),
+               "feedback": record.get("feedback"), "failed_attempt": record.get("failed_attempt")}
+        for key in ("operation_id", "artifact", "version", "parent_version", "readback", "reason",
+                    "breakpoints", "closure", "region"):
+            if key in result:
+                row[key] = result[key]
+        rows.append(row)
+    return {"run": view["run_id"], "input": task.document, "input_version": task.input_version,
+            "outcome": view["outcome"], "reason": view.get("reason"), "report_id": report_id(view),
+            "stage": 1 + len(view.get("revisions", [])), "review_history": view.get("revisions", []),
+            "decision": view.get("approval"), "refusal": view.get("refusal"),
+            "rule": asdict(task.study) if task.study else None, "records": rows,
+            "comparison": view.get("comparison"), "remaining": view["remaining"],
+            "candidate": selection(view) if view["outcome"] in ("review", "accepted") else None,
+            "unverified": ["客户工程规则及 DS 验收", "后续工序实际可用性", "未采样位置的接缝连续性"]}
+
+
+def render(data, details):
+    def cell(value):
+        return "<td>" + escape(str(value if value is not None else "—")) + "</td>"
+
+    def measured(value):
+        return f"{value:.9g}" if number(value) else None
+
+    names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
+             "cad.join": "连接", "cad.split": "分割"}
+    sources = {"trial": "本次试验", "specified": "明确指定", "calculated": "计算", "searched": "搜索"}
+    comparison = data.get("comparison") or {}
+    assessment = {r["artifact"]: r["assessment"] for r in comparison.get("candidates", [])}
+    winner = (data["candidate"] or {}).get("artifact")
+    rows = []
+    notes = []
+    rule = data.get("rule")
+    if rule:
+        direction = {"maximize": "优先较大面积", "minimize": "优先较小面积", "": "未指定排序偏好"}
+        notes.append(f"允许面积 {rule['minimum_mm2']:g}–{rule['maximum_mm2']:g} mm²，"
+                     f"{direction[rule['preference']]}。依据为 {rule['source']}。")
+    for revision in data["review_history"]:
+        notes.append("上轮修改意见　" + revision["opinion"])
+    if data.get("decision"):
+        actor = data["decision"]["actor"]
+        notes.append("审阅身份　" + ("自动化测试，仅验证流程" if actor == "automated-fixture-only" else actor))
+    for r in data["records"]:
+        key = r.get("artifact")
+        if not key:
+            continue
+        result = r["readback"]
+        status = assessment.get(key, r["status"])
+        args = r["arguments"]
+        label = "此前试算" if r["previous_round"] else "本次选中" if key == winner else "保留记录"
+        parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
+                      for p in r["parameters"].values()]
+        operation = names.get(r["operation"], r["operation"])
+        values = (label, str(key) + ".CATPart", args.get("surface", args.get("cutter")),
+                  " ".join([operation, *parameters]), measured(result["surface"]["area_mm2"]),
+                  measured(result.get("seam", {}).get("max_deviation_mm")),
+                  "一致" if result["protected_unchanged"] else "有变化", ASSESSMENT.get(status, status))
+        rows.append("<tr>" + "".join(map(cell, values)) + "</tr>")
+    overview = "".join("<p>" + escape(note) + "</p>" for note in notes)
+    summary = "、".join(data["unverified"])
+    title = f"试算检查报告 · 第 {data['stage']} 轮 · {STATUS[data['outcome']]}"
+    return f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{title}</title>
+<style>body{{max-width:1100px;margin:3em auto;font:16px/1.65 system-ui;color:#19334a;padding:0 1em}}
+table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;padding:.6em;border:1px solid #cbd7dd}}
+th{{background:#e7f2f4}}pre,td,p{{white-space:pre-wrap;overflow-wrap:anywhere}}pre{{background:#f5f7f9;padding:1em}}</style>
+<h1>{title}</h1><p>输入文档　{escape(data['input'])}<br>输入版本　{escape(data['input_version'])}
+<br>报告标识　{data['report_id']}</p>
+{overview}<p>待核实　{escape(summary)}</p><h2>候选与检查</h2>
+<table><tr><th>用途</th><th>组件</th><th>区域</th><th>操作</th><th>面积 mm²</th>
+<th>接缝采样最大偏差 mm</th><th>保护面</th><th>结论</th></tr>{''.join(rows)}</table>
+<p>空白测量以横线表示。试算确认仅适用于所列版本及检查范围。</p>
+<details><summary>展开完整取值、读回与审阅记录</summary><pre>{escape(details)}</pre></details></html>"""
+
+
+def stage_files(root, task, view, *, verify=False):
+    folder = Path(root)
+    if folder.resolve(strict=True) != folder:
+        raise ValueError("Stage directory changed")
+    data = evidence(task, view)
+    raw = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
+    base = f"stage-{view['run_id']}-{data['stage']}-{view['outcome']}"
+    for suffix, content in ((".json", raw), (".html", render(data, raw))):
+        path = folder / (base + suffix)
+        if path.resolve() != path:
+            raise ValueError("Unexpected report path")
+        if verify or path.exists():
+            if path.read_bytes() != content.encode("utf8"):
+                raise ValueError("Stage report changed")
+        else:
+            with path.open("xb") as stream:
+                stream.write(content.encode("utf8"))
+    return path

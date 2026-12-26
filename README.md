@@ -11,14 +11,15 @@ clients/
   panel/                    任务状态查询函数，图形界面待实现
 src/ai_cad/
   bootstrap/                静态装配工具实现、知识版本和任务权限
-  application/              Controller 接纳任务、限制权限
+  application/              接纳任务、限制权限、管理重审及本地阶段报告
   contracts/
     tool.py                 模型可请求的能力、读写范围与检查约定
     plan.py                 工具请求格式
     parameter.py            任务参数及来源解析
+    study.py                同源候选可变项、面积约束与偏好
     node.py、state.py        节点调用契约与图状态
   agent/nodes/              决策节点，提出请求、澄清或结束
-  workflow/nodes/           操作、评价、人工审阅节点
+  workflow/nodes/           操作、评价、候选比较与人工审阅节点
   workflow/dynamic/         校验依赖和参数，按前序读数执行计划
   runtime/
     graph.py                组合父子图，统一调度与路由
@@ -170,3 +171,9 @@ $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 使用 `python -B -m tools.evaluation.reconcile_sheet $sheet --pid $hostId --exe $hostExe` 在受控试件验证错误绑定、关闭副本后丢失回执及构造前中断。注入位置在 CAD 适配器，标准 V5 持续运行。可用 `--fault host`、`--fault document`、`--fault saved`、`--fault before` 分别运行。
 
 调用登记已存在时只核对结果。若候选已保存、关闭并留下 `*.saved.json`，工程端先验证调用、来源和候选版本，再只读重开复测并补齐回执。保存证据不全、文件改变或绑定不一致时，保留待核对的记录并隔离对应工作区。请勿通过重新提交任务代替核对。
+
+### 阶段报告和按意见重审
+
+完成试算后，`Controller.report_path(run)` 返回与候选 CATPart 同目录的中文 HTML。报告按任务、轮次及审阅状态分别保留。首页给出规则、候选变化、测量值、意见与待核实项。展开可复核每项操作的取值依据、读回及拒绝原因，同名 JSON 供程序使用。构造前被拒绝的任务仅在任务库中留痕。
+
+`confirm` 接受或终止当前审阅。若需要修改，调用 `revise` 并提交本轮 `wait_id`、`report_id`、审阅身份和意见。新一轮从相同输入出发，使用原有权限、规则、可用参数和剩余预算。旧候选保留记录，禁止作为新一轮父件。批准和交接时检查当前报告及对应文件。用 `--revise` 运行前述比较命令可验证这一过程。该用例采用测试决策和自动审阅身份。

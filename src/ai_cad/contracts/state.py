@@ -38,3 +38,5 @@ class State(TypedDict, total=False):
     report_id: str
     approval: dict
     comparison: dict
+    revisions: list[dict]
+    revision_start: int
