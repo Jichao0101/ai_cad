@@ -286,3 +286,9 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 应用层 Design 在同一文档的事件记录中按版本发布已确认结果。通过 Controller.provenance 核对文档、来源版本、上游确认和最终操作，发布时以调用者读到的版本作并发校验。重新打开后回放 SurfaceSet 的依赖变更。读取 current 可查看当前选择与待重评项，用 require 校验具体产物及确认。历史任务仍可追溯。调用端按待重评项启动工程步骤，发布本身不会改写 CAD。
 
 在12 mm 组目录检查 pending.json 和 current.json，结合 comparison.json 确认原件保持版本，补面换版使两个分支失效。逐份核对新报告与父版本。第二轮对每个新等待点先提交旧报告标识，必须收到过期确认拒绝且仍在等待，随后才用新的自动化确认继续。
+
+## G3 关联基准复测
+
+在新版工作区沿用标准 V5 会话检查，执行 `python -B -m tools.transfer.basis --pid <PID> --exe <CNEXT完整路径> --folder runs/p7-evaluation/g3-basis`。目录内三份只读文件 design.CATPart、reference.CATPart 和 results.json 的 SHA-256 见 tools/transfer/basis.py。分别是已聚合的 B00 输入、历史对称面件和测量记录。将三者保持关闭，避免 CATIA 同标识冲突。每轮在新目录生成两个独立副本。执行中断先核对已保存记录及回执。
+
+G3 的特征点按 1 与 3、2 与 4 配对，正方向取 +Y。该绑定仅在评测入口定义。src/ai_cad/bootstrap/symmetry.py 组装一次只读观察和两次单独授权的试算。首个候选保留点对连线和中点，第二个沿用其回执构造中点连线与关联平面。operators/geometry/symmetry.py 的 1e-6 mm 位置限和 1e-8 单位方向向量差沿用历史基准的一致性口径。成功重开后才测量对照件。查看 comparison.json 的父项、位置残差、法向差和检查范围，readback.json 保留调度证据。
