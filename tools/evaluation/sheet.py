@@ -8,7 +8,7 @@ from uuid import uuid4
 from ai_cad.backends.catia.session import connect
 
 
-def create_sheet(pid: int, exe: Path, root: Path):
+def create_sheet(pid: int, exe: Path, root: Path, *, variant=False):
     app = connect(pid, exe)
     root.mkdir(parents=True, exist_ok=True)
     path = root.resolve() / f"sheet-{uuid4().hex}.CATPart"
@@ -35,8 +35,13 @@ def create_sheet(pid: int, exe: Path, root: Path):
 
     floor = rectangle((0., 0., 0.), (40., 0., 0.), "Floor")
     side = rectangle((40., 0., 0.), (40., 0., -15.), "Side")
-    rectangle((0., 0., 5.), (40., 0., 5.), "Roof")
+    height = 9. if variant else 5.
+    rectangle((0., 0., height), (40., 0., height), "Roof")
     append(factory.AddNewJoin(ref(floor), ref(side)), "Fold")
+    if variant:
+        group = group.HybridBodies.Add()
+        group.Name = "OtherSurfaces"
+        rectangle((0., 0., 15.), (30., 0., 15.), "Roof")
     part.Update()
     if path.exists() or app.ActiveDocument.Name != doc.Name:
         raise RuntimeError("Document or destination changed")
@@ -50,7 +55,8 @@ def create_sheet(pid: int, exe: Path, root: Path):
 
 if __name__ == "__main__":
     p = ArgumentParser()
+    p.add_argument("--variant", action="store_true")
     p.add_argument("--pid", type=int, required=True)
     p.add_argument("--exe", type=Path, required=True)
     args = p.parse_args()
-    create_sheet(args.pid, args.exe, Path("runs/p2-evaluation"))
+    create_sheet(args.pid, args.exe, Path("runs/p2-evaluation"), variant=args.variant)

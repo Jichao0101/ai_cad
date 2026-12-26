@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ai_cad.backends.catia.reader import Source, digest
+from ai_cad.operators.geometry.roles import Role
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.geometry import geometry
 from ai_cad.contracts import Task, Tool
@@ -57,7 +58,7 @@ def scenario(request):
 
 def observe(path, pid, exe):
     source = Source(pid, exe, "sheet", path, digest(path),
-                    tuple((s.lower(), "SheetGeometry", s) for s in ("Fold", "Floor", "Roof", "Side")))
+                    tuple(Role(s.lower(), s, ("SheetGeometry",)) for s in ("Fold", "Floor", "Roof", "Side")))
     target = path.parent / f"observation-{uuid4().hex}"
     model = Binding(Tool("model.decide", "model", "controlled test sequence"), scenario)
     app = assemble(model, *geometry(source), root=target)

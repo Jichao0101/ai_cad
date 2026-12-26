@@ -5,7 +5,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from ai_cad.backends.catia.geometry import incidence, locate
+from ai_cad.backends.catia.geometry import incidence, matching_surfaces
+from ai_cad.operators.geometry.roles import Role, resolve
 from ai_cad.backends.catia.reader import Source
 from ai_cad.bootstrap.geometry import geometry
 from ai_cad.contracts import Task
@@ -16,7 +17,7 @@ from ai_cad.core.executor import Executor
 class ObservationTests(TestCase):
     def setUp(self):
         self.source = Source(1, Path("CNEXT.exe").resolve(), "copy", Path("x.CATPart").resolve(),
-                             "v1", (("fold", "G", "F"), ("side", "G", "S")))
+                             "v1", (Role("fold", "F", ("G",)), Role("side", "S", ("G",))))
         self.task = Task("observe", "v1", frozenset({"cad.topology", "cad.distance"}), 3, "1", "copy")
 
     def test_edge_requires_two_exact_face_identities(self):
@@ -39,8 +40,7 @@ class ObservationTests(TestCase):
             return SimpleNamespace(Count=len(items), Item=lambda i: items[i-1])
         group = SimpleNamespace(Name="G", HybridShapes=values(SimpleNamespace(Name="F")))
         doc = SimpleNamespace(Part=SimpleNamespace(HybridBodies=values(group, group)))
-        with self.assertRaises(ValueError):
-            locate(doc, "G", "F")
+        self.assertEqual(len(list(matching_surfaces(doc, "F", ("G",)))), 2)
         with self.assertRaises(ValueError):
             replace(self.source, roles=self.source.roles * 2)
 
@@ -68,4 +68,4 @@ class ObservationTests(TestCase):
         def version(source):
             return Catalog(geometry(source)).version
         self.assertEqual(version(self.source), version(replace(self.source, roles=self.source.roles[::-1])))
-        self.assertNotEqual(version(self.source), version(replace(self.source, roles=(("fold", "G", "S"),))))
+        self.assertNotEqual(version(self.source), version(replace(self.source, roles=(Role("fold", "S", ("G",)),))))

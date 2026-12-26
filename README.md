@@ -71,4 +71,12 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 .\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe
 ```
 
-评价端指定几何角色和操作顺序。模型可见的是本次授权的角色和能力契约，文件位置由本地装配提供。此例仅支持明确绑定的两层几何集合与特征名，尚未覆盖任意复杂输入。
+评价端指定几何角色和操作顺序。模型可见的是本次授权的角色和能力契约，文件位置由本地装配提供。可在指定的几何集合内递归匹配特征名，并用任务给定的面积、面心区间区分候选。几何条件需有适用依据，受控件的尺寸仅用于评价。
+
+复核同名曲面时，以同样的宿主参数调用 `tools.evaluation.sheet` 并加 `--variant` 生成独立变体。将原测试件、变体路径分别设为 `$sheet`、`$variant`，再执行以下命令。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.verify_roles $sheet $variant --pid $hostId --exe $hostExe
+```
+
+结果写入本地 `runs/p2-evaluation/binding-*/bindings.json`，记录候选引用、集合层级、测量值、条件差异和拒绝原因。改名复用以内容版本不变为前提。

@@ -1,4 +1,5 @@
 """Static read-only CAD bindings. No paths or COM identities in tool arguments."""
+from dataclasses import asdict
 from functools import partial
 
 from ai_cad.backends.catia.reader import Source
@@ -10,10 +11,11 @@ from ai_cad.core.journal import fingerprint
 def geometry(source: Source):
     common = dict(
         backend="cad", effect="读取指定只读副本", recovery="文档、版本或角色变化后重新绑定",
-        version=fingerprint([source.document, source.version, sorted(source.roles)]),
-        requires=("已绑定的标准 V5", "只读副本", "允许的角色 " + ", ".join(sorted(r for r, _, _ in source.roles))),
+        version=fingerprint([source.document, source.version, sorted((asdict(r) for r in source.roles), key=lambda r: r["role"])]),
+        requires=("已绑定的标准 V5", "只读副本", "允许的角色 " + ", ".join(sorted(r.role for r in source.roles))),
         failures=("wrong_document_or_session", "environment_unverified", "unbound_role",
-                  "invalid_request_or_version", "duplicate_target"))
+                  "invalid_request_or_version", "duplicate_target", "no_match", "ambiguous",
+                  "incomplete_evidence"))
     tools = (
         Tool(name="cad.topology", description="查询曲面拓扑和边的归属证据",
              inputs=("surface:role",), outputs=("faces", "edges", "frame", "continuity"),

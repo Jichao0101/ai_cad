@@ -118,10 +118,28 @@ def distance(doc, first, second):
             "delta_mm": [y - x for x, y in zip(start, end)]}
 
 
-def locate(doc, group_name, feature_name):
-    """Resolve a specific two-level reference without choosing among duplicates."""
-    matches = [f for group in objects(doc.Part.HybridBodies) if group.Name == group_name
-               for f in objects(group.HybridShapes) if f.Name == feature_name]
-    if len(matches) != 1:
-        raise ValueError(f"Expected a unique feature, matched {len(matches)}")
-    return matches[0]
+def matching_surfaces(doc, name, groups=()):
+    """Search the allowed feature name recursively. Ordinals are valid only in this revision."""
+    def walk(parent, path, indices):
+        for i, group in enumerate(objects(parent.HybridBodies), 1):
+            here = (*path, group.Name)
+            if groups and here != groups[:len(here)]:
+                continue
+            if not groups or here == groups:
+                for j, feature in enumerate(objects(group.HybridShapes), 1):
+                    if feature.Name == name:
+                        yield here, (*indices, i, j), feature
+            if not groups or len(here) < len(groups):
+                yield from walk(group, here, (*indices, i))
+
+    yield from walk(doc.Part, (), ())
+
+
+def signature(doc, feature):
+    """Use surface properties, independent of the display name or selection order."""
+    spa = doc.GetWorkbench("SPAWorkbench")
+    measure = spa.GetMeasurable(doc.Part.CreateReferenceFromObject(feature))
+    area, = _numbers([measure.Area])
+    if area <= 0:
+        raise ValueError("Expected a surface")
+    return {"area_mm2": area * 1e6, "center_mm": _vector(measure, "GetCOG", 3)}
