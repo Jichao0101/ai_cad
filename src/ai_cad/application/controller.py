@@ -14,7 +14,8 @@ class Controller:
         self._allowed = allowed
         self._journal = Journal(root)
         self._policy = fingerprint({"revision": revision, "allowed": sorted(allowed),
-                                    "tools": [asdict(b.tool) for b in bindings]})
+                                    "tools": [(asdict(b.tool), b.measured_at, b.implementation is not None)
+                                              for b in bindings]})
         if len({b.tool.name for b in bindings}) != len(bindings):
             raise ValueError("Duplicate tool name")
 
@@ -30,6 +31,10 @@ class Controller:
                        or any(not b.query or not b.validate or b.tool.backend != "cad" for b in writes)):
             raise PermissionError("A trial needs a bound session, document, validator and receipt query")
         return self._journal.create(task, self._policy, bool(writes))
+
+    def describe(self, run, name):
+        task = self._journal.read(run, self._policy)
+        return Executor(self._bindings, task).describe(name)
 
     def _graph(self, run):
         task = self._journal.read(run, self._policy)

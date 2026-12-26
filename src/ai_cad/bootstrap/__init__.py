@@ -8,6 +8,9 @@ from ai_cad.core.executor import Binding
 def assemble(*bindings: Binding, root, trial_tools=frozenset(), revision="v2-readonly"):
     if trial_tools and (root is None or revision == "v2-readonly" or not revision.strip()):
         raise PermissionError("Trial operations require persistent storage and a pinned policy")
+    if not any(b.tool.name == "model.decide" and b.tool.backend == "model"
+               and not b.tool.writes and callable(b.implementation) for b in bindings):
+        raise ValueError("Missing decision binding")
     writable = {b.tool.name for b in bindings if b.tool.writes}
     if not trial_tools <= writable:
         raise ValueError("Unknown trial capability")

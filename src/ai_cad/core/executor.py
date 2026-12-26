@@ -1,6 +1,6 @@
 """All write requests require a live admission, bound identity, and a durable receipt."""
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Callable
 
 from ai_cad.contracts import Capability, RequestRejected, State, Task, Tool
@@ -10,9 +10,25 @@ from ai_cad.core.journal import Journal
 @dataclass(frozen=True)
 class Binding:
     tool: Tool
-    implementation: Capability
+    implementation: Capability | None
     validate: Callable[[Task, dict, list[dict]], None] | None = None
     query: Capability | None = None
+    unavailable: Callable[[Task], str | None] | None = None
+    measured_at: tuple[str, ...] = ()
+
+    def limitation(self, task: Task):
+        if self.tool.name not in task.permitted:
+            return "outside_task_scope"
+        if self.implementation is None:
+            return "not_implemented"
+        if self.unavailable:
+            try:
+                reason = self.unavailable(task)
+            except Exception:
+                return "environment_unverified"
+            if reason is not None:
+                return reason if isinstance(reason, str) and reason.strip() else "environment_unverified"
+        return None
 
 
 def data(value):
@@ -30,6 +46,14 @@ class Executor:
         self._task = task
         self._run = run
         self._journal = journal
+
+    def describe(self, name: str):
+        binding = self._tools.get(name)
+        if not binding:
+            return {"registered": False, "available": False, "reason": "not_found", "measured_at": []}
+        reason = binding.limitation(self._task)
+        return data({"registered": True, "available": reason is None, "reason": reason,
+                     "measured_at": binding.measured_at, "contract": asdict(binding.tool)})
 
     def __call__(self, name: str, payload: dict, *, state: State | None = None) -> dict:
         binding = self._tools.get(name)
@@ -51,6 +75,12 @@ class Executor:
 
         if not binding.tool.writes:
             validate()
+            reason = binding.limitation(self._task)
+            if reason:
+                return {"status": "unavailable", "reason": reason}
+            if name == "model.decide":
+                args["capabilities"] = [self.describe(n) for n in sorted(self._task.permitted)
+                                        if not n.startswith("model.")]
             result = data(binding.implementation(args))
             if name != "model.decide" and result.get("status") == "trial_ready":
                 raise RequestRejected("unexpected_trial_receipt")
@@ -67,6 +97,9 @@ class Executor:
         # A recorded command may already have changed the document. Compare its
         # exact request in claim(), then reconcile without repeating preconditions.
         if not self._journal.recorded(self._run, key):
+            reason = binding.limitation(self._task)
+            if reason:
+                return {"status": "unavailable", "reason": reason}
             validate()
         first, reply = self._journal.claim(self._run, self._task, key, command)
         if reply is not None:

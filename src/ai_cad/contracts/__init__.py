@@ -11,6 +11,13 @@ class Tool:
     backend: Backend
     description: str
     writes: bool = False
+    inputs: tuple[str, ...] = ()
+    outputs: tuple[str, ...] = ()
+    requires: tuple[str, ...] = ()
+    checks: tuple[str, ...] = ()
+    failures: tuple[str, ...] = ()
+    version: str = "1"
+    effect: str = ""
 
 
 @dataclass(frozen=True)
