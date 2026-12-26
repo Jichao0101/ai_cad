@@ -1,13 +1,14 @@
 import ast
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
 
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
 from ai_cad.core.executor import Binding
 
 
-def fixture(action, writes=False, status="observed"):
+def fixture(root, action, writes=False, status="observed"):
     events = []
 
     def model(p):
@@ -19,31 +20,39 @@ def fixture(action, writes=False, status="observed"):
         return {"status": status}
 
     service = assemble(Binding(Tool("model.decide", "model", "fixture"), model),
-                       Binding(Tool("cad.read", "cad", "fixture", writes), read))
+                       Binding(Tool("cad.read", "cad", "fixture", writes), read), root=root)
     return service, events
 
 
 class ArchitectureTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = directory.name
+
     def task(self, budget=2):
         return Task("test", "v1", frozenset({"model.decide", "cad.read"}), budget)
 
     def test_proposal_round_trip(self):
-        app, events = fixture({"tool": "cad.read", "args": {}})
+        app, events = fixture(self.root, {"tool": "cad.read", "args": {}})
         out = app.run(self.task())
         self.assertEqual(events, ["decision", "effect", "decision"])
         self.assertEqual(out["outcome"], "review")
 
     def test_stop_unknown_or_spent(self):
         for status, reason in [("unknown", "unverified_effect"), ("observed", "budget")]:
-            app, events = fixture({"tool": "cad.read", "args": {}}, status=status)
+            app, events = fixture(self.root, {"tool": "cad.read", "args": {}}, status=status)
             self.assertEqual(app.run(self.task(1))["reason"], reason)
             self.assertEqual(events, ["decision", "effect"])
 
     def test_no_write_or_rebinding(self):
         for write, args in [(True, {}), (False, {"input_version": "stale"})]:
-            app, events = fixture({"tool": "cad.read", "args": args}, writes=write)
-            with self.assertRaises((PermissionError, ValueError)):
-                app.run(self.task())
+            app, events = fixture(self.root, {"tool": "cad.read", "args": args}, writes=write)
+            if write:
+                with self.assertRaises(PermissionError):
+                    app.run(self.task())
+            else:
+                self.assertEqual(app.run(self.task())["reason"], "invalid_proposal")
             self.assertNotIn("effect", events)
 
     def test_boundaries(self):

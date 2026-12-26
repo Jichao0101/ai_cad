@@ -1,7 +1,15 @@
-"""Only this layer assembles the set of allowed implementations."""
+"""Explicit composition; no write authority in the default offline assembly."""
+from pathlib import Path
+
 from ai_cad.application.controller import Controller
 from ai_cad.core.executor import Binding
 
 
-def assemble(*bindings: Binding) -> Controller:
-    return Controller(bindings, frozenset(b.tool.name for b in bindings if not b.tool.writes))
+def assemble(*bindings: Binding, root, trial_tools=frozenset(), revision="v2-readonly"):
+    if trial_tools and (root is None or revision == "v2-readonly" or not revision.strip()):
+        raise PermissionError("Trial operations require persistent storage and a pinned policy")
+    writable = {b.tool.name for b in bindings if b.tool.writes}
+    if not trial_tools <= writable:
+        raise ValueError("Unknown trial capability")
+    allowed = frozenset(b.tool.name for b in bindings if not b.tool.writes) | trial_tools
+    return Controller(bindings, allowed, Path(root), revision)

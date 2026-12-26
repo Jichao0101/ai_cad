@@ -19,6 +19,8 @@ class Task:
     input_version: str
     permitted: frozenset[str]
     budget: int
+    session: str = ""
+    document: str = ""
 
 
 class State(TypedDict, total=False):
@@ -30,6 +32,12 @@ class State(TypedDict, total=False):
     action: dict
     outcome: str
     reason: str
+    report_id: str
+    approval: dict
+
+
+class RequestRejected(PermissionError):
+    """The operation was refused before dispatch."""
 
 
 class Capability(Protocol):
@@ -37,4 +45,4 @@ class Capability(Protocol):
 
 
 class Execute(Protocol):
-    def __call__(self, name: str, payload: dict) -> dict: ...
+    def __call__(self, name: str, payload: dict, *, state: State | None = None) -> dict: ...

@@ -1,0 +1,259 @@
+[
+  {
+    "case": "before",
+    "history": [
+      [
+        "inspect_boundary",
+        "observed"
+      ],
+      [
+        "fill_patch",
+        "trial_ready"
+      ]
+    ],
+    "writes": 1,
+    "queries": 0,
+    "trace": [
+      {
+        "next": [
+          "__start__"
+        ],
+        "step": -1,
+        "remaining": null,
+        "outcome": null
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 0,
+        "remaining": 4,
+        "outcome": null
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 1,
+        "remaining": 3,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 2,
+        "remaining": 3,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 3,
+        "remaining": 2,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 4,
+        "remaining": 2,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "review"
+        ],
+        "step": 5,
+        "remaining": 2,
+        "outcome": "review"
+      },
+      {
+        "next": [],
+        "step": 6,
+        "remaining": 2,
+        "outcome": "accepted"
+      }
+    ]
+  },
+  {
+    "case": "lost",
+    "history": [
+      [
+        "inspect_boundary",
+        "observed"
+      ],
+      [
+        "fill_patch",
+        "trial_ready"
+      ]
+    ],
+    "writes": 1,
+    "queries": 1,
+    "trace": [
+      {
+        "next": [
+          "__start__"
+        ],
+        "step": -1,
+        "remaining": null,
+        "outcome": null
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 0,
+        "remaining": 4,
+        "outcome": null
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 1,
+        "remaining": 3,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 2,
+        "remaining": 3,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 3,
+        "remaining": 2,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 4,
+        "remaining": 2,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "review"
+        ],
+        "step": 5,
+        "remaining": 2,
+        "outcome": "review"
+      },
+      {
+        "next": [],
+        "step": 6,
+        "remaining": 2,
+        "outcome": "accepted"
+      }
+    ]
+  },
+  {
+    "case": "fail-first",
+    "history": [
+      [
+        "inspect_boundary",
+        "observed"
+      ],
+      [
+        "fill_patch",
+        "check_failed"
+      ],
+      [
+        "fill_patch",
+        "trial_ready"
+      ]
+    ],
+    "writes": 2,
+    "queries": 0,
+    "trace": [
+      {
+        "next": [
+          "__start__"
+        ],
+        "step": -1,
+        "remaining": null,
+        "outcome": null
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 0,
+        "remaining": 4,
+        "outcome": null
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 1,
+        "remaining": 3,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 2,
+        "remaining": 3,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 3,
+        "remaining": 2,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 4,
+        "remaining": 2,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "engineering"
+        ],
+        "step": 5,
+        "remaining": 1,
+        "outcome": "requested"
+      },
+      {
+        "next": [
+          "decide"
+        ],
+        "step": 6,
+        "remaining": 1,
+        "outcome": "observed"
+      },
+      {
+        "next": [
+          "review"
+        ],
+        "step": 7,
+        "remaining": 1,
+        "outcome": "review"
+      },
+      {
+        "next": [],
+        "step": 8,
+        "remaining": 1,
+        "outcome": "accepted"
+      }
+    ]
+  }
+]
