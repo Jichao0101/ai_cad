@@ -166,3 +166,32 @@ def point_positions(doc, shape):
         if all(dist(p, q) > MM for q in points):
             points.append(p)
     return points
+
+def sample_borders(doc, feature, limit):
+    """Evenly spaced label sample only. Unresolved incidence cannot authorize construction."""
+    if type(limit) is not int or limit < 2:
+        raise ValueError("Expected a finite sampling budget")
+    sel = doc.Selection
+    if sel.Count2:
+        raise RuntimeError("Selection occupied")
+    spa = doc.GetWorkbench("SPAWorkbench")
+    edges = []
+    try:
+        sel.Add(feature)
+        sel.Search("Topology.CGMEdge,sel")
+        total = sel.Count2
+        indices = (range(1, total+1) if total <= limit else
+                   [1 + i*(total-1)//(limit-1) for i in range(limit)])
+        for i in indices:
+            ref = sel.Item2(i).Reference
+            text = ref.DisplayName
+            if incidence(text, {})[0] != "free":
+                continue
+            edge = spa.GetMeasurable(ref)
+            points = _vector(edge, "GetPointsOnCurve", 9)
+            edges.append(dict(id=_key(text), length_mm=_numbers([edge.Length])[0],
+                              kind="free", faces=[], start_mm=points[:3], middle_mm=points[3:6],
+                              end_mm=points[6:]))
+        return dict(inspected=len(indices), edges=edges, faces=[], complete=False)
+    finally:
+        sel.Clear()

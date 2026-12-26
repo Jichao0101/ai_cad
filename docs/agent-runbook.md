@@ -425,3 +425,5 @@ foreach ($case in 'closed', 'open', 'shifted') {
 匿名几何试验只在唯一已核对的标准 V5 上运行。使用独立虚拟环境与 PYTHONPATH=src，执行 python -m tools.evaluation.qwen_geometry --pid <PID> --case <a|b|c|d> --qwen-env <外部配置文件>，每次创建新目录。此入口只生成合成几何。decision 文件记录各次选择，state 中 before_save.derived 可核对向量和长度，audit 保存独立检具读回。人工审阅前不继续。
 
 用 --case e 观察两侧支撑面的跨距选择，用 --case a --tangent 检查显式相切关联。方法和初次失败均由模型决定，复测可选择不同方案。核对 audit.json 的 attempts、switched 及 state.json 的 readback.constraints。对通过的运行执行 python -m tools.evaluation.seam_readback <PID> <试验目录名> ...，查看新增 seams-*.json。每个支撑面都保留最近边对，含不接触的干扰面。
+
+客户件本地抽查使用 python -m tools.evaluation.customer_boundaries <PID>。仅读取 runs/p0-evaluation 中与初查指纹一致的五份只读副本。仅选输入下的方向盘 A 面集合，每件前三个特征。大特征最多分散抽取 48 个边标签，小特征读取完整拓扑。端点间距按本次观察范围统计，不代表整件最小距离。
