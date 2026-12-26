@@ -439,8 +439,11 @@ foreach ($case in 'closed', 'open', 'shifted') {
 ```powershell
 python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --case warp
 python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --case parallel
+python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --case crown
 ```
 
-两组使用相同任务目标。检查 `runs/qwen-geometry/<目录名>` 下的 decision 文件和 state.json，区分模型请求与实际执行。cad.precision 只对选定的面对做 SPA 测量。导出在本机保留，微分量取自通过周界匹配的 STEP 曲面。测量投影范围取自端点和中点，任意转角的曲面可能无法通过轴向范围区分。不能将采样跨度当作精确包围盒。
+三组使用相同任务目标。warp 的接缝沿程位移变化，parallel 的接缝为平移关系，crown 在变截面试件的基础上用三条样条放样生成横向起伏的支撑面。检查 `runs/qwen-geometry/<目录名>` 下的 decision 文件和 state.json，区分模型请求与实际执行。cad.precision 只对选定的面对做 SPA 测量。导出在本机保留，微分量取自通过周界匹配的 STEP 曲面。测量投影范围取自端点和中点，任意转角的曲面可能无法通过轴向范围区分。不能将采样跨度当作精确包围盒。
 
 focus 文件记录模型对匿名面采样跨度的比较。measurement 文件标明将哪次选面翻译为局部测量请求。comparison 文件按测量顺序列出当前面对的全部边对，字母对应 rows 的行序。模型选择的行和引用距离必须一致，选中的曲率、切向和法向等进入下一次工法决策。模型可在取得一对面的证据后直接构造。未通过检具的候选只反馈引用和无面号的误差。audit.json 用原始样条的首、中、末位置独立核查两条不同接缝，每条偏差小于 0.001 mm 才算采样吻合。这是合成试验条件，不能证明全缝连续性。
+
+method 文件记录提交工法选择时的观测。closest_surface_stations 是两面最近点，法向和主曲率按各自 STEP 曲面参数方向记录。displacement_vectors_mm 是沿两条接缝对应采样点的位移。最近点可能位于不同截面，面间最短距离与截面平移量应分别核对。以 state 中实际执行参数、候选读回和独立 audit 为准。若模型只返回操作请求而没有说明理由，无法从结果判断哪一项测量主导了选择。

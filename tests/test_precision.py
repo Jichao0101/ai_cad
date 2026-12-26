@@ -44,6 +44,12 @@ class Precision(TestCase):
         for x, y in ((r, 0.), (0., r)):
             rows[(x, y)] = dict(start_mm=[x,y,0.], end_mm=[x,y,h], middle_mm=[x,y,h/2], length_mm=h)
         face, result = bind(shapes, rows)
+        from OCP.gp import gp_Pnt
+        from ai_cad.backends.step.measure import surface_frame
+        mid = surface_frame(face, gp_Pnt(r/sqrt(2), r/sqrt(2), h/2))
+        self.assertAlmostEqual(max(map(abs, mid["principal_per_mm"])), .1)
+        with self.assertRaises(ValueError):
+            surface_frame(face, gp_Pnt(r/sqrt(2), r/sqrt(2), h+1))
         data = differential(face, *result[0.])
         self.assertAlmostEqual(data["curve_curvature_per_mm"], .1)
         self.assertAlmostEqual(max(map(abs, data["principal_per_mm"])), .1)
@@ -130,3 +136,14 @@ class SpatialTrial(TestCase):
             selected_pair(page, dict(option="B", gap_mm=2.355))
         self.assertEqual(selected_pair(page, dict(option="B", gap_mm=7))["first"], "y")
         self.assertEqual(selected_pair(page, dict(option="A", gap_mm=2.355))["second"], "x")
+
+    def test_displacements_follow_endpoint_correspondence(self):
+        from tools.evaluation.freeform import displacements
+        row = dict(points={"p": [0, 0, 0], "q": [2, 0, 0], "r": [0, 1, 0], "s": [2, 1, 0]},
+                   edges={"a": dict(ends=["p", "q"], middle_mm=[1, 0, 0]),
+                          "b": dict(ends=["s", "r"], middle_mm=[1, 1, 3])})
+        args = dict(first="a", second="b", start="p", end="r")
+        history = [dict(tool="cad.precision", result=row)]
+        self.assertEqual(displacements(history, args), [[0, 1, 0], [0, 1, 3], [0, 1, 0]])
+        with self.assertRaises(ValueError):
+            displacements(history, dict(args, end="p"))

@@ -10,7 +10,7 @@ from ai_cad.backends.catia.geometry import _vector
 
 def generate(pid, exe, root, case):
     # Coordinates are fixture data, not construction settings.
-    if case not in ("parallel", "warp"):
+    if case not in ("parallel", "warp", "crown"):
         raise ValueError("Unknown fixture")
     root.mkdir()
     path = root / (uuid4().hex+".CATPart")
@@ -34,18 +34,26 @@ def generate(pid, exe, root, case):
     for role, (x, y, offset, sign) in zip(roles, (
             [(0, 18, False, 1), (66, 7, False, 1), (0, 0, False, -1)] if case == "parallel" else
             [(67, -5, False, -1), (0, 0, False, -1), (0, 24, True, 1)])):
-        spline = factory.AddNewSpline()
-        for index, (u, v, h, change) in enumerate([
-                (0, 0, 0, 1), (10, 2, 5, -2), (25, -1, 3, 5), (38, 1, -3, 3), (48, 0, 0, -1)]):
-            p = add(factory.AddNewPointCoord(float(x+u), float(y+v), float(h + (change if offset else 0))),
-                    role+"_P"+str(index))
-            spline.AddPoint(ref(p))
-        spline.SetClosing(0)
-        add(spline, role+"_guide")
+        def section(name, side, rise):
+            spline = factory.AddNewSpline()
+            for index, (u, v, h, change) in enumerate([
+                    (0, 0, 0, 1), (10, 2, 5, -2), (25, -1, 3, 5), (38, 1, -3, 3), (48, 0, 0, -1)]):
+                xyz = float(x+u), float(y+v+sign*side), float(h + (change if offset else 0) + rise)
+                p = add(factory.AddNewPointCoord(*xyz), name+"_P"+str(index))
+                spline.AddPoint(ref(p))
+            spline.SetClosing(0)
+            return add(spline, name+"_guide")
+        spline = section(role, 0., 0.)
         if x == 0:
             seam[role] = _vector(spa.GetMeasurable(ref(spline)), "GetPointsOnCurve", 9)
-        direction = factory.AddNewDirectionByCoord(0., float(sign), 0.)
-        add(factory.AddNewExtrude(ref(spline), 5., 0., direction), role)
+        if case == "crown":
+            loft = factory.AddNewLoft()
+            for rail in (spline, section(role+"_mid", 2.5, .45), section(role+"_outer", 5., 0.)):
+                loft.AddSectionToLoft(ref(rail), 1, None)
+            add(loft, role)
+        else:
+            direction = factory.AddNewDirectionByCoord(0., float(sign), 0.)
+            add(factory.AddNewExtrude(ref(spline), 5., 0., direction), role)
     part.Update()
     if path.exists() or app.ActiveDocument.Name != doc.Name:
         raise RuntimeError("Fixture context changed")
@@ -98,7 +106,7 @@ def gauge(shape, target):
 def compact(result):
     if "step_derivatives" not in result:
         return {"issue": result.get("issue", "Unavailable")}
-    data = {k: result[k] for k in ("owners", "points", "edges", "spa_gap", "step_derivatives")}
+    data = {k: result[k] for k in ("owners", "points", "edges", "spa_gap", "closest_frames", "step_derivatives")}
     data["pairs"] = []
     for pair in result["edge_pairs"]:
         keys = (pair["first"], pair["second"])
@@ -155,17 +163,6 @@ def edge_table(prompt):
     return {k: dict(owner=v[0], length=v[1], endpoints=v[2:4], curvature=v[4],
                     principal=v[5], midpoint=v[6], tangent=v[7], normal=v[8])
             for k, v in prompt["edges"].items()}
-
-
-def pair_table(prompt):
-    """Group by observed arc lengths. No thresholds or filtering."""
-    groups = {}
-    for a, b, gap, dx, variation, p, r in prompt["pairs"]:
-        x, y = prompt["edges"][a], prompt["edges"][b]
-        label = f"{x[0]}({x[1]:.3f}mm) 和 {y[0]}({y[1]:.3f}mm)"
-        groups.setdefault(label, []).append(dict(first=a, second=b, 沿弦错位=dx, 间距=gap,
-                                                位移变化=variation, start=p, end=r))
-    return groups
 
 
 def sample_ranges(rows):
@@ -247,3 +244,23 @@ def selected_pair(page, reply):
         if label(i) == reply.get("option") and round(row[2], 3) == reply.get("gap_mm"):
             return dict(zip(("first", "second", "gap_mm", "shift_mm", "variation_mm", "start", "end"), row))
     raise ValueError("所选行标识和引用间距与测量表不一致，请核对同一行。")
+
+
+def displacements(observations, selection):
+    """Return vectors in a common traversal, preserving measured reference identity."""
+    a, b = selection["first"], selection["second"]
+    for obs in observations:
+        row = obs["result"]
+        if obs["tool"] != "cad.precision" or not {a, b} <= row.get("edges", {}).keys():
+            continue
+        def samples(key, start):
+            edge = row["edges"][key]
+            first, last = edge["ends"]
+            if first != start:
+                first, last = last, first
+            if first != start:
+                raise ValueError("Endpoint does not belong to measured edge")
+            return (row["points"][first], edge["middle_mm"], row["points"][last])
+        points = zip(samples(a, selection["start"]), samples(b, selection["end"]))
+        return [[round(y-x, 8) for x, y in zip(p, q)] for p, q in points]
+    raise ValueError("Missing measured displacement")

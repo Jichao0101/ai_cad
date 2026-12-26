@@ -197,6 +197,8 @@ def project(payload, *, spatial=False):
                 displacement_count=len(data["displacements"]))
         if o["tool"] == "cad.precision":
             data = freeform.compact(result)
+            if "issue" in data:
+                data["attempted"] = [o["args"][k] for k in ("first", "second")]
         if "readback" in result:
             rb = result["readback"]
             if spatial:
@@ -269,7 +271,7 @@ def run(pid, env, case, tangent=False):
             json.dump(data, stream, ensure_ascii=False, indent=2)
 
     exe = Path("D:/catia/win_b64/code/bin/CNEXT.exe")
-    spatial = case in ("parallel", "warp")
+    spatial = case in ("parallel", "warp", "crown")
     goal = freeform.GOAL if spatial else GOAL
     path, roles, target = (freeform.generate if spatial else generate)(pid, exe, folder / "input", case)
     target["tangent"] = tangent
@@ -322,6 +324,9 @@ def run(pid, env, case, tangent=False):
                     if not error:
                         pair = {choice["first"], choice["second"]}
                         if not any(set(p) == pair for p in measured):
+                            if any(o["tool"] == "cad.precision" and set(o["result"].get("attempted", [])) == pair
+                                   for o in context["observations"]):
+                                raise BudgetExhausted("precision_unavailable")
                             request = dict(tool="cad.precision", args={k: choice[k] for k in ("first", "second")})
                             save(f"measurement-{len(calls)}.json", dict(selection=choice, tool_request=request))
                             return request
@@ -331,9 +336,9 @@ def run(pid, env, case, tangent=False):
                                   dict(role="user", content=error)])
                 else:
                     raise BudgetExhausted("unverified_measurement_citation")
-                gap = next(o["result"]["spa_gap"]["minimum_mm"] for o in prompt["observations"]
-                           if o["tool"] == "cad.precision" and set(o["result"].get("owners", []))
-                           == {choice["first"], choice["second"]})
+                measured_pair = next(o["result"] for o in prompt["observations"]
+                                     if o["tool"] == "cad.precision" and set(o["result"].get("owners", [])) == pair)
+                gap = measured_pair["spa_gap"]["minimum_mm"]
                 comparison_query = [dict(role="user", content=freeform.compare_edges(page, spec, gap))]
                 if failures:
                     comparison_query[0]["content"] += "\n前次试算及误差 " + json.dumps(failures, ensure_ascii=False)
@@ -354,7 +359,9 @@ def run(pid, env, case, tangent=False):
                 else:
                     raise BudgetExhausted("unverified_pair_citation")
                 messages[-1]["content"] = json.dumps(dict(
-                    goal=spec, support_comparison=choice, selected_boundaries=selection,
+                    goal=spec, selected_boundaries=selection,
+                    closest_surface_stations=measured_pair["closest_frames"],
+                    displacement_vectors_mm=freeform.displacements(context["observations"], selection),
                     measured={k: v for k, v in freeform.edge_table(page).items()
                               if k in (selection["first"], selection["second"])},
                     points_mm={key: coords for obs in context["observations"] if obs["tool"] == "cad.precision"
@@ -362,10 +369,11 @@ def run(pid, env, case, tangent=False):
                                if key in (selection["start"], selection["end"])},
                     feedback=failures, constructions=[t for t in prompt["capabilities"] if t["writes"]],
                     further_observations=[t["name"] for t in prompt["capabilities"] if not t["writes"]],
-                    request="这是你刚选中的两条接缝及对应实测数据。start 到 end 是第一条边移向第二条边的端点位移，"
-                            "variation_mm 为两边起点、中点和终点的位移变化量。核对曲率、位置及形状后自主选择工法。"
-                            "返回 JSON 工具请求 tool 和 args。边用 E 编号，点用 P 编号。"),
+                    request="displacement_vectors_mm 为首、中、末从第一条接缝到第二条的位移，start 到 end 为首组点。"
+                            "请结合位移和曲率自主决定最简单的可行构造，优先减少独立控制截面的数量。"
+                            "返回 JSON，geometry 为一句基于测量的工法依据，tool 和 args 为工具请求。边用 E 编号，点用 P 编号。"),
                     ensure_ascii=False)
+                save(f"method-{len(calls)+1}.json", json.loads(messages[-1]["content"]))
         if examples:
             # Apply the very same public preconditions to every proposal. No access to the gauge.
             allowed = []
@@ -399,6 +407,8 @@ def run(pid, env, case, tangent=False):
             print("decision", len(calls), reply.get("tool", list(reply)), flush=True)
             if not isinstance(reply, dict):
                 return reply
+            if spatial:
+                reply = {k: v for k, v in reply.items() if k != "geometry"}
             try:
                 if "clarify" in reply and not retry:
                     raise ValueError("若存在尚未查询的相关区域，请自行获取可观测的几何证据。只有设计意图不明确才请用户决定。")
@@ -494,7 +504,7 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", required=True, type=int)
     parser.add_argument("--qwen-env", required=True, type=Path)
-    parser.add_argument("--case", required=True, choices=(*CASES, "parallel", "warp"))
+    parser.add_argument("--case", required=True, choices=(*CASES, "parallel", "warp", "crown"))
     parser.add_argument("--tangent", action="store_true")
     args = parser.parse_args()
     run(args.pid, args.qwen_env, args.case, args.tangent)

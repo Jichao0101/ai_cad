@@ -10,7 +10,10 @@ from ai_cad.operators.geometry.scene import scene
 
 
 def measure(args, *, workspace):
-    from ai_cad.backends.step.measure import fields
+    try:
+        from ai_cad.backends.step.measure import fields
+    except ImportError:
+        return dict(status="observed", issue="精确测量组件不可用，无法核实微分量")
     version = args["input_version"]
     facts = evidence(args["_context"]["observations"], version)
     pair = [args["first"], args["second"]]
@@ -25,7 +28,8 @@ def measure(args, *, workspace):
     try:
         path, gap, pairs = measure_pair(workspace, pair, refs)
         sha = digest(path)
-        frames = fields(path, supports)
+        stations = {pair[0]: gap['first_mm'], pair[1]: gap['second_mm']}
+        frames, closest = fields(path, supports, stations)
         if digest(path) != sha:
             raise RuntimeError("Exchange file changed")
     except ValueError:
@@ -33,13 +37,13 @@ def measure(args, *, workspace):
     edges = {k: e for k, e in view["edges"].items() if e["owner"] in pair}
     points = {p: view["points"][p] for e in edges.values() for p in e["ends"]}
     return dict(status="observed", version_scope=version, owners=pair, edges=edges, points=points,
-                spa_gap=gap, edge_pairs=pairs, step_derivatives=frames, exchange_sha256=sha)
+                spa_gap=gap, closest_frames=closest, edge_pairs=pairs, step_derivatives=frames, exchange_sha256=sha)
 
 
 def precision(workspace):
     return Binding(Tool("cad.precision", "cad",
                         "选择两个面号 first、second，实测 V5 最近点和全部边对间距，并在核对的 STEP 曲面上"
-                        "求每条边中点切向、曲线曲率、面参数法向及主曲率。法向符号由参数方向决定。",
+                        "求面间最近点的法向与主曲率，以及每条边中点切向、曲线曲率、面参数法向及主曲率。法向符号由参数方向决定。",
                         inputs=("first:observed_id", "second:observed_id"),
-                        outputs=("spa_gap", "edge_pairs", "step_derivatives"), kind="composite"),
+                        outputs=("spa_gap", "closest_frames", "edge_pairs", "step_derivatives"), kind="composite"),
                    partial(measure, workspace=workspace), contextual=True)
