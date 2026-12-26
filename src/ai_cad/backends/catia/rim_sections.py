@@ -1,7 +1,8 @@
 """Reuse verified construction planes to intersect the A-surface on the trimmed candidate."""
 from math import dist, isfinite
 
-from ai_cad.operators.geometry.rim_chain import ON_PLANE
+from ai_cad.operators.geometry.rim_chain import ON_PLANE, local
+from ai_cad.operators.geometry.section_center import EPS, classify
 from ai_cad.operators.geometry.rim_sections import CLOCKS, check_plane, section
 from .geometry import _search, _vector
 from .inventory import objects
@@ -41,6 +42,30 @@ def context(doc, command, workspace, role):
     return frame, planes, supports(doc, role)[2], shapes
 
 
+def profile(doc, frame, group, extreme):
+    spa = doc.GetWorkbench("SPAWorkbench")
+    outer = spa.GetMeasurable(doc.Part.CreateReferenceFromObject(group.Item("twelve_Outer")))
+    from pywintypes import com_error
+    edges = []
+    for _, ref in _search(doc, group.Item("ZX_Section"), "Edge"):
+        measured = spa.GetMeasurable(ref)
+        pts = _vector(measured, "GetPointsOnCurve", 9)
+        samples = [local(frame, pts[i:i+3]) for i in (0, 3, 6)]
+        gap = float(outer.GetMinimumDistance(ref))
+        if not isfinite(gap) or gap < 0:
+            raise ValueError("Invalid edge distance")
+        edge = dict(points=samples, length=float(measured.Length), gap=gap)
+        edges.append(edge)
+        if all(p[0] < 0 for p in samples):
+            try:
+                radius = float(measured.Radius)
+            except (com_error, AttributeError):
+                continue  # General intersection splines have no native radius.
+            if isfinite(radius) and radius > EPS:
+                edge["circle"] = local(frame, _vector(measured, "GetCenter", 3)), radius
+    return classify(edges, extreme)
+
+
 def read(doc, frame, planes, skin, shapes):
     part = doc.Part
     ref = part.CreateReferenceFromObject
@@ -63,7 +88,8 @@ def read(doc, frame, planes, skin, shapes):
         guide_gap = float(m.GetMinimumDistance(ref(shapes.Item(k+"_Guide"))))
         curve_gap = float(spa.GetMeasurable(ref(outer)).GetMinimumDistance(ref(group.Item(kind+"_Section"))))
         results[k] = section(frame, k, point, _vector(m, "GetPoint", 3), guide_gap, curve_gap)
-    return dict(edge_lengths_mm=cuts, extrema=results, passed=True)
+    center = profile(doc, frame, group, results["twelve"]["uv_mm"])
+    return dict(edge_lengths_mm=cuts, extrema=results, center12=center, passed=True)
 
 
 def build(doc, command, guard, *, workspace, role):
@@ -99,7 +125,14 @@ def build(doc, command, guard, *, workspace, role):
 
 def inspect(doc, command, initial, *, workspace, role):
     result = read(doc, *context(doc, command, workspace, role))
-    result["passed"] = initial["passed"] and all(
+    before, after = initial["center12"], result["center12"]
+    stable = all(before.get(k) == after.get(k) for k in ("status", "method", "edge_count", "samples"))
+    if stable and before["edge_count"]:
+        stable = abs(before["perimeter_mm"]-after["perimeter_mm"]) <= EPS
+    if stable and before["center_uv_mm"] is not None:
+        stable = (dist(before["center_uv_mm"], after["center_uv_mm"]) <= EPS
+                  and abs(before["l1_mm"]-after["l1_mm"]) <= EPS)
+    result["passed"] = stable and initial["passed"] and all(
         dist(v, initial["edge_lengths_mm"][k]) <= ON_PLANE for k, v in result["edge_lengths_mm"].items()
     ) and all(dist(row[field], initial["extrema"][k][field]) <= ON_PLANE
               for k, row in result["extrema"].items() for field in ("point_mm", "station_mm"))

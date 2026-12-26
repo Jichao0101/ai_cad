@@ -108,13 +108,29 @@ def render(data, details):
                 notes.append(f"{clock} 点坐标 {row['point_mm']} mm，"
                              f"截面残差 {row['residual_mm']:.5g} mm，曲线距离 {row['curve_gap_mm']:.5g} mm。")
         if r["operation"] == "cad.rim_sections":
-            notes.append("按《方向盘设计流程》第 15–16 页取本次局部截面。外侧极值与引导线站位分别测量，尚未确定截面中心及材料偏距。")
+            notes.append("按《方向盘设计流程》第 15–16 页取本次局部截面。外侧极值与引导线站位分别测量，材料偏距待确定。")
             for k, clock in (("twelve", 12), ("nine", 9), ("six", 6)):
                 row = result["extrema"][k]
                 u, v = row["uv_mm"]
                 notes.append(f"{clock} 点 {row['plane']} 截面外侧极值（径向坐标、轴向坐标）"
                              f"为（{u:.6f}，{v:.6f}）mm，距站位 {row['station_delta_mm']:.6f} mm，"
                              f"站位距引导线 {row['guide_gap_mm']:.6g} mm。")
+            c = result["center12"]
+            if c["center_uv_mm"] is not None:
+                label = "圆" if c["status"] == "circle" else "椭圆"
+                u, v = c["center_uv_mm"]
+                basis = "原生圆弧共心、等径且覆盖整圈" if c["method"] == "native" else f"{c['samples']} 个截线采样点符合{label}"
+                notes.append(f"十二点闭环{basis}，中心（{u:.6f}，{v:.6f}）mm，"
+                             f"至外侧极值距离 L1 为 {c['l1_mm']:.6f} mm。")
+            else:
+                reason = {"missing": "未定位到极值所属的边", "open": "截线存在开口",
+                          "ambiguous": "截线分支或候选环不唯一", "undersampled": "闭环采样不足",
+                          "wrong_region": "轮廓超出十二点区域", "degenerate": "约束无法确定唯一中心",
+                          "non_elliptic": "闭环采样未形成椭圆约束", "coverage": "采样顺序未覆盖完整一圈",
+                          "inconsistent": "闭环采样与同一圆或椭圆不一致"}[c["status"]]
+                if c["edge_count"]:
+                    notes.append(f"十二点闭环共 {c['edge_count']} 条边，周长 {c['perimeter_mm']:.6f} mm。")
+                notes.append(f"十二点中心待定。{reason}。暂不生成中心和 L1，依赖中心的草图需补充定位依据。")
         if r["operation"] == "cad.rim_trim":
             notes.append(f"依据《{result['rule']}》，以外推前半圈 {result['raw_mm']:.6f} mm 为基准，"
                          "两端站位各向内取 15%，九点向两侧各取 20%。")

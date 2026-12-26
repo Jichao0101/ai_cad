@@ -64,8 +64,8 @@ def continuous_trim(workspace):
 
 def section_trials(workspace):
     return downstream(workspace, rim_sections, "cad.rim_sections", "cad.rim_trim",
-                      "求 A 面截线和三站外侧极值", "三段引导线及对应站位",
-                      ("基准面方向", "站位到引导线距离", "唯一外侧极值", "保存重开"), "rim-sections-v1")
+                      "求 A 面截线、三站外侧极值并识别十二点中心", "三段引导线及对应站位",
+                      ("基准面方向", "站位到引导线距离", "唯一外侧极值", "十二点闭环及中心依据", "保存重开"), "rim-sections-v2")
 
 
 def downstream(workspace, backend, name, parent, description, prerequisite, checks, revision):
