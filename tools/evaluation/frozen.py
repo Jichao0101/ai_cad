@@ -66,7 +66,7 @@ def load_dataset(folder):
     """All identity, provenance and review records remain on the evaluator side."""
     folder = folder.resolve(strict=True)
     spec = json.loads((folder / "release.json").read_text(encoding="utf8"))
-    if set(spec) != {"cases", "releases", "roles", "knowledge", "model"}:
+    if set(spec) - {"zones"} != {"cases", "releases", "roles", "knowledge", "model"}:
         raise ValueError("Invalid release fields")
     cases = [Case(**row) for row in spec["cases"]]
     indexed = partition(cases)
@@ -91,6 +91,18 @@ def load_dataset(folder):
             inputs[row.case_id] = (path, row.input_hash, bindings_for(spec["roles"][row.case_id]))
     if not any(indexed[i].partition == "development" for i in inputs):
         raise ValueError("Development release required before holdout")
+    zones = spec.get("zones", {})
+    if not isinstance(zones, dict) or not zones.keys() <= inputs.keys():
+        raise ValueError("Unknown case scope")
+    for key, scopes in zones.items():
+        allowed = {role.role for role in inputs[key][2]}
+        if not isinstance(scopes, dict) or not scopes:
+            raise ValueError("Missing regional topics")
+        for topic, roles in scopes.items():
+            if (not topic.startswith("boundary.") or not topic[9:].isidentifier()
+                    or not isinstance(roles, list) or len(roles) < 2 or len(set(roles)) != len(roles)
+                    or not set(roles) <= allowed):
+                raise ValueError("Invalid regional topic or support")
     originals = {digest(p) for p in answers.rglob("*") if p.is_file() and p.suffix.lower() == ".catpart"}
     if not {c.original_hash for c in cases} <= originals:
         raise ValueError("Missing evaluator-side references")

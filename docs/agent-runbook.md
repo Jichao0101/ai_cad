@@ -201,7 +201,9 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 
 ### 逐区核对缺陷和改动
 
-每个检测输入限定同一种表面用途。只有一次观察得到唯一完整闭环，且当前 boundary 规则明确要求表面连续（`continuous_skin_required`）或保留开口（`preserve_openings`）时，程序才给出对应判断。缺少用途、存在未决先决条件、无闭环或多个闭环时交回审阅。此判断不授予修改权限。
+未指定区域时，按单一用途处理唯一闭环。多区域任务在 `release.json` 的 `zones` 下按用例编号登记区域主题和支撑面角色列表，如 `{"frame":{"boundary.A":["west","east","south","north"]}}`。冻结时核对各角色已放行。程序先在全体支撑面上找闭环，再按支撑面归属查找唯一适用的区域主题。跨区、归属重叠或依据不足时提交审阅。未解析的拓扑可能影响其他区域，当前会暂停该件所有闭环的用途判定。
+
+区域规则明确要求表面连续（`continuous_skin_required`）或保留开口（`preserve_openings`）时，程序才给出对应判断。判断只用于观察。运行 `python -B -m tools.evaluation.zone_release --pid $hostId --exe $hostExe` 生成合成件并只读复测。评价端按构造坐标预先建立独立标注，结果见本次目录的 `answers/regions.json`。完好面无报警仅表示观察未触发缺陷判断。
 
 评价方独立运行 `python -B -m tools.evaluation.regions summary.json annotations.json measurements.json regions.json`。两份评价输入按项目与冻结版本提供 project、pin 和 cases。每条记录绑定 case、input_version。标注包含 review_ref 和 regions，区域填写 id、edges、label、editable，类别为 defect、healthy、intentional、insufficient。改动记录填写 run、evidence、checked 和 changed，后两项为已检查和实际发生改动的区域编号列表。评价方须核实检查覆盖范围，写入任务需提供候选和原件的独立测量。观察摘要和评价输入的摘要值随结果保存。
 

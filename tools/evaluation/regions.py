@@ -30,17 +30,25 @@ def evaluate(case, reference, changes):
         raise ValueError("Change outside measurement coverage")
     regions = reference["regions"]
     names = identifiers([r["id"] for r in regions])
-    answer = case["inspection"]
-    target = identifiers(answer["edges"])
-    prediction = answer["decision"]
-    if prediction not in ("review", "defect", "preserve"):
-        raise ValueError("Unexpected disposition")
-    if prediction != "review":
-        geometry = case.get("geometry") or {}
-        if (not case["observation_complete"] or not target or not answer["rules"]
-                or geometry.get("version") != case["input_version"] or geometry.get("assessment") != "candidate"
-                or len(geometry["loops"]) != 1 or identifiers(geometry["loops"][0]["edges"]) != target):
-            raise ValueError("Unsubstantiated decision")
+    geometry = case.get("geometry") or {}
+    loops = [identifiers(loop["edges"]) for loop in geometry.get("loops", [])]
+    multi = "inspections" in case
+    answers = case["inspections"] if multi else [case["inspection"]]
+    predictions = {}
+    for answer in answers:
+        target = identifiers(answer["edges"])
+        prediction = answer["decision"]
+        if prediction not in ("review", "defect", "preserve") or target in predictions:
+            raise ValueError("Unexpected or repeated disposition")
+        if prediction != "review":
+            if (not case["observation_complete"] or not target or not answer["rules"]
+                    or geometry.get("version") != case["input_version"] or geometry.get("unresolved")
+                    or (not multi and (geometry.get("assessment") != "candidate" or len(loops) != 1))
+                    or loops.count(target) != 1):
+                raise ValueError("Unsubstantiated decision")
+        predictions[target] = prediction
+    if multi and case["observation_complete"] and (len(loops) != len(predictions) or set(loops) != predictions.keys()):
+        raise ValueError("Missing regional dispositions")
     seen = set()
     rows = []
     for region in regions:
@@ -51,7 +59,8 @@ def evaluate(case, reference, changes):
         if (not edges and label in ("defect", "intentional")) or (edges and edges in seen):
             raise ValueError("Missing or ambiguous target")
         seen.add(edges)
-        selected = bool(target) and target == edges
+        selected = bool(edges) and edges in predictions
+        prediction = predictions.get(edges, "no_alarm" if label == "healthy" and loops else "review")
         detected = prediction == "defect" and selected
         if label == "defect":
             detection = "hit" if detected else "miss"
@@ -72,11 +81,12 @@ def evaluate(case, reference, changes):
                      "modified": modified if name in covered else None, "needs_review": pending,
                      "status": "failed" if failure else "pending" if pending else "passed"})
     outside = sorted(changed - names)
-    unmatched = prediction == "defect" and target not in seen
+    unmatched = sum(v == "defect" and k not in seen for k, v in predictions.items())
+    unresolved = sum(v == "review" and k not in seen for k, v in predictions.items())
     status = ("failed" if outside or unmatched or any(r["status"] == "failed" for r in rows)
-              else "pending" if any(r["needs_review"] for r in rows) else "passed")
+              else "pending" if unresolved or geometry.get("unresolved") or any(r["needs_review"] for r in rows) else "passed")
     return {"case": case["case"], "run": case["run"], "status": status, "regions": rows,
-            "outside": outside, "unmatched_alarm": unmatched, "evidence": changes["evidence"],
+            "outside": outside, "unmatched_alarm": unmatched, "unmapped_review": unresolved, "evidence": changes["evidence"],
             "review_ref": reference["review_ref"], "input_version": case["input_version"]}
 
 

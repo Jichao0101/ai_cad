@@ -12,7 +12,7 @@ from ai_cad.bootstrap.geometry import geometry, opening_context
 from ai_cad.bootstrap.model import decision_binding, local_model
 from ai_cad.contracts import Task
 from ai_cad.core.catalog import Catalog
-from ai_cad.operators.geometry.inspection import disposition
+from ai_cad.operators.geometry.inspection import disposition, scoped_inspections
 from ai_cad.core.journal import fingerprint
 from .frozen import (SKILL, check_retrieval, checked_knowledge, code_identity, exclusive,
                      load_dataset, snapshot)
@@ -25,11 +25,12 @@ def control(messages):
     """Protocol control. No access to the project manifest, geometry IDs, or evaluator labels."""
     view = json.loads(messages[-1]["content"])
     history = view["observations"]
-    if not history:
-        return {"tool": "knowledge.lookup", "args": {"topic": "boundary"}}
+    topics = json.loads(view["goal"].split("\n", 1)[1]) if "\n" in view["goal"] else ["boundary"]
+    if len(history) < len(topics):
+        return {"tool": "knowledge.lookup", "args": {"topic": topics[len(history)]}}
     if history[-1]["result"]["status"] != "observed":
         return {"clarify": "观察条件不足，请核对输入条件。"}
-    if len(history) == 1:
+    if len(history) == len(topics):
         names = next(t["roles"] for t in view["capabilities"] if t["contract"]["name"] == "evidence.openings")
         return {"plan": [{"id": f"observe{i}", "tool": "cad.topology", "args": {"surface": name},
                           "expect": "edges"} for i, name in enumerate(names)]}
@@ -59,6 +60,7 @@ def prepare(folder):
     sources = {k: Source(0, Path(), "surface", *item) for k, item in inputs.items()}
     catalogs = {k: Catalog(tools(source, model, rules)).version for k, source in sources.items()}
     manifest = snapshot(spec, code_identity(), catalogs)
+    manifest["zones"] = spec.get("zones", {})
     return manifest, cases, sources, model, rules, spec["model"]["mode"]
 
 
@@ -78,14 +80,15 @@ def checked(folder, pin):
     return current
 
 
-def run_case(folder, source, model, rules, pin, catalog):
+def run_case(folder, source, model, rules, pin, catalog, zones=None):
     source.verify()
     bindings = tools(source, model, rules)
     if Catalog(bindings).version != catalog or any(b.tool.writes for b in bindings):
         raise PermissionError("Changed tools or unexpected writes")
     app = assemble(*bindings, root=folder, revision=pin)
-    task = Task(GOAL, source.version, frozenset(b.tool.name for b in bindings),
-                len(source.roles) + 8, str(source.pid), source.document)
+    goal = GOAL + ("请逐项检索以下区域主题。\n" + json.dumps(sorted(zones)) if zones else "")
+    task = Task(goal, source.version, frozenset(b.tool.name for b in bindings),
+                len(source.roles) + 8 + len(zones or {}), str(source.pid), source.document)
     run = app.create(task)
     print("task", run, flush=True)
     start = monotonic()
@@ -95,12 +98,17 @@ def run_case(folder, source, model, rules, pin, catalog):
     audit = check_retrieval(rules, history, source.version)
     searches = [r["result"] for r in history if r["tool"] == "evidence.openings"]
     geometry_result = searches[-1] if searches else None
-    inspection = disposition(geometry_result if view["outcome"] == "review" else None, history, rules.tool.version)
-    return {"inspection": inspection, "run": run, "outcome": view["outcome"], "reason": view.get("reason"),
+    usable = geometry_result if view["outcome"] == "review" else None
+    if zones:
+        fields = {"inspections": scoped_inspections(usable, history, rules.tool.version, zones)}
+    else:
+        fields = {"inspection": disposition(usable, history, rules.tool.version)}
+    return {**fields, "run": run, "outcome": view["outcome"], "reason": view.get("reason"),
             "elapsed_seconds": monotonic() - start, "input_version": source.version, "retrieval": audit,
             "tools": [r["tool"] for r in history], "geometry": geometry_result,
             "observation_complete": bool(view["outcome"] == "review" and audit and searches
-                                         and any(r["decision"] == "resolved" for r in audit)
+                                         and (set(zones) <= {r["topic"] for r in audit} if zones else
+                                              any(r["decision"] == "resolved" for r in audit))
                                          and searches[-1]["status"] == "observed")}
 
 
@@ -139,7 +147,8 @@ def run_project(folder, pin, project, pid, exe, *, unseal=False):
     summary = {"project": project, "partition": group, "pin": pin, "decision": mode,
                "engineering_acceptance": "not_evaluated", "cases": []}
     for key in ids:
-        item = run_case(output, replace(sources[key], pid=pid, exe=exe), model, rules, pin, manifest["catalogs"][key])
+        item = run_case(output, replace(sources[key], pid=pid, exe=exe), model, rules, pin,
+                        manifest["catalogs"][key], manifest["zones"].get(key))
         entry = {**item, "case": key, "source": cases[key].source}
         exclusive(output / (item["run"] + ".json"), entry)
         summary["cases"].append(entry)

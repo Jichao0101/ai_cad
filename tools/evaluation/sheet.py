@@ -8,8 +8,10 @@ from uuid import uuid4
 from ai_cad.backends.catia.session import connect
 
 
-def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False):
-    if frame and variant:
+def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False, zones=False, filled=False):
+    if filled and not zones:
+        raise ValueError("Expected multizone fixture")
+    if sum((frame, variant, zones)) > 1:
         raise ValueError('Choose one fixture')
     app = connect(pid, exe)
     root.mkdir(parents=True, exist_ok=True)
@@ -35,7 +37,16 @@ def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False)
         direction = factory.AddNewDirectionByCoord(0., 1., 0.)
         return append(factory.AddNewExtrude(ref(line), width, 0., direction), name)
 
-    if frame:
+    if zones:
+        for prefix, x in (("A", 0.), ("B", 60.), ("C", 120.)):
+            rectangle((x-5., 0., 0.), (x, 0., 0.), prefix+"West")
+            rectangle((x+40., 0., 0.), (x+45., 0., 0.), prefix+"East")
+            rectangle((x, -5., 0.), (x+40., -5., 0.), prefix+"South", 5.)
+            rectangle((x, 20., 0.), (x+40., 20., 0.), prefix+"North", 5.)
+        if filled:
+            rectangle((0., 0., 0.), (40., 0., 0.), "Reference")
+        rectangle((180., 0., 0.), (220., 0., 0.), "D")
+    elif frame:
         # Four independent strips. The center at Z=0 is empty. The guide is on a different plane.
         rectangle((-5., 0., 0.), (0., 0., 0.), "West")
         rectangle((40., 0., 0.), (45., 0., 0.), "East")
