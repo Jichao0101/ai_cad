@@ -26,3 +26,11 @@ class AnonymousGeometry(TestCase):
         for stop in ("P1", "P2", "P999"):
             with self.assertRaises(ValueError):
                 sweep(view, "E1", "P1", stop)
+
+    def test_span_reversal_preserves_projected_interference(self):
+        from tools.evaluation.qwen_geometry import span_preview
+        view, _ = scene(self.rows)
+        self.assertEqual(span_preview(view, "E2", "E3")["supports_projecting_inside"], [])
+        view["edges"]["E4"] = dict(owner="1", middle_mm=(2, 0, 0))
+        for a, b in (("E2", "E3"), ("E3", "E2")):
+            self.assertEqual(span_preview(view, a, b)["supports_projecting_inside"], ["1"])

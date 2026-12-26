@@ -55,7 +55,7 @@ def controlled(request, source, permit, stitch):
     return {"clarify": "尚未确认闭环。"}
 
 
-def independent_audit(workspace, receipt, parent=None):
+def independent_audit(workspace, receipt, parent=None, *, sections=False):
     """Reopen both documents, remeasure all source roles and locate the one added feature."""
     source = workspace.source
     key = receipt["artifact"]
@@ -90,8 +90,13 @@ def independent_audit(workspace, receipt, parent=None):
     if count != current or new[:-len(keys)] != old:
         raise ValueError("Original groups changed")
     for record, expected in zip(new[-len(keys):], keys, strict=True):
+        label = name(expected)
+        if sections and [o["type"] for o in record["features"]] != [
+                "HybridShapeExtract", "HybridShapeExtract", "HybridShapeLoft"]:
+            raise ValueError("Unexpected section or loft type")
+        names = [label+"_section1", label+"_section2", label] if sections else [label]
         if (record["name"] != name(expected) or record["children"]
-                or [o["name"] for o in record["features"]] != [name(expected)]):
+                or [o["name"] for o in record["features"]] != names):
             raise ValueError("Unexpected feature change")
     return before, compare_protected(before, after), addition, joined
 

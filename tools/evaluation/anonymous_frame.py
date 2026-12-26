@@ -9,6 +9,7 @@ from ai_cad.operators.geometry.construction import same_surface
 
 
 CASES = {
+    "e": (31., 19., (1., 0., 0.), (0., 1., 0.), None, 9),
     "a": (38., 17., (1., 0., 0.), (0., 1., 0.), True, 37),
     "b": (42., 24., (0., 1., 0.), (-1., 0., 0.), False, 62),
     "c": (34., 15., (1., 0., 0.), (0., .8, .6), False, 85),
@@ -23,6 +24,8 @@ def generate(pid, exe, root, case):
         return [round(k+x*a+y*b, 8) for k, a, b in zip((13., -19., 7.), u, v)]
 
     strips = [(-4, 0, 0, h), (w, w+4, 0, h), (0, w, -4, 0), (w+12, w+26, 9, 14)]
+    if closed is None:
+        strips.pop(2)
     if closed:
         strips.append((0, w, h, h+4))
     Random(seed).shuffle(strips)

@@ -84,6 +84,14 @@ class SurfaceOperations:
         obj = created(self._doc, self._key)
         return {**signature(self._doc, obj), **topology(self._doc, obj)}
 
+    def boundary_constraints(self):
+        obj = created(self._doc, self._key)
+        if describe(obj)["type"] != "HybridShapeFill" or obj.Continuity != 1:
+            return []
+        return [dict(continuity=obj.GetBoundaryContinuity(i),
+                     support=bool(obj.GetSupportAtPosition(i).DisplayName))
+                for i in range(1, obj.GetBoundSize()+1)]
+
     def measure(self):
         return measure(self._doc, created(self._doc, self._key))
 
@@ -145,6 +153,49 @@ class SurfaceOperations:
         for bound in bounds:
             shape.AddBound(bound)
         shape.Continuity = 0
+        self._add(shape)
+
+    @effect
+    def supported_fill(self, boundaries):
+        pairs = [(self._select(role, "Edge", edge), self._ref(self._object(role)))
+                 for role, edge in boundaries]
+        self._guard()
+        shape = self._factory.AddNewFill()
+        for bound, _ in pairs:
+            shape.AddBound(bound)
+        shape.Continuity = 1
+        for i, (_, support) in enumerate(pairs, 1):
+            shape.AddSupportAtBound(shape.GetBoundAtPosition(i), support)
+            shape.SetBoundaryContinuity(1, i)
+        self._add(shape)
+
+    @effect
+    def bridge(self, first, second, orientation):
+        if orientation not in (-1, 1):
+            raise ValueError("Invalid section orientation")
+        a, b = [self._select(role, "Edge", edge) for role, edge in (first, second)]
+        self._guard()
+        def section(ref, suffix):
+            curve = self._factory.AddNewExtract(ref)
+            curve.PropagationType = 3
+            curve.ComplementaryExtract = False
+            curve.IsFederated = False
+            self._add(curve, suffix)
+            return self._ref(curve)
+
+        a = section(a, "_section1")
+        b = section(b, "_section2")
+        # Extraction may reverse an edge relative to its original BRep.
+        spa = self._doc.GetWorkbench("SPAWorkbench")
+        p, q = [_vector(spa.GetMeasurable(ref), "GetPointsOnCurve", 9) for ref in (a, b)]
+        dot = sum((p[i+6]-p[i])*(q[i+6]-q[i]) for i in range(3))
+        if abs(dot) < 1e-10:
+            raise ValueError("Unresolved section alignment")
+        orientation *= 1 if dot > 0 else -1
+        closing = None
+        shape = self._factory.AddNewLoft()
+        shape.AddSectionToLoft(a, 1, closing)
+        shape.AddSectionToLoft(b, orientation, closing)
         self._add(shape)
 
     @effect
