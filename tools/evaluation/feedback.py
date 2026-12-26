@@ -10,7 +10,7 @@ from uuid import uuid4
 from ai_cad.backends.knowledge.rules import Rule, Scope
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.knowledge import boundary_context, knowledge
-from ai_cad.bootstrap.model import local_model
+from ai_cad.bootstrap.model import decision_binding, local_model
 from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding
 
@@ -68,13 +68,13 @@ def bindings(case, model):
     rules = (RULE, OPPOSITE) if case == "conflict" else (RULE,)
     return (
         model, knowledge(SCOPE, rules), boundary_context(roles=("输入曲面",)),
-        Binding(Tool("cad.topology", "cad", "观察输入曲面的边界和已知归属，角色为输入曲面",
+        Binding(Tool("cad.topology", "cad", "读取输入曲面各自由边及其归属，提供边 id、关联面编号及对应角色。观察前无法知道编号",
                      inputs=("surface:role",), outputs=("edges", "faces")),
                 partial(topology, missing=case == "missing"), roles=("输入曲面",)),
-        Binding(Tool("cad.adjacency", "cad", "按观察到的自由边补查支撑面，须已查明允许修补",
+        Binding(Tool("cad.adjacency", "cad", "仅当拓扑结果中某条边的 faces 为空时，用其实际 id 补查归属。须已查明允许修补",
                      inputs=("edge:observed_id",), outputs=("support:role", "face:observed_id")),
                 adjacency, validate=partial(validate_read, name="cad.adjacency")),
-        Binding(Tool("cad.distance", "cad", "已允许修补且支撑面已查明时，测量支撑面与基准面最小距离",
+        Binding(Tool("cad.distance", "cad", "仅当知识允许且已取得几何归属证据时可测量。两参数均取 roles 中的角色名，禁止传入面编号",
                      inputs=("first:role", "second:role"), outputs=("minimum_mm:mm",)),
                 distance, validate=partial(validate_read, name="cad.distance"), roles=("支撑面", "基准面")),
     )
@@ -144,13 +144,30 @@ def run_suite(root, model, skill, name, *, provider):
 
 def main():
     parser = ArgumentParser()
-    parser.add_argument("--local-url", required=True)
-    parser.add_argument("--model", required=True)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--local-url")
+    group.add_argument("--qwen-env", type=Path)
+    parser.add_argument("--model")
     args = parser.parse_args()
     skill = (Path(__file__).resolve().parents[2] / "skills/cad_design/SKILL.md").read_text(encoding="utf8")
-    model = local_model(skill, args.local_url, args.model)
+    if args.qwen_env:
+        from http.client import HTTPSConnection
+        from .model_cases import read_key, request_json
+        name, key = read_key(args.qwen_env)
+        provider = "qwen-synthetic"
+
+        def invoke(messages):
+            return request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
+                                "/compatible-mode/v1/chat/completions", name, messages, key)
+
+        model = decision_binding(skill, name, provider, invoke)
+    else:
+        if not args.model:
+            parser.error("Provide a model name")
+        name, provider = args.model, "local-endpoint"
+        model = local_model(skill, args.local_url, name)
     root = Path("runs/model-evaluation") / uuid4().hex
-    result = run_suite(root, model, skill, args.model, provider="local-endpoint")
+    result = run_suite(root, model, skill, name, provider=provider)
     if not result["protocol_pass"]:
         raise SystemExit(1)
     if not result["revision_recorded"]:

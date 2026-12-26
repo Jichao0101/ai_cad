@@ -16,10 +16,19 @@ def route(state):
     return {"requested": "engineering", "review": "review"}.get(state["outcome"], END)
 
 
-def compile_graph(call: Execute, saver, study=None):
+def compile_graph(call: Execute, saver, study=None, ready=None):
+    def assess(state):
+        result = evaluate(state, study=study)
+        if (ready and result["outcome"] in ("observed", "next_operation")
+                and state["observations"][-1]["result"].get("status") == "trial_ready"
+                and ready(state)):
+            return {"outcome": "review", "reason": "stage_checks_met",
+                    "queue": [], "results": {}, "step": {}}
+        return result
+
     engineering = StateGraph(State)
     engineering.add_node("operate", partial(operate, call=call))
-    engineering.add_node("evaluate", partial(evaluate, study=study))
+    engineering.add_node("evaluate", assess)
     engineering.add_edge(START, "operate")
     engineering.add_edge("operate", "evaluate")
     engineering.add_conditional_edges("evaluate", lambda s: "operate" if s["outcome"] == "next_operation" else END)
@@ -40,6 +49,6 @@ def compile_graph(call: Execute, saver, study=None):
         agent.add_conditional_edges("compare", route)
     else:
         agent.add_conditional_edges("decide", route)
-    agent.add_conditional_edges("engineering", lambda s: "decide" if s["outcome"] == "observed" else END)
+    agent.add_conditional_edges("engineering", lambda s: "decide" if s["outcome"] == "observed" else route(s))
     agent.add_conditional_edges("review", lambda s: "decide" if s["outcome"] == "revise" else END)
     return agent.compile(checkpointer=saver)

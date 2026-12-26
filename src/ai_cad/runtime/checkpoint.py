@@ -8,9 +8,9 @@ from .graph import compile_graph
 
 
 @contextmanager
-def open_graph(directory, run, task, executor):
+def open_graph(directory, run, task, executor, ready=None):
     with SqliteSaver.from_conn_string(str(directory / "graph.sqlite")) as saver:
-        yield Driver(compile_graph(executor, saver, task.study), run, task)
+        yield Driver(compile_graph(executor, saver, task.study, ready), run, task)
 
 
 class Driver:

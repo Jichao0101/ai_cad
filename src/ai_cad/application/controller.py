@@ -96,7 +96,8 @@ class Controller:
     def _graph(self, run):
         task = self._journal.read(run, self._policy)
         executor = Executor(self._catalog, task, run=run, journal=self._journal)
-        return open_graph(self._journal.root, run, task, executor)
+        return open_graph(self._journal.root, run, task, executor,
+                          self.stage.ready if self.stage and not task.study else None)
 
     def query(self, run):
         with self._graph(run) as driver:

@@ -18,9 +18,11 @@ class ReleaseTests(TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = tmp.name
         self.rows = {}
+        self.decisions = 0
 
     def branch(self, parent=None, *, stage=None):
         def decide(request):
+            self.decisions += 1
             start = request.get("revision", {}).get("start", 0)
             if request["observations"][start:]:
                 return {"finish": "review"}
@@ -140,6 +142,8 @@ class ReleaseTests(TestCase):
         self.assertFalse(self.rows)
         app, task = self.branch(stage=plan.bind("repair"))
         view = app.run(task)
+        self.assertEqual(view["reason"], "stage_checks_met")
+        self.assertEqual(self.decisions, 1)
         blocked, other = self.branch(stage=plan.bind("downstream"))
         with self.assertRaises(PermissionError):
             blocked.run(other)

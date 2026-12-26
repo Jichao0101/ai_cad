@@ -81,6 +81,13 @@ class StageBinding:
                 or not catalog.entries[self.stage.operation].planned_trial):
             raise PermissionError("Trial scope differs from stage")
 
+    def ready(self, view):
+        try:
+            self.check_exit(view)
+        except ValueError:
+            return False
+        return True
+
     def check_exit(self, view):
         winner = selection(view)
         if not winner:

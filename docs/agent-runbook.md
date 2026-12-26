@@ -393,3 +393,15 @@ foreach ($width in 40, 32) {
 ```
 
 在 `runs/staged-repair/<计划标识>/` 检查两个阶段各自的 HTML、JSON 与副本。对照 `repair-audit.json`、`reuse-audit.json` 及 `verified.json`，核实区域判断、面积、中心、保护区和上游身份。下游提取是局部复用验证。缺少受控规则或原始版本有变化时停止，另行复核试验输入。
+
+### Qwen 开发期合成验证
+
+仅对经授权的合成数据使用。凭据文件通过 `--qwen-env` 指定，沿用开发机现有文件，无须复制到产品仓。以下命令在产品仓根目录运行，`$config` 指向本机配置文件，`$hostId` 为已核验的唯一标准 V5 进程。实机命令只接受固定 SHA-256 的 P2 合成折面。正式部署保持本地。
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+.\.venv\Scripts\python.exe -B -m tools.evaluation.feedback --qwen-env $config
+.\.venv\Scripts\python.exe -B -m tools.evaluation.qwen_sheet --pid $hostId --qwen-env $config
+```
+
+第一项使用模拟几何，分别核对已知归属、补查和规则冲突。第二项从标准 V5 读取合成几何，将角色、边坐标、试验规则、可用参数与检查摘要提供给模型。所有构造落在隔离副本中。查看 `runs/model-evaluation/<运行目录>/` 的 decisions.json、verification.json 和 HTML 报告。通过条件包括首次检查失败、原分割跳过、后续计划修改余量并引用新的上游、保存读回及暂停待审。保留每次失败记录，单次成功不能代表稳定性。
