@@ -42,3 +42,20 @@ def opening_context(source: Source):
                 recovery="出现多解或证据不足时补查边界与用途")
     return Binding(tool, partial(observe_openings, roles=roles), contextual=True, roles=roles,
                    unavailable=source.unavailable)
+
+
+def half_context(source, scope, rules):
+    from ai_cad.domain.steering_wheel.half import observe
+
+    if set(scope.roles) != {r.role for r in source.roles} or rules.tool.name != "knowledge.lookup":
+        raise ValueError("Half-model scope does not match the released source")
+    edition = rules.tool.version
+    tool = Tool("evidence.half", "cad", "依据左右基准和支撑面观察推导对称面与轮圈连接边界",
+                kind="composite", outputs=("decision", "left", "right", "normal_toward_left", "offset_mm:mm"),
+                version=fingerprint(["half-v1", source.version, asdict(scope), edition]),
+                requires=("查询 foam.interface", "观察所有基准与候选面的拓扑", scope.source),
+                checks=("独立对称证据", "左右对应及唯一连接边", "非对称保护"),
+                proceed_when=("decision", "candidate"), effect="只读，不能授权截断或镜像",
+                recovery="核实设计方向、关联面和非对称例外")
+    return Binding(tool, partial(observe, scope=scope, edition=edition), contextual=True, roles=scope.roles,
+                   unavailable=source.unavailable)
