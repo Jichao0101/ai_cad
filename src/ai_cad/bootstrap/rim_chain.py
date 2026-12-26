@@ -2,7 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement, section_roles
+from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement, section_roles, material_offset
+from ai_cad.operators.geometry.material_offset import LAYERS, thickness
 from ai_cad.operators.geometry.rim_placement import HEIGHTS, OVERRIDE, position
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
@@ -82,13 +83,23 @@ def material_sources(workspace):
                       ("外侧极值接点", "截面轮廓顺序", "独立引用", "保存重开"), "material-edges-v1")
 
 
+def twelve_material(workspace):
+    return downstream(workspace, material_offset, "cad.twelve_material", "cad.section_sources",
+                      "按十二点三层厚度向截面中心偏置", "五条关联参考边和十二点定位点",
+                      ("材料分层", "最近点对方向", "最小距离", "保存重开"), "twelve-material-v1", LAYERS)
+
+
 def validate_rim(task, args, history, *, workspace, role, parent_tool, fields):
     validate(task, {k: v for k, v in args.items() if k not in fields}, history,
              workspace=workspace, role=role, parent_tool=parent_tool)
     if fields:
         if not set(fields) <= args.keys():
             raise ValueError("Missing placement values")
-        position(history[-1]["result"]["readback"], {k: args[k] for k in fields})
+        values = {k: args[k] for k in fields}
+        if fields == LAYERS:
+            thickness(values)
+        else:
+            position(history[-1]["result"]["readback"], values)
 
 
 def downstream(workspace, backend, name, parent, description, prerequisite, checks, revision, fields=()):

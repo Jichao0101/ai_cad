@@ -66,6 +66,7 @@ def render(data, details):
              "cad.rim_crossings": "半圈两端外推", "cad.rim_stations": "截面站位",
              "cad.rim_trim": "连续半圈引导线分割", "cad.rim_sections": "轮圈截线与外侧极值",
              "cad.rim_placement": "轮圈三站定位", "cad.section_sources": "两端截线提取",
+             "cad.twelve_material": "十二点材料偏置",
              "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
@@ -147,6 +148,17 @@ def render(data, details):
                 notes.append(f"{clock} 点材料参考边弧长（mm）为 " + "、".join(f"{x:.6f}" for x in values) + "。")
             notes.append("知识树 V42 与 V44 分别给出样件叠层。第 44 行的检查对象及符号冲突，九点材料依据缺失。"
                          "参考边提取不代表已核定内侧或包覆厚度。")
+        if r["operation"] == "cad.twelve_material":
+            layers = result["layers_mm"]
+            notes.append(f"十二点皮革 {layers['leather']:g} mm、垫子 {layers['mat']:g} mm、"
+                         f"发泡 {layers['foam']:g} mm，合计 {result['total_mm']:g} mm。"
+                         "按最近点对检查局部方向，整条曲线内侧及成品包覆仍待核对。")
+            for i in range(1, 6):
+                key = f"twelve_Source{i}"
+                row = result["offsets"][key]
+                direction = "朝向中心" if row["toward"] else "背离中心"
+                correction = "，试算后翻向" if result["flipped"][key] else ""
+                notes.append(f"十二点第 {i} 条实测最小距离 {row['minimum_mm']:.6f} mm，{direction}{correction}。")
         if r["operation"] == "cad.rim_trim":
             notes.append(f"依据《{result['rule']}》，以外推前半圈 {result['raw_mm']:.6f} mm 为基准，"
                          "两端站位各向内取 15%，九点向两侧各取 20%。")

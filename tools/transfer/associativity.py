@@ -15,7 +15,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
-from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, material_sources, placement_trial, section_trials, station_trials
+from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, material_sources, placement_trial, section_trials, station_trials, twelve_material
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -62,14 +62,17 @@ ROUTE = (("gap", "cad.projected_gap"), ("origin", "cad.local_origin"), ("axes", 
          ("rim", "cad.half_rim"), ("crossings", "cad.rim_crossings"), ("stations", "cad.rim_stations"),
          ("trim", "cad.rim_trim"), ("sections", "cad.rim_sections"))
 STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim", "sections": "sections"}
-CASES = ("g3", "editable", "g3_placement", "g3_sources", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
+CASES = ("g3", "editable", "g3_placement", "g3_sources", "g3_material", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
 
 
 # Frozen comparison inputs from g3-derived-centers.json. Never offered by normal tasks.
 COMPARISON = {"twelve_u": -166.5, "twelve_v": 97., "nine_height": 97., "six_height": 97., "seam_drop": 0.}
 
 
-def plan(request, *, route, placement=False, sources=False):
+V42 = {"leather": 1.2, "mat": 2., "foam": 3.}
+
+
+def plan(request, *, route, placement=False, sources=False, material=False):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
@@ -89,6 +92,11 @@ def plan(request, *, route, placement=False, sources=False):
                 result["plan"].append(dict(id="sources", tool="cad.section_sources", expect="artifact",
                                            args={"parent": {"from": "placement", "field": "artifact"},
                                                  "surface": "skin"}))
+                if material:
+                    layers = {k: {"parameter": k} for k in V42}
+                    layers.update(parent={"from": "sources", "field": "artifact"}, surface="skin")
+                    result["plan"].append(dict(id="material", tool="cad.twelve_material", expect="artifact",
+                                               args=layers))
     return result
 
 
@@ -134,7 +142,8 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    sources = case == "g3_sources"
+    material = case == "g3_material"
+    sources = material or case == "g3_sources"
     placement = sources or case == "g3_placement"
     side, _, stage = ("near_sections" if placement else case).partition("_")
     projection = side in ("near", "far")
@@ -157,7 +166,7 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, route=route, placement=placement, sources=sources))
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, route=route, placement=placement, sources=sources, material=material))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
     if projection:
@@ -179,6 +188,8 @@ def run(pid, exe, case):
             ops.append(placement_trial(extended, explicit_center=True))
         if sources:
             ops.append(material_sources(extended))
+        if material:
+            ops.append(twelve_material(extended))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
@@ -186,6 +197,10 @@ def run(pid, exe, case):
     extra = tuple(Parameter(k, source.version, "cad.rim_placement", k, "mm", "trial",
                             dict(actor="controlled", authorization="G3 historical comparison only", value=v))
                   for k, v in COMPARISON.items()) if placement else ()
+    if material:
+        extra += tuple(Parameter(k, source.version, "cad.twelve_material", k, "mm", "trial",
+                                 dict(actor="controlled", authorization="G3 V42 comparison only", value=v))
+                       for k, v in V42.items())
     task = Task("对称基准下游引用试验", source.version, frozenset(b.tool.name for b in (model, observe, *ops)),
                 max(14, len(ops)+8), str(pid), source.document, (param, *extra))
     key = app.create(task)
@@ -206,7 +221,12 @@ def run(pid, exe, case):
     app.report_path(key)
     if stations:
         field = {"sections": "extrema", "trim": "guides", "stations": "stations"}[stage]
-        print(key, list(r["readback"]["curves"]) if sources else r["readback"]["targets_uv_mm" if placement else field])
+        if material:
+            print(key, r["readback"]["total_mm"], r["readback"]["flipped"])
+        elif sources:
+            print(key, list(r["readback"]["curves"]))
+        else:
+            print(key, r["readback"]["targets_uv_mm" if placement else field])
         source.verify()
         return
     if rim:
