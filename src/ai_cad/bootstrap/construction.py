@@ -37,7 +37,7 @@ def construction(workspace: Workspace, *, cutters=()):
         raise ValueError("Expected explicitly scoped coordinate planes and orientations")
     source = workspace.source
     roles = tuple(s.role for s in source.roles if s.role not in workspace.protected)
-    version = fingerprint(["trial-v5", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
+    version = fingerprint(["trial-v6-protected-topology", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
                            [asdict(r) for r in source.roles]])
     query = partial(workspace.reconcile, inspect=partial(inspect, workspace=workspace))
     tools = []

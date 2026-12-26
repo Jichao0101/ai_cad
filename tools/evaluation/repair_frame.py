@@ -87,6 +87,10 @@ def evaluate(workspace, report):
         raise ValueError("Missing gap diagnostics or stale edges")
     for row, expected in zip(fills, (5., 0.), strict=True):
         readback = row["readback"]
+        audit = readback["protected_regions"]
+        if (set(audit) != set(RULE.supports) or any(not item["passed"] or item["edges"] != 4
+                                                  or item["faces"] != 1 for item in audit.values())):
+            raise ValueError("Missing protected support measurements")
         seam = readback["seam"]
         if (workspace.lookup(row["artifact"])[1] != row or row["parent_version"] != workspace.source.version
                 or not all(readback[k] for k in ("reopened_consistent", "reference_unchanged",

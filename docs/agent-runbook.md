@@ -206,3 +206,7 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 评价方独立运行 `python -B -m tools.evaluation.regions summary.json annotations.json measurements.json regions.json`。两份评价输入按项目与冻结版本提供 project、pin 和 cases。每条记录绑定 case、input_version。标注包含 review_ref 和 regions，区域填写 id、edges、label、editable，类别为 defect、healthy、intentional、insufficient。改动记录填写 run、evidence、checked 和 changed，后两项为已检查和实际发生改动的区域编号列表。评价方须核实检查覆盖范围，写入任务需提供候选和原件的独立测量。观察摘要和评价输入的摘要值随结果保存。
 
 工程判断与评价标注分开保管。区域命中按同版本边集合比对，错位同时记录漏检和未匹配报警。未测区域保持待核，误修或越界使整个用例失败。输出仅评价识别和改动，后续仍需核对修复质量。
+
+### 保护面边界复测
+
+在已绑定的标准 V5 下运行前述 `tools.evaluation.repair_frame` 受控框架流程。检查每轮 `cad.fill` 的 `readback.protected_regions`，按角色读取面数、边数、未解析归属及差异项。结合 `before_save.protected` 和 `readback.protected` 复核原始读数。几何比较按同一特征及子元素标识进行，忽略遍历顺序和边的方向。标识改变时需核实拓扑，采样相同只证明已测位置一致。检查范围由任务保护角色决定，需另行判断未登记区域及采样点之间的造型。

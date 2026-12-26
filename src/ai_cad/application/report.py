@@ -89,10 +89,16 @@ def render(data, details):
         parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
                       for p in r["parameters"].values()]
         operation = names.get(r["operation"], r["operation"])
+        audit = result.get("protected_regions", {})
+        protection = "、".join(
+            f"{role}（{item.get('faces', 0)} 面，{item.get('edges', 0)} 边，"
+            + ("采样一致" if item["passed"] else "需核查")
+            + (f"，{item['unresolved_owners']} 边归属未明" if item.get("unresolved_owners") else "") + "）"
+            for role, item in sorted(audit.items()))
         values = (label, str(key) + ".CATPart", args.get("surface", args.get("cutter")),
                   " ".join([operation, *parameters]), measured(result["surface"]["area_mm2"]),
                   measured(result.get("seam", {}).get("max_deviation_mm")),
-                  "一致" if result["protected_unchanged"] else "有变化", ASSESSMENT.get(status, status))
+                  protection or "无逐区读数", ASSESSMENT.get(status, status))
         rows.append("<tr>" + "".join(map(cell, values)) + "</tr>")
     overview = "".join("<p>" + escape(note) + "</p>" for note in notes)
     summary = "、".join(data["unverified"])

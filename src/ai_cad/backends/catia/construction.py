@@ -5,6 +5,7 @@ from math import isclose
 from ai_cad.core.journal import fingerprint
 from ai_cad.operators.geometry.construction import PLANES, extrapolation_edge, free_loop, same_boundary, same_surface
 from ai_cad.operators.geometry.roles import resolve
+from ai_cad.operators.geometry.protection import compare_protected
 from ai_cad.operators.geometry.seam import merged, sampled_seam, target_loop
 from .geometry import _key, _search, matching_surfaces, signature, topology
 from .inventory import describe
@@ -29,7 +30,11 @@ def feature(source, doc, role):
 
 
 def protections(workspace, doc):
-    return {role: signature(doc, feature(workspace.source, doc, role)) for role in workspace.protected}
+    records = {}
+    for role in workspace.protected:
+        obj = feature(workspace.source, doc, role)
+        records[role] = {**signature(doc, obj), **topology(doc, obj)}
+    return records
 
 
 def measure(doc, shape):
@@ -113,7 +118,8 @@ def inspect(doc, command, initial, *, workspace):
     shape = created(doc, fingerprint(command))
     result = measure(doc, shape)
     protected = protections(workspace, doc)
-    unchanged = all(same_surface(row, protected[k]) for k, row in initial["protected"].items())
+    audit = compare_protected(initial["protected"], protected)
+    unchanged = all(item["passed"] for item in audit.values())
     before = initial["surface"]
     same = (same_surface(result, before) and all(result[k] == before[k] for k in ("feature", "faces", "shared")))
     area = None if initial["expected_mm2"] is None else isclose(
@@ -132,11 +138,11 @@ def inspect(doc, command, initial, *, workspace):
         connected = result["faces"] == 1 and same_boundary(initial["loop"], edges)
     else:
         connected = result["faces"] == 1 if command["tool"] == "cad.extract" else result["shared"] > 0
-    checks = {"surface": result, "settings": settings, "protected": protected, "protected_unchanged": unchanged,
+    checks = {"protected_regions": audit, "surface": result, "settings": settings, "protected": protected, "protected_unchanged": unchanged,
             "reopened_consistent": same, "area_matches": area, "topology_matches": connected,
             "passed": unchanged and same and area is not False and connected}
     if workspace.seam:
-        supports = {role: topology(doc, feature(workspace.source, doc, role)) for role in workspace.seam.supports}
+        supports = {role: protected[role] for role in workspace.seam.supports}
         original = initial["target_seam"]
         checks["reference_unchanged"] = same_boundary(original, target_loop(workspace.seam, supports))
         actual = [e for e in topology(doc, shape)["edges"] if e["kind"] == "free"]
