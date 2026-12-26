@@ -146,3 +146,9 @@ $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 结果位于 `runs/p4-evaluation/<本次目录>/readback.json`。验收时同时查看面积、面心、边界或共享边、特征类型和上游文件版本。填充案例使用完整平面的外轮廓，当前只核对位置，不评价切向连续性。
 
 外推试验只在合成折面上登记 5 mm 长度和 ZX 基准面正向。评价端在读到边界后一次提交外推与分割，分割参数 `{"from":"extend","field":"artifact"}` 引用实际外推件。执行器需要核对本次任务的回执、文档和文件版本。没有有效引用时，查看报告中的 `state.refusal`、`effect_claims` 和 `candidates`，确认首个依赖点已拒绝且没有登记写入或创建候选。只读模型装配仍不能获得试算权限。
+
+### 断边与错位回归
+
+在已核对的标准 V5 中，用 `python -B -m tools.evaluation.repair_frame --pid $hostId --exe $hostExe` 创建独立的合成框架并运行测试。使用上文的 2.0 虚拟环境。试件在四条支撑面之间留出矩形空区，另设一张同面积的平行参考面。第一次按参考面填充后，检查器以受保护支撑边为准，在重开件上测量端点和中点的偏差。随后故意漏选一边，验证 `cad.boundary` 返回断点并阻止填充。受控决策脚本依据断点补查，重新闭合后从原输入另建副本。
+
+在同一份 `readback.json` 中核对两次填充的 `parent_version`、`readback.seam` 及断边记录的 `feedback.skipped`。本例通过已知支撑面和定位点定义检查位置。采样检查仅证明这些位置符合试验限值，切向连续性及全边最大偏差另行评价。

@@ -8,6 +8,7 @@ import shutil
 import stat
 
 from ai_cad.core.journal import canonical, fingerprint
+from ai_cad.operators.geometry.seam import SeamRule
 from .inventory import objects, open_readonly
 from .reader import Source, digest, _serial
 from .session import connect
@@ -59,9 +60,12 @@ class Workspace:
     source: Source
     root: Path
     protected: tuple[str, ...]
+    seam: SeamRule | None = None
 
     def __post_init__(self):
         roles = {r.role for r in self.source.roles}
+        if self.seam and (self.seam.region in roles or not set(self.seam.supports) <= set(self.protected)):
+            raise ValueError("Seam references must be protected, distinct from the candidate")
         if (self.root.resolve(strict=True) != self.root or not self.root.is_dir()
                 or not set(self.protected) <= roles or self.root == self.source.copy.parent):
             raise ValueError("Expected a separate trial root and known protection roles")
@@ -120,6 +124,8 @@ class Workspace:
             result.update(status="trial_ready" if measurement["passed"] else "check_failed",
                           artifact=key, version=saved, parent_version=version,
                           input_version=self.source.version, before_save=initial, readback=measurement)
+            if not measurement["passed"] and measurement.get("seam", {}).get("passed") is False:
+                result["reason"] = measurement["seam"]["reason"]
             with proof.open("x", encoding="utf8") as stream:
                 stream.write(canonical({"command": command, "receipt": result}))
             return result

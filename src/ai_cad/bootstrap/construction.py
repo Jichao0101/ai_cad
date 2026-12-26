@@ -6,11 +6,21 @@ from ai_cad.backends.catia.construction import apply
 from ai_cad.backends.catia.workspace import Workspace
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
+from ai_cad.operators.geometry.seam import trace_boundary
 from ai_cad.core.journal import fingerprint
 from ai_cad.operators.geometry.construction import PLANES, validate_inputs
 
 
 def _validate(task, args, history, *, workspace, operation, allowed):
+    if workspace.seam and operation == "cad.fill" and args.get("surface") == workspace.seam.region:
+        rows = [o["result"] for o in history if o["tool"] == "cad.boundary"]
+        last = rows[-1] if rows else {}
+        if (set(args) != {"surface", "edges", "input_version"} or args["input_version"] != task.input_version
+                or last.get("status") != "observed" or last.get("closure") != "closed"
+                or last.get("version") != task.input_version or last.get("document") != task.document
+                or last.get("region") != workspace.seam.region or last.get("ordered") != args["edges"]):
+            raise ValueError("Missing confirmed boundary")
+        return
     previous = validate_inputs(task, args, history, operation=operation,
                                allowed=allowed, protected=workspace.protected)
     if previous is not None:
@@ -27,7 +37,7 @@ def construction(workspace: Workspace, *, cutters=()):
         raise ValueError("Expected explicitly scoped coordinate planes and orientations")
     source = workspace.source
     roles = tuple(s.role for s in source.roles if s.role not in workspace.protected)
-    version = fingerprint(["trial-v3", cutters, str(workspace.root), source.version, workspace.protected,
+    version = fingerprint(["trial-v4", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
                            [asdict(r) for r in source.roles]])
     tools = []
     specs = [
@@ -42,6 +52,8 @@ def construction(workspace: Workspace, *, cutters=()):
                       "cad.extrapolate"))
     for name, description, inputs, parent in specs:
         allowed = cutters if name == "cad.split" else roles
+        if workspace.seam and name == "cad.fill":
+            allowed += (workspace.seam.region,)
         tool = Tool(name, "cad", description, writes=True, version=version,
                     inputs=inputs, outputs=("artifact:observed_id", "readback"),
                     requires=("隔离候选", "同任务同版本引用", "已授权角色 " + ", ".join(allowed)),
@@ -52,3 +64,17 @@ def construction(workspace: Workspace, *, cutters=()):
         tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=workspace.reconcile,
                              unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent))
     return tuple(tools)
+
+
+def boundary_check(workspace: Workspace):
+    if not workspace.seam:
+        raise ValueError("Expected a registered seam")
+    seam = workspace.seam
+    tool = Tool("cad.boundary", "cad", "按已观察的自由边检查并排列闭合边界，返回断点及尚未观察的支撑面",
+                inputs=("edges:observed_ids",), outputs=("ordered:observed_ids", "closure", "breakpoints"),
+                version=fingerprint([workspace.source.version, asdict(seam)]),
+                requires=("支撑面 " + ", ".join(seam.supports),),
+                checks=("自由边归属", "单一闭环"), proceed_when=("closure", "closed"),
+                kind="composite", effect="只读", recovery="按断点补查当前版本拓扑")
+    return Binding(tool, partial(trace_boundary, rule=seam), unavailable=workspace.source.unavailable,
+                   contextual=True)

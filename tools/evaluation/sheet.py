@@ -8,7 +8,9 @@ from uuid import uuid4
 from ai_cad.backends.catia.session import connect
 
 
-def create_sheet(pid: int, exe: Path, root: Path, *, variant=False):
+def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False):
+    if frame and variant:
+        raise ValueError('Choose one fixture')
     app = connect(pid, exe)
     root.mkdir(parents=True, exist_ok=True)
     path = root.resolve() / f"sheet-{uuid4().hex}.CATPart"
@@ -26,18 +28,26 @@ def create_sheet(pid: int, exe: Path, root: Path, *, variant=False):
         part.UpdateObject(shape)
         return shape
 
-    def rectangle(a, b, name):
+    def rectangle(a, b, name, width=20.):
         p = append(factory.AddNewPointCoord(*a), name + "_start")
         q = append(factory.AddNewPointCoord(*b), name + "_end")
         line = append(factory.AddNewLinePtPt(ref(p), ref(q)), name + "_rail")
         direction = factory.AddNewDirectionByCoord(0., 1., 0.)
-        return append(factory.AddNewExtrude(ref(line), 20., 0., direction), name)
+        return append(factory.AddNewExtrude(ref(line), width, 0., direction), name)
 
-    floor = rectangle((0., 0., 0.), (40., 0., 0.), "Floor")
-    side = rectangle((40., 0., 0.), (40., 0., -15.), "Side")
-    height = 9. if variant else 5.
-    rectangle((0., 0., height), (40., 0., height), "Roof")
-    append(factory.AddNewJoin(ref(floor), ref(side)), "Fold")
+    if frame:
+        # Four independent strips. The center at Z=0 is empty. The guide is on a different plane.
+        rectangle((-5., 0., 0.), (0., 0., 0.), "West")
+        rectangle((40., 0., 0.), (45., 0., 0.), "East")
+        rectangle((0., -5., 0.), (40., -5., 0.), "South", 5.)
+        rectangle((0., 20., 0.), (40., 20., 0.), "North", 5.)
+        rectangle((0., 0., 5.), (40., 0., 5.), "Guide")
+    else:
+        floor = rectangle((0., 0., 0.), (40., 0., 0.), "Floor")
+        side = rectangle((40., 0., 0.), (40., 0., -15.), "Side")
+        height = 9. if variant else 5.
+        rectangle((0., 0., height), (40., 0., height), "Roof")
+        append(factory.AddNewJoin(ref(floor), ref(side)), "Fold")
     if variant:
         group = group.HybridBodies.Add()
         group.Name = "OtherSurfaces"
@@ -51,6 +61,7 @@ def create_sheet(pid: int, exe: Path, root: Path, *, variant=False):
     doc.Close()
     path.chmod(stat.S_IREAD)
     print("saved", path.name, sha256(path.read_bytes()).hexdigest(), flush=True)
+    return path
 
 
 if __name__ == "__main__":

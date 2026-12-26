@@ -5,6 +5,7 @@ from math import isclose
 from ai_cad.core.journal import fingerprint
 from ai_cad.operators.geometry.construction import PLANES, extrapolation_edge, free_loop, same_boundary, same_surface
 from ai_cad.operators.geometry.roles import resolve
+from ai_cad.operators.geometry.seam import merged, sampled_seam, target_loop
 from .geometry import _key, _search, matching_surfaces, signature, topology
 from .inventory import describe
 
@@ -43,7 +44,14 @@ def construct(doc, command, guard, *, workspace):
     ref, factory = part.CreateReferenceFromObject, part.HybridShapeFactory
     args, key = command["args"], fingerprint(command)
     original = protections(workspace, doc)
-    source = feature(workspace.source, doc, args["surface"]) if "surface" in args else None
+    seam = workspace.seam
+    regional = seam and command["tool"] == "cad.fill" and seam.region == args.get("surface")
+    targets = []
+    if seam:
+        supports = {role: feature(workspace.source, doc, role) for role in seam.supports}
+        maps = {role: topology(doc, obj) for role, obj in supports.items()}
+        targets = target_loop(seam, maps)
+    source = feature(workspace.source, doc, args["surface"]) if "surface" in args and not regional else None
     loop, base_area = [], None
     if command["tool"] == "cad.extrapolate":
         extrapolation_edge(topology(doc, source), args["edge"])
@@ -62,8 +70,12 @@ def construct(doc, command, guard, *, workspace):
         guard()
         shape = factory.AddNewHybridSplit(ref(upstream), ref(cutter), orientation)
     elif command["tool"] == "cad.fill":
-        loop = free_loop(topology(doc, source), args["edges"])
-        refs = {_key(r.DisplayName): r for _, r in _search(doc, source, "Edge")}
+        if regional:
+            loop = free_loop(merged(maps), args["edges"])
+            refs = {_key(r.DisplayName): r for item in supports.values() for _, r in _search(doc, item, "Edge")}
+        else:
+            loop = free_loop(topology(doc, source), args["edges"])
+            refs = {_key(r.DisplayName): r for _, r in _search(doc, source, "Edge")}
         bounds = [refs[e["id"]] for e in loop]
         expected = None
         guard()
@@ -94,7 +106,7 @@ def construct(doc, command, guard, *, workspace):
     part.UpdateObject(shape)
     part.Update()
     return {"surface": measure(doc, shape), "protected": original, "expected_mm2": expected,
-            "base_area_mm2": base_area, "loop": loop}
+            "base_area_mm2": base_area, "loop": loop, "target_seam": targets}
 
 
 def inspect(doc, command, initial, *, workspace):
@@ -120,9 +132,17 @@ def inspect(doc, command, initial, *, workspace):
         connected = result["faces"] == 1 and same_boundary(initial["loop"], edges)
     else:
         connected = result["faces"] == 1 if command["tool"] == "cad.extract" else result["shared"] > 0
-    return {"surface": result, "settings": settings, "protected": protected, "protected_unchanged": unchanged,
+    checks = {"surface": result, "settings": settings, "protected": protected, "protected_unchanged": unchanged,
             "reopened_consistent": same, "area_matches": area, "topology_matches": connected,
             "passed": unchanged and same and area is not False and connected}
+    if workspace.seam:
+        supports = {role: topology(doc, feature(workspace.source, doc, role)) for role in workspace.seam.supports}
+        original = initial["target_seam"]
+        checks["reference_unchanged"] = same_boundary(original, target_loop(workspace.seam, supports))
+        actual = [e for e in topology(doc, shape)["edges"] if e["kind"] == "free"]
+        checks["seam"] = sampled_seam(workspace.seam, original, actual)
+        checks["passed"] &= checks["reference_unchanged"] and checks["seam"]["passed"]
+    return checks
 
 
 def apply(workspace, command):
