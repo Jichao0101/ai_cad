@@ -53,6 +53,13 @@ class Catalog:
                 raise ValueError("Model namespace is reserved")
             if tool.name in {"decide", "operate", "evaluate", "review", "engineering"}:
                 raise ValueError("Internal node name is reserved")
+            if tool.proceed_when is not None:
+                gate = tool.proceed_when
+                if (tool.writes or tool.backend == "model" or tool.kind == "workflow"
+                        or not isinstance(gate, tuple) or len(gate) != 2
+                        or not all(type(s) is str and s.strip() for s in gate)
+                        or gate[0] not in {s.partition(":")[0] for s in tool.outputs}):
+                    raise ValueError("Expected a declared read result and its continuation value")
             if item.recipe and (tool.kind != "workflow" or tool.writes or not item.measured_at):
                 raise ValueError("A frozen read workflow needs a validation reference")
             if tool.kind == "workflow" and item.implementation is not None:

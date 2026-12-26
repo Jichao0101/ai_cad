@@ -8,6 +8,10 @@ def decide(state: State, call: Execute) -> State:
         "goal": state["goal"], "input_version": state["input_version"],
         "observations": state["observations"], "remaining": state["remaining"],
     })
+    if set(result) == {"clarify"} and isinstance(result["clarify"], str) and result["clarify"].strip():
+        if any(o["result"].get("status") in ("trial_ready", "check_failed") for o in state["observations"]):
+            return {"outcome": "stopped", "reason": "trial_requires_review"}
+        return {"outcome": "stopped", "reason": "clarification_required", "question": result["clarify"]}
     if set(result) == {"finish"} and isinstance(result["finish"], str) and result["finish"].strip():
         latest = next((o["result"]["status"] for o in reversed(state["observations"])
                        if o["result"].get("status") in ("trial_ready", "check_failed")), None)

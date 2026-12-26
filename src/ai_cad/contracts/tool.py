@@ -20,6 +20,7 @@ class Tool:
     effect: str = ""
     recovery: str = ""
     kind: Literal["operator", "composite", "workflow"] = "operator"
+    proceed_when: tuple[str, str] | None = None
 
 
 class RequestRejected(PermissionError):

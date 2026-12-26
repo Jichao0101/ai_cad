@@ -54,7 +54,7 @@ def synthetic_topology(args):
 
 def run_case(root, name, model):
     stage = name if name != "distance" else "repair"
-    bindings = (model, release(stage), boundary_context(),
+    bindings = (model, release(stage), boundary_context(roles=("输入曲面",)),
                 Binding(Tool("cad.distance", "cad", "测量两个面的最小距离，角色为底面和上表面",
                              inputs=("first:role", "second:role"), outputs=("minimum_mm:mm",)), synthetic_distance, roles=("底面", "上表面")),
                 Binding(Tool("cad.topology", "cad", "查询输入曲面的边界，角色为输入曲面",

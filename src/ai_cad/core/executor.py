@@ -111,6 +111,12 @@ class Executor:
             result = data(binding.implementation(data(args)))
             if name != "model.decide" and result.get("status") == "trial_ready":
                 raise RequestRejected("unexpected_trial_receipt")
+            if binding.tool.proceed_when and result.get("status") == "observed":
+                field, expected = binding.tool.proceed_when
+                if type(result.get(field)) is not str or not result[field].strip():
+                    raise RequestRejected("missing_continuation_field")
+                if result[field] != expected:
+                    result["planning_issue"] = {"field": field, "actual": result[field], "expected": expected}
             return result
         if (not self._journal or not self._run or not state or state["run_id"] != self._run
                 or not binding.validate or not binding.query or binding.tool.backend != "cad"):

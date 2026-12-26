@@ -14,10 +14,12 @@ src/ai_cad/
   application/              Controller 接纳任务、限制权限
   contracts/
     tool.py                 模型可请求的能力、读写范围与检查约定
-    plan.py                 当前支持的单项操作请求
+    plan.py                 工具请求格式
+    parameter.py            任务参数及来源解析
     node.py、state.py        节点调用契约与图状态
-  agent/nodes/              决策节点，提出请求或结束
+  agent/nodes/              决策节点，提出请求、澄清或结束
   workflow/nodes/           操作、评价、人工审阅节点
+  workflow/dynamic/         校验依赖和参数，按前序读数执行计划
   runtime/
     graph.py                组合父子图，统一调度与路由
     checkpoint.py           持久等待、重连和回放
@@ -113,3 +115,16 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。数值也可通过 `{"parameter":"span"}` 引用应用创建任务时登记的参数。单项、动态计划与登记工序都检查声明的数值字段。例子见 [计划测试](tests/test_plans.py) 和 [参数测试](tests/test_parameters.py)。
 
 [Parameter](src/ai_cad/contracts/parameter.py) 绑定输入版本、实际消费工具、字段与单位。应用负责提供可信的指定者、授权和读数记录。模型只能选用已有引用，历史值仅供查看。执行端依据任务快照重新计算，保留取值依据与试算标记。依据明细留在本地观察记录内，参与报告指纹计算。当前实现只支持只读计划中的数值输入。
+
+## 反馈与计划调整
+
+检索结果、证据汇总可以分别声明继续执行所需的返回值。运行中出现规则冲突、依据不足或工具不可用时，工程子图中止余下操作。父图收到具体位置、原因和未执行项。新计划须重新校验，先前跳过的步骤没有可用结果。需要工程师作决定时，模型可返回 `clarify`。当前只读任务停止并记录问题，澄清后需用更新的依据创建新任务。
+
+在仓库根目录按前文设置 Python 环境后，可运行同一目标的三种对照。第一条使用固定决策替身，第二条使用已启动的本地模型，需将示例端口与模型名换成实际值。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tests.test_feedback
+.\.venv\Scripts\python.exe -B -m tools.evaluation.feedback --local-url http://127.0.0.1:11434/v1 --model YOUR_MODEL
+```
+
+在 `runs/model-evaluation/<本次目录>/feedback.json` 查看真实调用顺序、工具结果、已跳过操作及后续请求。`protocol_pass` 只核对调用和停止行为，`revision_recorded` 单独记录原计划是否出现可对照的变化。需要结合问题及解释原文判断设计理由是否充分。两条命令均使用合成几何。

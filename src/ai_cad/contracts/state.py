@@ -30,5 +30,6 @@ class State(TypedDict, total=False):
     step: dict
     outcome: str
     reason: str
+    question: str
     report_id: str
     approval: dict
