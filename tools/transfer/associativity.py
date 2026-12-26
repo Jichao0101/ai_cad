@@ -15,7 +15,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
-from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, section_trials, station_trials
+from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, placement_trial, section_trials, station_trials
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -62,10 +62,14 @@ ROUTE = (("gap", "cad.projected_gap"), ("origin", "cad.local_origin"), ("axes", 
          ("rim", "cad.half_rim"), ("crossings", "cad.rim_crossings"), ("stations", "cad.rim_stations"),
          ("trim", "cad.rim_trim"), ("sections", "cad.rim_sections"))
 STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim", "sections": "sections"}
-CASES = ("g3", "editable", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
+CASES = ("g3", "editable", "g3_placement", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
 
 
-def plan(request, *, route):
+# Frozen comparison inputs from g3-derived-centers.json. Never offered by normal tasks.
+COMPARISON = {"twelve_u": -166.5, "twelve_v": 97., "nine_height": 97., "six_height": 97., "seam_drop": 0.}
+
+
+def plan(request, *, route, placement=False):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
@@ -77,6 +81,10 @@ def plan(request, *, route):
                                        args={"parent": {"from": previous, "field": "artifact"},
                                              "surface": "skin"}))
             previous = step
+        if placement:
+            args = {k: {"parameter": k} for k in COMPARISON}
+            args.update(parent={"from": "sections", "field": "artifact"}, surface="skin")
+            result["plan"].append(dict(id="placement", tool="cad.rim_placement", expect="artifact", args=args))
     return result
 
 
@@ -122,7 +130,8 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    side, _, stage = case.partition("_")
+    placement = case == "g3_placement"
+    side, _, stage = ("near_sections" if placement else case).partition("_")
     projection = side in ("near", "far")
     route = ROUTE[:1+list(dict(ROUTE)).index(STOPS[stage])] if projection else ()
     steps = dict(route)
@@ -143,7 +152,7 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, route=route))
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, route=route, placement=placement))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
     if projection:
@@ -161,12 +170,17 @@ def run(pid, exe, case):
             ops.append(continuous_trim(extended))
         if "sections" in steps:
             ops.append(section_trials(extended))
+        if placement:
+            ops.append(placement_trial(extended, explicit_center=True))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
                       dict(actor="controlled", authorization=case+" test only", value=offset))
+    extra = tuple(Parameter(k, source.version, "cad.rim_placement", k, "mm", "trial",
+                            dict(actor="controlled", authorization="G3 historical comparison only", value=v))
+                  for k, v in COMPARISON.items()) if placement else ()
     task = Task("对称基准下游引用试验", source.version, frozenset(b.tool.name for b in (model, observe, *ops)),
-                max(14, len(ops)+8), str(pid), source.document, (param,))
+                max(14, len(ops)+8), str(pid), source.document, (param, *extra))
     key = app.create(task)
     view = app.advance(key)
     exclusive(root/"readback.json", dict(case=case, task=key, state=view, controlled=True))
@@ -185,7 +199,7 @@ def run(pid, exe, case):
     app.report_path(key)
     if stations:
         field = {"sections": "extrema", "trim": "guides", "stations": "stations"}[stage]
-        print(key, r["readback"][field])
+        print(key, r["readback"]["targets_uv_mm" if placement else field])
         source.verify()
         return
     if rim:

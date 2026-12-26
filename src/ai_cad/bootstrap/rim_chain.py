@@ -2,7 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections
+from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement
+from ai_cad.operators.geometry.rim_placement import HEIGHTS, OVERRIDE, position
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -68,19 +69,35 @@ def section_trials(workspace):
                       ("基准面方向", "站位到引导线距离", "唯一外侧极值", "十二点闭环及中心依据", "保存重开"), "rim-sections-v2")
 
 
-def downstream(workspace, backend, name, parent, description, prerequisite, checks, revision):
+def placement_trial(workspace, *, explicit_center=False):
+    fields = OVERRIDE + HEIGHTS if explicit_center else HEIGHTS
+    return downstream(workspace, rim_placement, "cad.rim_placement", "cad.rim_sections",
+                      "轮圈三站截面中心定位", "截线与极值", ("中心来源", "向内解", "轴系引用", "重开坐标"),
+                      "rim-placement-v1", fields)
+
+
+def validate_rim(task, args, history, *, workspace, role, parent_tool, fields):
+    validate(task, {k: v for k, v in args.items() if k not in fields}, history,
+             workspace=workspace, role=role, parent_tool=parent_tool)
+    if fields:
+        if not set(fields) <= args.keys():
+            raise ValueError("Missing placement values")
+        position(history[-1]["result"]["readback"], {k: args[k] for k in fields})
+
+
+def downstream(workspace, backend, name, parent, description, prerequisite, checks, revision, fields=()):
     source = workspace.source
     role, = [r for r in source.roles if r.role not in ROLES]
     if not role.groups or set(workspace.protected) != {*ROLES, role.role}:
         raise ValueError("Missing rim supports")
     tool = Tool(name, "cad", description,
-                inputs=("surface:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
-                requires=(parent, prerequisite), writes=True,
-                version=fingerprint([revision, asdict(role), source.version, str(workspace.root)]),
+                inputs=("surface:role", "parent:observed_id", *(key+":mm" for key in fields)),
+                outputs=("artifact:observed_id", "readback"), requires=(parent, prerequisite), writes=True,
+                version=fingerprint([revision, *fields, asdict(role), source.version, str(workspace.root)]),
                 checks=checks, effect="独立轮圈副本", recovery="核对副本和回执，禁止重复构造")
     inspect = partial(backend.inspect, workspace=workspace, role=role)
     build = partial(backend.build, workspace=workspace, role=role)
     return Binding(tool, partial(workspace.apply, build=build, inspect=inspect),
-                   validate=partial(validate, workspace=workspace, role=role, parent_tool=parent),
+                   validate=partial(validate_rim, workspace=workspace, role=role, parent_tool=parent, fields=fields),
                    query=partial(workspace.reconcile, inspect=inspect), unavailable=source.unavailable,
                    roles=(role.role,), planned_trial=True, parent_tool=parent, report_root=str(workspace.root))

@@ -65,6 +65,7 @@ def render(data, details):
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
              "cad.rim_crossings": "半圈两端外推", "cad.rim_stations": "截面站位",
              "cad.rim_trim": "连续半圈引导线分割", "cad.rim_sections": "轮圈截线与外侧极值",
+             "cad.rim_placement": "轮圈三站定位",
              "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
@@ -131,6 +132,15 @@ def render(data, details):
                 if c["edge_count"]:
                     notes.append(f"十二点闭环共 {c['edge_count']} 条边，周长 {c['perimeter_mm']:.6f} mm。")
                 notes.append(f"十二点中心待定。{reason}。暂不生成中心和 L1，依赖中心的草图需补充定位依据。")
+        if r["operation"] == "cad.rim_placement":
+            origin = "本次明确指定的十二点中心" if result["origin"] == "explicit" else "本件截线中心"
+            notes.append(f"采用{origin}，与外侧极值的距离 L1 为 {result['length_mm']:.6f} mm。"
+                         f"按各站给定高度向内定位，再下移 {result['drop_mm']:g} mm，最后保留一位小数。")
+            for k, clock in (("twelve", 12), ("nine", 9), ("six", 6)):
+                u, v = result["centers_uv_mm"][k]
+                x, z = result["targets_uv_mm"][k]
+                notes.append(f"{clock} 点原中心（{u:.6f}，{v:.6f}）mm，定位点（{x:.1f}，{z:.1f}）mm，"
+                             f"重开位置偏差 {result['errors_mm'][k]:.5g} mm。")
         if r["operation"] == "cad.rim_trim":
             notes.append(f"依据《{result['rule']}》，以外推前半圈 {result['raw_mm']:.6f} mm 为基准，"
                          "两端站位各向内取 15%，九点向两侧各取 20%。")
