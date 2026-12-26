@@ -33,6 +33,8 @@ from ai_cad.operators.geometry.roles import Role
 from .model_cases import read_key, request_json
 from .anonymous_frame import CASES, generate, gauge
 from .zone_repair import independent_audit
+from . import freeform
+from ai_cad.bootstrap.precision import precision
 
 GOAL = ("按 patch 工程要求修复缺面。自主选择检索起点查清邻近关系、连通范围，再决定方法、边和参数。external_contacts 是局部范围外与端点接触的面。"
         "只能使用已查到局部坐标的边和点。能组合的校验和构造可在一份 plan 中通过 from 引用。"
@@ -82,17 +84,24 @@ def span_preview(view, first, second):
                 touches=owners, span_mm=dist(p, r), supports_projecting_inside=overlap)
 
 
-def references(method, args, rows):
+def references(method, args, rows, *, spatial=False):
     view, refs = scene(rows)
     if method == "cad.sweep":
         direction, length = sweep(view, args["edge"], args["start"], args["end"])
         edge = refs[args["edge"]]
         return dict(role=edge["role"], ref=edge["id"], direction=direction, length_mm=length)
     if method == "cad.bridge":
-        info = span_preview(view, args["first"], args["second"])
-        if info["supports_projecting_inside"]:
-            raise ValueError("跨距覆盖已有支撑面 " + str(info["supports_projecting_inside"]))
         a, b = refs[args["first"]], refs[args["second"]]
+        if a["role"] == b["role"]:
+            raise ValueError("Expected separate supports")
+        if spatial:
+            u, v = ([y-x for x, y in zip(e["start_mm"], e["end_mm"])] for e in (a, b))
+            if abs(sum(x*y for x, y in zip(u, v))) < 1e-10:
+                raise ValueError("两截面弦向无法确定同向或反向，无法自动对齐")
+        else:
+            info = span_preview(view, args["first"], args["second"])
+            if info["supports_projecting_inside"]:
+                raise ValueError("跨距覆盖已有支撑面 " + str(info["supports_projecting_inside"]))
         return dict(first=[a["role"], a["id"]], second=[b["role"], b["id"]],
                     orientation=1)
     loop = resolve(rows, args["edges"])
@@ -102,7 +111,7 @@ def references(method, args, rows):
     return dict(roles=[e["role"] for e in loop], refs=[e["id"] for e in loop])
 
 
-def checked(method, args, history, version):
+def checked(method, args, history, version, *, spatial=False):
     known = evidence(history, version)
     if not known:
         raise ValueError("缺少当前曲面目录")
@@ -111,22 +120,24 @@ def checked(method, args, history, version):
         ids = args[field] if kind == "observed_ids" else [args[field]]
         if not isinstance(ids, list) or not set(ids) <= known["points" if field in ("start", "end") else "edges"]:
             raise ValueError("引用缺少本轮局部坐标证据")
-    return references(method, args, known["rows"])
+    if spatial:
+        freeform.verify_inputs(args, history, version)
+    return references(method, args, known["rows"], spatial=spatial)
 
 
-def validate(task, args, history, *, method):
+def validate(task, args, history, *, method, spatial=False):
     facts = {o["tool"]: o["result"] for o in history}
     if (facts.get("knowledge.lookup", {}).get("decision") != "resolved"
             or "cad.inspect" not in facts or args["input_version"] != task.input_version
             or set(args) != {"input_version", *(s.split(":")[0] for s in SPECS[method][1])}):
         raise ValueError("Missing authority or geometry")
-    checked(method, args, history, task.input_version)
+    checked(method, args, history, task.input_version, spatial=spatial)
 
 
 def build(ops, command, prior, *, target):
     original = ops.protected()
     method = command["tool"]
-    data = references(method, command["args"], original)
+    data = references(method, command["args"], original, spatial="seam" in target)
     if method == "cad.sweep":
         ops.extrude_edge(data["role"], data["ref"], data["direction"], data["length_mm"])
     elif method == "cad.supported":
@@ -140,7 +151,7 @@ def build(ops, command, prior, *, target):
 
 def inspect(ops, command, initial, *, target):
     shape = ops.result()
-    check = gauge(shape, target)
+    check = (freeform.gauge if "seam" in target else gauge)(shape, target)
     links = ops.boundary_constraints() if target.get("tangent") else []
     linked = (not target.get("tangent") or (len(links) == len(shape["edges"]) and all(
         x["support"] and x["continuity"] == 1 for x in links)))
@@ -170,7 +181,7 @@ def local_examples(local):
     return examples
 
 
-def project(payload):
+def project(payload, *, spatial=False):
     rows = []
     for o in payload["observations"]:
         result = o["result"]
@@ -184,15 +195,31 @@ def project(payload):
                 observed_cycles=len(data["cycles"]),
                 existing_perimeters=sum(bool(c["same_perimeter"]) for c in data["cycles"]),
                 displacement_count=len(data["displacements"]))
+        if o["tool"] == "cad.precision":
+            data = freeform.compact(result)
         if "readback" in result:
             rb = result["readback"]
+            if spatial:
+                data.update(attempt={k: v for k, v in o.get("args", {}).items()
+                                     if k in ("first", "second", "start", "end", "edge", "edges")})
             data.update(tangent_constraint_met=rb["tangent_constraint_met"], gauge=rb["gauge"], area_mm2=rb["surface"]["area_mm2"],
                         protected_unchanged=rb["protected_unchanged"])
+            if spatial:
+                data["gauge"] = {"seam_errors_mm": sorted(rb["gauge"]["seam_sample_errors_mm"].values()),
+                                 "matched": rb["gauge"]["matched"]}
         rows.append(dict(tool=o["tool"], result=data, feedback=o.get("feedback")))
     # Discover tools by the types of evidence in hand. No method is ranked or auto-selected.
     hidden = set()
     if not any("surfaces" in r["result"] for r in rows):
         hidden.update(QUERIES)
+        hidden.add("cad.precision")
+    if spatial:
+        observed = next((set(o["result"]["surfaces"]) for o in rows if "surfaces" in o["result"]), set())
+        complete = {frozenset(o["result"]["owners"]) for o in rows if "step_derivatives" in o["result"]}
+        if observed and all(frozenset(pair) in complete for pair in combinations(observed, 2)):
+            hidden.add("cad.precision")
+    if spatial and not any("step_derivatives" in r["result"] for r in rows):
+        hidden.update(SPECS)
     if not any("edges" in r["result"] for r in rows):
         hidden.update({"cad.trace", "cad.profile"})
         hidden.update(SPECS)
@@ -208,6 +235,10 @@ def project(payload):
 
 def check_repetition(step, observations):
     args = step.get("args", {})
+    if step.get("tool") == "cad.precision" and all(isinstance(args.get(k), str) for k in ("first", "second")):
+        if any(o["tool"] == "cad.precision" and set(o["result"].get("owners", [])) ==
+               {args["first"], args["second"]} for o in observations):
+            raise ValueError("该面对的测量已完成，要么选其他面号补查，要么直接提交构造")
     if step.get("tool") == "cad.region" and isinstance(args.get("owners"), list):
         owners = args["owners"]
         if not 1 <= len(owners) <= 4:
@@ -238,7 +269,9 @@ def run(pid, env, case, tangent=False):
             json.dump(data, stream, ensure_ascii=False, indent=2)
 
     exe = Path("D:/catia/win_b64/code/bin/CNEXT.exe")
-    path, roles, target = generate(pid, exe, folder / "input", case)
+    spatial = case in ("parallel", "warp")
+    goal = freeform.GOAL if spatial else GOAL
+    path, roles, target = (freeform.generate if spatial else generate)(pid, exe, folder / "input", case)
     target["tangent"] = tangent
     src = Source(pid, exe, "synthetic", path, digest(path),
                  tuple(Role(k, k, ("Geometry",)) for k in roles))
@@ -248,7 +281,7 @@ def run(pid, env, case, tangent=False):
 
     def invoke(messages):
         payload = json.loads(messages[-1]["content"])
-        context = project(payload)
+        context = project(payload, spatial=spatial)
         # Keep each observation once, with the most recent comparison next to the task.
         comparison = ""
         examples = []
@@ -257,7 +290,7 @@ def run(pid, env, case, tangent=False):
             if obs["feedback"] and "skipped" in obs["feedback"]:
                 obs["feedback"]["skipped"] = [item["tool"] for item in obs["feedback"]["skipped"]]
         for obs in reversed(prompt["observations"]):
-            if "summary" in obs["result"]:
+            if not spatial and "summary" in obs["result"]:
                 if any(o["result"].get("issue") or o["feedback"] for o in context["observations"]):
                     examples = local_examples(obs["result"])
                 comparison = "\n最近局部几何对照（局部最短环可能不完备，owners 是共边面号）" + json.dumps(
@@ -266,8 +299,73 @@ def run(pid, env, case, tangent=False):
                 break
         retrieved = any(o["tool"] == "knowledge.lookup" and o["result"].get("decision") == "resolved"
                         for o in context["observations"])
-        messages[-1]["content"] = (json.dumps(prompt, ensure_ascii=False) + comparison + "\n" + GOAL
+        if spatial:
+            freeform.comparison(prompt)
+        messages[-1]["content"] = (json.dumps(prompt, ensure_ascii=False) + comparison + "\n" + goal
                                    + ("\n"+spec if retrieved else ""))
+        if spatial:
+            measured = [o["result"]["owners"] for o in context["observations"] if "step_derivatives" in o["result"]]
+            directory = next((o["result"]["rows"] for o in payload["observations"]
+                              if o["tool"] == "cad.inspect" and "rows" in o["result"]), None)
+            if directory and retrieved:
+                overview = freeform.overview(freeform.sample_ranges(directory))
+                query = [dict(role="user", content=freeform.question(overview, spec))]
+                failures = [o["result"] for o in context["observations"] if o["feedback"]]
+                if failures:
+                    query[0]["content"] += "\n已失败的试算 " + json.dumps(failures, ensure_ascii=False)
+                for _ in range(2):
+                    choice = request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
+                                          "/compatible-mode/v1/chat/completions", model_name, query, key)
+                    calls.append(choice)
+                    error = freeform.citation(overview, choice)
+                    save(f"focus-{len(calls)}.json", dict(request=query, response=choice, error=error))
+                    if not error:
+                        pair = {choice["first"], choice["second"]}
+                        if not any(set(p) == pair for p in measured):
+                            request = dict(tool="cad.precision", args={k: choice[k] for k in ("first", "second")})
+                            save(f"measurement-{len(calls)}.json", dict(selection=choice, tool_request=request))
+                            return request
+                        page = freeform.focus(prompt, choice, measured)
+                        break
+                    query.extend([dict(role="assistant", content=json.dumps(choice)),
+                                  dict(role="user", content=error)])
+                else:
+                    raise BudgetExhausted("unverified_measurement_citation")
+                gap = next(o["result"]["spa_gap"]["minimum_mm"] for o in prompt["observations"]
+                           if o["tool"] == "cad.precision" and set(o["result"].get("owners", []))
+                           == {choice["first"], choice["second"]})
+                comparison_query = [dict(role="user", content=freeform.compare_edges(page, spec, gap))]
+                if failures:
+                    comparison_query[0]["content"] += "\n前次试算及误差 " + json.dumps(failures, ensure_ascii=False)
+                    comparison_query[0]["content"] += "\n边号 " + json.dumps(
+                        {freeform.label(i): row[:2] for i, row in enumerate(page["pairs"])})
+                for _ in range(2):
+                    proposal = request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
+                                            "/compatible-mode/v1/chat/completions", model_name, comparison_query, key)
+                    calls.append(proposal)
+                    save(f"comparison-{len(calls)}.json", dict(request=comparison_query, response=proposal,
+                                                              rows=page["pairs"]))
+                    try:
+                        selection = freeform.selected_pair(page, proposal)
+                        break
+                    except ValueError as exc:
+                        comparison_query.extend([dict(role="assistant", content=json.dumps(proposal)),
+                                                 dict(role="user", content=str(exc))])
+                else:
+                    raise BudgetExhausted("unverified_pair_citation")
+                messages[-1]["content"] = json.dumps(dict(
+                    goal=spec, support_comparison=choice, selected_boundaries=selection,
+                    measured={k: v for k, v in freeform.edge_table(page).items()
+                              if k in (selection["first"], selection["second"])},
+                    points_mm={key: coords for obs in context["observations"] if obs["tool"] == "cad.precision"
+                               for key, coords in obs["result"].get("points", {}).items()
+                               if key in (selection["start"], selection["end"])},
+                    feedback=failures, constructions=[t for t in prompt["capabilities"] if t["writes"]],
+                    further_observations=[t["name"] for t in prompt["capabilities"] if not t["writes"]],
+                    request="这是你刚选中的两条接缝及对应实测数据。start 到 end 是第一条边移向第二条边的端点位移，"
+                            "variation_mm 为两边起点、中点和终点的位移变化量。核对曲率、位置及形状后自主选择工法。"
+                            "返回 JSON 工具请求 tool 和 args。边用 E 编号，点用 P 编号。"),
+                    ensure_ascii=False)
         if examples:
             # Apply the very same public preconditions to every proposal. No access to the gauge.
             allowed = []
@@ -311,6 +409,10 @@ def run(pid, env, case, tangent=False):
                 if not isinstance(steps, list) or not steps:
                     return reply
                 for step in steps:
+                    if spatial and any(o["result"].get("attempt") == step.get("args") and
+                                       o["tool"] == step.get("tool") and o["feedback"]
+                                       for o in context["observations"]):
+                        raise ValueError("该操作与引用已经试算失败，核对两边的方向和间隔再选")
                     if "tool" in step and step["tool"] not in available:
                         raise ValueError("操作尚缺证据，请只使用本轮清单中的工具")
                     check_repetition(step, context["observations"])
@@ -320,7 +422,7 @@ def run(pid, env, case, tangent=False):
                     return reply
                 if any(isinstance(v, dict) for v in item["args"].values()):
                     return reply
-                checked(op, item["args"], payload["observations"], payload["input_version"])
+                checked(op, item["args"], payload["observations"], payload["input_version"], spatial=spatial)
                 return reply
             except (AttributeError, KeyError, TypeError, ValueError, PermissionError) as exc:
                 if retry == 2:
@@ -332,16 +434,23 @@ def run(pid, env, case, tangent=False):
 
     model = decision_binding(skill, model_name, "qwen-synthetic-geometry", invoke, trials=True)
     scope = Scope("fixture", "repair", "1")
-    spec = RULE + ("每条接缝都必须有可随支撑面更新的显式相切约束，几何重合仍需检查关联属性。" if tangent else "")
+    spec = (freeform.RULE if spatial else RULE) + ("每条接缝都必须有可随支撑面更新的显式相切约束，几何重合仍需检查关联属性。" if tangent else "")
     rules = knowledge(scope, (Rule("patch", "patch", scope, "clarification", "fixture", "1", spec, "allow"),))
     scan = Binding(Tool("cad.inspect", "cad", "获取当前匿名曲面目录，仅有中心、面积、自由边数",
                         outputs=("surfaces",)), partial(observe, workspace=ws))
     apply, query = callbacks(ws, Patch, target=target)
     bindings = [model, rules, scan, *queries()]
+    if spatial:
+        bindings.append(precision(ws))
     for op, (description, inputs) in SPECS.items():
+        if spatial:
+            description = {
+                "cad.sweep": "由一条实测曲边 edge 沿 start 到 end 的位移向量拉伸。各截面形状不变，长度由点距计算。",
+                "cad.bridge": "从两条独立的曲线边 first、second 生成多截面曲面，自动校正截面朝向，中间形状插值。"
+            }.get(op, description)
         tool = Tool(op, "cad", description, writes=True, inputs=inputs,
                     outputs=("artifact:observed_id", "readback"), checks=("检具", "保护面", "保存重开"))
-        bindings.append(Binding(tool, apply, partial(validate, method=op), query,
+        bindings.append(Binding(tool, apply, partial(validate, method=op, spatial=spatial), query,
                                 planned_trial=True, report_root=str(folder)))
     methods = tuple(SPECS)
     phase = Stage("patch", "original", methods[0], ("matched", "protected_unchanged", "reopened_consistent"),
@@ -349,7 +458,7 @@ def run(pid, env, case, tangent=False):
     plan = StagePlan(folder.name, src.document, src.version, (phase,))
     app = assemble(*bindings, root=folder, revision="qwen-geometry-local-v3", trial_tools=set(methods),
                    stage=plan.bind("patch"))
-    task = Task(GOAL, src.version, frozenset(b.tool.name for b in bindings), 14, str(pid), src.document)
+    task = Task(goal, src.version, frozenset(b.tool.name for b in bindings), 14, str(pid), src.document)
     catalog = Catalog(tuple(bindings))
     run_id = app.create(task)
     print(run_id, flush=True)
@@ -361,7 +470,7 @@ def run(pid, env, case, tangent=False):
             continue
         receipt = row["result"]
         _, protection, shape, _ = independent_audit(ws, receipt, sections=row["tool"] == "cad.bridge")
-        measured = gauge(shape, target)
+        measured = (freeform.gauge if spatial else gauge)(shape, target)
         if (not all(v["passed"] for v in protection.values()) or len(protection) != len(roles)
                 or measured != receipt["readback"]["gauge"] or receipt["parent_version"] != src.version):
             raise ValueError("Independent measurement or baseline mismatch")
@@ -372,7 +481,7 @@ def run(pid, env, case, tangent=False):
                   and attempts and attempts[-1]["gauge"]["matched"])
     switched = (passed and len(attempts) > 1 and attempts[-2]["status"] == "check_failed"
                 and attempts[-2]["method"] != attempts[-1]["method"])
-    save("audit.json", dict(model_requests=len(calls), local_queries=[o["tool"] for o in state["observations"] if o["tool"] in QUERIES],
+    save("audit.json", dict(model_requests=len(calls), local_queries=[o["tool"] for o in state["observations"] if o["tool"] in (*QUERIES, "cad.precision")],
                             case=case, model=model_name, policy=model.tool.version, task=run_id,
                             target=target, attempts=attempts, passed=passed, switched=switched,
                             report=app.report_path(run_id).name if passed else None))
@@ -385,7 +494,7 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", required=True, type=int)
     parser.add_argument("--qwen-env", required=True, type=Path)
-    parser.add_argument("--case", required=True, choices=CASES)
+    parser.add_argument("--case", required=True, choices=(*CASES, "parallel", "warp"))
     parser.add_argument("--tangent", action="store_true")
     args = parser.parse_args()
     run(args.pid, args.qwen_env, args.case, args.tangent)

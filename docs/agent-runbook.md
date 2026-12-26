@@ -431,3 +431,16 @@ foreach ($case in 'closed', 'open', 'shifted') {
 局部查询复测沿用 qwen_geometry。先看 decision-*.json 中模型的原始请求，再按 state.json 的 observations 核实哪些请求进入执行器。审阅报告只记录已执行动作，不能用其数量代替模型调用次数。首次目录不含边号，局部查询限定一次 1–4 张面、每页 20 条边。近邻查询按每边三点采样的距离列出其他支撑面，精确共点单独查询。局部闭环按每条边的最短路径统计，未返回某环不表示其不存在。
 
 校验失败时记录 examples，按同一组构造前提筛除不可执行引用。模型可重新选择、补查或自行提交其他参数。区分三类结果。提交前的格式或引用错误没有 CAD 效果。闭环校验失败会跳过队列中的构造。只有写入后读回不合格并从基线重新构造，才能作为构造失败后恢复的证据。客户快照仅在本机以 customer_boundaries.local_summary 处理 observation 字段，不得传入开发云端入口。
+
+### 空间样条曲面与局部精确测量
+
+在项目虚拟环境安装 `.[precision]`，按前述标准 V5 流程核对进程。开发验证仅使用程序现场创建的合成试件。设定 PYTHONPATH 为本仓 src 后，分别执行以下命令。凭据文件沿用已有配置，勿复制到运行目录。
+
+```powershell
+python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --case warp
+python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --case parallel
+```
+
+两组使用相同任务目标。检查 `runs/qwen-geometry/<目录名>` 下的 decision 文件和 state.json，区分模型请求与实际执行。cad.precision 只对选定的面对做 SPA 测量。导出在本机保留，微分量取自通过周界匹配的 STEP 曲面。测量投影范围取自端点和中点，任意转角的曲面可能无法通过轴向范围区分。不能将采样跨度当作精确包围盒。
+
+focus 文件记录模型对匿名面采样跨度的比较。measurement 文件标明将哪次选面翻译为局部测量请求。comparison 文件按测量顺序列出当前面对的全部边对，字母对应 rows 的行序。模型选择的行和引用距离必须一致，选中的曲率、切向和法向等进入下一次工法决策。模型可在取得一对面的证据后直接构造。未通过检具的候选只反馈引用和无面号的误差。audit.json 用原始样条的首、中、末位置独立核查两条不同接缝，每条偏差小于 0.001 mm 才算采样吻合。这是合成试验条件，不能证明全缝连续性。
