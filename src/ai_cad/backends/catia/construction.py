@@ -124,6 +124,13 @@ class SurfaceOperations:
         self._add(self._factory.AddNewHybridSplit(self._ref(self._object(role)), self._ref(cutter), orientation))
 
     @effect
+    def extrude_edge(self, role, edge, direction, length):
+        boundary = self._select(role, "Edge", edge)
+        self._guard()
+        axis = self._factory.AddNewDirectionByCoord(*direction)
+        self._add(self._factory.AddNewExtrude(boundary, float(length), 0., axis))
+
+    @effect
     def fill(self, roles, edges):
         refs = {}
         for role in roles:

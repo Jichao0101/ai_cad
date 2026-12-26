@@ -11,9 +11,15 @@ class Stage:
     operation: str
     checks: tuple[str, ...]
     writes: tuple[str, ...]
+    alternatives: tuple[str, ...] = ()
+
+    @property
+    def exits(self):
+        return (self.operation, *self.alternatives)
 
     def __post_init__(self):
-        if (not self.checks or not self.writes or self.operation not in self.writes
+        if (not self.checks or not self.writes or not isinstance(self.alternatives, tuple)
+                or any(op not in self.writes for op in self.exits)
                 or not isinstance(self.checks, tuple) or not isinstance(self.writes, tuple)
                 or not all(type(x) is str and x.strip() for x in
                            (self.name, self.source, self.operation, *self.checks, *self.writes))):
@@ -65,7 +71,11 @@ class StageBinding:
             raise ValueError("Stage outside plan")
 
     def record(self):
-        return {"plan": asdict(self.plan), "stage": self.stage.name}
+        plan = asdict(self.plan)
+        for stage in plan["stages"]:
+            if not stage["alternatives"]:
+                del stage["alternatives"]
+        return {"plan": plan, "stage": self.stage.name}
 
     def verify(self, task, parent, catalog):
         if task.document != self.plan.document:
@@ -77,8 +87,8 @@ class StageBinding:
               or parent.version != task.input_version):
             raise PermissionError("Expected approval from the planned stage")
         writes = {k for k in task.permitted if catalog.entries[k].tool.writes}
-        if (self.stage.operation not in writes or not writes.issubset(self.stage.writes)
-                or not catalog.entries[self.stage.operation].planned_trial):
+        if (not set(self.stage.exits) <= writes or not writes.issubset(self.stage.writes)
+                or not all(catalog.entries[op].planned_trial for op in self.stage.exits)):
             raise PermissionError("Trial scope differs from stage")
 
     def ready(self, view):
@@ -95,6 +105,6 @@ class StageBinding:
         row, = (o for o in view["observations"][view.get("revision_start", 0):]
                 if o["result"].get("operation_id") == winner["operation_id"])
         measured = row["result"].get("readback", {})
-        if (row["tool"] != self.stage.operation or measured.get("passed") is not True
+        if (row["tool"] not in self.stage.exits or measured.get("passed") is not True
                 or any(measured.get(field) is not True for field in self.stage.checks)):
             raise ValueError("Missing deliverable or required checks")

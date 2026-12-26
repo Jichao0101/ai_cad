@@ -9,7 +9,9 @@ from ai_cad.backends.catia.session import connect
 
 
 def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False, zones=False, filled=False,
-                 opening_width=40.):
+                 opening_width=40., frame_depth=20., rail_gap=0.):
+    if (frame_depth, rail_gap) != (20., 0.) and (not frame or (frame_depth, rail_gap) not in ((23., 0.), (20., 3.))):
+        raise ValueError("Unknown frame variant")
     if opening_width != 40. and (not zones or opening_width != 32.):
         raise ValueError("Unexpected synthetic variant")
     if filled and not zones:
@@ -52,10 +54,10 @@ def create_sheet(pid: int, exe: Path, root: Path, *, variant=False, frame=False,
         rectangle((180., 0., 0.), (220., 0., 0.), "D")
     elif frame:
         # Four independent strips. The center at Z=0 is empty. The guide is on a different plane.
-        rectangle((-5., 0., 0.), (0., 0., 0.), "West")
-        rectangle((40., 0., 0.), (45., 0., 0.), "East")
+        rectangle((-5., 0., 0.), (0., 0., 0.), "West", frame_depth)
+        rectangle((40., 0., 0.), (45., 0., 0.), "East", frame_depth)
         rectangle((0., -5., 0.), (40., -5., 0.), "South", 5.)
-        rectangle((0., 20., 0.), (40., 20., 0.), "North", 5.)
+        rectangle((rail_gap, frame_depth, 0.), (40., frame_depth, 0.), "North", 5.)
         rectangle((0., 0., 5.), (40., 0., 5.), "Guide")
     else:
         floor = rectangle((0., 0., 0.), (40., 0., 0.), "Floor")

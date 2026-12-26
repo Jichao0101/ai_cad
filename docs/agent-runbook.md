@@ -405,3 +405,19 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 ```
 
 第一项使用模拟几何，分别核对已知归属、补查和规则冲突。第二项从标准 V5 读取合成几何，将角色、边坐标、试验规则、可用参数与检查摘要提供给模型。所有构造落在隔离副本中。查看 `runs/model-evaluation/<运行目录>/` 的 decisions.json、verification.json 和 HTML 报告。通过条件包括首次检查失败、原分割跳过、后续计划修改余量并引用新的上游、保存读回及暂停待审。保留每次失败记录，单次成功不能代表稳定性。
+
+### 合成 A 面的跨工法对照
+
+在标准 V5 开发环境使用上一节的 `$hostId` 和 `$config`。三件依次生成，原件只读。仅限经授权的 Qwen 合成任务。运行前确认唯一标准 V5、PID 和可执行文件。出错后先核对本次回执。
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+foreach ($case in 'closed', 'open', 'shifted') {
+    .\.venv\Scripts\python.exe -B -m tools.evaluation.qwen_repair --pid $hostId --qwen-env $config --case $case
+    if ($LASTEXITCODE) { throw '请核对本次决策与实测记录' }
+}
+```
+
+从 `runs/qwen-repair/<运行目录>/` 的 decision 文件核对首请求摘要、能力目录摘要、可见几何和真实回复。试件名称仅传给造件与评测端。state.json 记录实际操作。audit.json 记录独立重开测量、保护对象核对结果对应的候选、报告名和是否切换工法。只有先出现真实构造检查失败，随后的模型请求使用另一工法，且同一检具检查通过，才可将该次记作跨工法成功。单件命令的退出码只代表该件是否达到审阅条件。
+
+该试验按合成输入约定标注四侧参考边。拉伸锚边、方向及候选长度已授权，填充要求存在观测到的闭环。应用层同时允许两种出口，要求相同的保护与几何检查。检具核对四个顶点与边中点、面数、面积和中心。它仅覆盖平面合成补片，实际 A 面还需定义曲率、接缝和用途约束。
