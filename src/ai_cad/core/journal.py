@@ -8,6 +8,7 @@ import sqlite3
 from uuid import UUID, uuid4
 
 from ai_cad.contracts import Task
+from ai_cad.contracts.parameter import Parameter
 
 
 def canonical(value):
@@ -76,6 +77,7 @@ class Journal:
             raise PermissionError("Policy or capability revision changed")
         spec = json.loads(row[0])
         spec["permitted"] = frozenset(spec["permitted"])
+        spec["parameters"] = tuple(Parameter(**p) for p in spec.get("parameters", ()))
         return Task(**spec)
 
     def release(self, run):

@@ -110,4 +110,6 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 .\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe --mode workflow
 ```
 
-计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。直接数值暂时禁止。证据中保留原始引用、实际参数和结果。例子见 [计划测试](tests/test_plans.py)。
+计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。数值也可通过 `{"parameter":"span"}` 引用应用创建任务时登记的参数。单项、动态计划与登记工序都检查声明的数值字段。例子见 [计划测试](tests/test_plans.py) 和 [参数测试](tests/test_parameters.py)。
+
+[Parameter](src/ai_cad/contracts/parameter.py) 绑定输入版本、实际消费工具、字段与单位。应用负责提供可信的指定者、授权和读数记录。模型只能选用已有引用，历史值仅供查看。执行端依据任务快照重新计算，保留取值依据与试算标记。依据明细留在本地观察记录内，参与报告指纹计算。当前实现只支持只读计划中的数值输入。

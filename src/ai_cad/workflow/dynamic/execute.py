@@ -7,7 +7,9 @@ from .validate import compatible
 def materialize(step, results):
     args = {}
     for key, value in step["args"].items():
-        if isinstance(value, dict):
+        if key in step.get("parameters", {}):
+            value = step["parameters"][key]["value"]
+        elif isinstance(value, dict):
             origin = results.get(value["from"], {})
             value = origin.get(value["field"])
         if not compatible(step["inputs"][key], value):

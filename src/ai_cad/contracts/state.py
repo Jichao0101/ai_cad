@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from typing import TypedDict
 
+from .parameter import Parameter
 from .plan import Action
 
 
@@ -13,6 +14,7 @@ class Task:
     budget: int
     session: str = ""
     document: str = ""
+    parameters: tuple[Parameter, ...] = ()
 
 
 class State(TypedDict, total=False):

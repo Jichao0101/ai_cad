@@ -1,9 +1,10 @@
 """Admit a complete read-only plan before the engineering subgraph starts."""
 from graphlib import CycleError, TopologicalSorter
-from math import isfinite
 import re
 
 from ai_cad.contracts import RequestRejected
+from ai_cad.contracts.parameter import UNITS, number
+from .parameters import resolve_parameter
 
 
 def fields(spec):
@@ -11,8 +12,8 @@ def fields(spec):
 
 
 def compatible(kind, value):
-    if kind in ("mm", "mm2", "deg", "scalar"):
-        return type(value) in (int, float) and isfinite(value)
+    if kind in UNITS:
+        return number(value)
     if kind == "bool":
         return type(value) is bool
     if kind in ("str", "role", "observed_id"):
@@ -56,7 +57,9 @@ def compile_steps(steps, catalog, task, remaining):
     for key, step in indexed.items():
         for field, arg in step["args"].items():
             kind = step["inputs"][field]
-            if isinstance(arg, dict):
+            if isinstance(arg, dict) and set(arg) == {"parameter"}:
+                step.setdefault("parameters", {})[field] = resolve_parameter(task, step, field, arg)
+            elif isinstance(arg, dict):
                 if set(arg) != {"from", "field"} or not all(type(v) is str for v in arg.values()):
                     reject(key, "invalid_reference")
                 producer = indexed.get(arg["from"])
@@ -75,4 +78,9 @@ def compile_steps(steps, catalog, task, remaining):
         order = list(TopologicalSorter({k: sorted(v) for k, v in deps.items()}).static_order())
     except CycleError as exc:
         reject(exc.args[1][0], "cycle")
+    for key in order:
+        step = indexed[key]
+        if (any(p["source"] == "trial" for p in step.get("parameters", {}).values())
+                or any(indexed[parent].get("trial_only") for parent in deps[key])):
+            step["trial_only"] = True
     return [indexed[k] for k in order]

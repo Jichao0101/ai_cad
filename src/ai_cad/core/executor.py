@@ -3,6 +3,8 @@ import json
 
 from ai_cad.contracts import RequestRejected, State, Task
 from ai_cad.contracts.plan import parse_action
+from ai_cad.contracts.parameter import UNITS
+from ai_cad.workflow.dynamic.parameters import parameter_view, verify_numeric
 from ai_cad.core.catalog import Catalog
 from ai_cad.workflow.dynamic.execute import begin
 from ai_cad.workflow.dynamic.validate import compile_steps, fields
@@ -30,21 +32,41 @@ class Executor:
         else:
             action = parse_action(proposal)
             binding = self._catalog.entries.get(action["tool"])
+            if binding and binding.tool.kind != "workflow" and (
+                    UNITS.intersection(fields(binding.tool.inputs).values())):
+                outputs = fields(binding.tool.outputs)
+                if not outputs:
+                    raise RequestRejected("missing_output_contract")
+                steps = [dict(action, id="single", expect=next(iter(outputs)))]
+                return begin(compile_steps(steps, self._catalog, self._task, state["remaining"]), "")
             if not binding or binding.tool.kind != "workflow":
                 return {"action": action, "queue": [], "step": {}, "results": {}, "workflow": ""}
             workflow = binding.tool.name
             if not self._catalog.describe(self._task, workflow)["available"]:
                 raise RequestRejected("workflow_unavailable")
-            if set(action["args"]) != set(fields(binding.tool.inputs)):
+            inputs = fields(binding.tool.inputs)
+            if set(action["args"]) != set(inputs):
                 raise RequestRejected("invalid_workflow_inputs")
             steps = json.loads(binding.recipe)
+            consumed = set()
             for row in steps:
+                target = fields(self._catalog.entries[row["tool"]].tool.inputs)
                 for key, arg in row["args"].items():
                     if type(arg) is dict and set(arg) == {"input"}:
-                        value = action["args"].get(arg["input"])
-                        if type(value) is not str:
+                        slot = arg["input"]
+                        kind = inputs.get(slot)
+                        if not kind or kind != target.get(key):
+                            raise RequestRejected("workflow_unit_or_type_mismatch")
+                        value = action["args"][slot]
+                        if kind in UNITS:
+                            if type(value) is not dict or set(value) != {"parameter"}:
+                                raise RequestRejected("invalid_workflow_binding")
+                        elif type(value) is not str:
                             raise RequestRejected("invalid_workflow_binding")
                         row["args"][key] = value
+                        consumed.add(slot)
+            if consumed != set(inputs):
+                raise RequestRejected("unused_workflow_inputs")
         admitted = compile_steps(steps, self._catalog, self._task, state["remaining"])
         return begin(admitted, workflow)
 
@@ -55,6 +77,7 @@ class Executor:
         args = data(payload)
         if args.get("input_version") != self._task.input_version:
             raise ValueError("Stale input")
+        verify_numeric(self._task, binding, args, state, self._run)
         if binding.tool.writes and (not self._journal or not self._run or not state):
             raise PermissionError("Missing controller admission")
 
@@ -80,6 +103,11 @@ class Executor:
                                     "capabilities": self._catalog.visible(self._task)}
             if name == "model.decide":
                 args["capabilities"] = self._catalog.visible(self._task)
+                if self._task.parameters:
+                    args["parameters"] = parameter_view(self._task)
+                    # Keep full measurement records and approval identities in the local report.
+                    for observation in args["observations"]:
+                        observation.get("step", {}).pop("parameters", None)
             result = data(binding.implementation(data(args)))
             if name != "model.decide" and result.get("status") == "trial_ready":
                 raise RequestRejected("unexpected_trial_receipt")

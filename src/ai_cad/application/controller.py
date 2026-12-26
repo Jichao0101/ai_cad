@@ -5,6 +5,7 @@ from ai_cad.core.catalog import Catalog
 from ai_cad.core.executor import Executor
 from ai_cad.core.journal import Journal, fingerprint
 from ai_cad.runtime.checkpoint import open_graph
+from ai_cad.workflow.dynamic.parameters import validate_parameters
 
 
 class Controller:
@@ -23,6 +24,7 @@ class Controller:
             raise ValueError("Expected a positive action budget")
         if not task.permitted <= self._allowed or "model.decide" not in task.permitted:
             raise PermissionError("Scope exceeds application policy")
+        validate_parameters(task, self._catalog)
         writes = [b for b in self._catalog.entries.values() if b.tool.writes and b.tool.name in task.permitted]
         if writes and (not task.session.strip() or not task.document.strip()
                        or any(not b.query or not b.validate or b.tool.backend != "cad" for b in writes)):
