@@ -2,6 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
+from .upstream import latest, verified_parent
+
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
 from ai_cad.core.journal import fingerprint
@@ -17,22 +19,13 @@ def validate(task, args, history, *, workspace, policy, parent, role):
             or (parent and not isinstance(args["parent"], str))):
         raise ValueError("Wrong target")
     if parent:
-        receipts = [o["result"] for o in history if o["tool"] == parent
-                    and o["result"].get("artifact") == args["parent"]]
-        if len(receipts) != 1 or receipts[0]["status"] != "trial_ready":
-            raise ValueError("Missing verified parent")
-        try:
-            stored = workspace.lookup(args["parent"])[1]
-        except (OSError, KeyError, TypeError, RuntimeError) as exc:
-            raise ValueError("Unverified upstream result") from exc
-        if stored != receipts[0]:
-            raise ValueError("Changed receipt")
+        verified_parent(workspace, history, parent, args["parent"])
         return
     context = {"document": task.document, "observations": history}
     current = observe(dict(_context=context, input_version=task.input_version),
                       scope=policy.permit.scope, edition=policy.permit.edition)
-    if (not history or history[-1]["tool"] != "evidence.half" or current.get("decision") != "candidate"
-            or fingerprint(current) != fingerprint(history[-1]["result"])):
+    if (current.get("decision") != "candidate"
+            or fingerprint(current) != fingerprint(latest(history, "evidence.half"))):
         raise ValueError("Missing current half-model evidence")
     rows = {o["args"]["surface"]: o["result"] for o in history if o["tool"] == "cad.topology"
             and o["args"]["surface"] in policy.permit.scope.roles}

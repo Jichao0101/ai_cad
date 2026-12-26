@@ -2,6 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
+from .upstream import latest, verified_parent
+
 from ai_cad.backends.catia.slab import SolidOperations
 from ai_cad.workflow.nodes.steering_wheel import slab
 from .surface import callbacks
@@ -19,26 +21,15 @@ def validate(task, args, history, *, workspace, rule, mirror):
     if not mirror:
         if not number(args["thickness"]) or args["thickness"] <= 2*rule.tolerance:
             raise ValueError("Thickness below measurement resolution")
-        if (not history or history[-1]["tool"] != "cad.topology"
-                or history[-1]["args"] != {"surface": rule.surface}):
-            raise ValueError("Missing half surface")
-        row = history[-1]["result"]
+        row = latest(history, "cad.topology", {"surface": rule.surface})
         if (row.get("version") != rule.version or row.get("document") != task.document
                 or row.get("status") != "observed" or row.get("roles") != [rule.surface]):
             raise ValueError("Stale observation")
         rule.frame(row)
         return
-    if not rule.mirror or not history or history[-1]["tool"] != "cad.thicken":
+    if not rule.mirror:
         raise ValueError("Missing left solid")
-    parent = history[-1]["result"]
-    if parent.get("status") != "trial_ready" or parent.get("artifact") != args["parent"]:
-        raise ValueError("Incorrect left solid")
-    try:
-        receipt = workspace.lookup(args["parent"])[1]
-    except (KeyError, RuntimeError, TypeError, OSError) as exc:
-        raise ValueError("Missing left solid receipt") from exc
-    if receipt != parent:
-        raise ValueError("Stale left solid")
+    verified_parent(workspace, history, "cad.thicken", args["parent"])
 
 
 def slab_trials(workspace, rule):

@@ -89,7 +89,7 @@ def twelve_material(workspace):
 
 
 def validate_rim(task, args, history, *, workspace, role, parent_tool, fields):
-    validate(task, {k: v for k, v in args.items() if k not in fields}, history,
+    parent = validate(task, {k: v for k, v in args.items() if k not in fields}, history,
              workspace=workspace, role=role, parent_tool=parent_tool)
     if fields:
         if not set(fields) <= args.keys():
@@ -98,7 +98,7 @@ def validate_rim(task, args, history, *, workspace, role, parent_tool, fields):
         if fields == LAYERS:
             thickness(values)
         else:
-            position(history[-1]["result"]["readback"], values)
+            position(parent["readback"], values)
 
 
 def downstream(workspace, node, name, parent, description, prerequisite, checks, revision, fields=()):

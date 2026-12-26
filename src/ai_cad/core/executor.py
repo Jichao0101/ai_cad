@@ -91,6 +91,8 @@ class Executor:
         def validate():
             if binding.validate:
                 history = data({"items": state["observations"]})["items"] if state else []
+                if binding.tool.writes:
+                    history = history[state.get("revision_start", 0):]
                 try:
                     binding.validate(self._task, data(args), history)
                 except (TypeError, ValueError, PermissionError) as exc:
@@ -145,6 +147,16 @@ class Executor:
             reason = binding.limitation(self._task)
             if reason:
                 return {"status": "unavailable", "reason": reason}
+            if binding.parent_tool:
+                current = state["observations"][state.get("revision_start", 0):]
+                parent = next((o for o in reversed(current)
+                               if o["result"].get("status") == "trial_ready"), None)
+                if (not parent or parent["tool"] != binding.parent_tool
+                        or parent["result"].get("artifact") != args.get("parent")):
+                    raise RequestRejected("invalid_binding")
+                _, recorded = self._journal.effect(self._run, parent["result"]["operation_id"])
+                if recorded != parent["result"]:
+                    raise RequestRejected("invalid_binding")
             validate()
             if self._task.study and not self._task.study.accepts(name, args, state["observations"]):
                 raise RequestRejected("comparison_scope_changed")

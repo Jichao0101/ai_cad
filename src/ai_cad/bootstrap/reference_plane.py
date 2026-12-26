@@ -2,6 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
+from .upstream import verified_parent
+
 from ai_cad.backends.catia import reference_plane as plane
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
@@ -18,11 +20,7 @@ def validate(task, args, history, *, workspace):
             or args["input_version"] != src.version or not number(args["offset"])
             or abs(args["offset"]) <= MM):
         raise ValueError("Invalid reference plane input")
-    row = history[-1]
-    receipt = row["result"]
-    if (row["tool"] != "cad.symmetry_plane" or receipt.get("status") != "trial_ready"
-            or receipt.get("artifact") != args["parent"] or workspace.lookup(args["parent"])[1] != receipt):
-        raise ValueError("Reference plane needs a verified symmetry plane")
+    return verified_parent(workspace, history, "cad.symmetry_plane", args["parent"])
 
 
 def reference_plane(workspace, positive):

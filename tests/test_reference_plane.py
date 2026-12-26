@@ -26,6 +26,18 @@ class Offset(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.check(offset=n)
 
+    def test_reuse_plane_after_failed_offset_and_reinspection(self):
+        self.history.extend([
+            dict(tool="cad.reference_plane", result=dict(status="check_failed", artifact="bad")),
+            dict(tool="cad.topology", result=dict(status="observed")),
+        ])
+        self.check()
+        self.workspace.lookup.assert_called_once_with("plane")
+        self.history.append(dict(tool="cad.symmetry_plane", result=dict(self.result, artifact="new")))
+        with self.assertRaises(ValueError):
+            self.check()
+        self.workspace.lookup.assert_called_once_with("plane")
+
     def test_wrong_support(self):
         with self.assertRaises(ValueError):
             self.check(parent="midpoints")

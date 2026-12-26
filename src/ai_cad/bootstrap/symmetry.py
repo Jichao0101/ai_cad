@@ -2,6 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
+from .upstream import latest, verified_parent
+
 from ai_cad.backends.catia import symmetry
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -14,17 +16,16 @@ def validate(task, args, history, *, workspace, full):
     if (not history or task.document != source.document or task.session != str(source.pid)
             or task.input_version != source.version or args.get("input_version") != source.version):
         raise ValueError("Missing or stale basis")
-    row = history[-1]
-    result = row["result"]
     if not full:
-        if (set(args) != {"input_version"} or row["tool"] != "cad.symmetry_inputs"
+        result = latest(history, "cad.symmetry_inputs")
+        if (set(args) != {"input_version"}
                 or result.get("version") != source.version or result.get("document") != source.document
                 or result.get("status") != "observed" or not result.get("basis")):
             raise ValueError("Missing point pairs")
-    elif (set(args) != {"input_version", "parent"} or row["tool"] != "cad.pair_midpoints"
-          or result.get("status") != "trial_ready" or result.get("artifact") != args["parent"]
-          or workspace.lookup(args["parent"])[1] != result):
-        raise ValueError("Missing verified midpoint parent")
+    elif set(args) != {"input_version", "parent"}:
+        raise ValueError("Invalid midpoint reference")
+    else:
+        verified_parent(workspace, history, "cad.pair_midpoints", args["parent"])
 
 
 def symmetry_trials(workspace, positive):
