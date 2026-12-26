@@ -26,6 +26,7 @@ class ContinuousTrim(TestCase):
     def test_trial_dependencies(self):
         with patch("tools.transfer.associativity.decide", return_value={"plan": []}):
             steps = plan({}, route=ROUTE)["plan"]
-        self.assertEqual(steps[-1]["tool"], "cad.rim_trim")
+        self.assertEqual(steps[-2]["tool"], "cad.rim_trim")
+        self.assertEqual(steps[-1]["tool"], "cad.rim_sections")
         for prev, step in zip(steps, steps[1:]):
             self.assertEqual(step["args"]["parent"]["from"], prev["id"])

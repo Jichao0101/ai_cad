@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim
+from ai_cad.backends.catia import rim_chain, rim_stations, rim_trim, rim_sections
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -57,19 +57,29 @@ def station_trials(workspace):
 
 
 def continuous_trim(workspace):
+    return downstream(workspace, rim_trim, "cad.rim_trim", "cad.rim_stations",
+                      "按整体连续半圈站位分割三段引导线", "整体连续半圈",
+                      ("站位", "切口顺序", "保留侧", "弧长", "保存重开"), "rim-trim-v1")
+
+
+def section_trials(workspace):
+    return downstream(workspace, rim_sections, "cad.rim_sections", "cad.rim_trim",
+                      "求 A 面截线和三站外侧极值", "三段引导线及对应站位",
+                      ("基准面方向", "站位到引导线距离", "唯一外侧极值", "保存重开"), "rim-sections-v1")
+
+
+def downstream(workspace, backend, name, parent, description, prerequisite, checks, revision):
     source = workspace.source
     role, = [r for r in source.roles if r.role not in ROLES]
     if not role.groups or set(workspace.protected) != {*ROLES, role.role}:
-        raise ValueError("Missing trim supports")
-    parent = "cad.rim_stations"
-    tool = Tool("cad.rim_trim", "cad", "按整体连续半圈站位分割三段引导线",
+        raise ValueError("Missing rim supports")
+    tool = Tool(name, "cad", description,
                 inputs=("surface:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
-                requires=(parent, "整体连续半圈"), writes=True,
-                version=fingerprint(["rim-trim-v1", asdict(role), source.version, str(workspace.root)]),
-                checks=("站位", "切口顺序", "保留侧", "弧长", "保存重开"),
-                effect="独立引导线副本", recovery="核对副本和回执，禁止重复分割")
-    inspect = partial(rim_trim.inspect, workspace=workspace, role=role)
-    build = partial(rim_trim.build, workspace=workspace, role=role)
+                requires=(parent, prerequisite), writes=True,
+                version=fingerprint([revision, asdict(role), source.version, str(workspace.root)]),
+                checks=checks, effect="独立轮圈副本", recovery="核对副本和回执，禁止重复构造")
+    inspect = partial(backend.inspect, workspace=workspace, role=role)
+    build = partial(backend.build, workspace=workspace, role=role)
     return Binding(tool, partial(workspace.apply, build=build, inspect=inspect),
                    validate=partial(validate, workspace=workspace, role=role, parent_tool=parent),
                    query=partial(workspace.reconcile, inspect=inspect), unavailable=source.unavailable,

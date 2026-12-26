@@ -64,7 +64,7 @@ def render(data, details):
              "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
              "cad.rim_crossings": "半圈两端外推", "cad.rim_stations": "截面站位",
-             "cad.rim_trim": "连续半圈引导线分割",
+             "cad.rim_trim": "连续半圈引导线分割", "cad.rim_sections": "轮圈截线与外侧极值",
              "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
@@ -107,6 +107,14 @@ def render(data, details):
                 row = result["stations"][k]
                 notes.append(f"{clock} 点坐标 {row['point_mm']} mm，"
                              f"截面残差 {row['residual_mm']:.5g} mm，曲线距离 {row['curve_gap_mm']:.5g} mm。")
+        if r["operation"] == "cad.rim_sections":
+            notes.append("按《方向盘设计流程》第 15–16 页取本次局部截面。外侧极值与引导线站位分别测量，尚未确定截面中心及材料偏距。")
+            for k, clock in (("twelve", 12), ("nine", 9), ("six", 6)):
+                row = result["extrema"][k]
+                u, v = row["uv_mm"]
+                notes.append(f"{clock} 点 {row['plane']} 截面外侧极值（径向坐标、轴向坐标）"
+                             f"为（{u:.6f}，{v:.6f}）mm，距站位 {row['station_delta_mm']:.6f} mm，"
+                             f"站位距引导线 {row['guide_gap_mm']:.6g} mm。")
         if r["operation"] == "cad.rim_trim":
             notes.append(f"依据《{result['rule']}》，以外推前半圈 {result['raw_mm']:.6f} mm 为基准，"
                          "两端站位各向内取 15%，九点向两侧各取 20%。")

@@ -15,7 +15,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
-from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, station_trials
+from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, section_trials, station_trials
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -60,8 +60,8 @@ def fixture(pid, exe, path):
 
 ROUTE = (("gap", "cad.projected_gap"), ("origin", "cad.local_origin"), ("axes", "cad.local_axes"),
          ("rim", "cad.half_rim"), ("crossings", "cad.rim_crossings"), ("stations", "cad.rim_stations"),
-         ("trim", "cad.rim_trim"))
-STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim"}
+         ("trim", "cad.rim_trim"), ("sections", "cad.rim_sections"))
+STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim", "sections": "sections"}
 CASES = ("g3", "editable", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
 
 
@@ -159,6 +159,8 @@ def run(pid, exe, case):
                     ops.extend(station_trials(extended))
         if "trim" in steps:
             ops.append(continuous_trim(extended))
+        if "sections" in steps:
+            ops.append(section_trials(extended))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
@@ -182,7 +184,8 @@ def run(pid, exe, case):
         parent = r["version"]
     app.report_path(key)
     if stations:
-        print(key, r["readback"]["guides" if "trim" in steps else "stations"])
+        field = {"sections": "extrema", "trim": "guides", "stations": "stations"}[stage]
+        print(key, r["readback"][field])
         source.verify()
         return
     if rim:
