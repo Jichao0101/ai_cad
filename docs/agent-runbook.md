@@ -292,3 +292,9 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 在新版工作区沿用标准 V5 会话检查，执行 `python -B -m tools.transfer.basis --pid <PID> --exe <CNEXT完整路径> --folder runs/p7-evaluation/g3-basis`。目录内三份只读文件 design.CATPart、reference.CATPart 和 results.json 的 SHA-256 见 tools/transfer/basis.py。分别是已聚合的 B00 输入、历史对称面件和测量记录。将三者保持关闭，避免 CATIA 同标识冲突。每轮在新目录生成两个独立副本。执行中断先核对已保存记录及回执。
 
 G3 的特征点按 1 与 3、2 与 4 配对，正方向取 +Y。该绑定仅在评测入口定义。src/ai_cad/bootstrap/symmetry.py 组装一次只读观察和两次单独授权的试算。首个候选保留点对连线和中点，第二个沿用其回执构造中点连线与关联平面。operators/geometry/symmetry.py 的 1e-6 mm 位置限和 1e-8 单位方向向量差沿用历史基准的一致性口径。成功重开后才测量对照件。查看 comparison.json 的父项、位置残差、法向差和检查范围，readback.json 保留调度证据。
+
+## 关联辅助面与父项平移复测
+
+标准 V5 绑定方式沿用上一节。在新版工作区运行 `python -B -m tools.transfer.associativity --pid <PID> --exe <CNEXT完整路径> --case editable`，再单独运行 `--case g3`。试验使用同一组观察、中点、对称面与偏置面能力，分别保存三份候选。每次均在 runs/p7-evaluation 下建立独立目录。
+
+editable 新建可编辑点和轴线，仅在最终产物的新副本中平移四点和管柱两端点。检查重开后中点、对称面与偏置面是否同步移动，核对父项、偏置和原候选摘要。g3 只从已锁定的 design.CATPart 起跑。负号表示沿约定法向的反向，取值依据为 0027 历史试验以及旧版 G3 选侧记录。两组有符号距离均以 trial 绑定，禁止外推为其他设计输入的默认值。
