@@ -37,7 +37,7 @@ def evidence(history, version):
             continue
         if event["tool"] == "cad.inspect":
             observed = {"rows": row["rows"], "edges": set(), "points": set()}
-        elif observed and event["tool"] in ("cad.region", "cad.page") and "edges" in row:
+        elif observed and event["tool"] in ("cad.region", "cad.page", "cad.precision") and "edges" in row:
             observed["edges"].update(row["edges"])
             observed["points"].update(row["points"])
     return observed
