@@ -96,46 +96,77 @@ class Workspace:
             raise RuntimeError("Stale artifact")
         return path, result
 
+    def _baseline(self, command):
+        self.source.verify()
+        if (command["document"] != self.source.document or command["session"] != str(self.source.pid)
+                or command["args"]["input_version"] != self.source.version):
+            raise PermissionError("Wrong candidate binding")
+        parent = command["args"].get("parent")
+        if parent is None:
+            return self.source.copy, self.source.version
+        base, previous = self.lookup(parent)
+        if (previous["status"] != "trial_ready" or previous["operation_id"].split(":")[0]
+                != command["operation_id"].split(":")[0]):
+            raise PermissionError("Unrelated upstream artifact")
+        return base, previous["version"]
+
     def apply(self, command, *, build, inspect):
         key = fingerprint(command)
         path, proof = self.paths(key)
+        saved_record = path.with_suffix(".saved.json")
         with _serial:
-            self.source.verify()
-            if proof.exists() or path.exists():
+            base, version = self._baseline(command)
+            if proof.exists() or path.exists() or saved_record.exists():
                 raise RuntimeError("Existing candidate must be reconciled")
-            parent = command["args"].get("parent")
-            base, version = self.source.copy, self.source.version
-            if parent is not None:
-                base, previous = self.lookup(parent)
-                if (previous["status"] != "trial_ready" or previous["operation_id"].split(":")[0]
-                        != command["operation_id"].split(":")[0]):
-                    raise PermissionError("Unrelated upstream artifact")
-                version = previous["version"]
             clone(base, path, version)
             with edit_copy(self.source, path, version) as (doc, guard):
                 initial = build(doc, command, guard)
-            saved = digest(path)
-            with open_readonly(connect(self.source.pid, self.source.exe), path) as doc:
-                measurement = inspect(doc, command, initial)
-            self.source.verify()
-            if digest(path) != saved or digest(base) != version:
-                raise RuntimeError("Candidate changed during verification")
-            result = {k: command[k] for k in ("session", "document", "operation_id")}
-            result.update(status="trial_ready" if measurement["passed"] else "check_failed",
-                          artifact=key, version=saved, parent_version=version,
-                          input_version=self.source.version, before_save=initial, readback=measurement)
-            if not measurement["passed"] and measurement.get("seam", {}).get("passed") is False:
-                result["reason"] = measurement["seam"]["reason"]
-            with proof.open("x", encoding="utf8") as stream:
-                stream.write(canonical({"command": command, "receipt": result}))
-            return result
+            # Only a closed, read-only, versioned candidate can resume at readback.
+            record = {"command": command, "parent_version": version, "version": digest(path),
+                      "before_save": initial}
+            with saved_record.open("x", encoding="utf8") as stream:
+                stream.write(canonical(record))
+            return self._readback(command, inspect)
 
-    def reconcile(self, command):
-        """A persisted readback and matching file are required. Missing evidence never triggers a write."""
+    def _readback(self, command, inspect):
+        key = fingerprint(command)
+        path, proof = self.paths(key)
+        record = path.with_suffix(".saved.json")
+        if record.resolve(strict=True) != record or proof.exists():
+            raise RuntimeError("Missing or conflicting save evidence")
+        saved = json.loads(record.read_text(encoding="utf8"))
+        base, version = self._baseline(command)
+        if (fingerprint(saved["command"]) != key or saved["parent_version"] != version
+                or not path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY
+                or saved["version"] == version or digest(path) != saved["version"]):
+            raise RuntimeError("Unverified saved candidate")
+        initial = saved["before_save"]
+        with open_readonly(connect(self.source.pid, self.source.exe), path) as doc:
+            measurement = inspect(doc, command, initial)
+        self.source.verify()
+        if (digest(path) != saved["version"] or digest(base) != version
+                or not path.stat().st_file_attributes & stat.FILE_ATTRIBUTE_READONLY):
+            raise RuntimeError("Candidate changed during verification")
+        result = {k: command[k] for k in ("session", "document", "operation_id")}
+        result.update(status="trial_ready" if measurement["passed"] else "check_failed",
+                      artifact=key, version=saved["version"], parent_version=version,
+                      input_version=self.source.version, before_save=initial, readback=measurement)
+        if not measurement["passed"] and measurement.get("seam", {}).get("passed") is False:
+            result["reason"] = measurement["seam"]["reason"]
+        with proof.open("x", encoding="utf8") as stream:
+            stream.write(canonical({"command": command, "receipt": result}))
+        return result
+
+    def reconcile(self, command, *, inspect=None):
+        """Use an existing receipt or resume readback only. Never retry an uncertain write."""
         try:
             with _serial:
                 self.source.verify()
-                _, result = self.lookup(fingerprint(command))
+                key = fingerprint(command)
+                _, proof = self.paths(key)
+                if inspect is not None and not proof.exists():
+                    return self._readback(command, inspect)
+                _, result = self.lookup(key)
                 return result
-        except (KeyError, TypeError, OSError, RuntimeError, ValueError):
+        except (KeyError, IndexError, TypeError, OSError, RuntimeError, ValueError):
             return {"status": "unknown", "operation_id": command["operation_id"]}

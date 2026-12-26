@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia.construction import apply
+from ai_cad.backends.catia.construction import apply, inspect
 from ai_cad.backends.catia.workspace import Workspace
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -37,8 +37,9 @@ def construction(workspace: Workspace, *, cutters=()):
         raise ValueError("Expected explicitly scoped coordinate planes and orientations")
     source = workspace.source
     roles = tuple(s.role for s in source.roles if s.role not in workspace.protected)
-    version = fingerprint(["trial-v4", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
+    version = fingerprint(["trial-v5", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
                            [asdict(r) for r in source.roles]])
+    query = partial(workspace.reconcile, inspect=partial(inspect, workspace=workspace))
     tools = []
     specs = [
         ("cad.extract", "按已观察的面引用无传播提取单面", ("surface:role", "face:observed_id"), ""),
@@ -61,7 +62,7 @@ def construction(workspace: Workspace, *, cutters=()):
                     failures=("invalid_binding", "check_failed", "unknown"), effect="每步新建候选副本",
                     recovery="核验已保存的副本和读回记录，效果未知时停止")
         validate = partial(_validate, operation=name, allowed=allowed, workspace=workspace)
-        tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=workspace.reconcile,
+        tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=query,
                              unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent))
     return tuple(tools)
 

@@ -164,3 +164,9 @@ $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 每个修补任务对应一个目标。首次构造后最多重试三次。几何检查失败和试算面积越界都写入 `failed_attempt`，换方法、改值或新建副本沿用该任务的失败次数。相同已失败试算再次提交时，执行器在创建副本前停止。边界补查和查询既有回执不计作建模重试。
 
 可通过 `Task.deadline_unix` 传入绝对截止时间。超时后停止派发新动作，保留已发出操作的核对路径。正在进行的宿主调用会等待返回。将 `--infeasible` 追加到上述比较命令，检查连续四次越界后的状态和报告。
+
+### 中断后的核对顺序
+
+使用 `python -B -m tools.evaluation.reconcile_sheet $sheet --pid $hostId --exe $hostExe` 在受控试件验证错误绑定、关闭副本后丢失回执及构造前中断。注入位置在 CAD 适配器，标准 V5 持续运行。可用 `--fault host`、`--fault document`、`--fault saved`、`--fault before` 分别运行。
+
+调用登记已存在时只核对结果。若候选已保存、关闭并留下 `*.saved.json`，工程端先验证调用、来源和候选版本，再只读重开复测并补齐回执。保存证据不全、文件改变或绑定不一致时，保留待核对的记录并隔离对应工作区。请勿通过重新提交任务代替核对。
