@@ -59,7 +59,7 @@ def generate(pid):
     return root, digest(path)
 
 
-def run(pid, env, root, expected, x, y, seed=None):
+def run(pid, env, root, expected, x, y, seed=None, radius=30):
     meta = json.loads((root/"fixture.json").read_text())
     if meta["version"] != expected:
         raise ValueError("Different input")
@@ -71,14 +71,14 @@ def run(pid, env, root, expected, x, y, seed=None):
     log = root / uuid4().hex
     log.mkdir()
     print(log, flush=True)
-    goal = f"请实测中心投影位于 X={x}±30、Y={y}±30 mm 区域内两张曲面间的最小距离，并核对间隙两侧相向的整条长边之间的最近点。"
+    goal = f"请实测中心投影位于 X={x}±{radius}、Y={y}±{radius} mm 区域内两张曲面间的最小距离，并核对间隙两侧相向的整条长边之间的最近点。"
     events = []
 
     def ask(table, schema, reason=""):
         if len(events) >= 12:
             raise RuntimeError("Budget exhausted")
         message = ("选择实测工具的参数，不要估算测量值。"+goal+
-                   "下表 X、Y 均已减去目标中心，目标窗口两轴均为 -30 到 +30 mm。\n"
+                   f"下表 X、Y 均已减去目标中心，目标窗口两轴均为 -{radius} 到 +{radius} mm。\n"
                    +table+"\n"+reason+" 只返回 JSON "+schema)
         reply = request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
                              "/compatible-mode/v1/chat/completions", model, [dict(role="user", content=message)], credential)
@@ -88,33 +88,38 @@ def run(pid, env, root, expected, x, y, seed=None):
         return reply
 
     def intersects(bounds):
-        return all(lo <= center+30 and hi >= center-30 for (lo, hi), center in zip(bounds, (x, y)))
+        return all(lo <= center+radius and hi >= center-radius for (lo, hi), center in zip(bounds, (x, y)))
 
-    view = browser.read("R")
-    while "regions" in view:
+    view = browser.union(["R"])
+    features = {}
+    while view["regions"]:
         rows = {r["region"]: r["centroid_ranges_mm"] for r in view["regions"]}
-        table = "区号 | X最小 | X最大 | Y最小 | Y最大\n"
+        table = "区号 | 目标中心到区域的切比雪夫距离 mm（方窗半径）\n"
         for k, ((a,b),(c,d),_) in rows.items():
-            table += f"{k} | {a-x:.2f} | {b-x:.2f} | {c-y:.2f} | {d-y:.2f}\n"
-        reason = ""
+            table += f"{k} | {max(0.,a-x,x-b,c-y,y-d):.3f}\n"
+        reason = "目标窗口可能跨区，请选择所有与窗口相交的区号。切比雪夫距离为中心到矩形的最小方窗半径。"
         while True:
-            key = ask(table, '{"region":"要展开的区号"}', reason).get("region")
-            if isinstance(key, str) and key in rows and intersects(rows[key]):
+            keys = ask(table, '{"regions":["要展开的区号"]}', reason).get("regions")
+            if (isinstance(keys, list) and 1 <= len(keys) <= 8 and
+                    all(isinstance(k,str) and k in rows for k in keys)
+                    and len(set(keys)) == len(keys) and
+                    all(intersects(v) == (k in keys) for k,v in rows.items())):
                 break
-            reason = f"上次 {str(key)[:20]} 不在当前目录或与指定窗口没有交集。"
-        view = browser.read(key)
-    rows = view["features"]
-    table = "面号 | X | Y | Z | 面积\n"
+            reason = f"上次选择 {keys} 覆盖不完整或越界，请复核方窗半径 {radius} mm。"
+        view = browser.union(keys)
+        features.update(view["features"])
+    rows = features
+    table = "面号 | 质心相对目标中心的切比雪夫距离 mm\n"
     for k, r in rows.items():
         a,b,c = r["center_mm"]
-        table += f"{k} | {a-x:.3f} | {b-y:.3f} | {c:.3f} | {r['area_mm2']:.3f}\n"
+        table += f"{k} | {max(abs(a-x),abs(b-y)):.3f}\n"
     reason = ""
     while True:
         ids = ask(table, '{"owners":["面号","面号"]}', reason).get("owners")
         if (isinstance(ids,list) and len(ids)==2 and ids[0]!=ids[1] and
                 all(isinstance(s,str) and s in rows and intersects([(v,v) for v in rows[s]["center_mm"]]) for s in ids)):
             break
-        reason = "上次面号超出指定窗口或格式错误。"
+        reason = f"上次面号 {ids} 超出指定窗口或格式错误。"
     pages = {s:browser.page(s) for s in ids}
     pairs = [(a,b) for a in pages[ids[0]]["edges"] for b in pages[ids[1]]["edges"]]
     if seed is not None:
@@ -155,5 +160,5 @@ if __name__ == "__main__":
     parser.add_argument("--qwen-env", type=Path, required=True)
     options = parser.parse_args()
     fixture, version = generate(options.pid)
-    for trial in [(924, 516, None), (224, 112, None), (924, 516, 8), (224, 112, 8)]:
+    for trial in [(924, 516, None), (224, 112, None), (924, 516, 8), (224, 112, 8), (924, 366, None, 38)]:
         run(options.pid, options.qwen_env, fixture, version, *trial)

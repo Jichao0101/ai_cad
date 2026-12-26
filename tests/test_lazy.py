@@ -43,3 +43,33 @@ class LazyTests(TestCase):
         self.assertEqual(reader.calls, [(feature, 0), (feature, 8)])
         with self.assertRaises(ValueError):
             b.closest(feature+"e", "unseen")
+
+    def test_spatial_search_retains_only_observed_edges(self):
+        reader = Reader()
+        reader.cloud = lambda k: {str(i): ("identity", "free", [[i, 0, 0]]) for i in range(64)}
+        b = Browse(reader)
+        node = b.read("R")
+        while "regions" in node:
+            node = b.read(node["regions"][0]["region"])
+        owner = next(iter(node["features"]))
+        self.assertEqual(list(b.near(owner, [54.6, 0, 0], 2)), ["55", "54"])
+        self.assertEqual(b.edges, {"54", "55"})
+        for point in ([1, 2], [float("nan"), 0, 1]):
+            with self.assertRaises(ValueError):
+                b.near(owner, point)
+
+    def test_multiple_branches(self):
+        b = Browse(Reader())
+        b.read("R")
+        previous = b.available.copy()
+        with self.assertRaises(ValueError):
+            b.union(["R.1", "R.0.0"])
+        self.assertEqual(previous, b.available)
+        names = ["R.0", "R.1"]
+        leaves = set()
+        while names:
+            row = b.union(names)
+            leaves.update(row["features"])
+            names = [r["region"] for r in row["regions"] if r["region"].endswith(".0")]
+        self.assertTrue(leaves)
+        self.assertEqual({k for k, _ in b.pages}, leaves)

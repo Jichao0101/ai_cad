@@ -24,3 +24,21 @@ def index(rows, size=8):
         return dict(region=name, count=len(ids), centroid_ranges_mm=bounds)
     node(list(rows), "R")
     return children
+
+
+
+def location(point, limit):
+    from math import isfinite
+    if (type(limit) is not int or not 1 <= limit <= 20 or not isinstance(point, (list, tuple))
+            or len(point) != 3 or any(type(x) not in (float, int) or not isfinite(x) for x in point)):
+        raise ValueError("Expected a finite 3D point and 1 to 20 results")
+
+
+def nearby(cloud, point, limit):
+    from math import dist
+    from heapq import nsmallest
+    location(point, limit)
+    candidates = ((min(dist(point, p) for p in positions), key)
+                  for key, (_, _, positions) in cloud.items())
+    return {key: dict(sample_distance_mm=d, kind=cloud[key][1], samples_mm=cloud[key][2])
+            for d, key in nsmallest(limit, candidates)}

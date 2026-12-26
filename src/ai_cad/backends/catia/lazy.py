@@ -13,6 +13,7 @@ class LazyGeometry:
         self.names = {}
         self.samples = {}
         self.calls = []
+        self._clouds = {}
 
     def _read(self, operation):
         src = self.source
@@ -122,3 +123,37 @@ class LazyGeometry:
         result = self._read(read)
         self.calls.append(dict(operation="closest", first=first, second=second))
         return result
+
+    def cloud(self, owner):
+        """Build the sample index only for a requested feature. Reuse in this immutable session."""
+        self.source.verify()
+        if owner in self._clouds:
+            return self._clouds[owner]
+
+        def read(doc, shapes):
+            obj = self._object(shapes, owner)
+            sel = doc.Selection
+            if sel.Count2:
+                raise RuntimeError("Selection occupied")
+            try:
+                sel.Add(obj)
+                sel.Search("Topology.CGMEdge,sel")
+                spa = doc.GetWorkbench("SPAWorkbench")
+                rows = {}
+                for i in range(1, sel.Count2+1):
+                    ref = sel.Item2(i).Reference
+                    p = _vector(spa.GetMeasurable(ref), "GetPointsOnCurve", 9)
+                    label = ref.DisplayName
+                    rows[f"{owner}E{i}"] = (_key(label), incidence(label, {})[0], (p[:3], p[3:6], p[6:]))
+                return rows
+            finally:
+                sel.Clear()
+
+        rows = self._read(read)
+        if len({v[0] for v in rows.values()}) != len(rows) or any(
+                self.samples.get(k, v[0]) != v[0] for k, v in rows.items()):
+            raise ValueError("Unstable or ambiguous edge index")
+        self.samples.update({k: v[0] for k, v in rows.items()})
+        self._clouds[owner] = rows
+        self.calls.append(dict(operation="sample_index", owner=owner, sampled=len(rows)))
+        return rows
