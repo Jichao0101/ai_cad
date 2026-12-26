@@ -32,7 +32,7 @@ def point(u, v):
     return (70 + .6*u - .8*v, -35 + .8*u + .6*v, 8.)
 
 
-def generate(pid, exe, path):
+def generate(pid, exe, path, *, patches=PATCHES, position=point, direction_xyz=(-.8, .6, 0.)):
     app = connect(pid, exe)
     doc = app.Documents.Add("Part")
     part = doc.Part
@@ -47,11 +47,11 @@ def generate(pid, exe, path):
         part.UpdateObject(shape)
         return shape
 
-    for name, (a, b, v, width) in PATCHES.items():
-        p = append(factory.AddNewPointCoord(*point(a, v)), name + "_start")
-        q = append(factory.AddNewPointCoord(*point(b, v)), name + "_end")
+    for name, (a, b, v, width) in patches.items():
+        p = append(factory.AddNewPointCoord(*position(a, v)), name + "_start")
+        q = append(factory.AddNewPointCoord(*position(b, v)), name + "_end")
         line = append(factory.AddNewLinePtPt(ref(p), ref(q)), name + "_rail")
-        direction = factory.AddNewDirectionByCoord(-.8, .6, 0.)
+        direction = factory.AddNewDirectionByCoord(*direction_xyz)
         append(factory.AddNewExtrude(ref(line), float(width), 0., direction), name)
     part.Update()
     if path.exists() or app.ActiveDocument.Name != doc.Name:

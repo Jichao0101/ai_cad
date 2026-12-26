@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ai_cad.application.report import selection, stage_files
@@ -12,14 +13,38 @@ from ai_cad.runtime.checkpoint import open_graph
 from ai_cad.workflow.dynamic.parameters import validate_parameters
 
 
+@dataclass(frozen=True)
+class ApprovedInput:
+    """Pinned parent selection. Keep the authority local, never in model arguments."""
+    run: str
+    report_id: str
+    artifact: str
+    version: str
+    controller: "Controller" = field(repr=False, compare=False)
+
+    def verify(self, version):
+        if version != self.version or self.controller.release(self.run) != self:
+            raise ValueError("Upstream selection changed")
+
+    def identity(self):
+        return [self.run, self.report_id, self.artifact, self.version]
+
+
 class Controller:
     def __init__(self, catalog: Catalog, allowed: frozenset[str],
-                 root: Path, revision: str):
+                 root: Path, revision: str, upstream: ApprovedInput | None = None):
         self._catalog = catalog
         self._allowed = allowed
         self._journal = Journal(root)
-        self._policy = fingerprint({"revision": revision, "allowed": sorted(allowed),
-                                    "catalog": catalog.version})
+        self._upstream = upstream
+        policy = {"revision": revision, "allowed": sorted(allowed), "catalog": catalog.version}
+        if upstream is not None:
+            policy["upstream"] = upstream.identity()
+        self._policy = fingerprint(policy)
+
+    def _check_input(self, task):
+        if self._upstream is not None:
+            self._upstream.verify(task.input_version)
 
     def create(self, task: Task) -> str:
         if not task.goal.strip() or not task.input_version.strip():
@@ -30,6 +55,7 @@ class Controller:
             raise ValueError("Expected an absolute Unix deadline")
         if not task.permitted <= self._allowed or "model.decide" not in task.permitted:
             raise PermissionError("Scope exceeds application policy")
+        self._check_input(task)
         validate_parameters(task, self._catalog)
         writes = [b for b in self._catalog.entries.values() if b.tool.writes and b.tool.name in task.permitted]
         if writes and (not task.session.strip() or not task.document.strip()
@@ -80,6 +106,7 @@ class Controller:
 
     def _advance(self, run, response=None):
         with self._journal.driver(run), self._graph(run) as driver:
+            self._check_input(driver.task)
             if response:
                 view = driver.snapshot()
                 root = self._report_root(driver.task, view)
@@ -112,12 +139,34 @@ class Controller:
 
     def selected(self, run):
         """Return only an approved artifact, after verifying the committed report and receipt."""
+        self._check_input(self._journal.read(run, self._policy))
         view = self.query(run)
         if view["outcome"] != "accepted":
             raise PermissionError("Selection has not been approved")
         if self._report_root(self._journal.read(run, self._policy), view):
             self.report_path(run)
         return self._verify_selection(view)
+
+    def release(self, run):
+        """Verify the selected chain, including intermediate copies, before branch reuse."""
+        selected = self.selected(run)
+        view = self.query(run)
+        rows = {o["result"]["artifact"]: o for o in view["observations"]
+                if o["result"].get("status") == "trial_ready" and o["result"].get("artifact")}
+        key, version = selected["artifact"], selected["version"]
+        while key is not None:
+            row = rows.pop(key, None)
+            if not row:
+                raise ValueError("Missing upstream chain")
+            command, receipt = self._journal.effect(run, row["result"]["operation_id"])
+            if (receipt != row["result"] or receipt["version"] != version or command["tool"] != row["tool"]
+                    or self._catalog.entries[command["tool"]].query(command) != receipt):
+                raise ValueError("Upstream chain changed")
+            key = command["args"].get("parent")
+            version = receipt["parent_version"]
+        if version != view["input_version"]:
+            raise ValueError("Upstream baseline changed")
+        return ApprovedInput(run, view["report_id"], selected["artifact"], selected["version"], self)
 
     def advance(self, run):
         return self._advance(run)
