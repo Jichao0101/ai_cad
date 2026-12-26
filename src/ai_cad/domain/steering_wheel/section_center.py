@@ -1,7 +1,7 @@
 """Recover the closed ZX component incident to the measured negative-X extremum."""
 from math import atan2, dist, hypot, isfinite, remainder, sqrt, tau
 
-from .rim_chain import ON_PLANE
+from ai_cad.operators.geometry.frame import ON_PLANE
 
 # Numerical consistency of curve reads, not a design allowance for approximating a profile.
 EPS = 1e-5

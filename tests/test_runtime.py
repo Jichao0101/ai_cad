@@ -14,7 +14,7 @@ from ai_cad.core.catalog import Binding, Catalog
 from ai_cad.core.executor import Executor
 from ai_cad.core.journal import Busy
 from ai_cad.domain.steering_wheel.surfaces import Surface, SurfaceRole, SurfaceSet
-from ai_cad.operators.geometry.patch import RepairScope, inspect_boundary, fill_patch
+from ai_cad.domain.steering_wheel.patch import RepairScope, inspect_boundary, fill_patch
 
 
 TOOLS = frozenset({"model.decide", "inspect_boundary", "fill_patch"})

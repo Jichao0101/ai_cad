@@ -1,9 +1,9 @@
 """Local wheel section axes, per design procedure V1.1 pages 15–16."""
 from math import dist, isfinite
 
-from .local_frame import cross
-from .rim_chain import ON_PLANE, local
-from .symmetry import DIRECTION, delta, sumprod, unit
+from ai_cad.operators.geometry.local_frame import cross
+from ai_cad.operators.geometry.frame import ON_PLANE, local
+from ai_cad.operators.geometry.symmetry import DIRECTION, delta, sumprod, unit
 
 # (cut plane, coordinate in that plane, outward sign)
 CLOCKS = {"twelve": ("ZX", 0, -1), "nine": ("ZY", 1, -1), "six": ("ZX", 0, 1)}

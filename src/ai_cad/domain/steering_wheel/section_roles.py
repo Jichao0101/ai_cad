@@ -1,7 +1,7 @@
 """Select five edges on each supported ZX loop by local landmarks, not CAD edge IDs."""
 from math import dist, isfinite
 
-from .rim_chain import ON_PLANE
+from ai_cad.operators.geometry.frame import ON_PLANE
 from .section_center import EPS, component
 
 

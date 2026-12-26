@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from ai_cad.operators.geometry.rim_stations import crossing, locate, projection
+from ai_cad.domain.steering_wheel.rim_stations import crossing, locate, projection
 
 
 class Stations(TestCase):

@@ -73,8 +73,9 @@ class Catalog:
                 raise ValueError("A frozen read workflow needs a validation reference")
             if tool.kind == "workflow" and item.implementation is not None:
                 raise ValueError("A workflow requires a graph binding, not a direct callback")
-            if tool.kind == "composite" and tool.writes and item.implementation is not None:
-                raise ValueError("Multi-operation writes require a managed subgraph")
+            if (tool.kind == "composite" and tool.writes and item.implementation is not None
+                    and not (item.planned_trial and item.parent_tool and item.report_root and item.roles)):
+                raise ValueError("Composite writes require an isolated, validated child trial")
             if item.contextual and (tool.kind != "composite" or tool.writes or tool.backend == "model"):
                 raise ValueError("Only read-only composite tools consume task evidence")
             entries[tool.name] = item

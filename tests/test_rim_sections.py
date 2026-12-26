@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from ai_cad.operators.geometry.rim_sections import check_plane, section
+from ai_cad.domain.steering_wheel.rim_sections import check_plane, section
 
 
 class RimSections(TestCase):

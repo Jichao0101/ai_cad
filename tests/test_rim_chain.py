@@ -1,7 +1,7 @@
 import unittest
 from math import dist
 
-from ai_cad.operators.geometry.rim_chain import choose, eligible, orientation
+from ai_cad.domain.steering_wheel.rim_chain import choose, eligible, orientation
 
 
 def edge(key, a, b, depth=0):

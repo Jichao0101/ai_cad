@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from ai_cad.operators.geometry.rim_trim import intervals, ratios
+from ai_cad.domain.steering_wheel.rim_trim import intervals, ratios
 from tools.transfer.associativity import ROUTE, plan
 
 

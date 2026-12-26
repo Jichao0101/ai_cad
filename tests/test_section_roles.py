@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from ai_cad.operators.geometry.section_roles import roles
+from ai_cad.domain.steering_wheel.section_roles import roles
 
 
 def fixture(clock):

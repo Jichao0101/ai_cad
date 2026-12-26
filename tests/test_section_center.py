@@ -1,7 +1,7 @@
 from math import cos, dist, hypot, pi, sin
 from unittest import TestCase
 
-from ai_cad.operators.geometry.section_center import classify
+from ai_cad.domain.steering_wheel.section_center import classify
 
 
 def loop(height=5, shear=0, n=8, turns=1):

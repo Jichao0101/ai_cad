@@ -1,7 +1,7 @@
 """Solve technical overtravel and measured station positions without specifying design cuts."""
 from math import isfinite
 
-from .rim_chain import ON_PLANE
+from ai_cad.operators.geometry.frame import ON_PLANE
 
 RESIDUAL = 1e-5
 ENDS = ("twelve", "six")

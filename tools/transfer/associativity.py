@@ -23,6 +23,7 @@ from ai_cad.contracts.parameter import Parameter
 from ai_cad.core.catalog import Binding
 from ai_cad.operators.geometry.roles import Role
 from ai_cad.operators.geometry.symmetry import MM, delta, sumprod
+from ai_cad.workflow.graphs.build_rim import ROUTE, steps
 from tools.evaluation.frozen import exclusive
 from .basis import FILES, POSITIVE, decide
 
@@ -58,9 +59,6 @@ def fixture(pid, exe, path):
     path.chmod(stat.S_IREAD)
 
 
-ROUTE = (("gap", "cad.projected_gap"), ("origin", "cad.local_origin"), ("axes", "cad.local_axes"),
-         ("rim", "cad.half_rim"), ("crossings", "cad.rim_crossings"), ("stations", "cad.rim_stations"),
-         ("trim", "cad.rim_trim"), ("sections", "cad.rim_sections"))
 STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim", "sections": "sections"}
 CASES = ("g3", "editable", "g3_placement", "g3_sources", "g3_material", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
 
@@ -78,25 +76,8 @@ def plan(request, *, route, placement=False, sources=False, material=False):
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
                                    args={"parent": {"from": "plane", "field": "artifact"},
                                          "offset": {"parameter": "test_offset"}}))
-        previous = "offset"
-        for step, tool in route:
-            result["plan"].append(dict(id=step, tool=tool, expect="artifact",
-                                       args={"parent": {"from": previous, "field": "artifact"},
-                                             "surface": "skin"}))
-            previous = step
-        if placement:
-            args = {k: {"parameter": k} for k in COMPARISON}
-            args.update(parent={"from": "sections", "field": "artifact"}, surface="skin")
-            result["plan"].append(dict(id="placement", tool="cad.rim_placement", expect="artifact", args=args))
-            if sources:
-                result["plan"].append(dict(id="sources", tool="cad.section_sources", expect="artifact",
-                                           args={"parent": {"from": "placement", "field": "artifact"},
-                                                 "surface": "skin"}))
-                if material:
-                    layers = {k: {"parameter": k} for k in V42}
-                    layers.update(parent={"from": "sources", "field": "artifact"}, surface="skin")
-                    result["plan"].append(dict(id="material", tool="cad.twelve_material", expect="artifact",
-                                               args=layers))
+        result["plan"].extend(steps(route, placement=placement, sources=sources, material=material,
+                                    explicit_center=True))
     return result
 
 

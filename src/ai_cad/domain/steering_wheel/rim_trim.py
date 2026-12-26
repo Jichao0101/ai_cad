@@ -1,7 +1,7 @@
 """Continuous half only. Distances are measured from the unextended twelve end."""
 from math import isfinite
 
-from .rim_chain import ON_PLANE
+from ai_cad.operators.geometry.frame import ON_PLANE
 
 RULE = "方向盘设计流程 V1.1 第 17 页图 2-a 整体连续轮廓"
 END_SHARE = .15

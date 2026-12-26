@@ -1,14 +1,8 @@
 """Negative-Y half rim, monotone in local X. Rank complete paths by sampled axial drift."""
 from math import dist, isfinite
 
-from .symmetry import delta, sumprod, MM
-
-ON_PLANE = .001
-
-
-def local(frame, point):
-    v = delta(point, frame["origin_mm"])
-    return tuple(sumprod(v, frame[k]) for k in "xyz")
+from ai_cad.operators.geometry.symmetry import MM
+from ai_cad.operators.geometry.frame import ON_PLANE, local
 
 
 def eligible(frame, edges):

@@ -2,10 +2,10 @@
 from math import dist, fsum
 
 from ai_cad.contracts.parameter import number
-from .local_frame import cross
-from .rim_chain import ON_PLANE
-from .symmetry import delta, sumprod, unit
+from ai_cad.operators.geometry.frame import ON_PLANE
+from ai_cad.operators.geometry.symmetry import delta, sumprod, unit
 
+NAMES = tuple("twelve_Source"+str(i) for i in range(1, 6))
 LAYERS = ("leather", "mat", "foam")
 
 
@@ -13,17 +13,6 @@ def thickness(layers):
     if set(layers) != set(LAYERS) or not all(number(v) and v > 0 for v in layers.values()):
         raise ValueError("Expected three explicit positive material thicknesses")
     return fsum(layers.values())
-
-
-def invert(samples, normal, center):
-    """Predict the side by the chord. CAD readback still decides which side was built."""
-    tangent = unit(delta(samples[6:], samples[:3]))
-    direction = unit(cross(tangent, normal))
-    target = delta(center, samples[3:6])
-    projection = sumprod(target, direction)
-    if not abs(projection) > ON_PLANE:
-        raise ValueError("Ambiguous offset orientation")
-    return projection < 0
 
 
 def side(measurement, center, total):

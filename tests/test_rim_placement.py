@@ -2,7 +2,7 @@ from math import dist
 from unittest import TestCase
 from unittest.mock import patch
 
-from ai_cad.operators.geometry.rim_placement import position
+from ai_cad.domain.steering_wheel.rim_placement import position
 from tools.transfer.associativity import COMPARISON, ROUTE, plan
 
 

@@ -1,7 +1,8 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from ai_cad.operators.geometry.material_offset import invert, side, thickness
+from ai_cad.operators.geometry.offset import invert
+from ai_cad.domain.steering_wheel.material_stack import side, thickness
 from tools.transfer.associativity import ROUTE, plan
 
 
