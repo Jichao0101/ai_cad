@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 14016)
+Total output lines: 456
+
 # AI CAD 2.0 开发与复测手册
 
 本手册供接续开发的 Agent 和工程人员使用。先读[仓库约定](../AGENTS.md)，再对照[实施记录](progress.md)与当前工作树，确定本次任务的起点。下面的路径与命令均以新版工作树根目录为起点。
@@ -257,7 +260,7 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 
 ### P6.3 左侧条带截断与重构
 
-原有分割只接受零件原点基准面和已外推的父面，无法直接按旋转后的连接边定位截断面。新增三个单步试算操作，由计划依次传递候选标识。任务须指定可修改辐条、关联轮圈、保留侧和保留长度的来源，并保护全部输入。只允许朝轮圈保留矩形条带。
+原有分割只接受零件原点基准面和已外推的父面，无法直接按旋转后的连接边定位截断面。新增三个单步试算操作…16 tokens truncated…辐条、关联轮圈、保留侧和保留长度的来源，并保护全部输入。只允许朝轮圈保留矩形条带。
 
 在前述标准 V5 和独立 Python 环境中运行 `python -B -m tools.transfer.strip --pid <PID> --exe <CNEXT完整路径> --input <P6.2锁定试件> --retain 6`。另一组独立试算使用 `--retain 9`。验证入口锁定本地 `runs/p6-evaluation/4069dd9f275946c6aed1d7938759312a/half-392914198a92428ea17219419b6385f6.CATPart` 的摘要，尺寸和角色仅为合成试验条件。新的合成件需另立评价基线。
 
@@ -447,3 +450,16 @@ python -m tools.evaluation.qwen_geometry --pid $catiaPid --qwen-env $envPath --c
 focus 文件记录模型对匿名面采样跨度的比较。measurement 文件标明将哪次选面翻译为局部测量请求。comparison 文件按测量顺序列出当前面对的全部边对，字母对应 rows 的行序。模型选择的行和引用距离必须一致，选中的曲率、切向和法向等进入下一次工法决策。模型可在取得一对面的证据后直接构造。未通过检具的候选只反馈引用和无面号的误差。audit.json 用原始样条的首、中、末位置独立核查两条不同接缝，每条偏差小于 0.001 mm 才算采样吻合。这是合成试验条件，不能证明全缝连续性。
 
 method 文件记录提交工法选择时的观测。closest_surface_stations 是两面最近点，法向和主曲率按各自 STEP 曲面参数方向记录。displacement_vectors_mm 是沿两条接缝对应采样点的位移。最近点可能位于不同截面，面间最短距离与截面平移量应分别核对。以 state 中实际执行参数、候选读回和独立 audit 为准。若模型只返回操作请求而没有说明理由，无法从结果判断哪一项测量主导了选择。
+
+### 大件分层只读试验
+
+在仓库根目录的 PowerShell 中指定已核实的标准 V5 进程号 `$catiaPid` 和开发凭据文件路径 `$envPath` 后执行。
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path .\src).Path
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.evaluation.large --pid $catiaPid --qwen-env $envPath
+```
+
+入口在标准 V5 新建合成曲面集合，保存为只读 CATPart。只向 Qwen 发送合成件的相对坐标表、边对摘要及所选对象实测数据。两个坐标窗口各测两次，后两次打乱边对行序。目标窗口是本次试验的用户输入。按质心分层可能拆散跨区目标，当前示例假定两面可在同一个末级区域找到。
+
+检查 runs/large 中 fixture.json 和每轮数字编号 JSON。首屏应只有区域范围，向下展开才可见面号。audit.json 的 reads 应为一次目录、两页和一次精确测量。对照 pairs、pages、measured 和 receipt，确认所选边、面间最近点和模型读回。边中点距离只供观察。试件验收在选择结束后核对长边、面边最小距离一致及模型读回，不能用来为任意零件决定修复工法。
