@@ -14,7 +14,7 @@ from ai_cad.backends.catia.session import connect
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
-from ai_cad.bootstrap.projected_gap import projected_gap
+from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -57,7 +57,7 @@ def fixture(pid, exe, path):
     path.chmod(stat.S_IREAD)
 
 
-def plan(request, *, projection=False):
+def plan(request, *, projection=False, frame=False):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
@@ -67,6 +67,11 @@ def plan(request, *, projection=False):
             result["plan"].append(dict(id="gap", tool="cad.projected_gap", expect="artifact",
                                        args={"parent": {"from": "offset", "field": "artifact"},
                                              "surface": "skin"}))
+            if frame:
+                for step, previous in (("origin", "gap"), ("axes", "origin")):
+                    result["plan"].append(dict(id=step, tool="cad.local_"+step, expect="artifact",
+                                               args={"parent": {"from": previous, "field": "artifact"},
+                                                     "surface": "skin"}))
     return result
 
 
@@ -112,14 +117,15 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    projection = case in ("near", "far")
+    frame = case in ("near_frame", "far_frame")
+    projection = frame or case in ("near", "far")
     if case == "g3" or projection:
         path = folder / "g3-basis" / "design.CATPart"
         labels = [f"左侧特征点{i}" for i in (1, 3, 2, 4)] + ["管柱轴线"]
         roles = tuple(Role(k, v, ("B00_DesignInputs",)) for k, v in zip(ROLES, labels, strict=True))
         source = Source(pid, exe, "G3-B00", path, FILES["design.CATPart"], roles)
         # Two locked test stations only. The plan sees the task parameter name.
-        offset = -311.38823782526526 if case == "far" else -300.
+        offset = -311.38823782526526 if case in ("far", "far_frame") else -300.
     else:
         path = root / ("fixture-" + uuid4().hex + ".CATPart")
         fixture(pid, exe, path)
@@ -129,13 +135,16 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection))
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection, frame=frame))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
     if projection:
         skin = Role("skin", "A面", ("B00_DesignInputs",))
         bound = replace(source, roles=(*source.roles, skin))
-        ops.append(projected_gap(replace(workspace, source=bound, protected=(*ROLES, skin.role)), POSITIVE))
+        extended = replace(workspace, source=bound, protected=(*ROLES, skin.role))
+        ops.append(projected_gap(extended, POSITIVE))
+        if frame:
+            ops.extend(frame_trials(extended, POSITIVE))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
@@ -158,9 +167,12 @@ def run(pid, exe, case):
             raise ValueError("Changed receipt")
         parent = r["version"]
     app.report_path(key)
-    print(key, r["readback"]["signed_distance_mm"], flush=True)
+    if frame:
+        print(key, r["readback"]["origin_mm"], r["readback"]["references"], flush=True)
+    else:
+        print(key, r["readback"]["signed_distance_mm"], flush=True)
     if projection:
-        result = r["readback"]
+        result = r["readback"]["gap"] if frame else r["readback"]
         print(result["minimum_distance_mm"], result["surface_point_mm"], result["maximum_residual_mm"])
     if case == "editable":
         moved = move_fixture(source, base, r, offset)
@@ -173,6 +185,6 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--case", choices=("g3", "editable", "near", "far"), required=True)
+    parser.add_argument("--case", choices=("g3", "editable", "near", "far", "near_frame", "far_frame"), required=True)
     args = parser.parse_args()
     run(args.pid, args.exe.resolve(strict=True), args.case)
