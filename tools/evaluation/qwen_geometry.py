@@ -1,7 +1,6 @@
 """Development only. Generate synthetic reference rails locally; never accept user CAD files."""
 from argparse import ArgumentParser
 from functools import partial
-from itertools import combinations
 from math import dist
 from http.client import HTTPSConnection
 import json
@@ -17,13 +16,15 @@ from ai_cad.bootstrap.knowledge import knowledge
 from ai_cad.bootstrap.model import decision_binding
 from ai_cad.bootstrap.surface import callbacks
 from ai_cad.contracts import Task, Tool
-from ai_cad.core.catalog import Binding
+from ai_cad.core.catalog import Binding, Catalog
+from ai_cad.workflow.dynamic.validate import compile_steps
 from ai_cad.core.journal import fingerprint
 from ai_cad.backends.catia.construction import protections
 from ai_cad.backends.catia.inventory import open_readonly
 from ai_cad.backends.catia.session import connect
 from ai_cad.backends.catia.reader import _serial
-from ai_cad.operators.geometry.scene import scene, resolve, sweep, incidence, translations
+from ai_cad.operators.geometry.scene import scene, resolve, sweep
+from ai_cad.bootstrap.local_geometry import QUERIES, catalog_summary, evidence, queries
 from ai_cad.operators.geometry.protection import compare_protected
 from ai_cad.operators.geometry.construction import same_surface
 from ai_cad.operators.geometry.roles import Role
@@ -31,14 +32,16 @@ from .model_cases import read_key, request_json
 from .anonymous_frame import CASES, generate, gauge
 from .zone_repair import independent_audit
 
-GOAL = "查阅 patch 工程依据并观察全部匿名自由边，识别需要修复的 A 面区域。自主选择构造对象和参数引用，从 previews 比较可行的补片，请完整引用选中项的 tool 和 args 提交一个单步 plan。supports_projecting_inside 列出落入跨距内部的支撑面投影，注意不能覆盖已有面。touches 是共边支撑面，identical_existing 是重复面。逐项比较候选与已有面的重叠和共边数，核对读回。"
+GOAL = ("按 patch 工程要求修复缺面。自主选择检索起点查清邻近关系、连通范围，再决定方法、边和参数。external_contacts 是局部范围外与端点接触的面。"
+        "只能使用已查到局部坐标的边和点。能组合的校验和构造可在一份 plan 中通过 from 引用。"
+        "核对实际读回并处理失败。")
 RULE = ("修复多张相邻窄面围合的中央矩形缺面。缺失的各侧沿两端齐平的侧边端点止。评价候选补片是否覆盖缺面、侧边是否与现有边吻合。"
         "修补区域与现有面内部不可重叠，应尽量共享不同面的完整边。单独存在的面不参与修补。保留全部输入面。引用实际边号和点号，不能修改检查。")
 SPECS = {
     "cad.supported": ("对闭环边以各自所属面为支撑施加相切填充", ("edges:observed_ids",)),
     "cad.bridge": ("跨两条平行对边建多截面桥接曲面，按同向对齐", ("first:observed_id", "second:observed_id")),
-    "cad.fill": ("edges 必须完整引用 previews 中同一行的 edges（或自行证明每个端点恰出现两次），创建仅位置连续的填充面。不得覆盖既有面", ("edges:observed_ids",)),
-    "cad.sweep": ("沿两实测点 start 到 end 的位移向量拉伸所选直边 edge，使用观测返回的边号、起止点号，长度由点距计算。可直接引用 previews 中同一行的 edge,start,end 三个字符串，其他字段仅供评估",
+    "cad.fill": ("用闭环边号数组，创建仅位置连续的填充面。不得覆盖既有面", ("edges:observed_ids",)),
+    "cad.sweep": ("沿两实测点 start 到 end 的位移向量拉伸所选直边 edge，使用观测返回的边号、起止点号，长度由点距计算。",
                   ("edge:observed_id", "start:observed_id", "end:observed_id")),
 }
 
@@ -52,16 +55,7 @@ def observe(args, workspace):
         with open_readonly(connect(src.pid, src.exe), src.copy) as doc:
             rows = protections(workspace, doc)
         src.verify()
-    view, _ = scene(rows)
-    summary = incidence(view)
-    for cycle in summary["cycles"]:
-        cycle["duplicates"] = [r for r in cycle["owners"]
-                               if set(cycle["edges"]) == {k for k, e in view["edges"].items() if e["owner"] == r}]
-    spans = translations(view)
-    for span in spans:
-        span["shared_count"] = sum(k is not None for k in span["coincident"])
-        span["args"] = {k: span[k] for k in ("edge", "start", "end")}
-    return dict(view, translations=spans, **summary, status="observed", rows=rows)
+    return dict(surfaces=catalog_summary(rows), rows=rows, status="observed", version_scope=src.version)
 
 
 def span_preview(view, first, second):
@@ -102,8 +96,20 @@ def references(method, args, rows):
     loop = resolve(rows, args["edges"])
     if any(set(args["edges"]) == {k for k, e in refs.items() if e["role"] == role}
            for role in rows):
-        raise ValueError("轮廓与已有面完全重复，违反保护约束。核对 previews 中所有工法的共边对象。")
+        raise ValueError("轮廓与已有面完全重复，违反保护约束。请核对共边对象。")
     return dict(roles=[e["role"] for e in loop], refs=[e["id"] for e in loop])
+
+
+def checked(method, args, history, version):
+    known = evidence(history, version)
+    if not known:
+        raise ValueError("缺少当前曲面目录")
+    for spec in SPECS[method][1]:
+        field, kind = spec.split(":")
+        ids = args[field] if kind == "observed_ids" else [args[field]]
+        if not isinstance(ids, list) or not set(ids) <= known["points" if field in ("start", "end") else "edges"]:
+            raise ValueError("引用缺少本轮局部坐标证据")
+    return references(method, args, known["rows"])
 
 
 def validate(task, args, history, *, method):
@@ -112,7 +118,7 @@ def validate(task, args, history, *, method):
             or "cad.inspect" not in facts or args["input_version"] != task.input_version
             or set(args) != {"input_version", *(s.split(":")[0] for s in SPECS[method][1])}):
         raise ValueError("Missing authority or geometry")
-    references(method, args, facts["cad.inspect"]["rows"])
+    checked(method, args, history, task.input_version)
 
 
 def build(ops, command, prior, *, target):
@@ -148,23 +154,11 @@ def project(payload):
     rows = []
     for o in payload["observations"]:
         result = o["result"]
-        data = {k: result[k] for k in ("status", "decision", "sources", "points", "edges", "point_owners", "cycles", "translations") if k in result}
-        if "translations" in result:
-            data["previews"] = [
-                dict(tool="cad.fill", continuity="位置", args=dict(edges=c["edges"]), touches=c["owners"],
-                     identical_existing=c["duplicates"]) for c in data.pop("cycles")]
-            data["excluded_existing"] = [p["args"]["edges"] for p in data["previews"] if p["identical_existing"]]
-            data["previews"] = [p for p in data["previews"] if not p["identical_existing"]]
-            data["previews"].extend([dict(c, tool="cad.supported", continuity="与各支撑面显式相切") for c in data["previews"]])
-            for first, second in combinations(data["edges"], 2):
-                try:
-                    data["previews"].append(span_preview(data, first, second))
-                except ValueError:
-                    continue
-            for t in data.pop("translations"):
-                data["previews"].append(dict(tool="cad.sweep", args=t["args"], length_mm=t["length_mm"],
-                                             coincident=t["coincident"], touches=sorted({
-                                                 data["edges"][e]["owner"] for e in t["coincident"] if e})))
+        fields = ("status", "decision", "sources", "surfaces")
+        if o["tool"] in QUERIES:
+            fields += ("seed", "breakpoints", "owners", "owner", "external_contacts", "neighbors", "edges", "points", "cycles", "displacements",
+                       "total", "complete", "next_edge", "profile", "issue", "ordered", "closure")
+        data = {k: result[k] for k in fields if k in result}
         if "readback" in result:
             rb = result["readback"]
             data.update(tangent_constraint_met=rb["tangent_constraint_met"], gauge=rb["gauge"], area_mm2=rb["surface"]["area_mm2"],
@@ -205,7 +199,6 @@ def run(pid, env, case, tangent=False):
         payload = json.loads(messages[-1]["content"])
         context = project(payload)
         messages[-1]["content"] = json.dumps(context, ensure_ascii=False) + "\n" + GOAL + ("\n"+spec if any(o["tool"] == "knowledge.lookup" for o in context["observations"]) else "")
-        observed = next((o["result"] for o in payload["observations"] if o["tool"] == "cad.inspect"), None)
         for retry in range(3):
             reply = request_json(HTTPSConnection("dashscope.aliyuncs.com", timeout=60),
                                  "/compatible-mode/v1/chat/completions", model_name, messages, key)
@@ -214,31 +207,41 @@ def run(pid, env, case, tangent=False):
                                                         observed=context["observations"],
                                                         catalog=fingerprint(context["capabilities"])))
             print("decision", len(calls), reply.get("tool", list(reply)), flush=True)
-            if not observed or not isinstance(reply, dict):
+            if not isinstance(reply, dict):
                 return reply
             try:
-                item, = reply.get("plan", [reply])
+                if "plan" in reply:
+                    compile_steps(reply["plan"], catalog, task, payload["remaining"])
+                steps = reply.get("plan", [reply])
+                if not isinstance(steps, list) or not steps:
+                    return reply
+                for step in steps:
+                    if step.get("tool") == "cad.region" and isinstance(step["args"]["owners"], list) and not 1 <= len(step["args"]["owners"]) <= 4:
+                        raise ValueError("局部查询最多四个面，可按需分批")
+                item = steps[-1]
                 op = item.get("tool")
                 if op not in SPECS:
                     return reply
-                references(op, item["args"], observed["rows"])
+                if any(isinstance(v, dict) for v in item["args"].values()):
+                    return reply
+                checked(op, item["args"], payload["observations"], payload["input_version"])
                 return reply
-            except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            except (AttributeError, KeyError, TypeError, ValueError, PermissionError) as exc:
                 if retry == 2:
                     return reply
                 messages.extend([dict(role="assistant", content=json.dumps(reply, ensure_ascii=False)),
                                  dict(role="user", content="写入前校验失败，未执行。"+str(exc)[:100]+
-                                      "。重新比较全部工具与几何候选，选择符合约束的一个操作，按 plan 格式提交。")])
+                                      "。请核对工具类型和几何证据。信息不足时只提交下一项查询。")])
 
 
     model = decision_binding(skill, model_name, "qwen-synthetic-geometry", invoke, trials=True)
     scope = Scope("fixture", "repair", "1")
     spec = RULE + ("每条接缝都必须有可随支撑面更新的显式相切约束，几何重合仍需检查关联属性。" if tangent else "")
     rules = knowledge(scope, (Rule("patch", "patch", scope, "clarification", "fixture", "1", spec, "allow"),))
-    scan = Binding(Tool("cad.inspect", "cad", "全部边、点、最短环与跨面邻边的可选平移。previews 的 identical_existing 是完全重复的已有面编号，重复不符合设计要求；previews 的 coincident 显示候选四边与实测边的重合情况，null 表示无对应边。无预选。",
-                        outputs=("edges", "points")), partial(observe, workspace=ws))
+    scan = Binding(Tool("cad.inspect", "cad", "获取当前匿名曲面目录，仅有中心、面积、自由边数",
+                        outputs=("surfaces",)), partial(observe, workspace=ws))
     apply, query = callbacks(ws, Patch, target=target)
-    bindings = [model, rules, scan]
+    bindings = [model, rules, scan, *queries()]
     for op, (description, inputs) in SPECS.items():
         tool = Tool(op, "cad", description, writes=True, inputs=inputs,
                     outputs=("artifact:observed_id", "readback"), checks=("检具", "保护面", "保存重开"))
@@ -248,9 +251,10 @@ def run(pid, env, case, tangent=False):
     phase = Stage("patch", "original", methods[0], ("matched", "protected_unchanged", "reopened_consistent"),
                   methods, alternatives=methods[1:])
     plan = StagePlan(folder.name, src.document, src.version, (phase,))
-    app = assemble(*bindings, root=folder, revision="qwen-geometry-v2", trial_tools=set(methods),
+    app = assemble(*bindings, root=folder, revision="qwen-geometry-local-v3", trial_tools=set(methods),
                    stage=plan.bind("patch"))
-    task = Task(GOAL, src.version, frozenset(b.tool.name for b in bindings), 7, str(pid), src.document)
+    task = Task(GOAL, src.version, frozenset(b.tool.name for b in bindings), 14, str(pid), src.document)
+    catalog = Catalog(tuple(bindings))
     run_id = app.create(task)
     print(run_id, flush=True)
     state = app.advance(run_id)
@@ -272,7 +276,8 @@ def run(pid, env, case, tangent=False):
                   and attempts and attempts[-1]["gauge"]["matched"])
     switched = (passed and len(attempts) > 1 and attempts[-2]["status"] == "check_failed"
                 and attempts[-2]["method"] != attempts[-1]["method"])
-    save("audit.json", dict(case=case, model=model_name, policy=model.tool.version, task=run_id,
+    save("audit.json", dict(local_queries=[o["tool"] for o in state["observations"] if o["tool"] in QUERIES],
+                            case=case, model=model_name, policy=model.tool.version, task=run_id,
                             target=target, attempts=attempts, passed=passed, switched=switched,
                             report=app.report_path(run_id).name if passed else None))
     print(state["outcome"], state.get("reason"), [(a["method"], a["area"]) for a in attempts], flush=True)
