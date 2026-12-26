@@ -147,6 +147,13 @@ class Controller:
             self.report_path(run)
         return self._verify_selection(view)
 
+    def provenance(self, run):
+        """Read the bound source and selected operation from this task's journal."""
+        selected = self.selected(run)
+        task = self._journal.read(run, self._policy)
+        command, _ = self._journal.effect(run, selected["operation_id"])
+        return task.document, task.input_version, self._upstream, command["tool"]
+
     def release(self, run):
         """Verify the selected chain, including intermediate copies, before branch reuse."""
         selected = self.selected(run)

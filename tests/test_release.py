@@ -3,6 +3,7 @@ from dataclasses import replace
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
+from ai_cad.application.lineage import Design, PARENT
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding
@@ -78,3 +79,46 @@ class ReleaseTests(TestCase):
         with self.assertRaises(ValueError):
             app.advance(run)
         self.assertEqual(len(self.rows), 2)
+
+    def test_persistent_dependency_change(self):
+        policy = dict.fromkeys(PARENT, "last")
+        design = Design(self.root, "doc", policy)
+        design.original("baseline", expected=0)
+        common = self.approve()
+        armature = self.approve(common)
+        first = self.approve(common)
+        solid = self.approve(first)
+        for i, (key, result) in enumerate(zip(PARENT, (common, armature, first, solid)), 1):
+            design.publish(key, result, expected=i)
+        before = design.current()
+        self.assertFalse(before["pending"])
+        reopened = Design(self.root, "doc", policy)
+        self.assertEqual(before, reopened.current())
+        second = self.approve(common)
+        self.assertEqual(reopened.publish("foam_design", second, expected=5), ["foam"])
+        self.assertEqual(design.current()["pending"], ["foam"])
+        self.assertEqual(design.require("armature", armature), armature)
+        with self.assertRaises(ValueError):
+            design.publish("foam", solid, expected=6)
+        with self.assertRaises(ValueError):
+            design.publish("foam_design", first, expected=6)
+        new_common = self.approve()
+        with self.assertRaises(ValueError):
+            design.publish("repaired", new_common, expected=5)
+        self.assertEqual(design.publish("repaired", new_common, expected=6), ["armature", "foam_design"])
+        self.assertEqual(design.current()["pending"], ["armature", "foam_design", "foam"])
+        with self.assertRaises(ValueError):
+            design.require("armature", armature)
+        with self.assertRaises(ValueError):
+            design.publish("armature", armature, expected=7)
+        self.assertEqual(before["active"]["original"], reopened.current()["active"]["original"])
+
+    def test_document_and_policy(self):
+        policy = dict.fromkeys(PARENT, "last")
+        design = Design(self.root, "other", policy)
+        design.original("baseline", expected=0)
+        parent = self.approve()
+        with self.assertRaises(ValueError):
+            design.publish("repaired", parent, expected=1)
+        with self.assertRaises(ValueError):
+            Design(self.root, "other", dict(policy, foam="other")).current()
