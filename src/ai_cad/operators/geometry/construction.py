@@ -19,7 +19,8 @@ def extrapolation_edge(observed, key):
 def validate_inputs(task, args, observations, *, operation, allowed, protected):
     if args.get("input_version") != task.input_version:
         raise ValueError("Stale construction input")
-    surface = args.get("cutter" if operation == "cad.split" else "surface")
+    role = "cutter" if operation in ("cad.split", "cad.section") else "surface"
+    surface = args.get(role)
     if surface not in allowed or surface in protected:
         raise PermissionError("Surface outside trial scope")
     if operation in ("cad.extract", "cad.fill", "cad.extrapolate"):
@@ -44,8 +45,7 @@ def validate_inputs(task, args, observations, *, operation, allowed, protected):
                 if sum(f["id"] == args["face"] for f in result["faces"]) == 1:
                     return
         raise ValueError("No unique face observation on this input")
-    upstream = {"cad.join": "cad.extract", "cad.split": "cad.extrapolate"}
-    role = "cutter" if operation == "cad.split" else "surface"
+    upstream = {"cad.join": "cad.extract", "cad.split": "cad.extrapolate", "cad.section": "cad.fill"}
     if operation in upstream and set(args) == {role, "parent", "input_version"}:
         parents = [o["result"] for o in observations if o["tool"] == upstream[operation]
                    and o["result"].get("artifact") == args["parent"]]

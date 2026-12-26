@@ -3,6 +3,8 @@ from dataclasses import asdict
 from functools import partial
 
 from ai_cad.backends.catia.construction import apply, inspect
+from ai_cad.backends.catia import section
+from ai_cad.operators.geometry.section import Station
 from ai_cad.backends.catia.workspace import Workspace
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -32,7 +34,7 @@ def _validate(task, args, history, *, workspace, operation, allowed):
             raise ValueError("Parent does not match task history")
 
 
-def construction(workspace: Workspace, *, cutters=()):
+def construction(workspace: Workspace, *, cutters=(), station: Station | None = None):
     if not isinstance(cutters, tuple) or not set(cutters) <= PLANES.keys():
         raise ValueError("Expected explicitly scoped coordinate planes and orientations")
     source = workspace.source
@@ -65,6 +67,22 @@ def construction(workspace: Workspace, *, cutters=()):
         tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=query,
                              unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent,
                              report_root=str(workspace.root)))
+    if station is not None:
+        op = "cad.section"
+        allowed = (station.role,)
+        tool = Tool(op, "cad", "在已放行的补面候选上按指定截面求交", writes=True,
+                    version=fingerprint([version, asdict(station)]),
+                    inputs=("cutter:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
+                    requires=("同任务已通过的补面", station.source),
+                    checks=("截线长度与位置 mm", "保存读回", "支撑面与补面保护"),
+                    failures=("invalid_binding", "check_failed", "unknown"), effect="独立截面副本",
+                    recovery="核对已保存的截线和上游版本")
+        tools.append(Binding(tool, partial(section.apply, workspace, station),
+                             validate=partial(_validate, operation=op, allowed=allowed, workspace=workspace),
+                             query=partial(workspace.reconcile, inspect=partial(section.inspect,
+                                           workspace=workspace, station=station)),
+                             unavailable=source.unavailable, roles=allowed, planned_trial=True,
+                             parent_tool="cad.fill", report_root=str(workspace.root)))
     return tuple(tools)
 
 

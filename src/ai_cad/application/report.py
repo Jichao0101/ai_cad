@@ -61,7 +61,7 @@ def render(data, details):
         return f"{value:.9g}" if number(value) else None
 
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
-             "cad.join": "连接", "cad.split": "分割"}
+             "cad.join": "连接", "cad.split": "分割", "cad.section": "截面求交"}
     sources = {"trial": "本次试验", "specified": "明确指定", "calculated": "计算", "searched": "搜索"}
     comparison = data.get("comparison") or {}
     assessment = {r["artifact"]: r["assessment"] for r in comparison.get("candidates", [])}
@@ -96,7 +96,8 @@ def render(data, details):
             + (f"，{item['unresolved_owners']} 边归属未明" if item.get("unresolved_owners") else "") + "）"
             for role, item in sorted(audit.items()))
         values = (label, str(key) + ".CATPart", args.get("surface", args.get("cutter")),
-                  " ".join([operation, *parameters]), measured(result["surface"]["area_mm2"]),
+                  " ".join([operation, *parameters]), measured(result.get("surface", {}).get("area_mm2")),
+                  measured(result.get("section", {}).get("length_mm")),
                   measured(result.get("seam", {}).get("max_deviation_mm")),
                   protection or "无逐区读数", ASSESSMENT.get(status, status))
         rows.append("<tr>" + "".join(map(cell, values)) + "</tr>")
@@ -110,7 +111,7 @@ th{{background:#e7f2f4}}pre,td,p{{white-space:pre-wrap;overflow-wrap:anywhere}}p
 <h1>{title}</h1><p>输入文档　{escape(data['input'])}<br>输入版本　{escape(data['input_version'])}
 <br>报告标识　{data['report_id']}</p>
 {overview}<p>待核实　{escape(summary)}</p><h2>候选与检查</h2>
-<table><tr><th>用途</th><th>组件</th><th>区域</th><th>操作</th><th>面积 mm²</th>
+<table><tr><th>用途</th><th>组件</th><th>区域</th><th>操作</th><th>面积 mm²</th><th>截线长度 mm</th>
 <th>接缝采样最大偏差 mm</th><th>保护面</th><th>结论</th></tr>{''.join(rows)}</table>
 <p>空白测量以横线表示。试算确认仅适用于所列版本及检查范围。</p>
 <details><summary>展开完整取值、读回与审阅记录</summary><pre>{escape(details)}</pre></details></html>"""

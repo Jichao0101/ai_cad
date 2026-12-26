@@ -17,6 +17,7 @@ from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding
 from ai_cad.operators.geometry.roles import Role
 from ai_cad.operators.geometry.seam import SeamRule
+from ai_cad.operators.geometry.section import Station
 from .sheet import create_sheet
 
 
@@ -69,21 +70,22 @@ def decide(payload):
     return trace_then_fill(edges)
 
 
-def evaluate(workspace, report):
+def evaluate(workspace, report, station=None):
     history = report["state"]["observations"]
+    extra = int(station is not None)
     fills = [o["result"] for o in history if o["tool"] == "cad.fill"]
-    if (report["state"]["outcome"] != "review" or report["effects"] != 2
-            or report["decision_points"] != [0, 1, 2, 5, 6, 7, 9]
+    if (report["state"]["outcome"] != "review" or report["effects"] != 2 + extra
+            or report["decision_points"] != [0, 1, 2, 5, 6, 7, 9] + ([10] if station else [])
             or [r["status"] for r in fills] != ["check_failed", "trial_ready"]
             or len({r["artifact"] for r in fills}) != 2
-            or len(list(workspace.root.glob("*.CATPart"))) != 2):
+            or len(list(workspace.root.glob("*.CATPart"))) != 2 + extra):
         raise ValueError("Unexpected trial sequence")
     broken, checked = [o for o in history if o["tool"] == "cad.boundary"]
     if (broken["result"]["closure"] != "open_or_branched"
             or {tuple(p["point_mm"]) for p in broken["result"]["breakpoints"]} != {(0, 20, 0), (40, 20, 0)}
             or [s["id"] for s in broken["feedback"]["skipped"]] != ["patch"]
             or checked["result"]["closure"] != "closed"
-            or history[-1]["args"]["edges"] != checked["result"]["ordered"]):
+            or history[-1-extra]["args"]["edges"] != checked["result"]["ordered"]):
         raise ValueError("Missing gap diagnostics or stale edges")
     for row, expected in zip(fills, (5., 0.), strict=True):
         readback = row["readback"]
@@ -100,11 +102,23 @@ def evaluate(workspace, report):
                 or len(seam["samples"]) != 12 or seam["passed"] != (expected == 0.)
                 or not all(isclose(s["deviation_mm"], expected, abs_tol=1e-6) for s in seam["samples"])):
             raise ValueError("Unexpected readback")
+    if station:
+        row = history[-1]["result"]
+        read = row["readback"]
+        if (history[-1]["tool"] != "cad.section" or row["status"] != "trial_ready"
+                or row["parent_version"] != fills[-1]["version"]
+                or workspace.lookup(row["artifact"])[1] != row or not read["passed"]
+                or len(read["protected_regions"]) != 5 or not read["protected_unchanged"]
+                or not isclose(read["section"]["length_mm"], 20., abs_tol=1e-6)):
+            raise ValueError("Failed downstream section")
+        print("section", read["section"], flush=True)
     workspace.source.verify()
     return [row["readback"]["seam"]["max_deviation_mm"] for row in fills]
 
 
-def exercise(path, pid, exe):
+def exercise(path, pid, exe, section=False):
+    # The synthetic rectangle spans X=0..40 and Y=0..20. Only this fixture defines these criteria.
+    station = Station("middle", "synthetic 40 x 20 rectangle", "X", 20., 20., 1e-6) if section else None
     root = Path("runs/p4-evaluation").resolve()
     connect(pid, exe)
     if path:
@@ -123,12 +137,18 @@ def exercise(path, pid, exe):
     def controlled(payload):
         calls.append(len(payload["observations"]))
         print("decision", calls[-1], flush=True)
+        history = payload["observations"]
+        if (station and history and history[-1]["tool"] == "cad.fill"
+                and history[-1]["result"]["status"] == "trial_ready"):
+            return {"tool": "cad.section", "args": {"parent": history[-1]["result"]["artifact"],
+                                                   "cutter": station.role}}
         return decide(payload)
 
+    writes = {"cad.fill", "cad.section"} if station else {"cad.fill"}
     bindings = (Binding(Tool("model.decide", "model", "controlled decisions"), controlled),
                 *[b for b in geometry(source) if b.tool.name == "cad.topology"],
-                boundary_check(workspace), *[b for b in construction(workspace) if b.tool.name == "cad.fill"])
-    app = assemble(*bindings, root=root, revision="p4-frame-v1", trial_tools={"cad.fill"})
+                boundary_check(workspace), *[b for b in construction(workspace, station=station) if b.tool.name in writes])
+    app = assemble(*bindings, root=root, revision="frame-section-v1" if station else "p4-frame-v1", trial_tools=writes)
     run = app.create(Task("Controlled frame repair", version, frozenset(b.tool.name for b in bindings),
                           13, str(pid), source.document))
     print("root", root, "run", run, flush=True)
@@ -140,7 +160,7 @@ def exercise(path, pid, exe):
     output = root / "readback.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(state["outcome"], state.get("reason"), count, digest(output), flush=True)
-    print("deviations", evaluate(workspace, report), flush=True)
+    print("deviations", evaluate(workspace, report, station), flush=True)
 
 
 if __name__ == "__main__":
@@ -148,5 +168,6 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path, nargs="?")
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
+    parser.add_argument("--section", action="store_true")
     args = parser.parse_args()
-    exercise(args.file, args.pid, args.exe)
+    exercise(args.file, args.pid, args.exe, args.section)
