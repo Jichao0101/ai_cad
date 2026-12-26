@@ -228,3 +228,11 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 复核 `independent.json`。评价端单独打开只读原件及候选，核对原有特征、保护面、唯一新增面与预先标注边界的对应关系。接缝偏差详见同目录阶段报告。默认复测止于新增填充面。追加 `--stitch` 后，同一任务将通过检查的填充候选复制到新的工作副本。区域缝合工具 `cad.stitch` 仅在已登记区域、任务明确放行时可用，核对父件回执及接缝来源。当前适用范围为一个填充面和各自只有一张面的支撑特征。
 
 复核最终 CATPart 中的 Join 特征。工具关闭简化以保留面间边界，按面积及重心核对各面身份，检查每条接缝是否由填充面和预期支撑面共同拥有。面身份不唯一、接缝缺失或采样超限均不能通过。独立评价另查总面积、共享边、原有对象和保护区。该检查只覆盖位置采样及拓扑连接，相切和曲率连续性须另测。
+
+## 跨项目统计与案例留存
+
+在前述冻结版评测之后运行 `python -B -m tools.evaluation.statistics $folder $output --pin $pin --partition development --batch $summary $labels $changes $logs`。每个项目提供一组 `--batch`，四个文件均相对冻结目录。两个评价文件缺失时用两个短横线占位，缺日志也用单个短横线。明确指定同一版本、同一分组，每个项目只收一次。工具核对任务明细并按独立标注和测量重新计算识别与改动结果。未观察的已放行用例计入未决，无读数的耗时保持空值。
+
+人工介入日志按 pin、project 和 cases 登记。每个用例包含 case、run、input_version、review_ref 和 events。每项事件含 kind 和 reason。阶段确认用 stage_confirmation，业务澄清用 business_clarification，代选对象、指定答案和指定步骤分别用 geometry_selection、specified_answer 和 specified_sequence。后三类用例在 directed_cases 单列。缺失日志记为 unrecorded。总计包含所有已放行用例，各分类统计以涉及该类的整件为单位。同件多类时耗时与件数不可跨类相加。区域标注可填写 category 细分缺陷，缺省使用标签。观察统计与自动修复验收分别判定。
+
+用 `python -B -m tools.evaluation.retain $folder $trial --pin $pin --case frame` 整理合成开发用例。程序核对输入版本、任务报告指纹及来源，仅在本地 `runs/pending-cases` 新建待审记录。保存尝试过的操作、检查条件与失败原因，省略操作参数和几何引用。冻结版本用于限定来源和核对检索快照，试算的实际代码版本需查对应任务记录。待审目录不在模型检索范围内。留出组和未确认来源不可通过此入口入队。
