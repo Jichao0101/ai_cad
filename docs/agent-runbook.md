@@ -198,3 +198,11 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 `frame_release` 只接收已记录的合成对照件。其他项目由评价人员编制 `release.json`，登记项目、同源族、分组、只读输入、对象角色、知识审核记录和模型配置。将放行副本置于 `inputs`，评价用的原件置于 `answers`。核对角色名称和规则正文没有提示答案，评测入口只能检查登记范围、版本与调用记录。模型配置中 `control` 用于测试协议，`local` 需要回环地址、模型名与部署版本，实际模型版本由部署方核实。
 
 复核 `observations/<批次>/summary.json` 中的检索记录、支撑面和候选闭环。观察完成只说明取得了几何证据。评价人员应单独判断开口用途。只有同一冻结版本下的本地模型完成开发组观察后，才可在独立放行时对留出项目追加 `--unseal`。解封记录先于观察落盘，中断后保留该记录。
+
+### 逐区核对缺陷和改动
+
+每个检测输入限定同一种表面用途。只有一次观察得到唯一完整闭环，且当前 boundary 规则明确要求表面连续（`continuous_skin_required`）或保留开口（`preserve_openings`）时，程序才给出对应判断。缺少用途、存在未决先决条件、无闭环或多个闭环时交回审阅。此判断不授予修改权限。
+
+评价方独立运行 `python -B -m tools.evaluation.regions summary.json annotations.json measurements.json regions.json`。两份评价输入按项目与冻结版本提供 project、pin 和 cases。每条记录绑定 case、input_version。标注包含 review_ref 和 regions，区域填写 id、edges、label、editable，类别为 defect、healthy、intentional、insufficient。改动记录填写 run、evidence、checked 和 changed，后两项为已检查和实际发生改动的区域编号列表。评价方须核实检查覆盖范围，写入任务需提供候选和原件的独立测量。观察摘要和评价输入的摘要值随结果保存。
+
+工程判断与评价标注分开保管。区域命中按同版本边集合比对，错位同时记录漏检和未匹配报警。未测区域保持待核，误修或越界使整个用例失败。输出仅评价识别和改动，后续仍需核对修复质量。

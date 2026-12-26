@@ -12,6 +12,7 @@ from ai_cad.bootstrap.geometry import geometry, opening_context
 from ai_cad.bootstrap.model import decision_binding, local_model
 from ai_cad.contracts import Task
 from ai_cad.core.catalog import Catalog
+from ai_cad.operators.geometry.inspection import disposition
 from ai_cad.core.journal import fingerprint
 from .frozen import (SKILL, check_retrieval, checked_knowledge, code_identity, exclusive,
                      load_dataset, snapshot)
@@ -93,9 +94,11 @@ def run_case(folder, source, model, rules, pin, catalog):
     history = view["observations"]
     audit = check_retrieval(rules, history, source.version)
     searches = [r["result"] for r in history if r["tool"] == "evidence.openings"]
-    return {"run": run, "outcome": view["outcome"], "reason": view.get("reason"),
+    geometry_result = searches[-1] if searches else None
+    inspection = disposition(geometry_result if view["outcome"] == "review" else None, history, rules.tool.version)
+    return {"inspection": inspection, "run": run, "outcome": view["outcome"], "reason": view.get("reason"),
             "elapsed_seconds": monotonic() - start, "input_version": source.version, "retrieval": audit,
-            "tools": [r["tool"] for r in history], "geometry": searches[-1] if searches else None,
+            "tools": [r["tool"] for r in history], "geometry": geometry_result,
             "observation_complete": bool(view["outcome"] == "review" and audit and searches
                                          and any(r["decision"] == "resolved" for r in audit)
                                          and searches[-1]["status"] == "observed")}
