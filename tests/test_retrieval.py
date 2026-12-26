@@ -2,10 +2,11 @@ from dataclasses import replace
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from ai_cad.backends.knowledge.rules import Rule, Scope, knowledge
+from ai_cad.backends.knowledge.rules import Rule, Scope
+from ai_cad.bootstrap.knowledge import knowledge
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
-from ai_cad.core.executor import Binding
+from ai_cad.core.catalog import Binding
 
 
 SCOPE = Scope("steering", "armature", "2026-11-28")

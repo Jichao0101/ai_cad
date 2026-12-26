@@ -9,10 +9,11 @@ from unittest import TestCase
 
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
-from ai_cad.core.executor import Binding, Executor
+from ai_cad.core.catalog import Binding, Catalog
+from ai_cad.core.executor import Executor
 from ai_cad.core.journal import Busy
 from ai_cad.domain.steering_wheel.surfaces import Surface, SurfaceRole, SurfaceSet
-from ai_cad.operators.patch import RepairScope, inspect_boundary, fill_patch
+from ai_cad.operators.geometry.patch import RepairScope, inspect_boundary, fill_patch
 
 
 TOOLS = frozenset({"model.decide", "inspect_boundary", "fill_patch"})
@@ -169,7 +170,7 @@ class RuntimeTests(TestCase):
 
     def test_actor_cannot_bypass_authority(self):
         with self.assertRaises(PermissionError):
-            Executor(self.fx.bindings(), TASK)("fill_patch", {"input_version": "v1"})
+            Executor(Catalog(self.fx.bindings()), TASK)("fill_patch", {"input_version": "v1"})
         run = self.app.create(replace(TASK, document="wrong"))
         with self.assertRaises(PermissionError):
             self.fx.app("policy2").advance(run)

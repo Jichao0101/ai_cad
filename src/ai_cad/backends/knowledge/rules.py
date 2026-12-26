@@ -2,8 +2,6 @@
 from dataclasses import asdict, dataclass
 from graphlib import TopologicalSorter
 
-from ai_cad.contracts import Tool
-from ai_cad.core.executor import Binding
 from ai_cad.core.journal import fingerprint
 
 
@@ -44,7 +42,7 @@ class Rule:
             raise ValueError("Only confirmed clarifications can supersede earlier decisions")
 
 
-def knowledge(scope: Scope, records: tuple[Rule, ...]) -> Binding:
+def compile_lookup(scope: Scope, records: tuple[Rule, ...]):
     """Bind a single applicability scope at assembly. The model can only choose a topic."""
     rows = sorted((r for r in records if r.scope == scope), key=lambda r: r.key)
     index = {r.key: r for r in rows}
@@ -81,9 +79,4 @@ def knowledge(scope: Scope, records: tuple[Rule, ...]) -> Binding:
             "sources": [asdict(r) for r in matches],
         }
 
-    topics = ", ".join(sorted({row.topic for row in rows}))
-    return Binding(Tool("knowledge.lookup", "knowledge", "按主题检索工程依据。可查主题 " + topics,
-                        inputs=("topic:str",), outputs=("decision", "selected", "sources", "conflicts"),
-                        requires=("固定项目、阶段和版本",), checks=("出处", "适用范围", "替代关系"),
-                        failures=("missing", "conflict", "expected_topic_only"), version=edition,
-                        effect="只读"), lookup)
+    return edition, tuple(sorted({row.topic for row in rows})), lookup

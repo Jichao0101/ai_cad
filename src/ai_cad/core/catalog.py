@@ -1,0 +1,74 @@
+"""Static task capability view. Only runtime bindings can reach the implementation."""
+from dataclasses import asdict, dataclass
+import json
+from types import MappingProxyType
+from typing import Callable
+
+from ai_cad.contracts import Capability, Task, Tool
+from ai_cad.core.journal import canonical, fingerprint
+
+
+@dataclass(frozen=True)
+class Binding:
+    tool: Tool
+    implementation: Capability | None
+    validate: Callable[[Task, dict, list[dict]], None] | None = None
+    query: Capability | None = None
+    unavailable: Callable[[Task], str | None] | None = None
+    measured_at: tuple[str, ...] = ()
+
+    def limitation(self, task: Task):
+        if self.tool.name not in task.permitted:
+            return "outside_task_scope"
+        if self.tool.kind == "workflow":
+            return "workflow_not_bound"
+        if self.implementation is None:
+            return "not_implemented"
+        if self.unavailable:
+            try:
+                reason = self.unavailable(task)
+            except Exception:
+                return "environment_unverified"
+            if reason is not None:
+                return reason if isinstance(reason, str) and reason.strip() else "environment_unverified"
+        return None
+
+
+class Catalog:
+    def __init__(self, bindings: tuple[Binding, ...]):
+        entries = {}
+        for item in bindings:
+            tool = item.tool
+            if not tool.name.strip() or tool.name in entries:
+                raise ValueError("Missing or duplicate tool name")
+            if tool.kind not in ("operator", "composite", "workflow"):
+                raise ValueError("Invalid tool kind")
+            if tool.backend not in ("cad", "knowledge", "model"):
+                raise ValueError("Invalid backend")
+            if tool.name.startswith("model.") != (tool.backend == "model"):
+                raise ValueError("Model namespace is reserved")
+            if tool.name in {"decide", "operate", "evaluate", "review", "engineering"}:
+                raise ValueError("Internal node name is reserved")
+            if tool.kind == "workflow" and item.implementation is not None:
+                raise ValueError("A workflow requires a graph binding, not a direct callback")
+            if tool.kind == "composite" and tool.writes and item.implementation is not None:
+                raise ValueError("Multi-operation writes require a managed subgraph")
+            entries[tool.name] = item
+        self.entries = MappingProxyType(entries)
+        self.version = fingerprint([
+            (asdict(b.tool), b.measured_at, b.implementation is not None,
+             bool(b.query), bool(b.validate), bool(b.unavailable))
+            for _, b in sorted(entries.items())
+        ])
+
+    def describe(self, task: Task, name: str):
+        binding = self.entries.get(name)
+        if not binding:
+            return {"registered": False, "available": False, "reason": "not_found", "measured_at": []}
+        reason = binding.limitation(task)
+        return {"registered": True, "available": reason is None, "reason": reason,
+                "measured_at": list(binding.measured_at), "contract": json.loads(canonical(asdict(binding.tool)))}
+
+    def visible(self, task: Task):
+        return [self.describe(task, name) for name in sorted(task.permitted)
+                if name in self.entries and self.entries[name].tool.backend != "model"]

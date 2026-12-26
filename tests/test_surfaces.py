@@ -2,7 +2,7 @@ from dataclasses import replace
 from unittest import TestCase
 
 from ai_cad.domain.steering_wheel.surfaces import Surface, SurfaceRole as Role, SurfaceSet
-from ai_cad.operators.patch import RepairScope, inspect_boundary, fill_patch
+from ai_cad.operators.geometry.patch import RepairScope, inspect_boundary, fill_patch
 
 
 class SurfaceContracts(TestCase):

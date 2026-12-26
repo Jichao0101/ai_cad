@@ -2,7 +2,7 @@
 from tempfile import TemporaryDirectory
 
 from ai_cad.bootstrap import assemble
-from ai_cad.core.executor import Binding
+from ai_cad.core.catalog import Binding
 from ai_cad.contracts import Task, Tool
 
 

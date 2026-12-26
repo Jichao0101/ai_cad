@@ -8,19 +8,27 @@
 clients/
   cli/                      离线装配检查
   caa/                      标准 V5 插件入口边界，待实现
-  panel/                    设计任务面板边界，待实现
+  panel/                    任务状态查询函数，图形界面待实现
 src/ai_cad/
-  bootstrap/                显式装配后端与授权清单
+  bootstrap/                静态装配工具实现、知识版本和任务权限
   application/              Controller 接纳任务、限制权限
-  contracts/                工具、任务与图状态的数据契约
-  agent/                    根据观察提出下一项操作
-  workflow/                 确定性操作和评价节点
-  runtime/                  LangGraph 父子图编译与统一调度
-  core/                     Capability Executor 校验及受控调用
-  operators/                可复用工程操作，待迁入
+  contracts/
+    tool.py                 模型可请求的能力、读写范围与检查约定
+    plan.py                 当前支持的单项操作请求
+    node.py、state.py        节点调用契约与图状态
+  agent/nodes/              决策节点，提出请求或结束
+  workflow/nodes/           操作、评价、人工审阅节点
+  runtime/
+    graph.py                组合父子图，统一调度与路由
+    checkpoint.py           持久等待、重连和回放
+  core/
+    catalog.py              静态绑定及当前任务可见的能力清单
+    executor.py             核验授权、执行操作和核对实际效果
+    journal.py              会话占用、任务记录与调用回执
+  operators/geometry/       边界观察和补面前置条件
   backends/
     model/                  模型适配边界
-    knowledge/              本地知识检索边界
+    knowledge/              按主题和版本查询已装配的工程依据
     catia/                  CAD 操作及标准 V5 接口适配边界
   domain/steering_wheel/    原始面、修复面与发泡设计面身份
 skills/cad_design/           唯一通用 CAD Skill 草案
@@ -30,6 +38,14 @@ runs/                       本地证据和缓存，Git 忽略
 ```
 
 客户端 → Controller → 共享图运行时 → 能力执行器 → 后端。模型节点只提交结构化请求，工程节点通过受控接口取得证据。CAD 后端向上提供观察、构造、测量和工作区操作，向下由适配层串行调用 COM 或 CAA。图状态不保存宿主对象。静态注入取代动态插件发现。每次运行只有一个调度者，禁止导入原产品模块、调用旧 HTTP 服务或把旧 Runtime 包进节点。
+
+## 模型如何选择工程能力
+
+Controller 和模型读取同一份任务能力清单。模型只能看到授权范围内的工具。查询结果分别列出是否登记、当前能否执行、已有实测记录及调用契约。环境变化后执行器会在下发前重新检查。节点负责调度，与公开工具各自命名。
+
+新增工程操作时，先明确输入引用、单位、输出、可修改范围和结果检查。在 `operators/` 维护工程约束，在 `backends/` 实现宿主调用，再由 `bootstrap/` 绑定实现和 Tool。通用操作节点可复用，新节点只在需要独立评价、等待或恢复时增加。知识依据由装配层限定项目、阶段和版本，模型只提交主题。
+
+目前已支持单项请求和只读复合工具的绑定。多项写入依赖受控子图，普通回调无法发布为工作流。动态计划解释和已验证子图的选择留在 P3。待实现的业务目录随实际能力创建。
 
 ## 本地复现
 
@@ -44,4 +60,4 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 .\.venv\Scripts\python.exe -B -m clients.cli
 ```
 
-当前只开放只读替身路径。尚未完成持久等待、完整授权、实机写入及验收。阶段记录见 [进度](docs/progress.md)。正式环境纯本地，禁止自动读取其他目录的配置。参见 [开发约定](AGENTS.md)。
+默认装配只读。离线回归包含使用文件替身的受控试算、中断核对和等待确认。运行 `python -B tests/replay_runtime.py` 可与 [三组回放](docs/p1-evidence.json) 对照。真实模型与实机写入仍待验证。阶段记录见 [进度](docs/progress.md)。正式环境纯本地，禁止自动读取其他目录的配置。参见 [开发约定](AGENTS.md)。
