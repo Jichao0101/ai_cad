@@ -1,1 +1,0 @@
-"""Embedded reference data modules."""
