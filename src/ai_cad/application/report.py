@@ -62,7 +62,8 @@ def render(data, details):
 
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
              "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
-             "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈"}
+             "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
+             "cad.thicken": "单侧加厚", "cad.mirror_solid": "实体镜像"}
     sources = {"trial": "本次试验", "specified": "明确指定", "calculated": "计算", "searched": "搜索"}
     comparison = data.get("comparison") or {}
     assessment = {r["artifact"]: r["assessment"] for r in comparison.get("candidates", [])}
@@ -90,6 +91,12 @@ def render(data, details):
         parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
                       for p in r["parameters"].values()]
         operation = names.get(r["operation"], r["operation"])
+        if "solid" in result:
+            solid = result["solid"]
+            notes.append(f"{operation}　体积 {solid['volume_mm3']:.6g} mm³，外表面积 {solid['area_mm2']:.6g} mm²，"
+                         f"两侧表面最小距离 {solid['minimum_mm']:.6g} mm。依据为{result['basis']}。")
+            if result.get("pending"):
+                notes.append("待核实　" + "、".join(result["pending"]))
         audit = result.get("protected_regions", {})
         protection = "、".join(
             f"{role}（{item.get('faces', 0)} 面，{item.get('edges', 0)} 边，"
@@ -97,7 +104,7 @@ def render(data, details):
             + (f"，{item['unresolved_owners']} 边归属未明" if item.get("unresolved_owners") else "") + "）"
             for role, item in sorted(audit.items()))
         values = (label, str(key) + ".CATPart", args.get("surface", args.get("cutter")),
-                  " ".join([operation, *parameters]), measured(result.get("surface", {}).get("area_mm2")),
+                  " ".join([operation, *parameters]), measured(result.get("surface", result.get("solid", {})).get("area_mm2")),
                   measured(result.get("section", {}).get("length_mm")),
                   measured(result.get("seam", {}).get("max_deviation_mm")),
                   protection or "无逐区读数", ASSESSMENT.get(status, status))
