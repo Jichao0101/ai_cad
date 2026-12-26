@@ -13,7 +13,17 @@ def groups(items):
         yield from groups(item["children"])
 
 
-def review(root: Path):
+def metadata(copy, expected):
+    doc = json.loads(copy.with_suffix(".metadata.json").read_text(encoding="utf8"))
+    if (doc.get("sha256") != expected or doc.get("status") != "observed"
+            or doc.get("unchanged") is not True):
+        raise ValueError("Stale or incomplete supplementary evidence")
+    return {key: doc[key] for key in ("axes", "conversion", "relations_count",
+                                     "length_display_samples", "external_reference_audit",
+                                     "output_supports")}
+
+
+def review(root: Path, *, include_metadata=False):
     records = []
     entries = json.loads((root / "manifest.json").read_text(encoding="utf8"))
     seen = set()
@@ -32,6 +42,8 @@ def review(root: Path):
         records.append({"id": copy.stem, "sets": len(tree), "features": sum(counts.values()),
                         "explicit_surfaces": counts["HybridShapeSurfaceExplicit"],
                         "axis_count": len(evidence["axes"]), "source": "evaluation_only"})
+        if include_metadata:
+            records[-1]["metadata"] = metadata(copy, item["sha256"])
     if not records:
         raise ValueError("Missing intake records")
     return records
@@ -40,4 +52,6 @@ def review(root: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("root", type=Path)
-    print(json.dumps(review(parser.parse_args().root), indent=2))
+    parser.add_argument("--metadata", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(review(args.root, include_metadata=args.metadata), indent=2))
