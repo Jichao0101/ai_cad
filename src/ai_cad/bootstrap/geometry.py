@@ -6,6 +6,7 @@ from ai_cad.backends.catia.reader import Source
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
 from ai_cad.core.journal import fingerprint
+from ai_cad.operators.geometry.openings import observe_openings
 
 
 def geometry(source: Source):
@@ -28,3 +29,16 @@ def geometry(source: Source):
     roles = tuple(sorted(role.role for role in source.roles))
     return tuple(Binding(tool, partial(source.read, tool.name.split(".")[1]), unavailable=source.unavailable, roles=roles)
                  for tool in tools)
+
+
+def opening_context(source: Source):
+    roles = tuple(sorted(r.role for r in source.roles))
+    tool = Tool("evidence.openings", "cad", "根据已观察的支撑面识别跨面自由边闭环。仅定位候选，开口用途另查依据。",
+                kind="composite", outputs=("loops", "unresolved", "assessment"),
+                version=fingerprint(["exact-support-v1", roles, source.version]),
+                requires=("逐一查询以下角色的拓扑 " + ", ".join(roles),),
+                checks=("同版本同坐标系", "端点重合", "自由边归属", "单一闭环"),
+                proceed_when=("assessment", "candidate"), effect="只读",
+                recovery="出现多解或证据不足时补查边界与用途")
+    return Binding(tool, partial(observe_openings, roles=roles), contextual=True, roles=roles,
+                   unavailable=source.unavailable)

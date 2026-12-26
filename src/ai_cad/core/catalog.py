@@ -105,7 +105,7 @@ class Catalog:
                 if self.entries[row["tool"]].limitation(task):
                     reason = "workflow_dependency_unavailable"
                     break
-        return {"registered": True, "available": reason is None, "reason": reason,
+        return {"registered": True, "available": reason is None, "reason": reason, "roles": list(binding.roles),
                 "measured_at": list(binding.measured_at), "contract": json.loads(canonical(asdict(binding.tool)))}
 
     def visible(self, task: Task):

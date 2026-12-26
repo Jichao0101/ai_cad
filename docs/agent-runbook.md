@@ -179,3 +179,22 @@ $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 完成试算后，`Controller.report_path(run)` 返回与候选 CATPart 同目录的中文 HTML。报告按任务、轮次及审阅状态分别保留。首页给出规则、候选变化、测量值、意见与待核实项。展开可复核每项操作的取值依据、读回及拒绝原因，同名 JSON 供程序使用。构造前被拒绝的任务仅在任务库中留痕。
 
 `confirm` 接受或终止当前审阅。若需要修改，调用 `revise` 并提交本轮 `wait_id`、`report_id`、审阅身份和意见。新一轮从相同输入出发，使用原有权限、规则、可用参数和剩余预算。旧候选保留记录，禁止作为新一轮父件。批准和交接时检查当前报告及对应文件。用 `--revise` 运行前述比较命令可验证这一过程。该用例采用测试决策和自动审阅身份。
+
+## 按项目复测开口观察
+
+首个受控用例使用进度记录中的合成框架和补面结果。将两条路径分别赋给 `$frame` 与 `$reference`，按受控几何复现一节核对标准 V5 宿主。每次使用独立目录，先冻结版本，再按项目执行。命令执行失败时保留目录核对原因。
+
+```powershell
+$folder = "runs/p5-evaluation/" + [Guid]::NewGuid().ToString("N")
+$py = '.\.venv\Scripts\python.exe'
+& $py -B -m tools.evaluation.frame_release $folder $frame $reference
+if ($LASTEXITCODE) { throw '核对受控输入' }
+$pin = & $py -B -m tools.evaluation.project freeze $folder
+if ($LASTEXITCODE) { throw '冻结失败' }
+& $py -B -m tools.evaluation.project observe $folder --project controlled-frame --pin $pin --pid $hostId --exe $hostExe
+if ($LASTEXITCODE) { throw '核对任务与观察结果' }
+```
+
+`frame_release` 只接收已记录的合成对照件。其他项目由评价人员编制 `release.json`，登记项目、同源族、分组、只读输入、对象角色、知识审核记录和模型配置。将放行副本置于 `inputs`，评价用的原件置于 `answers`。核对角色名称和规则正文没有提示答案，评测入口只能检查登记范围、版本与调用记录。模型配置中 `control` 用于测试协议，`local` 需要回环地址、模型名与部署版本，实际模型版本由部署方核实。
+
+复核 `observations/<批次>/summary.json` 中的检索记录、支撑面和候选闭环。观察完成只说明取得了几何证据。评价人员应单独判断开口用途。只有同一冻结版本下的本地模型完成开发组观察后，才可在独立放行时对留出项目追加 `--unseal`。解封记录先于观察落盘，中断后保留该记录。

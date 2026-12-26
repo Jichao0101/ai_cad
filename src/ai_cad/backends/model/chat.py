@@ -82,6 +82,31 @@ PROTOCOL = """
 """
 
 
+def model_context(payload):
+    """Input and output file digests remain local. Keep geometry references usable by tools."""
+    def is_file_version(v):
+        return isinstance(v, str) and len(v) == 64 and all(c in "0123456789abcdef" for c in v.lower())
+
+    versions = {}
+    if is_file_version(payload["input_version"]):
+        versions[payload["input_version"]] = "input"
+    for row in payload["observations"]:
+        result = row.get("result", {})
+        if result.get("artifact") and is_file_version(result.get("version")):
+            versions.setdefault(result["version"], f"candidate-{len(versions)}")
+
+    def project(obj):
+        if isinstance(obj, dict):
+            return {key: project(value) for key, value in obj.items()}
+        if isinstance(obj, (list, tuple)):
+            return [project(value) for value in obj]
+        if isinstance(obj, str):
+            return versions.get(obj, obj)
+        return obj
+
+    return project(payload)
+
+
 def planner(skill, invoke):
     if not skill.strip():
         raise ValueError("Missing design skill")
@@ -89,7 +114,7 @@ def planner(skill, invoke):
 
     def decide(payload):
         messages = [{"role": "system", "content": instructions},
-                    {"role": "user", "content": json.dumps(payload, ensure_ascii=False, allow_nan=False)}]
+                    {"role": "user", "content": json.dumps(model_context(payload), ensure_ascii=False, allow_nan=False)}]
         return invoke(messages)
 
     return sha256(instructions.encode()).hexdigest(), decide

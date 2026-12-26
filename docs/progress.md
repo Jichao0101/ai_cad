@@ -192,3 +192,11 @@ tools/evaluation/partition.py 用项目、母件和来源哈希三重核对跨�
 ### 人员阅读与开发交接
 
 README 集中说明目标、架构和当前可验证的能力。实现位置、环境与命令已迁入 [开发与复测手册](agent-runbook.md)。后续新增复测说明写入手册，本页保留执行记录与证据。能力或适用范围变化时同步 README 的对应条目。
+
+### P5.1 独立复测入口与受控观察
+
+标准 CATIA V5 只读观察使用 P4.3 的合成框架 `runs/p4-evaluation/sheet-9ed84f46bcac4a4cbdb59b207ca53dcd.CATPart`。评价端保留 `runs/p4-evaluation/7852fdd22aab46fcab85aac2d8a2f36f/1f1e89095360d52a5a2de74f0e201747447f96e5307360a82b4fda2e564e28df.CATPart` 作为补面对照。冻结版本 `ab74614ec98eb83a226e19b79df542eb91de61cd0557b4f0db93c3e7bb3b7d09` 绑定实现、依赖、Skill、图、角色、能力、知识和模型配置。
+
+任务 `a4878d2147b1461e88466ca43e2e56b3` 按受控决策读取五张支撑面候选，仅检索到 `inspect`。东西南北四张面的自由边构成一个周长 120 mm 的闭环，Guide 未入选。观察后与 P4.3 的 `readback.json` 核对，四条边的标识逐一相符。耗时约 19.33 秒。记录位于 `runs/p5-evaluation/c62719b6206b4b3d8abadd9d9178f576/observations/209c2852a5654039aad7a121e9dea180/summary.json`，SHA-256 为 `292c44d56ca9d3f558b03b31e87c7e3cd282d449e33d7fb2d238bb228c9791a5`。
+
+108 项离线测试、CLI 与三组回放通过。留出组解封顺序使用模拟观察验证。此次未解封客户件。当前算法只处理端点重合的跨支撑面闭环，开口用途、修补质量与跨项目泛化仍待独立判定。

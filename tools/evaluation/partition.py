@@ -42,7 +42,7 @@ def partition(cases: list[Case]) -> dict[str, Case]:
             raise ValueError("Invalid source or partition")
         if case.source not in ("paired", "history", "synthetic", "finished_only"):
             raise ValueError("Unverified source type")
-        if case.case_id in result:
+        if case.case_id.casefold().strip() in {key.casefold().strip() for key in result}:
             raise ValueError("Repeated case identity")
         for category, value in (("project", case.project), ("family", case.family),
                                 ("original_hash", case.original_hash)):
@@ -77,7 +77,7 @@ def approved_inputs(cases: list[Case], releases: list[Release], staging: Path,
             raise ValueError("Review of model contents and dependencies required")
         raw = Path(release.relative_file)
         path = (staging / raw).resolve(strict=True)
-        if (raw.is_absolute() or ".." in raw.parts or not path.is_relative_to(staging)
+        if (raw.anchor or ".." in raw.parts or path != staging / raw or not path.is_relative_to(staging)
                 or path.suffix.lower() != ".catpart" or not path.is_file()):
             raise ValueError("Invalid candidate path")
         actual = digest(path)
