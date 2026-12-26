@@ -236,3 +236,17 @@ if ($LASTEXITCODE) { throw '核对任务与观察结果' }
 人工介入日志按 pin、project 和 cases 登记。每个用例包含 case、run、input_version、review_ref 和 events。每项事件含 kind 和 reason。阶段确认用 stage_confirmation，业务澄清用 business_clarification，代选对象、指定答案和指定步骤分别用 geometry_selection、specified_answer 和 specified_sequence。后三类用例在 directed_cases 单列。缺失日志记为 unrecorded。总计包含所有已放行用例，各分类统计以涉及该类的整件为单位。同件多类时耗时与件数不可跨类相加。区域标注可填写 category 细分缺陷，缺省使用标签。观察统计与自动修复验收分别判定。
 
 用 `python -B -m tools.evaluation.retain $folder $trial --pin $pin --case frame` 整理合成开发用例。程序核对输入版本、任务报告指纹及来源，仅在本地 `runs/pending-cases` 新建待审记录。保存尝试过的操作、检查条件与失败原因，省略操作参数和几何引用。冻结版本用于限定来源和核对检索快照，试算的实际代码版本需查对应任务记录。待审目录不在模型检索范围内。留出组和未确认来源不可通过此入口入队。
+
+## 跨用途对照
+
+使用 P5 开发基线提交 `b072625` 和已登记多区域合成输入，在工作树根目录运行下列只读对照。脚本在 `tools/transfer`，独立核对原应用、评测工具、图、依赖、Skill、模型配置、输入及能力版本。若产品已变更，需从记录的提交复现原评测。后续扩展另设版本和独立用例。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.transfer.purpose runs/p5-evaluation/0770932b2bca495b86473e9e3d7a7905 --pid $hostId --exe $hostExe
+```
+
+工具按同一输入分别记录修复任务、原知识下的半模任务和补充受控条件后的半模任务。对照的前两项使用完全相同的能力目录，第三项仅更换知识绑定。先读 `comparison.json`，再从各任务的 JSON 复核规则原文、作用区域和边界引用。该控制组预设检索主题，结论由独立评价程序判读。记录用于检查证据是否充分，不能计入真实模型自主决策成功数。
+
+### P6.2 能力缺口与复验条件
+
+当前 CAD 读取工具能返回几何位置与边界信息，尚缺从有方向依据的成对基准验证设计对称面、判定左右半部和沿辐条定位轮圈连接边界的能力。文档坐标轴与合成件给定坐标仅用于读数。先验证设计方向及独立对称证据，再检查同版本辐条与轮圈的连接、截断候选和保护对象。多解、依据缺失、非对称例外分别保留原因和原几何。新增能力用另一份具有偏移或旋转基准的输入复验，保留本次对照结果。
