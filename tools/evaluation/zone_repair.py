@@ -26,13 +26,15 @@ from .frozen import checked_knowledge, check_retrieval, code_identity, exclusive
 from .regions import evaluate
 
 
-def controlled(request, source, permit):
+def controlled(request, source, permit, stitch):
     history = request["observations"]
     if not history:
         return {"plan": [{"id": "rule"+str(i), "tool": "knowledge.lookup", "args": {"topic": topic},
                           "expect": "decision"} for i, (topic, _) in enumerate(permit.zones)]}
     last = history[-1]
-    if last["tool"] == "cad.fill":
+    if stitch and last["tool"] == "cad.fill" and last["result"]["status"] == "trial_ready":
+        return {"tool": "cad.stitch", "args": {"surface": permit.region, "parent": last["result"]["artifact"]}}
+    if last["tool"] in ("cad.fill", "cad.stitch"):
         return {"finish": "区域试算结束，查看独立复核结果。"}
     if last["result"]["status"] != "observed":
         return {"clarify": "缺少区域依据或边界读数。"}
@@ -53,13 +55,16 @@ def controlled(request, source, permit):
     return {"clarify": "尚未确认闭环。"}
 
 
-def independent_audit(workspace, receipt):
+def independent_audit(workspace, receipt, parent=None):
     """Reopen both documents, remeasure all source roles and locate the one added feature."""
     source = workspace.source
     key = receipt["artifact"]
     if workspace.lookup(key)[1] != receipt:
         raise ValueError("Mismatched candidate receipt")
     path, _ = workspace.paths(key)
+    joined = None
+    if parent and (workspace.lookup(parent["artifact"])[1] != parent or receipt["parent_version"] != parent["version"]):
+        raise ValueError("Unexpected fill parent")
     snapshots = []
     with _serial:
         source.verify()
@@ -72,22 +77,30 @@ def independent_audit(workspace, receipt):
                 groups = [group(g) for g in objects(doc.Part.HybridBodies)]
                 snapshots.append((rows, groups, doc.Part.Bodies.Count))
                 if item == path:
-                    patch = created(doc, key)
+                    if parent:
+                        obj = created(doc, key)
+                        joined = {**signature(doc, obj), **topology(doc, obj)}
+                    patch = created(doc, parent["artifact"] if parent else key)
                     addition = {**signature(doc, patch), **topology(doc, patch)}
         source.verify()
     if digest(path) != receipt["version"]:
         raise ValueError("Candidate changed during audit")
     (before, old, count), (after, new, current) = snapshots
-    if (count != current or new[:-1] != old or new[-1]["name"] != name(key) or new[-1]["children"]
-            or [o["name"] for o in new[-1]["features"]] != [name(key)]):
-        raise ValueError("Unexpected feature change")
-    return before, compare_protected(before, after), addition
+    keys = [parent["artifact"], key] if parent else [key]
+    if count != current or new[:-len(keys)] != old:
+        raise ValueError("Original groups changed")
+    for record, expected in zip(new[-len(keys):], keys, strict=True):
+        if (record["name"] != name(expected) or record["children"]
+                or [o["name"] for o in record["features"]] != [name(expected)]):
+            raise ValueError("Unexpected feature change")
+    return before, compare_protected(before, after), addition, joined
 
 
 def score(root, folder, workspace, history, run):
     source, permit = workspace.source, workspace.seam
     receipt = history[-1]["result"]
-    before, protection, patch = independent_audit(workspace, receipt)
+    parent = history[-2]["result"] if history[-1]["tool"] == "cad.stitch" else None
+    before, protection, patch, joined = independent_audit(workspace, receipt, parent)
     labels = root / "answers/labels.json"
     if digest(labels) != "c28b9d034aa7401df1ff1b13ed47e072ef4f73ccbbb348e572e896d90fa26e56":
         raise ValueError("Expected the original synthetic annotations")
@@ -96,6 +109,12 @@ def score(root, folder, workspace, history, run):
     edges = {e["id"]: e for row in before.values() for e in row["edges"]}
     matched = [region["id"] for region in ref["regions"] if region["edges"] and
                same_boundary([edges[k] for k in region["edges"]], patch["edges"])]
+    if joined:
+        seams = [e for e in joined["edges"] if e["kind"] == "shared"]
+        if (len(joined["faces"]) != 5 or not same_boundary(seams, patch["edges"])
+                or not same_surface(joined, {"area_mm2": 1400., "center_mm": [20., 10., 0.]})
+                or any(len(set(edge["faces"])) != 2 for edge in seams)):
+            raise ValueError("Independent assembly checks failed")
     changed = set(matched if len(matched) == 1 else ["outside"])
     changed.update(k[0].upper() for k, item in protection.items() if not item["passed"])
     observed, = [o["result"] for o in history if o["tool"] == "evidence.openings"]
@@ -105,7 +124,7 @@ def score(root, folder, workspace, history, run):
     inspections = scoped_inspections(observed, history, permit.edition, dict(permit.zones))
     result = evaluate(dict(base, geometry=observed, inspections=inspections, observation_complete=True), ref, audit)
     shape_ok = same_surface(patch, {"area_mm2": 800., "center_mm": [20., 10., 0.]})
-    exclusive(folder / "independent.json", dict(result, measurements=audit, patch=patch, shape_ok=shape_ok,
+    exclusive(folder / "independent.json", dict(result, measurements=audit, patch=patch, joined=joined, shape_ok=shape_ok,
               protection=protection, inspections=inspections, candidate=receipt["version"]))
     if (result["status"] != "pending" or changed != {"A"} or not shape_ok or not receipt["readback"]["passed"]
             or not all(item["passed"] for item in protection.values())
@@ -114,7 +133,7 @@ def score(root, folder, workspace, history, run):
     print("changed", sorted(changed), "protected", len(protection), result["status"], flush=True)
 
 
-def exercise(root, pid, exe):
+def exercise(root, pid, exe, stitch=False):
     release = root / "release.json"
     if digest(release) != "4328324dc62adacaba8f9e210f0ee90b3386ace4da274fec5b008757cc0c4923":
         raise ValueError("Use the registered synthetic development release")
@@ -130,12 +149,13 @@ def exercise(root, pid, exe):
     folder.mkdir()
     workspace = Workspace(source, folder, tuple(r.role for r in source.roles), permit)
     model = Binding(Tool("model.decide", "model", "controlled regional trial"),
-                    lambda request: controlled(request, source, permit))
-    fill, = [b for b in construction(workspace) if b.tool.name == "cad.fill"]
-    bindings = (model, rules, next(b for b in geometry(source) if b.tool.name == "cad.topology"), opening_context(source), boundary_check(workspace), fill)
-    version = dict(code=code_identity(), release=digest(release), authority=asdict(permit))
+                    lambda request: controlled(request, source, permit, stitch))
+    writes = {"cad.fill", "cad.stitch"} if stitch else {"cad.fill"}
+    tools = [b for b in construction(workspace) if b.tool.name in writes]
+    bindings = (model, rules, next(b for b in geometry(source) if b.tool.name == "cad.topology"), opening_context(source), boundary_check(workspace), *tools)
+    version = dict(code=code_identity(), release=digest(release), authority=asdict(permit), writes=sorted(writes))
     exclusive(folder / "version.json", version)
-    app = assemble(*bindings, root=folder, revision=fingerprint(version), trial_tools={"cad.fill"})
+    app = assemble(*bindings, root=folder, revision=fingerprint(version), trial_tools=writes)
     run = app.create(Task("区域补面开发验证", source.version, frozenset(b.tool.name for b in bindings),
                           30, str(pid), source.document))
     print("folder", folder, "task", run, flush=True)
@@ -144,8 +164,8 @@ def exercise(root, pid, exe):
     print(view["outcome"], view.get("reason"), len(history), flush=True)
     exclusive(folder / "readback.json", dict(task=run, state=view, controlled=True,
               retrieval=check_retrieval(rules, history, source.version)))
-    if (view["outcome"] != "review" or history[-1]["tool"] != "cad.fill"
-            or history[-1]["result"]["status"] != "trial_ready" or len(list(folder.glob("*.CATPart"))) != 1):
+    if (view["outcome"] != "review" or history[-1]["tool"] != ("cad.stitch" if stitch else "cad.fill")
+            or history[-1]["result"]["status"] != "trial_ready" or len(list(folder.glob("*.CATPart"))) != len(writes)):
         raise ValueError("No unique ready candidate")
     score(root, folder, workspace, history, run)
 
@@ -155,5 +175,6 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--pid", required=True, type=int)
     parser.add_argument("--exe", required=True, type=Path)
+    parser.add_argument("--stitch", action="store_true")
     args = parser.parse_args()
-    exercise(args.root.resolve(strict=True), args.pid, args.exe)
+    exercise(args.root.resolve(strict=True), args.pid, args.exe, args.stitch)

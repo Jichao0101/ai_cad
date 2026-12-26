@@ -45,7 +45,7 @@ def validate_inputs(task, args, observations, *, operation, allowed, protected):
                 if sum(f["id"] == args["face"] for f in result["faces"]) == 1:
                     return
         raise ValueError("No unique face observation on this input")
-    upstream = {"cad.join": "cad.extract", "cad.split": "cad.extrapolate", "cad.section": "cad.fill"}
+    upstream = {"cad.join": "cad.extract", "cad.split": "cad.extrapolate", "cad.section": "cad.fill", "cad.stitch": "cad.fill"}
     if operation in upstream and set(args) == {role, "parent", "input_version"}:
         parents = [o["result"] for o in observations if o["tool"] == upstream[operation]
                    and o["result"].get("artifact") == args["parent"]]

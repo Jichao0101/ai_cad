@@ -8,6 +8,7 @@ from ai_cad.operators.geometry.roles import resolve
 from ai_cad.operators.geometry.zone import ZoneRule
 from ai_cad.operators.geometry.protection import compare_protected
 from ai_cad.operators.geometry.seam import merged, sampled_seam, target_loop
+from ai_cad.operators.geometry.stitch import verify_stitch
 from .geometry import _key, _search, matching_surfaces, signature, topology
 from .inventory import describe
 
@@ -51,7 +52,7 @@ def construct(doc, command, guard, *, workspace):
     args, key = command["args"], fingerprint(command)
     original = protections(workspace, doc)
     seam = workspace.seam
-    regional = seam and command["tool"] == "cad.fill" and seam.region == args.get("surface")
+    regional = seam and command["tool"] in ("cad.fill", "cad.stitch") and seam.region == args.get("surface")
     targets = []
     if seam:
         supports = {role: feature(workspace.source, doc, role) for role in seam.supports}
@@ -99,6 +100,25 @@ def construct(doc, command, guard, *, workspace):
         shape.PropagationType = 3
         shape.ComplementaryExtract = False
         shape.IsFederated = False
+    elif command["tool"] == "cad.stitch":
+        upstream = created(doc, args["parent"])
+        boundary = topology(doc, upstream)
+        if (not regional or len(boundary["faces"]) != 1
+                or any(len(row["faces"]) != 1 for row in maps.values())
+                or set(supports) != {e["role"] for e in targets}
+                or not same_boundary(targets, boundary["edges"])):
+            raise ValueError("Expected a single patch matching the verified supports")
+        original["parent:" + args["parent"]] = {**signature(doc, upstream), **boundary}
+        expected = sum(row["area_mm2"] for row in boundary["faces"])
+        expected += sum(original[role]["area_mm2"] for role in supports)
+        first, *others = supports.values()
+        guard()
+        shape = factory.AddNewJoin(ref(upstream), ref(first))
+        for other in others:
+            guard()
+            shape.AddElement(ref(other))
+        shape.SetConnex(True)
+        shape.SetSimplify(False)
     elif command["tool"] == "cad.join":
         upstream = created(doc, args["parent"])
         expected = sum(signature(doc, obj)["area_mm2"] for obj in (source, upstream))
@@ -121,6 +141,11 @@ def inspect(doc, command, initial, *, workspace):
     shape = created(doc, fingerprint(command))
     result = measure(doc, shape)
     protected = protections(workspace, doc)
+    stitch = command["tool"] == "cad.stitch"
+    if stitch:
+        parent = command["args"]["parent"]
+        patch = created(doc, parent)
+        protected["parent:" + parent] = {**signature(doc, patch), **topology(doc, patch)}
     audit = compare_protected(initial["protected"], protected)
     unchanged = all(item["passed"] for item in audit.values())
     before = initial["surface"]
@@ -148,8 +173,14 @@ def inspect(doc, command, initial, *, workspace):
         supports = {role: protected[role] for role in workspace.seam.supports}
         original = initial["target_seam"]
         checks["reference_unchanged"] = same_boundary(original, target_loop(workspace.seam, supports))
-        actual = [e for e in topology(doc, shape)["edges"] if e["kind"] == "free"]
-        checks["seam"] = sampled_seam(workspace.seam, original, actual)
+        measured = topology(doc, shape)
+        if stitch:
+            checks["seam"] = verify_stitch(workspace.seam, original, protected["parent:" + parent],
+                                             supports, measured)
+            checks["topology_matches"] &= checks["seam"]["passed"]
+        else:
+            actual = [e for e in measured["edges"] if e["kind"] == "free"]
+            checks["seam"] = sampled_seam(workspace.seam, original, actual)
         checks["passed"] &= checks["reference_unchanged"] and checks["seam"]["passed"]
     return checks
 

@@ -30,6 +30,11 @@ def _validate(task, args, history, *, workspace, operation, allowed):
         return
     previous = validate_inputs(task, args, history, operation=operation,
                                allowed=allowed, protected=workspace.protected)
+    if operation == "cad.stitch":
+        proof = previous["readback"].get("seam", {})
+        if (proof.get("region") != workspace.seam.region or proof.get("passed") is not True
+                or proof.get("source") != workspace.seam.source):
+            raise ValueError("Expected an accepted regional fill")
     if previous is not None:
         try:
             _, receipt = workspace.lookup(previous["artifact"])
@@ -55,12 +60,15 @@ def construction(workspace: Workspace, *, cutters=(), station: Station | None = 
         ("cad.extrapolate", "按已观察的自由边和已授权长度外推",
          ("surface:role", "edge:observed_id", "length:mm"), ""),
     ]
+    if isinstance(workspace.seam, ZoneRule):
+        specs.append(("cad.stitch", "将已核对的填充面与区域支撑面缝合并核验共享边",
+                      ("surface:role", "parent:observed_id"), "cad.fill"))
     if cutters:
         specs.append(("cad.split", "按已授权基准面及方向分割外推面", ("cutter:role", "parent:observed_id"),
                       "cad.extrapolate"))
     for name, description, inputs, parent in specs:
         allowed = cutters if name == "cad.split" else roles
-        if workspace.seam and name == "cad.fill":
+        if workspace.seam and name in ("cad.fill", "cad.stitch"):
             allowed += (workspace.seam.region,)
         tool = Tool(name, "cad", description, writes=True, version=version,
                     inputs=inputs, outputs=("artifact:observed_id", "readback"),
