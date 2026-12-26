@@ -15,7 +15,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
-from ai_cad.bootstrap.rim_chain import half_rim, station_trials
+from ai_cad.bootstrap.rim_chain import continuous_trim, half_rim, station_trials
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -58,30 +58,25 @@ def fixture(pid, exe, path):
     path.chmod(stat.S_IREAD)
 
 
-def plan(request, *, projection=False, frame=False, rim=False, stations=False):
+ROUTE = (("gap", "cad.projected_gap"), ("origin", "cad.local_origin"), ("axes", "cad.local_axes"),
+         ("rim", "cad.half_rim"), ("crossings", "cad.rim_crossings"), ("stations", "cad.rim_stations"),
+         ("trim", "cad.rim_trim"))
+STOPS = {"": "gap", "frame": "axes", "rim": "rim", "stations": "stations", "trim": "trim"}
+CASES = ("g3", "editable", *(side + ("_"+k if k else "") for side in ("near", "far") for k in STOPS))
+
+
+def plan(request, *, route):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
                                    args={"parent": {"from": "plane", "field": "artifact"},
                                          "offset": {"parameter": "test_offset"}}))
-        if projection:
-            result["plan"].append(dict(id="gap", tool="cad.projected_gap", expect="artifact",
-                                       args={"parent": {"from": "offset", "field": "artifact"},
-                                             "surface": "skin"}))
-            if frame:
-                for step, previous in (("origin", "gap"), ("axes", "origin")):
-                    result["plan"].append(dict(id=step, tool="cad.local_"+step, expect="artifact",
-                                               args={"parent": {"from": previous, "field": "artifact"},
-                                                     "surface": "skin"}))
-                if rim:
-                    result["plan"].append(dict(id="rim", tool="cad.half_rim", expect="artifact",
-                                               args={"parent": {"from": "axes", "field": "artifact"},
-                                                     "surface": "skin"}))
-    if stations and "plan" in result:
-        for step, previous in (("crossings", "rim"), ("stations", "crossings")):
-            result["plan"].append(dict(id=step, tool="cad.rim_"+step, expect="artifact",
+        previous = "offset"
+        for step, tool in route:
+            result["plan"].append(dict(id=step, tool=tool, expect="artifact",
                                        args={"parent": {"from": previous, "field": "artifact"},
                                              "surface": "skin"}))
+            previous = step
     return result
 
 
@@ -127,17 +122,18 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    stations = case in ("near_stations", "far_stations")
-    rim = stations or case in ("near_rim", "far_rim")
-    frame = rim or case in ("near_frame", "far_frame")
-    projection = frame or case in ("near", "far")
+    side, _, stage = case.partition("_")
+    projection = side in ("near", "far")
+    route = ROUTE[:1+list(dict(ROUTE)).index(STOPS[stage])] if projection else ()
+    steps = dict(route)
+    frame, rim, stations = (key in steps for key in ("axes", "rim", "stations"))
     if case == "g3" or projection:
         path = folder / "g3-basis" / "design.CATPart"
         labels = [f"左侧特征点{i}" for i in (1, 3, 2, 4)] + ["管柱轴线"]
         roles = tuple(Role(k, v, ("B00_DesignInputs",)) for k, v in zip(ROLES, labels, strict=True))
         source = Source(pid, exe, "G3-B00", path, FILES["design.CATPart"], roles)
         # Two locked test stations only. The plan sees the task parameter name.
-        offset = -311.38823782526526 if case in ("far", "far_frame", "far_rim", "far_stations") else -300.
+        offset = -311.38823782526526 if side == "far" else -300.
     else:
         path = root / ("fixture-" + uuid4().hex + ".CATPart")
         fixture(pid, exe, path)
@@ -147,7 +143,7 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection, frame=frame, rim=rim, stations=stations))
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, route=route))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
     if projection:
@@ -161,6 +157,8 @@ def run(pid, exe, case):
                 ops.append(half_rim(extended))
                 if stations:
                     ops.extend(station_trials(extended))
+        if "trim" in steps:
+            ops.append(continuous_trim(extended))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
@@ -184,7 +182,7 @@ def run(pid, exe, case):
         parent = r["version"]
     app.report_path(key)
     if stations:
-        print(key, r["readback"]["stations"])
+        print(key, r["readback"]["guides" if "trim" in steps else "stations"])
         source.verify()
         return
     if rim:
@@ -209,6 +207,6 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--case", choices=("g3", "editable", "near", "far", "near_frame", "far_frame", "near_rim", "far_rim", "near_stations", "far_stations"), required=True)
+    parser.add_argument("--case", choices=CASES, required=True)
     args = parser.parse_args()
     run(args.pid, args.exe.resolve(strict=True), args.case)
