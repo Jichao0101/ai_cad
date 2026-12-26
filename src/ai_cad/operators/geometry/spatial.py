@@ -42,3 +42,17 @@ def nearby(cloud, point, limit):
                   for key, (_, _, positions) in cloud.items())
     return {key: dict(sample_distance_mm=d, kind=cloud[key][1], samples_mm=cloud[key][2])
             for d, key in nsmallest(limit, candidates)}
+
+
+def local_spacing(rows):
+    """Undirected nearest centroid pairs. Keep ties, without labelling any observation."""
+    from math import dist
+    pairs = {}
+    for k, row in rows.items():
+        distances = {j: dist(row["center_mm"], v["center_mm"]) for j,v in rows.items() if j != k}
+        if distances:
+            nearest = min(distances.values())
+            for j, value in distances.items():
+                if value == nearest:
+                    pairs[tuple(sorted((k,j)))] = value
+    return pairs

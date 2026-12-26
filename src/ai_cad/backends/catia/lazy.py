@@ -157,3 +157,21 @@ class LazyGeometry:
         self._clouds[owner] = rows
         self.calls.append(dict(operation="sample_index", owner=owner, sampled=len(rows)))
         return rows
+
+    def exchange(self, directory):
+        from uuid import uuid4
+        from .reader import digest
+        self.source.verify()
+        if not hasattr(self, "_exchange"):
+            path = directory.resolve(strict=True) / (uuid4().hex+".stp")
+            def export(doc, shapes):
+                if path.exists() or not doc.ReadOnly:
+                    raise RuntimeError("Invalid exchange")
+                doc.ExportData(str(path), "stp")
+            self._read(export)
+            self._exchange = path, digest(path)
+            self.calls.append(dict(operation="export", sha256=self._exchange[1]))
+        path, sha = self._exchange
+        if path.resolve(strict=True) != path or digest(path) != sha:
+            raise RuntimeError("Exchange modified")
+        return path, sha

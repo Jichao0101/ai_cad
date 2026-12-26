@@ -9,6 +9,7 @@ class Browse:
         self.available = {"R"}
         self.pages = set()
         self.edges = set()
+        self.perimeters = {}
 
     def read(self, region):
         if region not in self.available:
@@ -23,6 +24,9 @@ class Browse:
             raise ValueError("Unobserved feature or cursor")
         data = self.reader.page(owner, offset)
         self.edges.update(data["edges"])
+        if offset == 0 and data["next_offset"] is None:
+            from copy import deepcopy
+            self.perimeters[owner] = deepcopy(data["edges"])
         if data["next_offset"] is not None:
             self.pages.add((owner, data["next_offset"]))
         return data
@@ -54,3 +58,22 @@ class Browse:
                 children[child["region"]] = child
             features.update(row.get("features", {}))
         return dict(regions=list(children.values()), features=features)
+
+    def differential(self, first, second, directory):
+        """An explicit higher cost query. Match the complete perimeter before using any frame."""
+        from ai_cad.backends.step.measure import fields
+        pair = [key.split("E")[0] for key in (first, second)]
+        if len(set(pair)) != 2 or any(key not in self.perimeters.get(owner, {})
+                                     for key, owner in zip((first, second), pair)):
+            raise ValueError("Observe two complete support perimeters first")
+        supports = {owner: self.perimeters[owner] for owner in pair}
+        if any(e["kind"] != "free" for edges in supports.values() for e in edges.values()):
+            raise ValueError("Single face supports required")
+        measured = self.closest(first, second)
+        gap = measured["supports"]
+        path, sha = self.reader.exchange(directory)
+        frames, stations = fields(path, supports, {pair[0]: gap["first_mm"], pair[1]: gap["second_mm"]})
+        if self.reader.exchange(directory) != (path, sha):
+            raise RuntimeError("Changed exchange")
+        return dict(measured=measured, edge_frames={first: frames[pair[0]][first], second: frames[pair[1]][second]},
+                    closest_frames=stations, exchange_sha256=sha)

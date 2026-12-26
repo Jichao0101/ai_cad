@@ -73,3 +73,26 @@ class LazyTests(TestCase):
             names = [r["region"] for r in row["regions"] if r["region"].endswith(".0")]
         self.assertTrue(leaves)
         self.assertEqual({k for k, _ in b.pages}, leaves)
+
+    def test_spacing_does_not_label_or_drop_ties(self):
+        from ai_cad.operators.geometry.spatial import local_spacing
+        rows = {str(i): dict(center_mm=[i,0,0]) for i in (0,1,2,7)}
+        self.assertEqual(local_spacing(rows), {("0","1"):1, ("1","2"):1, ("2","7"):5})
+
+    def test_exchange_reused_and_change_rejected(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import Mock
+        from ai_cad.backends.catia.lazy import LazyGeometry
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reader = LazyGeometry(Mock(), ("Scope",))
+            doc = Mock(ReadOnly=True)
+            doc.ExportData.side_effect = lambda p, _: Path(p).write_bytes(b"shape")
+            reader._read = lambda callback: callback(doc, None)
+            path, version = reader.exchange(root)
+            self.assertEqual(reader.exchange(root), (path, version))
+            path.write_bytes(b"changed")
+            with self.assertRaises(RuntimeError):
+                reader.exchange(root)
+            self.assertEqual(doc.ExportData.call_count, 1)

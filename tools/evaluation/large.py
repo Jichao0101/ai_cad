@@ -19,7 +19,7 @@ from ai_cad.backends.catia.reader import digest
 EXE = Path("D:/catia/win_b64/code/bin/CNEXT.exe")
 
 
-def generate(pid):
+def generate(pid, *, spacings=None):
     root = Path("runs/large").resolve() / uuid4().hex
     root.mkdir(parents=True)
     print(root, flush=True)
@@ -36,6 +36,8 @@ def generate(pid):
     for i in range(256):
         col, row = divmod((i*71+31) % 256, 16)
         x, y = 100*col, 100*(row//2) + (row%2)*(18+col)
+        if spacings is not None:
+            y = 100*(row//2) + (row%2)*spacings.get((col, row//2), 22)
         spline = factory.AddNewSpline()
         for u, v, z in ((0, 0, 0), (10, 2, 5), (25, -1, 3), (38, 1, -3), (48, 0, 0)):
             p = factory.AddNewPointCoord(float(x+u), float(y+v), float(z))
