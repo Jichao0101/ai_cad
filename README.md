@@ -47,7 +47,7 @@ Controller 和模型读取同一份任务能力清单。模型只能看到授权
 
 新增工程操作时，先明确输入引用、单位、输出、可修改范围和结果检查。在 `operators/` 维护工程约束，在 `backends/` 实现宿主调用，再由 `bootstrap/` 绑定实现和 Tool。通用操作节点可复用，新节点只在需要独立评价、等待或恢复时增加。知识依据由装配层限定项目、阶段和版本，模型只提交主题。
 
-当前可执行单项请求、带类型引用的只读计划和已登记的只读工序。动态计划与冻结工序共用工程子图，执行前整体验证，消费前核对实际返回值。P4 已在受控装配下通过多次单项请求串联提取与连接。动态写计划及其恢复仍待验证。普通回调无法发布为工作流。
+当前可执行单项请求、带类型引用的只读计划和已登记的只读工序。动态计划与冻结工序共用工程子图，执行前整体验证，消费前核对实际返回值。P4 在试算装配中接受一条有依赖的写入链。装配必须显式登记允许参与计划试算的工具，授权范围由任务和装配共同限定。阶段之间通过已核验的产物标识传递候选。普通回调无法发布为工作流。
 
 ## 本地复现
 
@@ -114,7 +114,7 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 
 计划的每一项声明唯一的 `id`、已授权的 `tool`、`args` 和待核对的输出字段 `expect`。引用格式为 `{"from":"A","field":"gap"}`，来源字段和下游输入要声明一致的类型与单位。数值也可通过 `{"parameter":"span"}` 引用应用创建任务时登记的参数。单项、动态计划与登记工序都检查声明的数值字段。例子见 [计划测试](tests/test_plans.py) 和 [参数测试](tests/test_parameters.py)。
 
-[Parameter](src/ai_cad/contracts/parameter.py) 绑定输入版本、实际消费工具、字段与单位。应用负责提供可信的指定者、授权和读数记录。模型只能选用已有引用，历史值仅供查看。执行端依据任务快照重新计算，保留取值依据与试算标记。依据明细留在本地观察记录内，参与报告指纹计算。当前实现只支持只读计划中的数值输入。
+[Parameter](src/ai_cad/contracts/parameter.py) 绑定输入版本、实际消费工具、字段与单位。应用负责提供可信的指定者、授权和读数记录。模型只能选用已有引用，历史值仅供查看。执行端依据任务快照重新计算，保留取值依据与试算标记。依据明细留在本地观察记录内，参与报告指纹计算。试算写入中的尺寸必须使用按消费字段登记的任务参数。前序实测值可以用于只读计算，尚不能直接作为写入尺寸。
 
 ## 反馈与计划调整
 
@@ -131,14 +131,18 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 
 ## 标准 V5 受控构造
 
-[评价入口](tools/evaluation/construct_sheet.py) 仅接受本机 P2 已固定哈希的只读折面。以下命令复用前文核对的唯一标准 V5 会话，分别验证关联提取与连接、按单一闭环填充。每次在新目录创建候选，结束时关闭本次已保存的文档。原件、历史候选和其他打开的文档不参与改参。
+[评价入口](tools/evaluation/construct_sheet.py) 仅接受本机 P2 已固定哈希的只读折面。以下命令复用前文核对的唯一标准 V5 会话，分别验证关联提取与连接、单一闭环填充、按计划外推后分割，以及失效边界的拒绝。每次在新目录创建候选，结束时关闭本次已保存的文档。原件、历史候选和其他打开的文档不参与改参。
 
 ```powershell
 $sheet = '.\runs\p2-evaluation\sheet-96a0ecea73c0425e8764861844df75fa.CATPart'
 .\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe
 .\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --fill
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --extension
+.\.venv\Scripts\python.exe -B -m tools.evaluation.construct_sheet $sheet --pid $hostId --exe $hostExe --stale-edge
 ```
 
 [试算装配](src/ai_cad/bootstrap/construction.py) 限定可用角色和被保护的面。执行器登记调用后，[工作区](src/ai_cad/backends/catia/workspace.py) 为每项操作创建独立副本。上下游通过产物标识和已核验的回执衔接。发生中断时应先核对该运行的调用记录、文件和读回证据。证据不足时保持隔离，禁止直接重复试算。
 
 结果位于 `runs/p4-evaluation/<本次目录>/readback.json`。验收时同时查看面积、面心、边界或共享边、特征类型和上游文件版本。填充案例使用完整平面的外轮廓，当前只核对位置，不评价切向连续性。
+
+外推试验只在合成折面上登记 5 mm 长度和 ZX 基准面正向。评价端在读到边界后一次提交外推与分割，分割参数 `{"from":"extend","field":"artifact"}` 引用实际外推件。执行器需要核对本次任务的回执、文档和文件版本。没有有效引用时，查看报告中的 `state.refusal`、`effect_claims` 和 `candidates`，确认首个依赖点已拒绝且没有登记写入或创建候选。只读模型装配仍不能获得试算权限。

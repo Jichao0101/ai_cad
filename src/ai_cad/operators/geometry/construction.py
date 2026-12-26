@@ -1,16 +1,30 @@
 """Admission rules for isolated, version-bound surface construction."""
 from math import dist, isclose, isfinite
 
+from ai_cad.contracts.parameter import number
+
+
+PLANES = {axis + side: ("Plane" + axis, orientation) for axis in ("XY", "YZ", "ZX")
+          for side, orientation in (("+", 1), ("-", -1))}
+
+
+def extrapolation_edge(observed, key):
+    matches = [edge for edge in observed["edges"] if edge["id"] == key]
+    if (len(matches) != 1 or matches[0]["kind"] != "free" or len(matches[0]["faces"]) != 1
+            or matches[0]["faces"][0] not in {f["id"] for f in observed["faces"]}):
+        raise ValueError("Cannot bind this free edge to a unique face")
+    return matches[0]
+
 
 def validate_inputs(task, args, observations, *, operation, allowed, protected):
     if args.get("input_version") != task.input_version:
         raise ValueError("Stale construction input")
-    surface = args.get("surface")
+    surface = args.get("cutter" if operation == "cad.split" else "surface")
     if surface not in allowed or surface in protected:
         raise PermissionError("Surface outside trial scope")
-    if operation in ("cad.extract", "cad.fill"):
-        field = "face" if operation == "cad.extract" else "edges"
-        if set(args) != {"surface", field, "input_version"}:
+    if operation in ("cad.extract", "cad.fill", "cad.extrapolate"):
+        fields = {"cad.extract": {"face"}, "cad.fill": {"edges"}, "cad.extrapolate": {"edge", "length"}}
+        if set(args) != {"surface", "input_version"} | fields[operation]:
             raise ValueError("Expected an observed face")
         matches = [o["result"] for o in observations if o["tool"] == "cad.topology"
                    and o["args"] == {"surface": surface}]
@@ -19,14 +33,21 @@ def validate_inputs(task, args, observations, *, operation, allowed, protected):
             if (result.get("status") == "observed" and result.get("version") == task.input_version
                     and result.get("document") == task.document and result.get("roles") == [surface]
                     and result.get("frame") == "part_absolute"):
+                if operation == "cad.extrapolate":
+                    if not number(args["length"]) or args["length"] <= 0:
+                        raise ValueError("Expected a positive extension in mm")
+                    extrapolation_edge(result, args["edge"])
+                    return
                 if operation == "cad.fill":
                     free_loop(result, args["edges"])
                     return
                 if sum(f["id"] == args["face"] for f in result["faces"]) == 1:
                     return
         raise ValueError("No unique face observation on this input")
-    if operation == "cad.join" and set(args) == {"surface", "parent", "input_version"}:
-        parents = [o["result"] for o in observations if o["tool"] == "cad.extract"
+    upstream = {"cad.join": "cad.extract", "cad.split": "cad.extrapolate"}
+    role = "cutter" if operation == "cad.split" else "surface"
+    if operation in upstream and set(args) == {role, "parent", "input_version"}:
+        parents = [o["result"] for o in observations if o["tool"] == upstream[operation]
                    and o["result"].get("artifact") == args["parent"]]
         if len(parents) == 1:
             previous = parents[0]

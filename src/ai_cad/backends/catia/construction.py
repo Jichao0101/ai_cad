@@ -1,9 +1,9 @@
-"""Native V5 extract and join features. Geometry stays local to one bound document."""
+"""Native V5 associative surface features. Geometry stays local to one bound document."""
 from functools import partial
 from math import isclose
 
 from ai_cad.core.journal import fingerprint
-from ai_cad.operators.geometry.construction import free_loop, same_boundary, same_surface
+from ai_cad.operators.geometry.construction import PLANES, extrapolation_edge, free_loop, same_boundary, same_surface
 from ai_cad.operators.geometry.roles import resolve
 from .geometry import _key, _search, matching_surfaces, signature, topology
 from .inventory import describe
@@ -43,9 +43,25 @@ def construct(doc, command, guard, *, workspace):
     ref, factory = part.CreateReferenceFromObject, part.HybridShapeFactory
     args, key = command["args"], fingerprint(command)
     original = protections(workspace, doc)
-    source = feature(workspace.source, doc, args["surface"])
-    loop = []
-    if command["tool"] == "cad.fill":
+    source = feature(workspace.source, doc, args["surface"]) if "surface" in args else None
+    loop, base_area = [], None
+    if command["tool"] == "cad.extrapolate":
+        extrapolation_edge(topology(doc, source), args["edge"])
+        boundary, = (r for _, r in _search(doc, source, "Edge") if _key(r.DisplayName) == args["edge"])
+        base_area = signature(doc, source)["area_mm2"]
+        expected = None
+        guard()
+        shape = factory.AddNewExtrapolLength(boundary, ref(source), float(args["length"]))
+        shape.SetAssemble(True)
+    elif command["tool"] == "cad.split":
+        upstream = created(doc, args["parent"])
+        base_area = signature(doc, upstream)["area_mm2"]
+        plane, orientation = PLANES[args["cutter"]]
+        cutter = getattr(part.OriginElements, plane)
+        expected = None
+        guard()
+        shape = factory.AddNewHybridSplit(ref(upstream), ref(cutter), orientation)
+    elif command["tool"] == "cad.fill":
         loop = free_loop(topology(doc, source), args["edges"])
         refs = {_key(r.DisplayName): r for _, r in _search(doc, source, "Edge")}
         bounds = [refs[e["id"]] for e in loop]
@@ -77,23 +93,34 @@ def construct(doc, command, guard, *, workspace):
     shape.Name = name(key)
     part.UpdateObject(shape)
     part.Update()
-    return {"surface": measure(doc, shape), "protected": original, "expected_mm2": expected, "loop": loop}
+    return {"surface": measure(doc, shape), "protected": original, "expected_mm2": expected,
+            "base_area_mm2": base_area, "loop": loop}
 
 
 def inspect(doc, command, initial, *, workspace):
-    result = measure(doc, created(doc, fingerprint(command)))
+    shape = created(doc, fingerprint(command))
+    result = measure(doc, shape)
     protected = protections(workspace, doc)
     unchanged = all(same_surface(row, protected[k]) for k, row in initial["protected"].items())
     before = initial["surface"]
     same = (same_surface(result, before) and all(result[k] == before[k] for k in ("feature", "faces", "shared")))
     area = None if initial["expected_mm2"] is None else isclose(
         result["area_mm2"], initial["expected_mm2"], rel_tol=1e-9, abs_tol=1e-6)
-    if command["tool"] == "cad.fill":
-        edges = topology(doc, created(doc, fingerprint(command)))["edges"]
+    settings = {}
+    if command["tool"] == "cad.extrapolate":
+        settings = {"length_mm": float(shape.Length.Value), "assembled": bool(shape.IsAssemble())}
+        area = result["area_mm2"] > initial["base_area_mm2"]
+        connected = settings["assembled"] and isclose(settings["length_mm"], command["args"]["length"], abs_tol=1e-6)
+    elif command["tool"] == "cad.split":
+        settings = {"orientation": int(shape.Orientation)}
+        area = 0 < result["area_mm2"] < initial["base_area_mm2"]
+        connected = settings["orientation"] == PLANES[command["args"]["cutter"]][1]
+    elif command["tool"] == "cad.fill":
+        edges = topology(doc, shape)["edges"]
         connected = result["faces"] == 1 and same_boundary(initial["loop"], edges)
     else:
         connected = result["faces"] == 1 if command["tool"] == "cad.extract" else result["shared"] > 0
-    return {"surface": result, "protected": protected, "protected_unchanged": unchanged,
+    return {"surface": result, "settings": settings, "protected": protected, "protected_unchanged": unchanged,
             "reopened_consistent": same, "area_matches": area, "topology_matches": connected,
             "passed": unchanged and same and area is not False and connected}
 

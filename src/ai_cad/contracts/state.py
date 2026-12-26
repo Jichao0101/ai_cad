@@ -31,5 +31,6 @@ class State(TypedDict, total=False):
     outcome: str
     reason: str
     question: str
+    refusal: dict
     report_id: str
     approval: dict

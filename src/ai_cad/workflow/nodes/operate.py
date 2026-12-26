@@ -6,7 +6,11 @@ def operate(state: State, call: Execute) -> State:
     try:
         reply = call(action["tool"], {**action["args"], "input_version": state["input_version"]}, state=state)
     except RequestRejected as exc:
-        return {"outcome": "rejected", "reason": str(exc)}
+        active = state.get("step") or {}
+        return {"outcome": "rejected", "reason": str(exc),
+                "refusal": {"at": active.get("id", action["tool"]), "tool": action["tool"],
+                            "skipped": [s["id"] for s in state.get("queue", [])]},
+                "step": {}, "results": {}, "queue": []}
     record = {**action, "result": reply}
     if state.get("step"):
         record.update(step=state["step"], workflow=state["workflow"],

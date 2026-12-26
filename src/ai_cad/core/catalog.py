@@ -20,6 +20,8 @@ class Binding:
     read_only_planner: bool = False
     roles: tuple[str, ...] = ()
     recipe: str = ""
+    planned_trial: bool = False
+    parent_tool: str = ""
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
@@ -53,6 +55,12 @@ class Catalog:
                 raise ValueError("Model namespace is reserved")
             if tool.name in {"decide", "operate", "evaluate", "review", "engineering"}:
                 raise ValueError("Internal node name is reserved")
+            if item.planned_trial and (not tool.writes or tool.backend != "cad" or not item.validate
+                                       or not item.query or not item.implementation
+                                       or "artifact:observed_id" not in tool.outputs):
+                raise ValueError("A planned trial requires validated effects and a candidate receipt")
+            if item.parent_tool and (not item.planned_trial or "parent:observed_id" not in tool.inputs):
+                raise ValueError("Expected a declared upstream candidate")
             if tool.proceed_when is not None:
                 gate = tool.proceed_when
                 if (tool.writes or tool.backend == "model" or tool.kind == "workflow"
@@ -81,7 +89,8 @@ class Catalog:
         self.entries = MappingProxyType(entries)
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
-             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner, b.roles, b.recipe)
+             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner, b.roles, b.recipe,
+             b.planned_trial, b.parent_tool)
             for _, b in sorted(entries.items())
         ])
 

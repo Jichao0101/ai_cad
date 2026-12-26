@@ -13,7 +13,8 @@ def validate_parameters(task, catalog):
         param.resolve()
         binding = catalog.entries.get(param.tool)
         if (param.name in names or param.input_version != task.input_version
-                or param.tool not in task.permitted or not binding or binding.tool.writes
+                or param.tool not in task.permitted or not binding
+                or (binding.tool.writes and not binding.planned_trial)
                 or binding.tool.backend == "model" or binding.tool.kind == "workflow"
                 or f"{param.field}:{param.unit}" not in binding.tool.inputs):
             raise ValueError("Duplicate, stale or out-of-scope parameter")

@@ -28,8 +28,11 @@ def begin(steps, workflow):
 
 def advance(state, result):
     step = state.get("step")
-    if not step or result["status"] != "observed":
+    if not step:
         return {"outcome": "observed", "queue": [], "step": {}, "results": {}}
+    expected = "trial_ready" if step.get("writes") else "observed"
+    if result["status"] != expected:
+        return {"outcome": "stopped", "reason": f"{step['id']}:invalid_status"}
     field = step["expect"]
     if not compatible(step["outputs"][field], result.get(field)):
         return {"outcome": "stopped", "reason": f"{step['id']}:invalid_result"}
