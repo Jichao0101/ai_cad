@@ -23,6 +23,10 @@ class Tool:
     proceed_when: tuple[str, str] | None = None
 
 
+class BudgetExhausted(RuntimeError):
+    """Further dispatch is forbidden. Existing effects may still be reconciled."""
+
+
 class RequestRejected(PermissionError):
     """The operation was refused before dispatch."""
 

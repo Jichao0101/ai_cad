@@ -17,6 +17,7 @@ class Task:
     document: str = ""
     parameters: tuple[Parameter, ...] = ()
     study: AreaStudy | None = None
+    deadline_unix: float | None = None
 
 
 class State(TypedDict, total=False):

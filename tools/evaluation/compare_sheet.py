@@ -19,7 +19,7 @@ from ai_cad.operators.geometry.roles import Role
 from .construct_sheet import SHEET, choose_extension
 
 
-def exercise(path, pid, exe):
+def exercise(path, pid, exe, infeasible=False):
     source = Source(pid, exe, "sheet", path, SHEET, (Role("floor", "Floor", ("SheetGeometry",)),
                                                   Role("roof", "Roof", ("SheetGeometry",))))
     source.verify()
@@ -28,7 +28,11 @@ def exercise(path, pid, exe):
     root.mkdir(parents=True)
     workspace = Workspace(source, root, ("roof",))
     rule = AreaStudy("cad.extrapolate", "floor", "length", "controlled sheet only", 900., 1050., "maximize")
-    lengths = (5., 3., 8.)
+    if infeasible:
+        # The fifth option would fit. It must not be dispatched after four failures.
+        lengths = (7., 8., 9., 10., 5.)
+    else:
+        lengths = (5., 3., 8.)
     params = tuple(Parameter("option" + str(i), source.version, rule.tool, rule.variable, "mm", "trial",
                              {"actor": "fixture", "authorization": rule.source, "value": value})
                    for i, value in enumerate(lengths))
@@ -46,7 +50,7 @@ def exercise(path, pid, exe):
     bindings = (Binding(Tool("model.decide", "model", "controlled alternatives"), choose),
                 *[b for b in geometry(source) if b.tool.name == "cad.topology"],
                 *[b for b in construction(workspace) if b.tool.name == rule.tool])
-    app = assemble(*bindings, root=root, revision="p4-study-v1", trial_tools={rule.tool})
+    app = assemble(*bindings, root=root, revision="p4-study-v2", trial_tools={rule.tool})
     run = app.create(Task("Compare controlled extensions", source.version, frozenset(b.tool.name for b in bindings),
                           6, str(pid), source.document, params, rule))
     print("root", root, "run", run, flush=True)
@@ -54,6 +58,21 @@ def exercise(path, pid, exe):
     report = {"run": run, "pid": pid, "controlled_decisions": True, "review": review}
     output = root / "readback.json"
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
+    if infeasible:
+        records = [o for o in review["observations"] if o["tool"] == rule.tool]
+        if (review["outcome"] != "stopped" or review["reason"] != "retry_limit" or "wait_id" in review
+                or review["comparison"]["selected"] is not None or len(list(root.glob("*.CATPart"))) != 4
+                or [r["failed_attempt"]["retries"] for r in records] != [0, 1, 2, 3]
+                or app.advance(run) != review):
+            raise ValueError("Trial budget was not enforced")
+        for record, length in zip(records, lengths[:4], strict=True):
+            _, row = workspace.lookup(record["result"]["artifact"])
+            if (row["parent_version"] != SHEET or record["feedback"]["issue"] != "area_outside_limits"
+                    or not isclose(row["readback"]["surface"]["area_mm2"], 800 + length * 40, abs_tol=1e-6)):
+                raise ValueError("Incorrect failure evidence")
+        source.verify()
+        print("retry_limit", [r["area_mm2"] for r in review["comparison"]["candidates"]], digest(output))
+        return
     if review["outcome"] != "review":
         raise ValueError(review["reason"])
     comparison = review["comparison"]
@@ -83,5 +102,6 @@ if __name__ == "__main__":
     parser.add_argument("file", type=Path)
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
+    parser.add_argument("--infeasible", action="store_true")
     args = parser.parse_args()
-    exercise(args.file.resolve(), args.pid, args.exe)
+    exercise(args.file.resolve(), args.pid, args.exe, args.infeasible)

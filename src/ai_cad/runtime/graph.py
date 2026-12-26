@@ -19,7 +19,7 @@ def route(state):
 def compile_graph(call: Execute, saver, study=None):
     engineering = StateGraph(State)
     engineering.add_node("operate", partial(operate, call=call))
-    engineering.add_node("evaluate", evaluate)
+    engineering.add_node("evaluate", partial(evaluate, study=study))
     engineering.add_edge(START, "operate")
     engineering.add_edge("operate", "evaluate")
     engineering.add_conditional_edges("evaluate", lambda s: "operate" if s["outcome"] == "next_operation" else END)

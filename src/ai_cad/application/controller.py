@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from ai_cad.contracts import Task
-from ai_cad.contracts.parameter import UNITS
+from ai_cad.contracts.parameter import UNITS, number
 from ai_cad.contracts.study import AreaStudy
 from ai_cad.workflow.nodes.review import report_id as report_fingerprint
 from ai_cad.core.catalog import Catalog
@@ -25,6 +25,8 @@ class Controller:
             raise ValueError("Missing goal or input version")
         if type(task.budget) is not int or task.budget <= 0:
             raise ValueError("Expected a positive action budget")
+        if task.deadline_unix is not None and (not number(task.deadline_unix) or task.deadline_unix <= 0):
+            raise ValueError("Expected an absolute Unix deadline")
         if not task.permitted <= self._allowed or "model.decide" not in task.permitted:
             raise PermissionError("Scope exceeds application policy")
         validate_parameters(task, self._catalog)

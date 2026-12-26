@@ -2,6 +2,7 @@
 from dataclasses import replace
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
@@ -18,14 +19,17 @@ class StudyTests(TestCase):
         self.areas = [1000., 920., 1120.]
         self.edge = "e"
         self.bad = set()
+        self.sequence = [0, 1, 2]
+        self.model_calls = 0
         self.rule = AreaStudy("extend", "floor", "length", "controlled", 900., 1050., "maximize")
 
         def propose(payload):
             i = len(payload["observations"])
-            if i >= 3:
+            self.model_calls += 1
+            if i >= len(self.sequence):
                 return {"finish": "prefer last"}
             return {"tool": "extend", "args": {"surface": "floor", "edge": "e" if not i else self.edge,
-                                               "length": {"parameter": "length" + str(i)}}}
+                                               "length": {"parameter": "length" + str(self.sequence[i])}}}
 
         def perform(command):
             i = len(self.rows)
@@ -45,7 +49,7 @@ class StudyTests(TestCase):
                             roles=("floor",), planned_trial=True)
         params = tuple(Parameter("length" + str(i), "base", "extend", "length", "mm", "trial",
                                  dict(actor="fixture", authorization="local", value=v))
-                       for i, v in enumerate((5., 3., 8.)))
+                       for i, v in enumerate((5., 3., 8., 6., 7.)))
         self.task = Task("compare", "base", frozenset({"model.decide", "extend"}), 4, "1", "doc", params, self.rule)
 
         def service():
@@ -90,7 +94,7 @@ class StudyTests(TestCase):
             self.assertEqual(view["reason"], expected)
             self.assertNotIn("wait_id", view)
             self.assertIsNone(view["comparison"]["selected"])
-            self.assertEqual(len(view["comparison"]["candidates"]), 3)
+            self.assertEqual(len(view["comparison"]["candidates"]), 1 if expected == "incomplete_evidence" else 3)
 
     def test_failed_geometry_does_not_win_even_when_last_or_larger(self):
         self.bad = {0, 2}
@@ -108,6 +112,40 @@ class StudyTests(TestCase):
         self.edge = "elsewhere"
         self.assertEqual(self.app.run(self.task)["reason"], "comparison_scope_changed")
         self.assertEqual(len(self.rows), 1)
+
+    def test_limit_counts_first_trial_and_three_retries_across_copies(self):
+        self.sequence = [0, 1, 2, 3, 4]
+        self.areas = [1100., 1150., 1200., 1250., 1000.]
+        self.bad = {1}
+        view = self.app.run(replace(self.task, budget=12))
+        self.assertEqual((view["outcome"], view["reason"]), ("stopped", "retry_limit"))
+        self.assertEqual(self.model_calls, 4)
+        self.assertEqual(len(self.rows), 4)
+        self.assertEqual([o["failed_attempt"]["retries"] for o in view["observations"]], [0, 1, 2, 3])
+        self.assertIsNone(view["comparison"]["selected"])
+        self.assertNotIn("wait_id", view)
+        self.assertEqual(self.service().advance(view["run_id"]), view)
+        self.assertEqual(len(self.rows), 4)
+
+    def test_repeated_failed_request_stops_before_second_write(self):
+        self.sequence = [0, 0]
+        self.bad = {0}
+        view = self.app.run(self.task)
+        self.assertEqual(view["reason"], "repeat_failed_trial")
+        self.assertEqual(len(self.rows), 1)
+        self.assertEqual(view["refusal"]["tool"], "extend")
+        self.assertNotIn("wait_id", view)
+
+    def test_deadline_prevents_dispatch_before_or_after_planning(self):
+        for times, count in (([12], 0), ([1, 2, 12], 1)):
+            with patch("ai_cad.core.executor.time", side_effect=times):
+                view = self.app.run(replace(self.task, deadline_unix=10.))
+            self.assertEqual(view["reason"], "deadline")
+            self.assertEqual(self.model_calls, count)
+            self.assertFalse(self.rows)
+            self.assertNotIn("wait_id", view)
+        with self.assertRaises(ValueError):
+            self.app.create(replace(self.task, deadline_unix=float("nan")))
 
     def test_invalid_evidence_and_inverted_bounds(self):
         for bad in ({"source": ""}, {"minimum_mm2": 1100.}, {"maximum_mm2": float("inf")},

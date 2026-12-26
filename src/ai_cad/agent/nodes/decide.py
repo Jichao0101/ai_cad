@@ -1,13 +1,17 @@
 from ai_cad.contracts import Execute, RequestRejected, State
+from ai_cad.contracts.tool import BudgetExhausted
 
 
 def decide(state: State, call: Execute) -> State:
     if state["remaining"] <= 0:
         return {"outcome": "stopped", "reason": "budget"}
-    result = call("model.decide", {
-        "goal": state["goal"], "input_version": state["input_version"],
-        "observations": state["observations"], "remaining": state["remaining"],
-    })
+    try:
+        result = call("model.decide", {
+            "goal": state["goal"], "input_version": state["input_version"],
+            "observations": state["observations"], "remaining": state["remaining"],
+        })
+    except BudgetExhausted as exc:
+        return {"outcome": "stopped", "reason": str(exc)}
     if set(result) == {"clarify"} and isinstance(result["clarify"], str) and result["clarify"].strip():
         if any(o["result"].get("status") in ("trial_ready", "check_failed") for o in state["observations"]):
             return {"outcome": "stopped", "reason": "trial_requires_review"}

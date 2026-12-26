@@ -1,6 +1,9 @@
 """Dispatch authorized operations, accounting for every trial effect."""
 from dataclasses import asdict
 import json
+from time import time
+
+from ai_cad.contracts.tool import BudgetExhausted
 
 from ai_cad.contracts import RequestRejected, State, Task
 from ai_cad.contracts.plan import parse_action
@@ -25,6 +28,10 @@ class Executor:
         self._task = task
         self._run = run
         self._journal = journal
+
+    def _within_deadline(self):
+        if self._task.deadline_unix is not None and time() >= self._task.deadline_unix:
+            raise BudgetExhausted("deadline")
 
     def prepare(self, proposal, state):
         workflow = ""
@@ -91,6 +98,7 @@ class Executor:
                     raise RequestRejected("invalid_binding") from exc
 
         if not binding.tool.writes:
+            self._within_deadline()
             validate()
             reason = binding.limitation(self._task)
             if reason:
@@ -111,6 +119,7 @@ class Executor:
                     # Keep full measurement records and approval identities in the local report.
                     for observation in args["observations"]:
                         observation.get("step", {}).pop("parameters", None)
+            self._within_deadline()
             result = data(binding.implementation(data(args)))
             if name != "model.decide" and result.get("status") == "trial_ready":
                 raise RequestRejected("unexpected_trial_receipt")
@@ -133,12 +142,19 @@ class Executor:
         # A recorded command may already have changed the document. Compare its
         # exact request in claim(), then reconcile without repeating preconditions.
         if not self._journal.recorded(self._run, key):
+            self._within_deadline()
             reason = binding.limitation(self._task)
             if reason:
                 return {"status": "unavailable", "reason": reason}
             validate()
             if self._task.study and not self._task.study.accepts(name, args, state["observations"]):
                 raise RequestRejected("comparison_scope_changed")
+            if binding.planned_trial:
+                values = {k: v for k, v in args.items() if k != "input_version"}
+                for prior in state["observations"]:
+                    if (prior["tool"] == name and prior.get("failed_attempt") and prior["args"] == values):
+                        raise BudgetExhausted("repeat_failed_trial")
+            self._within_deadline()
         first, reply = self._journal.claim(self._run, self._task, key, command)
         if reply is not None:
             return reply

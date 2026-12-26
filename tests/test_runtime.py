@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from ai_cad.bootstrap import assemble
 from ai_cad.contracts import Task, Tool
@@ -156,6 +157,19 @@ class RuntimeTests(TestCase):
         self.assertEqual(self.fx.queries, [run + ":2"])
         self.assertEqual(len(self.fx.receipts()), 1)
         self.assertEqual(self.app.confirm(run, **dict(decision(view), accept=False))["outcome"], "rejected")
+
+    def test_deadline_does_not_prevent_reconciliation(self):
+        run = self.app.create(replace(TASK, deadline_unix=10.))
+        self.fx.mode = "lost"
+        with patch("ai_cad.core.executor.time", return_value=1.), self.assertRaises(ConnectionError):
+            self.app.advance(run)
+        with patch("ai_cad.core.executor.time", return_value=11.):
+            view = self.fx.app().advance(run)
+        self.assertEqual(view["reason"], "deadline")
+        self.assertEqual(self.fx.queries, [run + ":2"])
+        self.assertEqual(len(self.fx.receipts()), 1)
+        self.assertEqual(view["observations"][-1]["result"]["status"], "trial_ready")
+        self.assertNotIn("wait_id", view)
 
     def test_unknown_effect_quarantined(self):
         run = self.app.create(TASK)
