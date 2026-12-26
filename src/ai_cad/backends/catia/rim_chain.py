@@ -112,9 +112,10 @@ def build(doc, command, guard, *, workspace, role):
 
 
 def inspect(doc, command, initial, *, workspace, role):
-    _, _, seed = context(doc, workspace, command, role)
+    frame, _, seed = context(doc, workspace, command, role)
     actual = measure(doc, initial["chain"], initial["inverse"], seed)
     actual["passed"] = (initial["passed"] and actual["passed"]
                         and abs(initial["curve_mm"]-actual["curve_mm"]) <= ON_PLANE
                         and dist(initial["samples_mm"], actual["samples_mm"]) <= ON_PLANE)
+    actual["frame"] = {k: frame[k] for k in ("origin_mm", "x", "y", "z", "seed_mm")}
     return actual

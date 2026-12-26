@@ -63,6 +63,7 @@ def render(data, details):
     names = {"cad.extrapolate": "外推", "cad.fill": "填充", "cad.extract": "提取",
              "cad.join": "连接", "cad.stitch": "修补面缝合", "cad.split": "分割", "cad.section": "截面求交",
              "cad.trim_strip": "辐条截断", "cad.extend_strip": "重构至对称面", "cad.join_strip": "连接轮圈",
+             "cad.rim_crossings": "半圈两端外推", "cad.rim_stations": "截面站位",
              "cad.half_rim": "连续半圈提取",
              "cad.local_origin": "局部原点", "cad.local_axes": "关联轴系",
              "cad.projected_gap": "极值点与法向投影线", "cad.reference_plane": "关联辅助面",
@@ -95,6 +96,16 @@ def render(data, details):
         parameters = [f"{p['value']:g} {p['unit']}（{sources.get(p['source'], p['source'])}）"
                       for p in r["parameters"].values()]
         operation = names.get(r["operation"], r["operation"])
+        if r["operation"] == "cad.rim_crossings":
+            for k, clock in (("twelve", 12), ("six", 6)):
+                tip = result["extensions"][k]
+                notes.append(f"{clock} 点端外推 {tip['actual_mm']:.7g} mm，"
+                             f"沿局部正 Y 方向越过对称面 {tip['end_mm']:.7g} mm。仅用于求交。")
+        if r["operation"] == "cad.rim_stations":
+            for k, clock in (("twelve", 12), ("nine", 9), ("six", 6)):
+                row = result["stations"][k]
+                notes.append(f"{clock} 点坐标 {row['point_mm']} mm，"
+                             f"截面残差 {row['residual_mm']:.5g} mm，曲线距离 {row['curve_gap_mm']:.5g} mm。")
         if r["operation"] == "cad.half_rim":
             chain = result["chain"]
             notes.append(f"从 {chain['scanned']} 条边中按局部轴系、端点连通与九点位置选出 "

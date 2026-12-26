@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import rim_chain
+from ai_cad.backends.catia import rim_chain, rim_stations
 from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -19,7 +19,7 @@ def half_rim(workspace):
                 inputs=("surface:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
                 requires=("局部负 Y 半圈", "局部 X 单调", "端点位于对称面"),
                 checks=("唯一最小轴向偏差路径", "端点方向", "九点距离", "约束数量", "保存重开"),
-                writes=True, version=fingerprint(["rim-v1", asdict(role), src.version, str(workspace.root)]),
+                writes=True, version=fingerprint(["rim-v2", asdict(role), src.version, str(workspace.root)]),
                 effect="独立半圈副本", recovery="歧义时停止，复核保存结果")
     inspect = partial(rim_chain.inspect, workspace=workspace, role=role)
     build = partial(rim_chain.build, workspace=workspace, role=role)
@@ -28,3 +28,29 @@ def half_rim(workspace):
                    query=partial(workspace.reconcile, inspect=inspect), unavailable=src.unavailable,
                    roles=(role.role,), planned_trial=True, parent_tool="cad.local_axes",
                    report_root=str(workspace.root))
+
+
+def station_trials(workspace):
+    source = workspace.source
+    role, = [r for r in source.roles if r.role not in ROLES]
+    if not role.groups or set(workspace.protected) != {*ROLES, role.role}:
+        raise ValueError("Missing rim supports")
+    version = fingerprint(["rim-stations-v1", asdict(role), source.version, str(workspace.root)])
+    entries = []
+    for stations, name, parent in ((False, "cad.rim_crossings", "cad.half_rim"),
+                                   (True, "cad.rim_stations", "cad.rim_crossings")):
+        tool = Tool(name, "cad", "求十二、九、六点局部站位" if stations else "分别外推半圈两端至越过对称面",
+                    inputs=("surface:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
+                    requires=(parent, "已定向局部负 Y 半圈"), writes=True, version=version,
+                    checks=("截面残差", "有向半径", "九点极值", "站位顺序") if stations
+                    else ("半程越界", "整程越界", "对端不动", "弧长增量"),
+                    effect="独立引导线副本", recovery="检查保存回执，禁止重复添加特征")
+        params = dict(workspace=workspace, role=role, stations=stations)
+        inspect = partial(rim_stations.inspect, **params)
+        entries.append(Binding(tool, partial(workspace.apply, build=partial(rim_stations.build, **params),
+                                             inspect=inspect),
+                               validate=partial(validate, workspace=workspace, role=role, parent_tool=parent),
+                               query=partial(workspace.reconcile, inspect=inspect), unavailable=source.unavailable,
+                               roles=(role.role,), planned_trial=True, parent_tool=parent,
+                               report_root=str(workspace.root)))
+    return tuple(entries)

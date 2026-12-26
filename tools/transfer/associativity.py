@@ -15,7 +15,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.backends.catia.workspace import Workspace, clone, edit_copy
 from ai_cad.bootstrap import assemble
 from ai_cad.bootstrap.projected_gap import frame_trials, projected_gap
-from ai_cad.bootstrap.rim_chain import half_rim
+from ai_cad.bootstrap.rim_chain import half_rim, station_trials
 from ai_cad.bootstrap.reference_plane import reference_plane
 from ai_cad.bootstrap.symmetry import symmetry_trials
 from ai_cad.contracts import Task, Tool
@@ -58,7 +58,7 @@ def fixture(pid, exe, path):
     path.chmod(stat.S_IREAD)
 
 
-def plan(request, *, projection=False, frame=False, rim=False):
+def plan(request, *, projection=False, frame=False, rim=False, stations=False):
     result = decide(request)
     if "plan" in result:
         result["plan"].append(dict(id="offset", tool="cad.reference_plane", expect="artifact",
@@ -77,6 +77,11 @@ def plan(request, *, projection=False, frame=False, rim=False):
                     result["plan"].append(dict(id="rim", tool="cad.half_rim", expect="artifact",
                                                args={"parent": {"from": "axes", "field": "artifact"},
                                                      "surface": "skin"}))
+    if stations and "plan" in result:
+        for step, previous in (("crossings", "rim"), ("stations", "crossings")):
+            result["plan"].append(dict(id=step, tool="cad.rim_"+step, expect="artifact",
+                                       args={"parent": {"from": previous, "field": "artifact"},
+                                             "surface": "skin"}))
     return result
 
 
@@ -122,7 +127,8 @@ def run(pid, exe, case):
     root = folder / uuid4().hex
     root.mkdir()
     print(root, flush=True)
-    rim = case in ("near_rim", "far_rim")
+    stations = case in ("near_stations", "far_stations")
+    rim = stations or case in ("near_rim", "far_rim")
     frame = rim or case in ("near_frame", "far_frame")
     projection = frame or case in ("near", "far")
     if case == "g3" or projection:
@@ -131,7 +137,7 @@ def run(pid, exe, case):
         roles = tuple(Role(k, v, ("B00_DesignInputs",)) for k, v in zip(ROLES, labels, strict=True))
         source = Source(pid, exe, "G3-B00", path, FILES["design.CATPart"], roles)
         # Two locked test stations only. The plan sees the task parameter name.
-        offset = -311.38823782526526 if case in ("far", "far_frame", "far_rim") else -300.
+        offset = -311.38823782526526 if case in ("far", "far_frame", "far_rim", "far_stations") else -300.
     else:
         path = root / ("fixture-" + uuid4().hex + ".CATPart")
         fixture(pid, exe, path)
@@ -141,7 +147,7 @@ def run(pid, exe, case):
     work = root / "components"
     work.mkdir()
     workspace = Workspace(source, work, ROLES)
-    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection, frame=frame, rim=rim))
+    model = Binding(Tool("model.decide", "model", "controlled downstream test"), partial(plan, projection=projection, frame=frame, rim=rim, stations=stations))
     observe, *ops = symmetry_trials(workspace, POSITIVE)
     ops.append(reference_plane(workspace, POSITIVE))
     if projection:
@@ -153,12 +159,14 @@ def run(pid, exe, case):
             ops.extend(frame_trials(extended, POSITIVE))
             if rim:
                 ops.append(half_rim(extended))
+                if stations:
+                    ops.extend(station_trials(extended))
     app = assemble(model, observe, *ops, root=root/"run", revision=digest(Path(__file__)),
                    trial_tools={op.tool.name for op in ops})
     param = Parameter("test_offset", source.version, "cad.reference_plane", "offset", "mm", "trial",
                       dict(actor="controlled", authorization=case+" test only", value=offset))
     task = Task("对称基准下游引用试验", source.version, frozenset(b.tool.name for b in (model, observe, *ops)),
-                14, str(pid), source.document, (param,))
+                max(14, len(ops)+8), str(pid), source.document, (param,))
     key = app.create(task)
     view = app.advance(key)
     exclusive(root/"readback.json", dict(case=case, task=key, state=view, controlled=True))
@@ -175,6 +183,10 @@ def run(pid, exe, case):
             raise ValueError("Changed receipt")
         parent = r["version"]
     app.report_path(key)
+    if stations:
+        print(key, r["readback"]["stations"])
+        source.verify()
+        return
     if rim:
         print(key, r["readback"]["curve_mm"], r["readback"]["constraint_count"], r["readback"]["seed_gap_mm"])
         source.verify()
@@ -197,6 +209,6 @@ if __name__ == "__main__":
     parser = ArgumentParser()
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--exe", type=Path, required=True)
-    parser.add_argument("--case", choices=("g3", "editable", "near", "far", "near_frame", "far_frame", "near_rim", "far_rim"), required=True)
+    parser.add_argument("--case", choices=("g3", "editable", "near", "far", "near_frame", "far_frame", "near_rim", "far_rim", "near_stations", "far_stations"), required=True)
     args = parser.parse_args()
     run(args.pid, args.exe.resolve(strict=True), args.case)
