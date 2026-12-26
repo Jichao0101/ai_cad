@@ -29,7 +29,7 @@ src/ai_cad/
   backends/
     model/                  模型适配边界
     knowledge/              按主题和版本查询已装配的工程依据
-    catia/                  CAD 操作及标准 V5 接口适配边界
+    catia/                  标准 V5 绑定、副本只读观察与测距
   domain/steering_wheel/    原始面、修复面与发泡设计面身份
 skills/cad_design/           唯一通用 CAD Skill 草案
 tests/                      架构约束、控制行为与后续工程验证
@@ -61,3 +61,14 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 ```
 
 默认装配只读。离线回归包含使用文件替身的受控试算、中断核对和等待确认。运行 `python -B tests/replay_runtime.py` 可与 [三组回放](docs/p1-evidence.json) 对照。真实模型与实机写入仍待验证。阶段记录见 [进度](docs/progress.md)。正式环境纯本地，禁止自动读取其他目录的配置。参见 [开发约定](AGENTS.md)。
+
+## 受控几何复现
+
+仅在已核对的唯一标准 V5 中运行。用实际进程号和程序绝对路径设置 `$hostId`、`$hostExe`。第一条命令只创建新的解析测试件并关闭它，用输出的 CATPart 路径设置 `$sheet`。已有测试件可直接运行第二条命令。由工程师核对独立读数，详见 [P2.3 记录](docs/progress.md)。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.sheet --pid $hostId --exe $hostExe
+.\.venv\Scripts\python.exe -B -m tools.evaluation.observe_sheet $sheet --pid $hostId --exe $hostExe
+```
+
+评价端指定几何角色和操作顺序。模型可见的是本次授权的角色和能力契约，文件位置由本地装配提供。此例仅支持明确绑定的两层几何集合与特征名，尚未覆盖任意复杂输入。

@@ -1,0 +1,56 @@
+"""Generate an evaluation-only, analytically checkable folded sheet, separate from product tools."""
+from argparse import ArgumentParser
+from hashlib import sha256
+from pathlib import Path
+import stat
+from uuid import uuid4
+
+from ai_cad.backends.catia.session import connect
+
+
+def create_sheet(pid: int, exe: Path, root: Path):
+    app = connect(pid, exe)
+    root.mkdir(parents=True, exist_ok=True)
+    path = root.resolve() / f"sheet-{uuid4().hex}.CATPart"
+    doc = app.Documents.Add("Part")
+    print("creating", doc.Name, path, flush=True)
+    part = doc.Part
+    group = part.HybridBodies.Add()
+    group.Name = "SheetGeometry"
+    factory = part.HybridShapeFactory
+    ref = part.CreateReferenceFromObject
+
+    def append(shape, name):
+        group.AppendHybridShape(shape)
+        shape.Name = name
+        part.UpdateObject(shape)
+        return shape
+
+    def rectangle(a, b, name):
+        p = append(factory.AddNewPointCoord(*a), name + "_start")
+        q = append(factory.AddNewPointCoord(*b), name + "_end")
+        line = append(factory.AddNewLinePtPt(ref(p), ref(q)), name + "_rail")
+        direction = factory.AddNewDirectionByCoord(0., 1., 0.)
+        return append(factory.AddNewExtrude(ref(line), 20., 0., direction), name)
+
+    floor = rectangle((0., 0., 0.), (40., 0., 0.), "Floor")
+    side = rectangle((40., 0., 0.), (40., 0., -15.), "Side")
+    rectangle((0., 0., 5.), (40., 0., 5.), "Roof")
+    append(factory.AddNewJoin(ref(floor), ref(side)), "Fold")
+    part.Update()
+    if path.exists() or app.ActiveDocument.Name != doc.Name:
+        raise RuntimeError("Document or destination changed")
+    doc.SaveAs(str(path))
+    if not doc.Saved or Path(doc.FullName).resolve() != path:
+        raise RuntimeError("Verify the generated sheet before continuing")
+    doc.Close()
+    path.chmod(stat.S_IREAD)
+    print("saved", path.name, sha256(path.read_bytes()).hexdigest(), flush=True)
+
+
+if __name__ == "__main__":
+    p = ArgumentParser()
+    p.add_argument("--pid", type=int, required=True)
+    p.add_argument("--exe", type=Path, required=True)
+    args = p.parse_args()
+    create_sheet(args.pid, args.exe, Path("runs/p2-evaluation"))
