@@ -37,6 +37,10 @@ class Journal:
             CREATE TABLE IF NOT EXISTS tasks(
                 id TEXT PRIMARY KEY, spec TEXT NOT NULL, policy TEXT NOT NULL,
                 held_session TEXT UNIQUE, created TEXT DEFAULT CURRENT_TIMESTAMP);
+            CREATE TABLE IF NOT EXISTS stage_plans(
+                id TEXT PRIMARY KEY, plan TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS stage_runs(
+                plan TEXT, stage TEXT, run TEXT UNIQUE, PRIMARY KEY(plan,stage));
             CREATE TABLE IF NOT EXISTS effects(
                 id TEXT PRIMARY KEY, run TEXT NOT NULL, request TEXT NOT NULL, reply TEXT);
             """)
@@ -58,11 +62,20 @@ class Journal:
                 raise Busy("Task is already advancing") from exc
             yield
 
-    def create(self, task: Task, policy: str, writes: bool):
+    def create(self, task: Task, policy: str, writes: bool, *, stage=None):
         run = uuid4().hex
         spec = task_spec(task)
         try:
             with self.transaction() as db:
+                if stage:
+                    key = stage["plan"]["key"]
+                    spec_plan = canonical(stage["plan"])
+                    db.execute("INSERT OR IGNORE INTO stage_plans VALUES(?,?)", (key, spec_plan))
+                    if db.execute("SELECT plan FROM stage_plans WHERE id=?", (key,)).fetchone()[0] != spec_plan:
+                        raise ValueError("Stage plan changed")
+                    if not db.execute("INSERT OR IGNORE INTO stage_runs VALUES(?,?,?)",
+                                      (key, stage["stage"], run)).rowcount:
+                        raise Busy("Stage already started")
                 db.execute("INSERT INTO tasks(id,spec,policy,held_session) VALUES(?,?,?,?)",
                            (run, spec, policy, task.session if writes else None))
         except sqlite3.IntegrityError as exc:

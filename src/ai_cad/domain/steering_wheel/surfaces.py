@@ -3,6 +3,9 @@ from dataclasses import asdict, dataclass
 from . import SurfaceRole
 
 
+PARENT = {"repaired": "original", "armature": "repaired", "foam_design": "repaired", "foam": "foam_design"}
+
+
 @dataclass(frozen=True)
 class Surface:
     role: SurfaceRole
@@ -45,8 +48,7 @@ class SurfaceSet:
         role = surface.role
         if surface.document != self.document or surface.revision <= self._versions.get(role, 0):
             raise ValueError("Cross-document or stale surface")
-        expected = {SurfaceRole.REPAIRED: SurfaceRole.ORIGINAL,
-                    SurfaceRole.FOAM_DESIGN: SurfaceRole.REPAIRED}.get(role)
+        expected = SurfaceRole(PARENT[role.value]) if role.value in PARENT else None
         if expected:
             if not parent:
                 raise ValueError("Missing source")
@@ -70,8 +72,9 @@ class SurfaceSet:
         return changed
 
     def accept_product(self, product: str, source: Surface, fingerprint: str):
-        required = {"armature": SurfaceRole.REPAIRED, "foam": SurfaceRole.FOAM_DESIGN}
-        self.require(required[product], source.ref())
+        if product not in ("armature", "foam"):
+            raise KeyError(product)
+        self.require(SurfaceRole(PARENT[product]), source.ref())
         if not fingerprint:
             raise ValueError("Missing product fingerprint")
         self._dependencies[product] = source.role.value

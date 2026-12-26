@@ -215,6 +215,8 @@ def render(data, details):
     overview = "".join("<p>" + escape(note) + "</p>" for note in notes)
     summary = "、".join(data["unverified"])
     title = f"试算检查报告 · 第 {data['stage']} 轮 · {STATUS[data['outcome']]}"
+    if "checkpoint" in data:
+        title = escape(data["checkpoint"]["stage"]) + " · " + title
     return f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>{title}</title>
 <style>body{{max-width:1100px;margin:3em auto;font:16px/1.65 system-ui;color:#19334a;padding:0 1em}}
 table{{border-collapse:collapse;width:100%}}th,td{{text-align:left;padding:.6em;border:1px solid #cbd7dd}}
@@ -228,11 +230,13 @@ th{{background:#e7f2f4}}pre,td,p{{white-space:pre-wrap;overflow-wrap:anywhere}}p
 <details><summary>展开完整取值、读回与审阅记录</summary><pre>{escape(details)}</pre></details></html>"""
 
 
-def stage_files(root, task, view, *, verify=False):
+def stage_files(root, task, view, *, verify=False, checkpoint=None):
     folder = Path(root)
     if folder.resolve(strict=True) != folder:
         raise ValueError("Stage directory changed")
     data = evidence(task, view)
+    if checkpoint:
+        data["checkpoint"] = checkpoint.record()
     raw = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
     base = f"stage-{view['run_id']}-{data['stage']}-{view['outcome']}"
     for suffix, content in ((".json", raw), (".html", render(data, raw))):

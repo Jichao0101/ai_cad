@@ -3,10 +3,7 @@ import json
 from pathlib import Path
 
 from ai_cad.core.journal import Journal, canonical, fingerprint
-from ai_cad.domain.steering_wheel.surfaces import SurfaceSet, Surface, SurfaceRole
-
-
-PARENT = {"repaired": "original", "armature": "repaired", "foam_design": "repaired", "foam": "foam_design"}
+from ai_cad.domain.steering_wheel.surfaces import PARENT, SurfaceSet, Surface, SurfaceRole
 
 
 class Design:

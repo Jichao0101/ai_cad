@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ai_cad.application.stages import StageBinding
 from ai_cad.application.report import selection, stage_files
 from ai_cad.contracts import Task
 from ai_cad.contracts.parameter import UNITS, number
@@ -32,17 +33,27 @@ class ApprovedInput:
 
 class Controller:
     def __init__(self, catalog: Catalog, allowed: frozenset[str],
-                 root: Path, revision: str, upstream: ApprovedInput | None = None):
+                 root: Path, revision: str, upstream: ApprovedInput | None = None,
+                 stage: StageBinding | None = None):
         self._catalog = catalog
         self._allowed = allowed
         self._journal = Journal(root)
         self._upstream = upstream
+        self._stage = stage
         policy = {"revision": revision, "allowed": sorted(allowed), "catalog": catalog.version}
         if upstream is not None:
             policy["upstream"] = upstream.identity()
+        if stage:
+            policy["stage"] = stage.record()
         self._policy = fingerprint(policy)
 
+    @property
+    def stage(self):
+        return self._stage
+
     def _check_input(self, task):
+        if self.stage:
+            self.stage.verify(task, self._upstream, self._catalog)
         if self._upstream is not None:
             self._upstream.verify(task.input_version)
 
@@ -75,7 +86,8 @@ class Controller:
                     or "surface:role" not in writes[0].tool.inputs
                     or not any(f"{rule.variable}:{unit}" in writes[0].tool.inputs for unit in UNITS)):
                 raise ValueError("A comparison requires one independent trial operation with a bound variable")
-        return self._journal.create(task, self._policy, bool(writes))
+        return self._journal.create(task, self._policy, bool(writes),
+                                    stage=self.stage.record() if self.stage else None)
 
     def describe(self, run, name):
         task = self._journal.read(run, self._policy)
@@ -106,7 +118,7 @@ class Controller:
             root = self._report_root(driver.task, view)
             if not root or view["outcome"] not in ("accepted", "review", "rejected", "stopped"):
                 raise ValueError("No stage report")
-            return stage_files(root, driver.task, view, verify=True)
+            return stage_files(root, driver.task, view, verify=True, checkpoint=self.stage)
 
     def _advance(self, run, response=None):
         with self._journal.driver(run), self._graph(run) as driver:
@@ -117,13 +129,15 @@ class Controller:
                 if view.get("wait_id") != response["wait_id"] or view.get("report_id") != response["report_id"]:
                     raise ValueError("Stale approval")
                 if root:
-                    stage_files(root, driver.task, view, verify=True)
-                if response["accept"] and (driver.task.study or root):
+                    stage_files(root, driver.task, view, verify=True, checkpoint=self.stage)
+                if response["accept"] and self.stage:
+                    self.stage.check_exit(view)
+                if response["accept"] and (driver.task.study or root or self.stage):
                     self._verify_selection(view)
             result = driver.advance(response)
             root = self._report_root(driver.task, result)
             if root and result["outcome"] in ("accepted", "review", "rejected", "stopped"):
-                stage_files(root, driver.task, result)
+                stage_files(root, driver.task, result, checkpoint=self.stage)
             if result["outcome"] in ("accepted", "rejected", "stopped"):
                 self._journal.release(run)
             return result

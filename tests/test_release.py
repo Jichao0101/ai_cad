@@ -4,7 +4,10 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from ai_cad.application.lineage import Design, PARENT
+from ai_cad.application.stages import Stage, StagePlan
+from ai_cad.core.journal import Busy
 from ai_cad.bootstrap import assemble
+from ai_cad.bootstrap.model import plan_stages
 from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding
 
@@ -16,7 +19,7 @@ class ReleaseTests(TestCase):
         self.root = tmp.name
         self.rows = {}
 
-    def branch(self, parent=None):
+    def branch(self, parent=None, *, stage=None):
         def decide(request):
             if request["observations"]:
                 return {"finish": "review"}
@@ -40,7 +43,7 @@ class ReleaseTests(TestCase):
                             lambda cmd: self.rows[cmd["operation_id"]], planned_trial=True, parent_tool=prior)
                     for op, prior in (("first", ""), ("last", "first")))
         app = assemble(Binding(Tool("model.decide", "model", "controlled"), decide), *ops,
-                       root=self.root, revision="test", trial_tools={"first", "last"}, upstream=parent)
+                       root=self.root, revision="test", trial_tools={"first", "last"}, upstream=parent, stage=stage)
         return app, Task("branch", parent.version if parent else "baseline",
                          frozenset(("first", "last", "model.decide")), 4, "pid", "doc")
 
@@ -122,3 +125,44 @@ class ReleaseTests(TestCase):
             design.publish("repaired", parent, expected=1)
         with self.assertRaises(ValueError):
             Design(self.root, "other", dict(policy, foam="other")).current()
+
+    def test_authorized_stages_follow_approved_parent_once(self):
+        repair = Stage("repair", "original", "last", ("passed",), ("first", "last"))
+        child = replace(repair, name="downstream", source="repair")
+        for seq in (["repair"], ["downstream", "repair"], ["repair", "repair"], ["other", "downstream"]):
+            with self.assertRaises(ValueError):
+                StagePlan.proposed("project", "doc", "baseline", (repair, child), {"stages": seq})
+        plan = plan_stages("设计", "修复并复测", "project", "doc", "baseline", (child, repair),
+                           lambda _: {"stages": ["repair", "downstream"]})
+        self.assertTrue(plan.dynamic)
+        self.assertFalse(self.rows)
+        app, task = self.branch(stage=plan.bind("repair"))
+        view = app.run(task)
+        blocked, other = self.branch(stage=plan.bind("downstream"))
+        with self.assertRaises(PermissionError):
+            blocked.run(other)
+        self.assertEqual(len(self.rows), 2)
+        choice = dict(wait_id=view["wait_id"], report_id=view["report_id"], accept=True, actor="fixture")
+        app.confirm(view["run_id"], **choice)
+        with self.assertRaises(ValueError):
+            app.confirm(view["run_id"], **choice)
+        parent = app.release(view["run_id"])
+        changed = replace(plan, stages=(repair, replace(child, checks=("other",))))
+        stale, t = self.branch(parent, stage=changed.bind("downstream"))
+        with self.assertRaises(PermissionError):
+            stale.run(t)
+        next_app, next_task = self.branch(parent, stage=plan.bind("downstream"))
+        self.assertEqual(next_app.run(next_task)["outcome"], "review")
+        with self.assertRaises(Busy):
+            next_app.create(next_task)
+        self.assertEqual(len(self.rows), 4)
+
+    def test_missing_mandatory_check_cannot_be_confirmed(self):
+        stage = Stage("repair", "original", "last", ("protected",), ("first", "last"))
+        plan = StagePlan("checks", "doc", "baseline", (stage,))
+        app, task = self.branch(stage=plan.bind("repair"))
+        view = app.run(task)
+        with self.assertRaises(ValueError):
+            app.confirm(view["run_id"], wait_id=view["wait_id"], report_id=view["report_id"],
+                        accept=True, actor="fixture")
+        self.assertEqual(app.query(view["run_id"])["outcome"], "review")
