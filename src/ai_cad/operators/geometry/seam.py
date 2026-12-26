@@ -4,6 +4,7 @@ from math import dist
 
 from ai_cad.contracts.parameter import number
 from .construction import free_loop
+from .zone import ZoneRule
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,12 @@ def merged(surfaces):
 
 def target_loop(rule, surfaces):
     data = merged(surfaces)
+    if isinstance(rule, ZoneRule):
+        from .openings import support_loops
+        result = support_loops(surfaces)
+        if result["assessment"] != "candidate":
+            raise ValueError("Regional support boundary is ambiguous")
+        return free_loop(data, result["loops"][0]["edges"])
     keys = []
     for role, point in rule.targets:
         choices = [e for e in data["edges"] if e["role"] == role and e["kind"] == "free"
@@ -92,7 +99,7 @@ def sampled_seam(rule, targets, actual):
     """One-to-one matching at both endpoints and midpoints. No claim about tangency."""
     report = {"source": rule.source, "limit_mm": rule.limit_mm, "region": rule.region,
               "method": "three_points_per_edge", "frame": "part_absolute", "passed": False}
-    if len(targets) != len(rule.targets) or len(targets) != len(actual):
+    if len(targets) < 3 or (not isinstance(rule, ZoneRule) and len(targets) != len(rule.targets)) or len(targets) != len(actual):
         return dict(report, reason="different_edge_count")
     seen, samples = set(), []
     for target in targets:

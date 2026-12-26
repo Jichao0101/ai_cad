@@ -5,6 +5,7 @@ from math import isclose
 from ai_cad.core.journal import fingerprint
 from ai_cad.operators.geometry.construction import PLANES, extrapolation_edge, free_loop, same_boundary, same_surface
 from ai_cad.operators.geometry.roles import resolve
+from ai_cad.operators.geometry.zone import ZoneRule
 from ai_cad.operators.geometry.protection import compare_protected
 from ai_cad.operators.geometry.seam import merged, sampled_seam, target_loop
 from .geometry import _key, _search, matching_surfaces, signature, topology
@@ -77,6 +78,8 @@ def construct(doc, command, guard, *, workspace):
     elif command["tool"] == "cad.fill":
         if regional:
             loop = free_loop(merged(maps), args["edges"])
+            if isinstance(seam, ZoneRule) and [e["id"] for e in loop] != [e["id"] for e in targets]:
+                raise ValueError("Selected boundary changed before construction")
             refs = {_key(r.DisplayName): r for item in supports.values() for _, r in _search(doc, item, "Edge")}
         else:
             loop = free_loop(topology(doc, source), args["edges"])

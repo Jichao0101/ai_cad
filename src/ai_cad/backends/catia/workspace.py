@@ -9,6 +9,7 @@ import stat
 
 from ai_cad.core.journal import canonical, fingerprint
 from ai_cad.operators.geometry.seam import SeamRule
+from ai_cad.operators.geometry.zone import ZoneRule
 from .inventory import objects, open_readonly
 from .reader import Source, digest, _serial
 from .session import connect
@@ -60,10 +61,13 @@ class Workspace:
     source: Source
     root: Path
     protected: tuple[str, ...]
-    seam: SeamRule | None = None
+    seam: SeamRule | ZoneRule | None = None
 
     def __post_init__(self):
         roles = {r.role for r in self.source.roles}
+        if isinstance(self.seam, ZoneRule) and (roles != set(self.protected)
+                or any(not set(group) <= roles for _, group in self.seam.zones)):
+            raise ValueError("Regional fills must protect all source roles")
         if self.seam and (self.seam.region in roles or not set(self.seam.supports) <= set(self.protected)):
             raise ValueError("Seam references must be protected, distinct from the candidate")
         if (self.root.resolve(strict=True) != self.root or not self.root.is_dir()

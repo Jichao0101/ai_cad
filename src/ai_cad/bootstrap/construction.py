@@ -5,6 +5,7 @@ from functools import partial
 from ai_cad.backends.catia.construction import apply, inspect
 from ai_cad.backends.catia import section
 from ai_cad.operators.geometry.section import Station
+from ai_cad.operators.geometry.zone import ZoneRule
 from ai_cad.backends.catia.workspace import Workspace
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
@@ -22,6 +23,10 @@ def _validate(task, args, history, *, workspace, operation, allowed):
                 or last.get("version") != task.input_version or last.get("document") != task.document
                 or last.get("region") != workspace.seam.region or last.get("ordered") != args["edges"]):
             raise ValueError("Missing confirmed boundary")
+        if isinstance(workspace.seam, ZoneRule):
+            selected = workspace.seam.select(history, task.input_version, task.document)
+            if sorted(selected) != sorted(args["edges"]):
+                raise ValueError("Wrong regional boundary")
         return
     previous = validate_inputs(task, args, history, operation=operation,
                                allowed=allowed, protected=workspace.protected)
