@@ -17,6 +17,7 @@ class Binding:
     unavailable: Callable[[Task], str | None] | None = None
     measured_at: tuple[str, ...] = ()
     contextual: bool = False
+    read_only_planner: bool = False
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
@@ -60,7 +61,7 @@ class Catalog:
         self.entries = MappingProxyType(entries)
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
-             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual)
+             bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner)
             for _, b in sorted(entries.items())
         ])
 

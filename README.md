@@ -88,3 +88,15 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 ```
 
 两份记录分别写入本地 `runs/p2-evaluation/purpose-*/repair.json` 和 `mirror.json`。查看末项观察的 `knowledge`、`edge`、`checks` 和 `missing` 可复核原文、对象、检查能力及缺项。
+
+## 本地模型的只读评测
+
+在工作树根目录设置前文的 PYTHONPATH。模型服务需提供兼容的对话接口和 JSON 对象输出。给出本机服务基础地址和实际模型名即可，下面的端口仅为示例。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m tools.evaluation.model_cases --local-url http://127.0.0.1:11434/v1 --model $modelName
+```
+
+同一份 `skills/cad_design/SKILL.md` 处理测距、疑似缺面和保留镜像端部。默认运行三个合成场景，可用 `--case distance`、`--case repair` 或 `--case mirror` 单独运行。评测只发布只读工具，报告存入 `runs/model-evaluation/`。请分别核对模型实际调用、说明中的测量依据与未知条件。协议字段通过只能证明请求及结果满足本例的检查，不代表客户数模已验收。
+
+产品入口限制为回环地址。开发评测中的公网选项独立于产品装配，默认关闭。需获得适用于具体内容与目的地的授权后使用。仓库不携带模型凭据。

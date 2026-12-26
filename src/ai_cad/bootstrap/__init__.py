@@ -12,6 +12,8 @@ def assemble(*bindings: Binding, root, trial_tools=frozenset(), revision="v2-rea
     if not any(b.tool.name == "model.decide" and b.tool.backend == "model"
                and not b.tool.writes and callable(b.implementation) for b in bindings):
         raise ValueError("Missing decision binding")
+    if trial_tools and catalog.entries["model.decide"].read_only_planner:
+        raise PermissionError("Read-only planner cannot authorize trials")
     writable = {b.tool.name for b in bindings if b.tool.writes}
     if not trial_tools <= writable:
         raise ValueError("Unknown trial capability")

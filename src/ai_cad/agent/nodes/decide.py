@@ -7,9 +7,9 @@ def decide(state: State, call: Execute) -> State:
         return {"outcome": "stopped", "reason": "budget"}
     result = call("model.decide", {
         "goal": state["goal"], "input_version": state["input_version"],
-        "observations": state["observations"],
+        "observations": state["observations"], "remaining": state["remaining"],
     })
-    if set(result) == {"finish"} and isinstance(result["finish"], str):
+    if set(result) == {"finish"} and isinstance(result["finish"], str) and result["finish"].strip():
         latest = next((o["result"]["status"] for o in reversed(state["observations"])
                        if o["result"].get("status") in ("trial_ready", "check_failed")), None)
         if latest == "check_failed":
