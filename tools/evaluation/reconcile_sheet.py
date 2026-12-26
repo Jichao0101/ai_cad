@@ -8,7 +8,7 @@ import sqlite3
 from unittest.mock import patch
 from uuid import uuid4
 
-from ai_cad.backends.catia.construction import construct
+from ai_cad.workflow.nodes.surface import build as construct
 from ai_cad.backends.catia.reader import Source, digest
 from ai_cad.backends.catia.session import connect
 from ai_cad.backends.catia.workspace import Workspace
@@ -62,7 +62,7 @@ def exercise(path, pid, exe, fault):
             raise ValueError("Wrong binding reached CAD")
     else:
         # Before construction the private copy is open but unchanged. After save it is closed.
-        target = ("ai_cad.backends.catia.construction.construct" if fault == "before"
+        target = ("ai_cad.workflow.nodes.surface.build" if fault == "before"
                   else "ai_cad.backends.catia.workspace.Workspace._readback")
         interruption = ConnectionError("Simulated adapter loss")
         with patch(target, side_effect=interruption) as injected:
@@ -77,7 +77,7 @@ def exercise(path, pid, exe, fault):
                 or result["pending"]["receipts"] or len(result["pending"]["files"]) != 1):
             raise ValueError("Missing pending effect")
         restarted = service()
-        with patch("ai_cad.backends.catia.construction.construct", wraps=construct) as retry:
+        with patch("ai_cad.workflow.nodes.surface.build", wraps=construct) as retry:
             state = restarted.advance(run)
             if restarted.advance(run) != state:
                 raise ValueError("Unexpected replay")

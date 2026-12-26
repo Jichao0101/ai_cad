@@ -2,7 +2,6 @@
 from dataclasses import asdict
 from functools import partial
 
-from .candidate import callbacks
 from ai_cad.workflow.nodes.steering_wheel import rim_chain, rim_stations, rim_trim, rim_sections, rim_placement, section_roles, material_offset
 from ai_cad.domain.steering_wheel.material_stack import LAYERS, thickness
 from ai_cad.domain.steering_wheel.rim_placement import HEIGHTS, OVERRIDE, position
@@ -10,6 +9,7 @@ from ai_cad.backends.catia.symmetry import ROLES
 from ai_cad.contracts import Tool
 from ai_cad.core.catalog import Binding
 from ai_cad.core.journal import fingerprint
+from .candidate import callbacks
 from .projected_gap import validate
 
 
@@ -22,7 +22,7 @@ def half_rim(workspace):
                 inputs=("surface:role", "parent:observed_id"), outputs=("artifact:observed_id", "readback"),
                 requires=("局部负 Y 半圈", "局部 X 单调", "端点位于对称面"),
                 checks=("唯一最小轴向偏差路径", "端点方向", "九点距离", "约束数量", "保存重开"),
-                kind="composite", writes=True, version=fingerprint(["node-v1", "rim-v2", asdict(role), src.version, str(workspace.root)]),
+                kind="composite", writes=True, version=fingerprint(["node-v2", "rim-v2", asdict(role), src.version, str(workspace.root)]),
                 effect="独立半圈副本", recovery="歧义时停止，复核保存结果")
     build, inspect = callbacks(workspace, role, rim_chain)
     return Binding(tool, partial(workspace.apply, build=build, inspect=inspect),
@@ -37,7 +37,7 @@ def station_trials(workspace):
     role, = [r for r in source.roles if r.role not in ROLES]
     if not role.groups or set(workspace.protected) != {*ROLES, role.role}:
         raise ValueError("Missing rim supports")
-    version = fingerprint(["node-v1", "rim-stations-v1", asdict(role), source.version, str(workspace.root)])
+    version = fingerprint(["node-v2", "rim-stations-v1", asdict(role), source.version, str(workspace.root)])
     entries = []
     for stations, name, parent in ((False, "cad.rim_crossings", "cad.half_rim"),
                                    (True, "cad.rim_stations", "cad.rim_crossings")):
@@ -109,7 +109,7 @@ def downstream(workspace, node, name, parent, description, prerequisite, checks,
     tool = Tool(name, "cad", description,
                 inputs=("surface:role", "parent:observed_id", *(key+":mm" for key in fields)),
                 outputs=("artifact:observed_id", "readback"), requires=(parent, prerequisite), kind="composite", writes=True,
-                version=fingerprint(["node-v1", revision, *fields, asdict(role), source.version, str(workspace.root)]),
+                version=fingerprint(["node-v2", revision, *fields, asdict(role), source.version, str(workspace.root)]),
                 checks=checks, effect="独立轮圈副本", recovery="核对副本和回执，禁止重复构造")
     build, inspect = callbacks(workspace, role, node)
     return Binding(tool, partial(workspace.apply, build=build, inspect=inspect),

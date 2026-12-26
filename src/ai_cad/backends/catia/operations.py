@@ -1,8 +1,8 @@
 """Document-local CATIA primitives. Only names, numeric data and edge indices leave this instance."""
-from .geometry import _fields, _key, _search, _vector, distance
+from functools import wraps
+
+from .geometry import point_positions, vertices, _fields, _key, _search, _vector, distance
 from .inventory import describe, objects
-from .local_frame import point_positions
-from .projected_gap import vertices
 
 
 def editable(label):
@@ -12,6 +12,16 @@ def editable(label):
             return (name+":("+fields[0]+";WithPermanentBody;WithoutBuildError;"
                     "WithSelectingFeatureSupport;MFBRepVersion_CXR15)")
     raise ValueError("Unsupported edge encoding")
+
+
+def effect(method):
+    """Record a completed primitive within the candidate, prior to save verification."""
+    @wraps(method)
+    def call(self, *args, **kwargs):
+        result = method(self, *args, **kwargs)
+        self.writes.append(dict(operation=method.__name__, args=args, options=kwargs))
+        return result
+    return call
 
 
 class CatiaOperations:
@@ -24,6 +34,7 @@ class CatiaOperations:
         self._surface = surface
         self.signature = signature
         self._edges = {}
+        self.writes = []
 
     def _feature(self, key):
         if key is None:
@@ -40,6 +51,7 @@ class CatiaOperations:
         if update:
             self._part.UpdateObject(feature)
 
+    @effect
     def create_group(self, name, active=False):
         bodies = self._part.HybridBodies
         if any(b.Name == name for b in objects(bodies)):
@@ -50,6 +62,7 @@ class CatiaOperations:
         if active:
             self._part.InWorkObject = group
 
+    @effect
     def update(self):
         self._guard()
         self._part.Update()
@@ -116,6 +129,7 @@ class CatiaOperations:
         label = self._refs(key)[index].DisplayName
         return self._part.CreateReferenceFromBRepName(editable(label), self._feature(key))
 
+    @effect
     def extract_many(self, dest, key, indices):
         refs = [self._editable(key, i) for i in indices]
         self._guard()
@@ -131,10 +145,12 @@ class CatiaOperations:
     def constraint_count(self, key):
         return int(self._feature(key).GetNbConstraints())
 
+    @effect
     def inverse(self, dest, key):
         self._guard()
         self._add(dest, self._factory.AddNewInverse(self._ref(self._feature(key)), -1))
 
+    @effect
     def extract(self, dest, key, index):
         self._guard()
         feature = self._factory.AddNewExtract(self._editable(key, index))
@@ -147,6 +163,7 @@ class CatiaOperations:
         obj = self._feature(key)
         return obj.Elem.DisplayName, obj.PropagationType == 3
 
+    @effect
     def extrapolate(self, dest, key, start, tolerance, length):
         from math import dist
         curve = self._feature(key)
@@ -157,6 +174,7 @@ class CatiaOperations:
         obj.SetAssemble(True)
         self._add(dest, obj)
 
+    @effect
     def set_extension(self, key, length):
         obj = self._feature(key)
         self._guard()
@@ -166,11 +184,13 @@ class CatiaOperations:
     def extension(self, key):
         return float(self._feature(key).GetLength(1).Value)
 
+    @effect
     def point_on_curve(self, dest, key, ratio, reverse, update=True):
         self._guard()
         obj = self._factory.AddNewPointOnCurveFromPercent(self._ref(self._feature(key)), ratio, reverse)
         self._add(dest, obj, update)
 
+    @effect
     def set_ratio(self, key, ratio):
         obj = self._feature(key)
         self._guard()
@@ -180,6 +200,7 @@ class CatiaOperations:
     def ratio(self, key):
         return float(self._feature(key).Ratio.Value)
 
+    @effect
     def split(self, dest, key, cuts):
         first, side = cuts[0]
         self._guard()
@@ -188,15 +209,18 @@ class CatiaOperations:
             obj.AddCuttingElem(self._ref(self._feature(point)), side)
         self._add(dest, obj)
 
+    @effect
     def intersect(self, dest, first, second):
         self._guard()
         self._add(dest, self._factory.AddNewIntersection(self._ref(self._feature(first)), self._ref(self._feature(second))))
 
+    @effect
     def extremum(self, dest, key, vector, maximum):
         self._guard()
         direction = self._factory.AddNewDirectionByCoord(*vector)
         self._add(dest, self._factory.AddNewExtremum(self._ref(self._feature(key)), direction, int(maximum)))
 
+    @effect
     def local_point(self, dest, axis, xyz):
         self._guard()
         obj = self._factory.AddNewPointCoord(*xyz)
@@ -206,12 +230,14 @@ class CatiaOperations:
     def uses_axis(self, key, axis):
         return self._feature(key).RefAxisSystem.DisplayName == self._ref(self._part.AxisSystems.Item(axis)).DisplayName
 
+    @effect
     def offset(self, dest, key, plane, amount, reverse):
         self._guard()
         obj = self._factory.AddNewCurvePar(self._ref(self._feature(key)), self._ref(self._feature(plane)),
                                            amount, reverse, False)
         self._add(dest, obj)
 
+    @effect
     def reverse_offset(self, key, reverse):
         obj = self._feature(key)
         self._guard()
@@ -227,6 +253,7 @@ class CatiaOperations:
     def has_parameter_prefix(self, prefix):
         return any(p.Name.split("\\")[-1].startswith(prefix) for p in objects(self._part.Parameters))
 
+    @effect
     def dimension(self, name, mm):
         self._guard()
         param = self._part.Parameters.CreateDimension(name, "LENGTH", 0.)
@@ -236,6 +263,7 @@ class CatiaOperations:
     def length_value(self, name):
         return float(self._part.Parameters.Item(name).Value)
 
+    @effect
     def link_offset(self, key, name, expression):
         self._guard()
         self._part.Relations.CreateFormula(name, "", self._feature(key).Offset, expression)
@@ -245,6 +273,7 @@ class CatiaOperations:
         return relation.Name, [relation.GetInParameter(i).Name.split("\\")[-1]
                                for i in range(1, relation.NbInParameters+1)]
 
+    @effect
     def project_curves(self, dest, plane, frame, projections):
         group, name = dest
         sketches = self._part.HybridBodies.Item(group).HybridSketches

@@ -5,9 +5,9 @@ from ai_cad.operators.geometry.construction import same_surface
 from ai_cad.operators.geometry.local_frame import assess, cross, expected_axes, line_extent
 from ai_cad.operators.geometry.projected_gap import TOL
 from ai_cad.operators.geometry.symmetry import DIRECTION, MM, oriented, sumprod
-from .geometry import _vector
+from .geometry import _vector, point_positions, vertices
 from .inventory import objects
-from .projected_gap import supports, vertices
+from .projected_gap import supports
 from .symmetry import GROUP, inputs
 
 ORIGIN = "B10_AssociativeOrigin"
@@ -35,14 +35,6 @@ def context(doc, workspace, positive, role, parent, axes):
     return (plane, features[-1], skin, seed), dict(
         gap=gap, normal=normal, column=basis["direction"], span_mm=radius,
         reverse_y=sumprod(raw, normal) < 0, seed_mm=point)
-
-
-def point_positions(doc, shape):
-    points = []
-    for p, _ in vertices(doc, shape):
-        if all(dist(p, q) > MM for q in points):
-            points.append(p)
-    return points
 
 
 def measure(doc, bound, data, axes):

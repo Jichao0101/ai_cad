@@ -7,6 +7,7 @@ from ai_cad.operators.geometry.offset import invert
 from ai_cad.operators.geometry.frame import ON_PLANE
 from ai_cad.operators.geometry.symmetry import unit
 from ai_cad.operators.cad import Operations
+from ai_cad.operators.cad.offset_curve import offset_curve
 from .references import PLANE
 from .section_roles import CENTERS, GROUP as SOURCES
 
@@ -59,7 +60,7 @@ def build(ops: Operations, parent, args):
     for name, (source, samples) in sources.items():
         reverse = invert(samples, normal, target)
         dest = GROUP, name+"_Offset"
-        ops.offset(dest, source, PLANE, total, reverse)
+        offset_curve(ops, dest, source, PLANE, total, reverse)
         flipped[name] = not side(ops.closest(source, dest), target, total)["toward"]
         if flipped[name]:
             ops.reverse_offset(dest, not reverse)

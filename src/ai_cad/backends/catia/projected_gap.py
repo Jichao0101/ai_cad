@@ -4,23 +4,14 @@ from math import dist
 from ai_cad.operators.geometry.construction import same_surface
 from ai_cad.operators.geometry.projected_gap import TOL, check, select_unique
 from ai_cad.operators.geometry.symmetry import MM, sumprod, unit
-from .geometry import _search, _vector, matching_surfaces, signature
+from .geometry import _search, _vector, vertices, bound_surface
 from .reference_plane import OFFSET, SUPPORT, read
 
 
 def supports(doc, role):
-    (_, _, feature), = matching_surfaces(doc, role.feature, role.groups)
-    data = signature(doc, feature)
-    if role.differences(data):
-        raise ValueError("Surface binding changed")
+    feature, data = bound_surface(doc, role)
     group = doc.Part.HybridBodies.Item(SUPPORT)
     return group, group.HybridShapes.Item(OFFSET), feature, data
-
-
-def vertices(doc, feature):
-    spa = doc.GetWorkbench("SPAWorkbench")
-    return [(_vector(spa.GetMeasurable(r), "GetPoint", 3), r)
-            for _, r in _search(doc, feature, "Vertex")]
 
 
 def candidate(doc, group, plane, surface):

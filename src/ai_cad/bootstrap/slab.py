@@ -2,7 +2,9 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia import slab
+from ai_cad.backends.catia.slab import SolidOperations
+from ai_cad.workflow.nodes.steering_wheel import slab
+from .surface import callbacks
 from ai_cad.contracts import Tool
 from ai_cad.contracts.parameter import number
 from ai_cad.core.catalog import Binding
@@ -44,18 +46,18 @@ def slab_trials(workspace, rule):
             or set(workspace.protected) != {r.role for r in workspace.source.roles}):
         raise ValueError("Protect all approved references")
     entries = []
+    apply, query = callbacks(workspace, slab, adapter=SolidOperations, rule=rule)
     for mirror in ([False, True] if rule.mirror else [False]):
         op = "cad.mirror_solid" if mirror else "cad.thicken"
         tool = Tool(op, "cad", "按授权平面镜像左侧实体" if mirror else "将已确认的平直设计面单侧加厚",
-                    writes=True, version=fingerprint(["slab-v2", asdict(rule), str(workspace.root)]),
+                    writes=True, version=fingerprint(["slab-v3", asdict(rule), str(workspace.root)]),
                     inputs=("surface:role", "parent:observed_id" if mirror else "thickness:mm"),
                     outputs=("artifact:observed_id", "readback"), requires=(rule.source, rule.surface),
                     checks=("体积", "外表面积", "对面最小距离", "实体范围", "保护面"),
                     effect="独立实体副本", recovery="复核上游、实体和已保存副本，禁止重复建模")
-        entries.append(Binding(tool, partial(slab.apply, workspace, rule),
+        entries.append(Binding(tool, apply,
                                validate=partial(validate, workspace=workspace, rule=rule, mirror=mirror),
-                               query=partial(workspace.reconcile, inspect=partial(
-                                   slab.inspect, workspace=workspace, rule=rule)),
+                               query=query,
                                unavailable=workspace.source.unavailable, roles=(rule.surface,), planned_trial=True,
                                parent_tool="cad.thicken" if mirror else "", report_root=str(workspace.root)))
     return tuple(entries)

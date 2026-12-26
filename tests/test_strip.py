@@ -3,7 +3,8 @@ from dataclasses import replace
 from math import dist
 import unittest
 
-from ai_cad.bootstrap.strip import Permit, Policy
+from ai_cad.bootstrap.strip import validate
+from ai_cad.domain.steering_wheel.strip import Permit, Policy
 from ai_cad.domain.steering_wheel.retention import evaluate
 from tools.transfer.half import PATCHES, SCOPE, point
 
@@ -20,7 +21,7 @@ def surface(key, a, b, v=-5, width=10):
 
 class StripTests(unittest.TestCase):
     def setUp(self):
-        self.policy = Policy(None, Permit(SCOPE, "edition", "w", "u", "controlled"))
+        self.policy = Policy(Permit(SCOPE, "edition", "w", "u", "controlled"))
         self.maps = {k: surface(k, *v) for k, v in PATCHES.items()}
         self.rule = self.policy.rule(self.maps, 6.)
 
@@ -36,7 +37,7 @@ class StripTests(unittest.TestCase):
 
     def test_parent_validation(self):
         with self.assertRaises(ValueError):
-            self.policy.validate(None, {"surface": "w"}, [], parent="cad.trim_strip", role="w")
+            validate(None, workspace=None, policy=self.policy, args={"surface": "w"}, history=[], parent="cad.trim_strip", role="w")
 
     def test_prohibited(self):
         for value in (0, True, -1, 25, 30, float("nan")):

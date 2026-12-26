@@ -8,6 +8,9 @@ from unittest import TestCase
 from unittest.mock import Mock
 
 from ai_cad.backends.catia.operations import CatiaOperations
+from ai_cad.backends.catia.construction import SurfaceOperations
+from ai_cad.backends.catia.slab import SolidOperations
+from ai_cad.operators.cad.surfaces import Surfaces, Solids
 from ai_cad.bootstrap.candidate import read_only
 from ai_cad.bootstrap.offset_curve import curve_trial
 from ai_cad.bootstrap.rim_chain import twelve_material
@@ -46,17 +49,31 @@ class Boundaries(TestCase):
                                                      "CreateReferenceFromObject", "_oleobj_"}, path)
 
     def test_port_signatures_and_call_sites(self):
-        for name, method in vars(Operations).items():
-            if name.startswith("_"):
-                continue
-            self.assertEqual(signature(method).parameters.keys(), signature(getattr(CatiaOperations, name)).parameters.keys())
+        for port, implementation in ((Operations, CatiaOperations), (Surfaces, SurfaceOperations),
+                                     (Solids, SolidOperations)):
+            for name, method in vars(port).items():
+                if not name.startswith("_"):
+                    self.assertEqual(list(signature(method).parameters),
+                                     list(signature(getattr(implementation, name)).parameters))
         folder = Path(material_sketch.__file__).parent
-        for path in folder.glob("*.py"):
+        for path in [*folder.glob("*.py"), folder.parent/"surface.py", folder.parent/"section.py"]:
+            port = {"slab": Solids, "strip": Surfaces, "section": Surfaces, "surface": Surfaces}.get(path.stem, Operations)
             for node in ast.walk(ast.parse(path.read_text(encoding="utf8"))):
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(
                         node.func.value, ast.Name) and node.func.value.id == "ops":
-                    signature(getattr(Operations, node.func.attr)).bind(
+                    signature(getattr(port, node.func.attr)).bind(
                         None, *node.args, **{kw.arg: kw.value for kw in node.keywords})
+
+    def test_atomic_receipt_is_recorded_only_after_success(self):
+        doc = Mock()
+        ops = CatiaOperations(doc, Mock(), None, {})
+        ops.offset(("G","D"), ("G","C"), ("G","P"), 2., False)
+        self.assertEqual([row["operation"] for row in ops.writes], ["offset"])
+        locked = CatiaOperations(doc, read_only, None, {})
+        with self.assertRaises(PermissionError):
+            locked.offset(("G","D"), ("G","C"), ("G","P"), 2., False)
+        self.assertEqual(locked.writes, [])
+        doc.Part.HybridShapeFactory.AddNewCurvePar.assert_called_once()
 
     def test_graph_protects_dependencies(self):
         with self.assertRaises(ValueError):

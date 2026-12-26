@@ -143,3 +143,26 @@ def signature(doc, feature):
     if area <= 0:
         raise ValueError("Expected a surface")
     return {"area_mm2": area * 1e6, "center_mm": _vector(measure, "GetCOG", 3)}
+
+
+def bound_surface(doc, role):
+    (_, _, feature), = matching_surfaces(doc, role.feature, role.groups)
+    data = signature(doc, feature)
+    if role.differences(data):
+        raise ValueError("Surface binding changed")
+    return feature, data
+
+
+def vertices(doc, feature):
+    spa = doc.GetWorkbench("SPAWorkbench")
+    return [(_vector(spa.GetMeasurable(r), "GetPoint", 3), r)
+            for _, r in _search(doc, feature, "Vertex")]
+
+
+def point_positions(doc, shape):
+    from ai_cad.operators.geometry.symmetry import MM
+    points = []
+    for p, _ in vertices(doc, shape):
+        if all(dist(p, q) > MM for q in points):
+            points.append(p)
+    return points

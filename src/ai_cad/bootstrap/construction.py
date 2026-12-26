@@ -2,8 +2,8 @@
 from dataclasses import asdict
 from functools import partial
 
-from ai_cad.backends.catia.construction import apply, inspect
-from ai_cad.backends.catia import section
+from ai_cad.workflow.nodes import surface, section
+from .surface import callbacks
 from ai_cad.operators.geometry.section import Station
 from ai_cad.operators.geometry.zone import ZoneRule
 from ai_cad.backends.catia.workspace import Workspace
@@ -49,9 +49,9 @@ def construction(workspace: Workspace, *, cutters=(), station: Station | None = 
         raise ValueError("Expected explicitly scoped coordinate planes and orientations")
     source = workspace.source
     roles = tuple(s.role for s in source.roles if s.role not in workspace.protected)
-    version = fingerprint(["trial-v6-protected-topology", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
+    version = fingerprint(["trial-v7-protected-topology", asdict(workspace.seam) if workspace.seam else None, cutters, str(workspace.root), source.version, workspace.protected,
                            [asdict(r) for r in source.roles]])
-    query = partial(workspace.reconcile, inspect=partial(inspect, workspace=workspace))
+    apply, query = callbacks(workspace, surface, seam=workspace.seam)
     tools = []
     specs = [
         ("cad.extract", "按已观察的面引用无传播提取单面", ("surface:role", "face:observed_id"), ""),
@@ -77,7 +77,7 @@ def construction(workspace: Workspace, *, cutters=(), station: Station | None = 
                     failures=("invalid_binding", "check_failed", "unknown"), effect="每步新建候选副本",
                     recovery="核验已保存的副本和读回记录，效果未知时停止")
         validate = partial(_validate, operation=name, allowed=allowed, workspace=workspace)
-        tools.append(Binding(tool, partial(apply, workspace), validate=validate, query=query,
+        tools.append(Binding(tool, apply, validate=validate, query=query,
                              unavailable=source.unavailable, roles=allowed, planned_trial=True, parent_tool=parent,
                              report_root=str(workspace.root)))
     if station is not None:
@@ -90,10 +90,10 @@ def construction(workspace: Workspace, *, cutters=(), station: Station | None = 
                     checks=("截线长度与位置 mm", "保存读回", "支撑面与补面保护"),
                     failures=("invalid_binding", "check_failed", "unknown"), effect="独立截面副本",
                     recovery="核对已保存的截线和上游版本")
-        tools.append(Binding(tool, partial(section.apply, workspace, station),
+        apply_section, query_section = callbacks(workspace, section, station=station)
+        tools.append(Binding(tool, apply_section,
                              validate=partial(_validate, operation=op, allowed=allowed, workspace=workspace),
-                             query=partial(workspace.reconcile, inspect=partial(section.inspect,
-                                           workspace=workspace, station=station)),
+                             query=query_section,
                              unavailable=source.unavailable, roles=allowed, planned_trial=True,
                              parent_tool="cad.fill", report_root=str(workspace.root)))
     return tuple(tools)

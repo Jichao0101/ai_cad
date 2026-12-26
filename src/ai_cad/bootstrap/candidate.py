@@ -1,6 +1,6 @@
 """Bind one engineering step to the lifetime of a private candidate."""
 from ai_cad.backends.catia.operations import CatiaOperations
-from ai_cad.backends.catia.projected_gap import supports
+from ai_cad.backends.catia.geometry import bound_surface
 
 
 def read_only():
@@ -11,11 +11,13 @@ def callbacks(workspace, role, node, **options):
     def inputs(doc, command, guard):
         args = command["args"]
         parent = workspace.lookup(args["parent"])[1]["readback"]
-        _, _, surface, signature = supports(doc, role)
+        surface, signature = bound_surface(doc, role)
         return CatiaOperations(doc, guard, surface, signature), parent, args
 
     def build(doc, command, guard):
-        return node.build(*inputs(doc, command, guard), **options)
+        ops, parent, args = inputs(doc, command, guard)
+        result = node.build(ops, parent, args, **options)
+        return dict(result, writes=ops.writes)
 
     def inspect(doc, command, initial):
         return node.inspect(*inputs(doc, command, read_only), initial, **options)
