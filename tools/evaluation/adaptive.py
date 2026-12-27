@@ -14,11 +14,11 @@ from .freeform import generate,gauge
 from .quality import EXE,Planner,investigate,save,trial,summary
 
 
-GOAL = ("合成试件目标：保留已选两条接缝，尽量降低两侧法向角与曲率跳变。"
-        "在三次预算内尝试不同方案，并根据上一轮实测调整至少一次同工法的参数。"
-        "1=提取两截面放样。2=带支撑过渡面，continuity为两个整数的数组，每侧1相切或2曲率，"
+PATCH_GOAL = "合成试件目标：保留已选两条接缝，尽量降低两侧法向角与曲率跳变。"
+PATCH_OPTIONS = ("1=提取两截面放样。2=带支撑过渡面，continuity为两个整数的数组，每侧1相切或2曲率，"
         "tensions为两个0.6到1.4的张力数值。3=三截面引导线放样，ratio为0.25至0.75间的中间截面位置，pieces为片数。"
         "仅返回JSON，choice为编号，并提供对应方法参数。预览是估计值，不能代替实测。")
+GOAL = PATCH_GOAL + "在三次预算内尝试不同方案，并根据上一轮实测调整至少一次同工法的参数。" + PATCH_OPTIONS
 
 
 def propose(choices,planner,frames,history,pieces=(1,),*,goal=GOAL):

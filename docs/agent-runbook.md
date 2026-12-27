@@ -515,3 +515,18 @@ audit.json 记录候选身份、隐藏参照检查、原始指标和模型选择
 比较模型时固定输入、工程任务、能力契约和预算。按同一序号关联 turn 与 admission 记录，分别统计首次提案是否有效、拒绝后是否成功纠正、CAD 读回是否符合约束、几何指标是否改善。结构合法与执行成功各自独立，模型解释不充当测量依据。校验失败只返回错误和剩余机会，禁止替模型选择工法或补上缺少的操作。无有效提案时保留失败，核对 stop.json 或历史任务的中断状态。进入待审阅仅表示有可供核对的候选。
 
 在本地回放已读回的单片无支撑面依赖计划可用 `tools.evaluation.perimeter --pid $v5Pid --case 3 --transfer $run --artifact $trial --pair 1`。pair 指定按闭合周界排序后的两条对边，0 对应 0、2，1 对应 1、3。它是试验输入，未验证自动选区。对比时核对保护对象、保存一致性、周界三点与边长，分别保留证据。
+
+## 对话面板联调
+
+从仓库根目录使用本机已验证的标准 V5、RADE 及独立虚拟环境。下面的输出目录仅供首次构建。复测已有版本可直接使用最后一行，更新 DLL 时先退出该宿主并换用空目录。面板校验本机标准 CNEXT 路径和宿主身份。
+
+```powershell
+& .venv/Scripts/python.exe -m pip install -e '.[precision]'
+./clients/caa/build.ps1 -Output runs/panel-v5/build2
+& .venv/Scripts/python.exe clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --runtime runs/panel-v5/build2/win_b64 --settings-source "$env:APPDATA/DassaultSystemes/CATSettings" --catia D:/catia/win_b64 --client .venv/Scripts/pythonw.exe --output runs/panel-v5/host
+& ./runs/panel-v5/host/launch.cmd
+```
+
+核对标准 V5 所加载的 AiCadClient.dll 和 host/addin-trace.log。点击方向盘按钮，从文件副本查看结构或引用当前选中曲面。公网联调只在空窗口选择合成曲面试算，runs/panel-v5/qwen.path 仅存获授权的本机配置文件路径。文字和合成几何摘要会发送到 Qwen。禁止输入客户数据。
+
+点击候选可只读预览。直接发送意见会关闭未改动的预览并提交同任务修订。核对 runs/assistant 下对应目录的两份阶段报告、候选读回和报告标识。工程师自行决定是否采纳。异常时核对 errors.log 和 state 记录，避免重放不明写入。
