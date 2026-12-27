@@ -23,11 +23,28 @@ def correspond(rails, edges, n=5):
     return dict(zip(rails,order[0][1]))
 
 
+def edge_residual(first,second,n=9):
+    """Bidirectional sample-to-trimmed-edge distance, independent of curve speed."""
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    from math import isfinite
+    values = []
+    for a,b in ((first,second),(second,first)):
+        for i in range(n):
+            point = station(a,i/(n-1))[0]
+            query = BRepExtrema_DistShapeShape(BRepBuilderAPI_MakeVertex(point).Vertex(),b.Edge())
+            if not query.IsDone() or not query.NbSolution() or not isfinite(query.Value()):
+                raise ValueError("Missing edge deviation")
+            values.append(query.Value())
+    return max(values)
+
+
 def evaluate(rails, patch, n=5):
     face,edges = patch
     assignment = correspond({k:v[1] for k,v in rails.items()},edges)
     details = {k:seam(ref,(face,edges[assignment[k]]),n) for k,ref in rails.items()}
     return dict(assignment=assignment,details=details,
+                edge_residual_mm=max(edge_residual(ref[1],edges[assignment[k]]) for k,ref in rails.items()),
                 peak={k:max(d["peak"][k] for d in details.values())
                       for k in next(iter(details.values()))["peak"]})
 

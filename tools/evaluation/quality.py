@@ -53,7 +53,10 @@ class Planner:
             answer = {"error":"invalid_decision"}
         save(self.root/f"turn-{self.calls}.json",dict(prompt=prompt,answer=answer))
         print(answer.get("choice"),flush=True)
-        return {k:v for k,v in answer.items() if k in ('choice','axis','value','gap_mm')}
+        params=answer.get("params",answer.get("parameters",{}))
+        if ("params" in answer and "parameters" in answer) or not isinstance(params,dict) or set(params).intersection(answer):
+            return {}
+        return {k:v for k,v in {**answer,**params}.items() if k in ('choice','axis','value','gap_mm','continuity','tensions','ratio','pieces')}
 
 
 def bound(shapes, edges, report=None):
@@ -116,14 +119,8 @@ TASK = ("设计目标：补齐两段X起止坐标都一致的起伏曲面之间�
         "有一张干扰面。比较至少两个构造结果。优先减小两侧最大接缝间隙，再比较法向和曲率差。")
 
 
-def run(pid,env,case):
-    root = Path("runs/quality").resolve()/uuid4().hex
-    root.mkdir(parents=True)
-    print(root,flush=True)
-    path,roles,hidden = generate(pid,EXE,root/"fixture",case)
-    src = Source(pid,EXE,"synthetic",path,digest(path),tuple(Role(r,r,("Geometry",)) for r in roles))
-    ws = Workspace(src,root,roles)
-    planner = Planner(root,env)
+def investigate(ws,planner):
+    src = ws.source
     edges,outline = prepare(ws)
     choices = Choices(src.version)
     def validate(item,reply):
@@ -174,6 +171,21 @@ def run(pid,env,case):
     def ref(o,k):
         return [o,edges[o][k]["id"]]
     references = [ref(o,k) for o,k in zip(owners,pair["edges"])]
+    return edges,owners,pair,rails,references,evidence,choices
+
+
+def run(pid,env,case):
+    root = Path("runs/quality").resolve()/uuid4().hex
+    root.mkdir(parents=True)
+    print(root,flush=True)
+    path,roles,hidden = generate(pid,EXE,root/"fixture",case)
+    src = Source(pid,EXE,"synthetic",path,digest(path),tuple(Role(r,r,("Geometry",)) for r in roles))
+    ws = Workspace(src,root,roles)
+    planner = Planner(root,env)
+    edges,owners,pair,rails,references,evidence,choices = investigate(ws,planner)
+    first,second = pair["edges"]
+    def compact(x):
+        return json.loads(json.dumps(x),parse_float=lambda v:round(float(v),6))
     methods = {"1":dict(tool="loft",sections=[first,second])}
     for i,(a,b) in enumerate(((first,second),(second,first))):
         delta = [y-x for x,y in zip(edges[a.split("E")[0]][a]["middle_mm"],

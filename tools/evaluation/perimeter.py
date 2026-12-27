@@ -37,6 +37,17 @@ class PerimeterTrial:
         if len(row["faces"]) != 1 or len(row["edges"]) != 4:
             raise ValueError("Outside the four-edge fixture")
         loop = free_loop(row, [edge["id"] for edge in row["edges"]])
+        if command["tool"]=="masked":
+            labels = []
+            for i,e in enumerate(loop):
+                labels.append("border"+str(i))
+                ops.detached_edge("patch",e["id"],labels[-1])
+            ops.fill_curves(labels)
+            # No interior reference or support supplied to the construction above.
+            coords = [e[k][0] for e in loop for k in ("start_mm","middle_mm","end_mm")]
+            offsets = [min(coords)+r*(max(coords)-min(coords)) for r in (.35,.5,.65)]
+            distances = [ops.section_distances("patch","X",x,i) for i,x in enumerate(offsets)]
+            return dict(original=original,surface=ops.measure(),sections=distances,offsets=offsets)
         ops.fill(["patch"], [edge["id"] for edge in loop])
         return dict(original=original, surface=ops.measure())
 
@@ -48,7 +59,7 @@ class PerimeterTrial:
         kept = compare_protected(original, ops.protected())["patch"]["passed"]
         consistent = same_surface(initial["surface"], result)
         boundary = same_boundary(expected["edges"], result["edges"])
-        return dict(passed=kept and consistent and boundary and len(result["faces"]) == 1,
+        return dict(sections_mm=initial.get("sections"),passed=kept and consistent and boundary and len(result["faces"]) == 1,
                     deviations=deviation(expected["edges"], result["edges"]),
                     protected=kept, consistent=consistent, sampled_boundary=boundary,
                     area_original_mm2=expected["area_mm2"], area_fill_mm2=result["area_mm2"],
@@ -56,7 +67,7 @@ class PerimeterTrial:
                     customer_acceptance="pending")
 
 
-def run(pid, case, review=None):
+def run(pid, case, review=None, masked=False):
     path = Path("runs/p0-evaluation").resolve() / f"case-{case:02}.CATPart"
     info = json.loads(path.with_suffix(".json").read_text(encoding="utf-8-sig"))
     group = info["groups"][0]
@@ -96,7 +107,7 @@ def run(pid, case, review=None):
     ws = Workspace(src, root, ("patch",))
     apply, _ = callbacks(ws, PerimeterTrial)
     receipt = apply(dict(operation_id=root.name+":0", session=str(pid), document=src.document,
-                         tool="cad.fill", args=dict(input_version=src.version, feature=role.feature)))
+                         tool="masked" if masked else "cad.fill", args=dict(input_version=src.version, feature=role.feature)))
     ws.lookup(receipt["artifact"])
     src.verify()
     print(receipt["readback"])
@@ -109,5 +120,6 @@ if __name__ == "__main__":
     p.add_argument("--pid", type=int, required=True)
     p.add_argument("--case", type=int, choices=(3, 4), required=True)
     p.add_argument("--review")
+    p.add_argument("--masked",action="store_true")
     options = p.parse_args()
-    run(options.pid, options.case, options.review)
+    run(options.pid, options.case, options.review, options.masked)

@@ -247,6 +247,53 @@ class SurfaceOperations:
         self._add(shape)
 
     @effect
+    def detached_edge(self, role, identity, label):
+        edge = self._select(role,"Edge",identity)
+        self._guard()
+        if not hasattr(self,"_local"):
+            self._local = {}
+        source = self._factory.AddNewExtract(edge)
+        source.PropagationType = 3
+        self._add(source,"_"+label+"_extract")
+        self._part.InWorkObject = source
+        self._guard()
+        self._named(self._factory.AddNewCurveDatum(self._ref(source)),label)
+
+    @effect
+    def fill_curves(self, labels):
+        self._guard()
+        shape = self._factory.AddNewFill()
+        for label in labels:
+            shape.AddBound(self._local[label])
+        shape.Continuity = 0
+        self._add(shape)
+
+    @effect
+    def section_distances(self, role, axis, offset, index):
+        """Gauge only after building, on this private copy. No original interior enters fill."""
+        self._guard()
+        prefix = "_gauge"+str(index)
+        origin = getattr(self._part.OriginElements, {"X":"PlaneYZ","Y":"PlaneZX","Z":"PlaneXY"}[axis])
+        plane = self._factory.AddNewPlaneOffset(self._ref(origin),float(offset),False)
+        self._add(plane,prefix)
+        original,patch = self._object(role),created(self._doc,self._key)
+        spa = self._doc.GetWorkbench("SPAWorkbench")
+        measurements = []
+        for j,(source,target) in enumerate(((original,patch),(patch,original))):
+            self._guard()
+            cut = self._factory.AddNewIntersection(self._ref(source),self._ref(plane))
+            self._add(cut,prefix+"_"+str(j))
+            self._guard()
+            point = self._factory.AddNewPointOnCurveFromPercent(self._ref(cut),.5,False)
+            self._add(point,prefix+"_mid"+str(j))
+            m = spa.GetMeasurable(self._ref(point))
+            gap, = _numbers([m.GetMinimumDistance(self._ref(target))])
+            if gap<0:
+                raise ValueError("Invalid point to face distance")
+            measurements.append(gap)
+        return measurements
+
+    @effect
     def blend(self, first, second, continuity, tensions, transitions):
         from math import isfinite
         if (len(continuity)!=2 or len(tensions)!=2 or len(transitions)!=2
