@@ -1,0 +1,42 @@
+"""Match selected rails to distinct candidate edges by measured curve distance."""
+from itertools import permutations
+from math import dist
+
+from .quality import station, seam, deviation
+
+
+def correspond(rails, edges, n=5):
+    def samples(curve):
+        return [station(curve,i/(n-1))[0].Coord() for i in range(n)]
+    points = {k:samples(curve) for k,curve in edges.items()}
+    if not rails or len(rails)>4 or len(points)>12 or len(rails)>len(points):
+        raise ValueError("Unsupported assignment size")
+    costs = {}
+    for key,curve in rails.items():
+        src = samples(curve)
+        costs[key] = {k:min(max(map(dist,src,order)) for order in (row,row[::-1]))
+                      for k,row in points.items()}
+    order = sorted((sum(costs[k][v] for k,v in zip(rails,ids)),ids)
+                   for ids in permutations(points,len(rails)))
+    if len(order)>1 and order[1][0]-order[0][0] <= 1e-8:
+        raise ValueError("Ambiguous seam correspondence")
+    return dict(zip(rails,order[0][1]))
+
+
+def evaluate(rails, patch, n=5):
+    face,edges = patch
+    assignment = correspond({k:v[1] for k,v in rails.items()},edges)
+    details = {k:seam(ref,(face,edges[assignment[k]]),n) for k,ref in rails.items()}
+    return dict(assignment=assignment,details=details,
+                peak={k:max(d["peak"][k] for d in details.values())
+                      for k in next(iter(details.values()))["peak"]})
+
+
+def compare(rails, patches, n=5):
+    """A single reference for all candidates. Pair differences do not imply design intent."""
+    from itertools import combinations
+    if len(patches)<2:
+        raise ValueError("Need distinct candidates")
+    return dict(candidates={k:evaluate(rails,p,n) for k,p in patches.items()},
+                differences=[dict(pair=[a,b],**deviation(patches[a][0],patches[b][0],n))
+                             for a,b in combinations(patches,2)])

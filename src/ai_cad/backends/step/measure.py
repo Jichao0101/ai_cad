@@ -35,7 +35,7 @@ def faces(path):
         ex.Next()
 
 
-def match(curve, row):
+def match(curve, row, *, length_ppm=0.):
     a = curve.Value(curve.FirstParameter()).Coord()
     b = curve.Value(curve.LastParameter()).Coord()
     x, y = row["start_mm"], row["end_mm"]
@@ -43,7 +43,9 @@ def match(curve, row):
     if residual > MATCH_MM or dist(a, b) < MATCH_MM:
         return
     length = GCPnts_AbscissaPoint.Length_s(curve, 1e-8)
-    if abs(length-row["length_mm"]) > MATCH_MM:
+    if not 0 <= length_ppm <= 5:
+        raise ValueError("Unsupported length tolerance")
+    if abs(length-row["length_mm"]) > MATCH_MM + length_ppm*1e-6*length:
         return
     ext = Extrema_ExtPC(gp_Pnt(*row["middle_mm"]), curve)
     if not ext.IsDone():
@@ -55,7 +57,7 @@ def match(curve, row):
                                               abs(length-row["length_mm"])))
 
 
-def bind(shapes, edges):
+def bind(shapes, edges, *, length_ppm=0.):
     """Require a unique face and a bijection over the entire measured perimeter."""
     matches = []
     for face, curves in shapes:
@@ -63,7 +65,7 @@ def bind(shapes, edges):
             continue
         bindings = {}
         for key, row in edges.items():
-            hits = [(i, hit) for i, c in enumerate(curves) if (hit := match(c, row))]
+            hits = [(i, hit) for i, c in enumerate(curves) if (hit := match(c, row, length_ppm=length_ppm))]
             if len(hits) != 1:
                 break
             bindings[key] = hits[0]
