@@ -463,3 +463,18 @@ $env:PYTHONPATH = (Resolve-Path .\src).Path
 入口在标准 V5 新建合成曲面集合，保存为只读 CATPart。只向 Qwen 发送合成件的相对坐标表、边对摘要及所选对象实测数据。两个坐标窗口各测两次，后两次打乱边对行序。目标窗口是本次试验的用户输入。按质心分层可能拆散跨区目标，当前示例假定两面可在同一个末级区域找到。
 
 检查 runs/large 中 fixture.json 和每轮数字编号 JSON。首屏应只有区域范围，向下展开才可见面号。audit.json 的 reads 应为一次目录、两页和一次精确测量。对照 pairs、pages、measured 和 receipt，确认所选边、面间最近点和模型读回。边中点距离只供观察。试件验收在选择结束后核对长边、面边最小距离一致及模型读回，不能用来为任意零件决定修复工法。
+
+## 两片构造与客户副本对照
+
+先核对标准 V5 进程。以下命令沿用仓库 Python 环境和 src 导入路径，按顺序运行。前两条各自新建合成条带，只有合成数据发给 Qwen。后两条为本地四边面试验，无模型调用。不要向合成入口传入客户文件。
+
+```powershell
+python -B -m tools.evaluation.multi --pid $v5Pid --qwen-env $qwenEnv
+python -B -m tools.evaluation.multi --pid $v5Pid --qwen-env $qwenEnv --recovery
+python -B -m tools.evaluation.perimeter --pid $v5Pid --case 3
+python -B -m tools.evaluation.perimeter --pid $v5Pid --case 4
+```
+
+在 runs/multi 中按请求顺序对照实测几何、模型选择和副本回执。只有产生读回记录的失败构造才算试算失败。检查 audit.json 中每个 parent 是否指向最近一次通过的候选。达到请求上限后保留记录，不能视为成功。恢复试验首轮指定单片平移作为对照，后续由模型选择。试件坐标与毛坯允许量仅用于本试验。
+
+runs/perimeter 使用 runs/p0-evaluation 内校验过的只读输入。只在新副本中从已有边界重建面，检查边界采样和保存一致性。面积和质心偏差用于揭示面内差异，不设置未经确认的客户公差。
