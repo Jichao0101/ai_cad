@@ -119,7 +119,7 @@ TASK = ("设计目标：补齐两段X起止坐标都一致的起伏曲面之间�
         "有一张干扰面。比较至少两个构造结果。优先减小两侧最大接缝间隙，再比较法向和曲率差。")
 
 
-def investigate(ws,planner):
+def investigate(ws,planner,objective=TASK):
     src = ws.source
     edges,outline = prepare(ws)
     choices = Choices(src.version)
@@ -140,8 +140,8 @@ def investigate(ws,planner):
             item["各轴投影重叠长度"][axis] = max(0.,hi-lo)
             if lo<hi:
                 item["共同可切范围"][axis] = [lo,hi]
-    owners,axis,value = choices.choose(planner.ask,TASK+
-        ' 要求X坐标投影全长重合。选择调查面组、截面轴及位置。仅返回一个JSON对象，字段choice为组编号字符串，axis取X/Y/Z，value为截面坐标mm。',
+    owners,axis,value = choices.choose(planner.ask,objective+
+        ' 选择调查面组、截面轴及位置。仅返回一个JSON对象，字段choice为组编号字符串，axis取X/Y/Z，value为截面坐标mm。',
         options,validate)
     supports,sections,frames = query(ws,edges,owners,axis,value)
     print("sections",list(map(len,sections.values())),flush=True)
@@ -163,7 +163,7 @@ def investigate(ws,planner):
             continue
         pairs[str(len(pairs)+1)] = dict(edges=[a,b],lengths=[u["length_mm"],v["length_mm"]],
             midpoint_distance=dist(u["middle_mm"],v["middle_mm"]))
-    pair = choices.choose(planner.ask,TASK+" 根据实测截交点列、法向、主曲率和边界，选择需要接续的两条边。"
+    pair = choices.choose(planner.ask,objective+" 根据实测截交点列、法向、主曲率和边界，选择需要接续的两条边。"
         "返回JSON，choice为边对编号，只提供编号。"+summary(compact(evidence)),
         compact(pairs),lambda item,r:item)
     first,second = pair["edges"]

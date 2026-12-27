@@ -17,6 +17,8 @@ def selection(view):
     if view.get("comparison"):
         return view["comparison"].get("selected")
     current = view["observations"][view.get("revision_start", 0):]
+    if any(o["tool"]=="cad.patch_trial" for o in current):
+        return None
     results = [o for o in current if o["result"].get("artifact")]
     if not results or results[-1]["result"]["status"] != "trial_ready":
         return None
@@ -42,6 +44,8 @@ def evidence(task, view):
                     "breakpoints", "closure", "region"):
             if key in result:
                 row[key] = result[key]
+        if record["tool"] in ("cad.patch_evidence","cad.patch_compare","cad.patch_preview"):
+            row["measurement"]=result
         rows.append(row)
     return {"run": view["run_id"], "input": task.document, "input_version": task.input_version,
             "outcome": view["outcome"], "reason": view.get("reason"), "report_id": report_id(view),
@@ -89,6 +93,10 @@ def render(data, details):
         actor = data["decision"]["actor"]
         notes.append("审阅身份　" + ("自动化测试，仅验证流程" if actor == "automated-fixture-only" else actor))
     for r in data["records"]:
+        if r["operation"]=="cad.patch_compare":
+            for diff in r["measurement"].get("differences",[]):
+                a,b=diff["pair"]
+                notes.append(f"候选 {a[:10]} 与 {b[:10]} 的面内双向采样差异最大 {diff['sampled_max_mm']:.6g} mm，共 {diff['samples']} 点。")
         key = r.get("artifact")
         if not key:
             continue
@@ -148,6 +156,24 @@ def render(data, details):
                 notes.append(f"{clock} 点材料参考边弧长（mm）为 " + "、".join(f"{x:.6f}" for x in values) + "。")
             notes.append("知识树 V42 与 V44 分别给出样件叠层。第 44 行的检查对象及符号冲突，九点材料依据缺失。"
                          "参考边提取不代表已核定内侧或包覆厚度。")
+        if r["operation"]=="cad.patch_trial":
+            operation="曲面试算"
+            notes.append(f"{label} {key[:10]}　{result['spec']}。保护检查 {result['protected']}。"
+                         f"原生三点对应偏差 {result['correspondence_mm']} mm。")
+            if result.get("quality"):
+                q=result["quality"]
+                m=q["peak"]
+                notes.append(f"双向采样到边最大距离 {q['edge_residual_mm']:.6g} mm，"
+                             f"等弧长间隙 {m['gap_mm']:.6g} mm，切线夹角 {m['tangent_deg']:.6g}°，"
+                             f"法向夹角 {m['normal_deg']:.6g}°，曲率差 {m['curvature_jump_per_mm']:.6g} mm⁻¹。"
+                             "各项为分站采样，工程连续性待核。")
+                for check in q["checks"]:
+                    if check.get("internal"):
+                        joint=check["peak"]
+                        notes.append(f"片间接缝最大间隙 {joint['gap_mm']:.6g} mm，"
+                                     f"法向夹角 {joint['normal_deg']:.6g}°，曲率差 {joint['curvature_jump_per_mm']:.6g} mm⁻¹。")
+            elif result.get("reason"):
+                notes.append(str(result["reason"]))
         if r["operation"] == "cad.twelve_material":
             layers = result["layers_mm"]
             notes.append(f"十二点皮革 {layers['leather']:g} mm、垫子 {layers['mat']:g} mm、"

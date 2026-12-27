@@ -9,6 +9,8 @@ def evaluate(state: State, *, study=None) -> State:
     result = state["observations"][-1]["result"]
     if result.get("status") not in ("observed", "unavailable", "check_failed", "trial_ready"):
         return {"outcome": "stopped", "reason": "unverified_effect"}
+    if state["action"]["tool"]=="cad.patch_nominate" and result.get("status")=="observed":
+        return patch_review(state,result["candidate"])
     issue = None
     if study and result["status"] in ("trial_ready", "check_failed"):
         evaluation = assess(state["observations"][-1], study, state["input_version"])
@@ -40,3 +42,24 @@ def evaluate(state: State, *, study=None) -> State:
                 return dict(response, outcome="stopped", reason="retry_limit")
         return response
     return advance(state, result)
+
+
+def patch_review(state,candidate):
+    """Only a verified trial from this review round can be nominated."""
+    rows=[]
+    for record in state["observations"][state.get("revision_start",0):]:
+        if record["tool"]!="cad.patch_trial":
+            continue
+        item=record["result"]
+        if item.get("status") not in ("trial_ready","check_failed"):
+            continue
+        checked=item["readback"]
+        ok=(item["status"]=="trial_ready" and item["input_version"]==state["input_version"]
+            and checked["passed"] and checked.get("protected") and checked.get("seam",{}).get("passed"))
+        rows.append(dict(artifact=item["artifact"],operation_id=item["operation_id"],version=item["version"],
+                         assessment="feasible" if ok else "geometry_failed",trial_only=True))
+    winners=[r for r in rows if r["artifact"]==candidate and r["assessment"]=="feasible"]
+    if len(winners)!=1:
+        return dict(outcome="stopped",reason="unverified_candidate")
+    return dict(outcome="review",reason="patch_nominated",queue=[],results={},step={},
+                comparison=dict(candidates=rows,selected=winners[0],engineering="unassessed"))

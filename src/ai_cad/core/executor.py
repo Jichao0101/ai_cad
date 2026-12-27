@@ -146,6 +146,15 @@ class Executor:
             reason = binding.limitation(self._task)
             if reason:
                 return {"status": "unavailable", "reason": reason}
+            if binding.trial_preview:
+                current = state["observations"][state.get("revision_start", 0):]
+                last = current[-1] if current else {}
+                result = last.get("result",{})
+                if (last.get("tool")!=binding.trial_preview or result.get("status")!="observed"
+                        or not result.get("preview") or result["preview"]!=args.get("preview")
+                        or result.get("version_scope")!=self._task.input_version
+                        or any(o["tool"]==name and o["args"].get("preview")==args["preview"] for o in current)):
+                    raise RequestRejected("stale_or_repeated_preview")
             if binding.parent_tool:
                 current = state["observations"][state.get("revision_start", 0):]
                 parent = next((o for o in reversed(current)

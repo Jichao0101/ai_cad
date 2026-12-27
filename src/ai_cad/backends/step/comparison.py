@@ -57,3 +57,40 @@ def compare(rails, patches, n=5):
     return dict(candidates={k:evaluate(rails,p,n) for k,p in patches.items()},
                 differences=[dict(pair=[a,b],**deviation(patches[a][0],patches[b][0],n))
                              for a,b in combinations(patches,2)])
+
+
+def part_difference(first,second,n=5):
+    """Sample each component face against the complete opposite candidate."""
+    from OCP.BRep import BRep_Builder
+    from OCP.TopoDS import TopoDS_Compound
+    from .quality import interior
+
+    def directed(src,dst):
+        builder = BRep_Builder()
+        compound = TopoDS_Compound()
+        builder.MakeCompound(compound)
+        for face in dst:
+            builder.Add(compound,face)
+        return [interior(f,compound,n) for f in src]
+
+    both = directed(first,second)+directed(second,first)
+    return dict(sampled_max_mm=max(r["max_mm"] for r in both),samples=sum(r["used"] for r in both))
+
+
+
+def shared_seam(first, second, excluded, limit):
+    """Require a unique shared edge other than the two support boundaries."""
+    (face_a, edges_a), (face_b, edges_b) = first, second
+    matches = []
+    for i,a in edges_a.items():
+        for j,b in edges_b.items():
+            if i == excluded[0] or j == excluded[1]:
+                continue
+            residual = edge_residual(a,b)
+            if residual <= limit:
+                matches.append((i,j,residual))
+    if len(matches) != 1:
+        raise ValueError("Missing or ambiguous internal seam")
+    i,j,residual = matches[0]
+    return dict(edges=[i,j], edge_residual_mm=residual,
+                **seam((face_a,edges_a[i]),(face_b,edges_b[j])))

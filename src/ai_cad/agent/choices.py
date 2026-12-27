@@ -8,6 +8,9 @@ class Choices:
         self.used = set()
         self.rejections = []
 
+    def remember(self, value):
+        self.used.add(canonical([self.scope,value]))
+
     def reserve(self, version, operation, arguments):
         """Deduplicate resolved CAD requests, independent of model annotations."""
         identity = canonical([self.scope,version,operation,arguments])

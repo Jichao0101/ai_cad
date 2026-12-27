@@ -491,3 +491,18 @@ python -B -m tools.evaluation.quality --pid $v5Pid --case crown --qwen-env $qwen
 检查 runs/quality 本轮目录。turn 文件记录模型请求和原始回复，文字解释未经核验，不能作为工程结论。measurements.json 保存所选两面的截交点列与边界微分量。逐候选 CATPart 及回执用于核对原支撑保护和保存结果，binding 文件给出 STEP 绑定误差。comparison.json 保留两侧接缝沿弧长的五个内部采样站、相邻法向角变化及候选间双向 5×5 UV 网格的有效采样与最近点。面内差异以另一候选为参照，不代表对原设计的偏差。接缝间隙按归一化弧长对应测量。交换残差与间隙接近时应复查原生曲面。
 
 audit.json 记录候选身份、隐藏参照检查、原始指标和模型选择。other_minus_selected 表示其余候选减去所选候选的指标，负值说明对应指标在所选候选上较大。selection_check 核对试验接缝与优先间隙目标，工程状态单列。模型在三个可用构造请求中至少试算两个。以模型所选两边的端点和中点为依据复用合成试验的 0.001 mm 匹配条件。全部失败时继续试算剩余候选，已有两个候选且至少一个通过边界检查时进入比较。最终仍检查隐藏参照，试验阈值不用于客户件，不能以候选中排名靠前推断满足工程公差。
+
+
+### 合成曲面候选的阶段审阅
+
+在仓库根目录按前文配置 Python 环境，先核实标准 V5 进程和本机凭据文件路径。以下命令只接受程序生成的试件。模型收到合成几何摘要和试算读数。客户件仅允许在本地另行试验。
+
+```powershell
+& $py -B -X utf8 -m tools.evaluation.patch_runtime --pid $v5Pid --case warp --qwen-env $qwenEnv --diverse
+```
+
+可将 warp 换成 crown。--diverse 在试验目标里要求覆盖不同工法，不指定工法或顺序。复核 turn 文件是否真的覆盖，不能仅凭进程成功退出判断。调查阶段先由模型选面、截面和边。随后 Controller 绑定支撑面，LangGraph 记录三次预览、构造、保存读回、比较及审阅中断。重新取得相同的待确认状态才写 review.json。运行目录为 runs/patch-runtime 下的独立子目录。查看 investigation.json、阶段 HTML 和 single-face-control.json 对照调查、推荐与隐藏单面基准。多片构造天然不满足旧单面判据。
+
+张力 0.6–1.4、中间截面位置比例 0.25–0.75、过渡方向 [1,1] 和 0.001 mm 到边采样限值只适用于本试验。预览使用简化横截面，放样时仅提供单位张力对照。片间接缝须排除外侧支撑边后唯一匹配，无法匹配时保留失败。阶段推荐不自动批准。
+
+客户副本本地对照可用 `tools.evaluation.perimeter --pid $v5Pid --case 3 --masked`（或 4）。此入口不调用模型。先检查已有回执，周界检查失败时即便产生了可读文件也不要标记通过。

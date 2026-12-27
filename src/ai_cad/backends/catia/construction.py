@@ -80,6 +80,23 @@ class SurfaceOperations:
         obj = self._object(role)
         return {**signature(self._doc, obj), **topology(self._doc, obj)}
 
+    def exchange_result(self, pieces):
+        """Export only a closed-and-reopened read-only trial, never the live input."""
+        from uuid import uuid4
+        path = self._workspace.root / (uuid4().hex+".stp")
+        if not self._doc.ReadOnly or path.exists():
+            raise ValueError("Unexpected measurement context")
+        rows = []
+        if pieces>1:
+            for index in range(pieces):
+                label = name(self._key)
+                row, = matching_surfaces(self._doc,label+"_sheet"+str(index),(label,))
+                rows.append(topology(self._doc,row[2]))
+        else:
+            rows.append(self.result())
+        self._doc.ExportData(str(path),"stp")
+        return path,rows
+
     def result(self):
         obj = created(self._doc, self._key)
         return {**signature(self._doc, obj), **topology(self._doc, obj)}

@@ -23,6 +23,7 @@ class Binding:
     planned_trial: bool = False
     parent_tool: str = ""
     report_root: str = ""
+    trial_preview: str = ""
 
     def limitation(self, task: Task):
         if self.tool.name not in task.permitted:
@@ -75,12 +76,18 @@ class Catalog:
             if tool.kind == "workflow" and item.implementation is not None:
                 raise ValueError("A workflow requires a graph binding, not a direct callback")
             if (tool.kind == "composite" and tool.writes and item.implementation is not None
-                    and not (item.planned_trial and item.parent_tool and item.report_root and item.roles)):
+                    and not (item.planned_trial and (item.parent_tool or item.trial_preview) and item.report_root and item.roles)):
                 raise ValueError("Composite writes require an isolated, validated child trial")
             if item.contextual and (tool.kind != "composite" or tool.writes or tool.backend == "model"):
                 raise ValueError("Only read-only composite tools consume task evidence")
             entries[tool.name] = item
         for item in entries.values():
+            if item.trial_preview:
+                preview = entries.get(item.trial_preview)
+                if (not preview or preview.tool.writes or preview.tool.backend!="cad" or not preview.validate
+                        or not item.planned_trial or item.parent_tool or "preview:observed_id" not in item.tool.inputs
+                        or "preview:observed_id" not in preview.tool.outputs or not preview.implementation):
+                    raise ValueError("Missing trial preview binding")
             if item.recipe:
                 steps = json.loads(item.recipe)
                 if not isinstance(steps, list) or not steps:
@@ -99,7 +106,7 @@ class Catalog:
         self.version = fingerprint([
             (asdict(b.tool), b.measured_at, b.implementation is not None,
              bool(b.query), bool(b.validate), bool(b.unavailable), b.contextual, b.read_only_planner, b.roles, b.recipe,
-             b.planned_trial, b.parent_tool, b.report_root)
+             b.planned_trial, b.parent_tool, b.report_root, *((b.trial_preview,) if b.trial_preview else ()))
             for _, b in sorted(entries.items())
         ])
 

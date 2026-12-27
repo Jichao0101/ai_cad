@@ -21,7 +21,7 @@ GOAL = ("合成试件目标：保留已选两条接缝，尽量降低两侧法�
         "仅返回JSON，choice为编号，并提供对应方法参数。预览是估计值，不能代替实测。")
 
 
-def propose(choices,planner,frames,history,pieces=(1,)):
+def propose(choices,planner,frames,history,pieces=(1,),*,goal=GOAL):
     options = {"1":"loft","2":"blend","3":"guided"}
     def validate(method,reply):
         args = settings(method,reply)
@@ -29,7 +29,7 @@ def propose(choices,planner,frames,history,pieces=(1,)):
             raise ValueError("当前测量范围仅支持单片")
         return args
     baseline = preview(*frames,[1.,1.])
-    return choices.choose(planner.ask,GOAL+"允许的片数"+str(pieces)+" 单位张力截面预览"+
+    return choices.choose(planner.ask,goal+"允许的片数"+str(pieces)+" 单位张力截面预览"+
                           summary(baseline)+" 已有试算"+summary(history),options,validate)
 
 
