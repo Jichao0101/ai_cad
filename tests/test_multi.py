@@ -44,3 +44,15 @@ class TestMulti(TestCase):
         other[0]["middle_mm"] = [3,2,0.5]
         self.assertEqual(deviation(original,other)["max_sample_mm"],0.5)
         self.assertEqual(deviation(original,other[:-1]),dict(edge_count=3))
+
+    def test_preview_keeps_all_incident_edges_and_intervals(self):
+        from tools.evaluation.multi import preview
+        def band(a,b):
+            return dict(center_mm=[(a+b)/2,-9.5,7],edges=[
+                dict(kind="free",start_mm=[x,0,7],middle_mm=[x,-9.5,7],end_mm=[x,-19,7])
+                for x in (a,b)])
+        data = preview(dict(a=band(1,3),b=band(7,8),current=band(20,26)))
+        self.assertEqual(data["gaps"],[dict(x=[3,7],left=["E2"],right=["E3"]),
+                                       dict(x=[8,20],left=["E4"],right=["E5"])])
+        self.assertTrue(data["intersects_cut"])
+        self.assertEqual(data["extended_x_15_18"]["E2"],[[1,18],[1,21]])

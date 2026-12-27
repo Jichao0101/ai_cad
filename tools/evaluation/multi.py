@@ -5,6 +5,7 @@ from uuid import uuid4
 from http.client import HTTPSConnection
 from argparse import ArgumentParser
 
+from ai_cad.agent.choices import Choices
 from ai_cad.backends.catia.construction import protections, created
 from ai_cad.backends.catia.inventory import open_readonly
 from ai_cad.backends.catia.geometry import topology, signature
@@ -65,6 +66,25 @@ def catalog(rows):
     return edges
 
 
+def preview(rows):
+    """Rectangular study only. Report all open intervals and all incident edge IDs."""
+    edges = catalog(rows)
+    def at(x):
+        return [k for k,(_,e) in edges.items()
+                if all(abs(e[p][0]-x)<1e-6 for p in ("start_mm","end_mm"))
+                and min(e["start_mm"][1],e["end_mm"][1])<=-9.5<=max(e["start_mm"][1],e["end_mm"][1])]
+    gaps = [dict(x=[a,b],left=at(a),right=at(b)) for a,b in uncovered(rows)]
+    projections = {}
+    for k,(owner,e) in edges.items():
+        x = e["middle_mm"][0]
+        lo,hi = span(rows[owner])[0]
+        if k in at(x):
+            projections[k] = [[lo,hi+d] if x>rows[owner]["center_mm"][0] else [lo-d,hi]
+                              for d in (15,18)]
+    return dict(gaps=gaps,extended_x_15_18=projections,
+                intersects_cut="current" in rows and span(rows["current"])[0][0]<25<span(rows["current"])[0][1])
+
+
 def admissible_pairs(rows):
     edges = catalog(rows)
     pairs = []
@@ -88,7 +108,7 @@ def prepare(reply, rows):
     if op == "cut":
         if "current" not in rows or not span(rows["current"])[0][0] < 25 < span(rows["current"])[0][1]:
             raise ValueError("当前曲面未跨过指定裁切面")
-        if reply["side"] not in (-1, 1):
+        if type(reply["side"]) is not int or reply["side"] not in (-1, 1):
             raise ValueError("side 必须为 ±1")
         return dict(side=reply["side"])
     def ref(key):
@@ -97,7 +117,7 @@ def prepare(reply, rows):
     if op == "extend":
         if reply["length"] not in (15,18):
             raise ValueError("试验余量不在授权范围")
-        return dict(edge=ref("edge"),length=reply["length"])
+        return dict(edge=ref("edge"),length=float(reply["length"]))
     if op in ("bridge","sweep"):
         first,second = ref("first"),ref("second")
         a,b = [edges[reply[k]][1] for k in ("first","second")]
@@ -108,6 +128,15 @@ def prepare(reply, rows):
             raise ValueError("试验仅允许沿 X 跨越间隙、两端齐平")
         return dict(first=first,second=second,dx=delta[0])
     raise ValueError("未登记工具")
+
+
+def reserve_trial(choices,parent,tool,args):
+    if tool == "bridge":
+        # Both orders define the same paired sections in this aligned two-rail fixture.
+        args = sorted([args["first"],args["second"]],key=str)
+    if tool == "sweep":
+        args = [args["first"],args["dx"]]
+    choices.reserve(parent,tool,args)
 
 
 class Trial:
@@ -186,6 +215,7 @@ def run(pid, env, recovery=False):
     apply,_=callbacks(ws,Trial)
     parent=None
     history=[]
+    choices=Choices(source.version)
     for i in range(12):
         rows=observe(ws,parent)
         edges=catalog(rows)
@@ -199,6 +229,9 @@ def run(pid, env, recovery=False):
         if (recovery and not any("area" in h for h in history)) or (history and "error" in history[-1]):
             table+="\n可用截面组合及其实际起止位置（bridge或sweep）：\n"+"\n".join(admissible_pairs(rows))
         table+="\n已通过的成果："+str([h["extent"] for h in history if not h["failed"]])
+        failed = [h["reply"] for h in history if h["failed"] and h["parent"]==parent and "artifact" in h]
+        if failed:
+            table+="\n当前版本已实测失败，不再可用的请求："+json.dumps(failed,ensure_ascii=False)
         if history and history[-1]["failed"]:
             table+="\n最近一次失败："+str(history[-1]["reply"])+"。请更换选择，勿重复。"
         goal=GOAL
@@ -211,7 +244,8 @@ def run(pid, env, recovery=False):
                 goal+=f" 当前第一片已完成。第二片不存在。Y=-9.5处沿X未覆盖的区间为{uncovered(rows)}，空隙以外不得重叠。请按区间端点坐标核对边号。"
             else:
                 goal+=" 当前第一片的毛坯已生成，仍有多余部分。"
-        prompt=TOOLS+"\n先前试算"+json.dumps([{k:v for k,v in h.items() if k not in ("parent","artifact")} for h in history[-2:]],ensure_ascii=False)+"\n最新观测："+table+"\n"+goal+"\ncurrent是最近通过的中间成果。先核对所选边的两端坐标和所属面，在JSON中附带plan字符串，用不超过60字写出剩余构造计划，并返回计划的首个工具及参数。"
+        table+="\n几何预览：各空隙两端的实际边号、各竖边外推15或18后的X范围、current是否跨越裁切面："+json.dumps(preview(rows))
+        prompt=TOOLS+"\n先前试算"+json.dumps([{k:v for k,v in h.items() if k not in ("parent","artifact")} for h in history[-2:]],ensure_ascii=False)+"\n最新观测："+table+"\n"+goal+"\ncurrent是最近通过的中间成果。先核对几何预览中区间和两端编号，避免与已有材料重叠，在JSON中附带plan字符串，用不超过60字写出剩余构造计划，并返回计划的首个工具及参数。"
         reply=request_json(HTTPSConnection("dashscope.aliyuncs.com",timeout=90),
                            "/compatible-mode/v1/chat/completions",model,[dict(role="user",content=prompt)],credential)
         (root/f"request-{i}.json").write_text(json.dumps(dict(prompt=prompt,reply=reply)))
@@ -220,8 +254,7 @@ def run(pid, env, recovery=False):
         print(reply,flush=True)
         try:
             args=prepare(reply,rows)
-            if any(h.get("parent")==parent and h.get("reply")==reply and h.get("failed") for h in history):
-                raise ValueError("同样的失败请求不能重放")
+            reserve_trial(choices,parent,reply["tool"],args)
         except (TypeError,KeyError,ValueError) as exc:
             history.append(dict(reply=reply,parent=parent,failed=True,error=str(exc)))
             continue

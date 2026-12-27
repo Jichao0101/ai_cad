@@ -478,3 +478,16 @@ python -B -m tools.evaluation.perimeter --pid $v5Pid --case 4
 在 runs/multi 中按请求顺序对照实测几何、模型选择和副本回执。只有产生读回记录的失败构造才算试算失败。检查 audit.json 中每个 parent 是否指向最近一次通过的候选。达到请求上限后保留记录，不能视为成功。恢复试验首轮指定单片平移作为对照，后续由模型选择。试件坐标与毛坯允许量仅用于本试验。
 
 runs/perimeter 使用 runs/p0-evaluation 内校验过的只读输入。只在新副本中从已有边界重建面，检查边界采样和保存一致性。面积和质心偏差用于揭示面内差异，不设置未经确认的客户公差。
+
+## 曲面质量与模型选案
+
+在独立虚拟环境安装 precision 可选依赖，设置 PYTHONPATH 为 src。核对标准 V5 的唯一宿主后，以下命令分别创建合成件。输入限内置生成器，模型配置沿用开发端点，禁止换成客户数模。
+
+```powershell
+python -B -m tools.evaluation.quality --pid $v5Pid --case warp --qwen-env $qwenEnv
+python -B -m tools.evaluation.quality --pid $v5Pid --case crown --qwen-env $qwenEnv
+```
+
+检查 runs/quality 本轮目录。turn 文件记录模型请求和原始回复，文字解释未经核验，不能作为工程结论。measurements.json 保存所选两面的截交点列与边界微分量。逐候选 CATPart 及回执用于核对原支撑保护和保存结果，binding 文件给出 STEP 绑定误差。comparison.json 保留两侧接缝沿弧长的五个内部采样站、相邻法向角变化及候选间双向 5×5 UV 网格的有效采样与最近点。面内差异以另一候选为参照，不代表对原设计的偏差。接缝间隙按归一化弧长对应测量。交换残差与间隙接近时应复查原生曲面。
+
+audit.json 记录候选身份、隐藏参照检查、原始指标和模型选择。other_minus_selected 表示其余候选减去所选候选的指标，负值说明对应指标在所选候选上较大。selection_check 核对试验接缝与优先间隙目标，工程状态单列。模型在三个可用构造请求中至少试算两个。以模型所选两边的端点和中点为依据复用合成试验的 0.001 mm 匹配条件。全部失败时继续试算剩余候选，已有两个候选且至少一个通过边界检查时进入比较。最终仍检查隐藏参照，试验阈值不用于客户件，不能以候选中排名靠前推断满足工程公差。
