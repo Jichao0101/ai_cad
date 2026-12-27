@@ -9,6 +9,8 @@ from uuid import uuid4
 from ai_cad.backends.catia.reader import Source
 from ai_cad.backends.catia.workspace import Workspace
 from ai_cad.bootstrap.surface import callbacks
+from ai_cad.core.journal import fingerprint
+from ai_cad.workflow.dynamic.surface import compile_surface, construct
 from ai_cad.operators.geometry.construction import free_loop, same_boundary, same_surface
 from ai_cad.operators.geometry.protection import compare_protected
 from ai_cad.operators.geometry.roles import Role
@@ -37,6 +39,11 @@ class PerimeterTrial:
         if len(row["faces"]) != 1 or len(row["edges"]) != 4:
             raise ValueError("Outside the four-edge fixture")
         loop = free_loop(row, [edge["id"] for edge in row["edges"]])
+        if command["tool"]=="transfer":
+            args=command["args"]
+            refs=[["patch",loop[i]["id"]] for i in (args["pair"],args["pair"]+2)]
+            construct(ops,args["spec"],refs,[])
+            return dict(original=original,surface=ops.measure(),selected=refs)
         if command["tool"]=="masked":
             labels = []
             for i,e in enumerate(loop):
@@ -67,7 +74,30 @@ class PerimeterTrial:
                     customer_acceptance="pending")
 
 
-def run(pid, case, review=None, masked=False):
+def transfer_spec(run,artifact,pair):
+    """Use a measured, curve-only source plan. Never transfer source geometry or supports."""
+    from uuid import UUID
+    import re
+    if not re.fullmatch("[0-9a-f]{64}",artifact or "") or pair not in (0,1):
+        raise ValueError("Specify trial artifact and opposite-edge pair")
+    base = Path("runs/patch-runtime").resolve()
+    path = base/UUID(run).hex/(artifact+".json")
+    if path.resolve()!=path:
+        raise ValueError("Invalid run path")
+    row=json.loads(path.read_text(encoding="utf8"))
+    command,receipt=row["command"],row["receipt"]
+    if (fingerprint(command)!=artifact or receipt["artifact"]!=artifact or command["tool"]!="cad.patch_trial"
+            or receipt["status"]!="trial_ready" or not receipt["readback"]["passed"]):
+        raise ValueError("Unverified plan")
+    spec=compile_surface(command["args"]["spec"]["steps"])
+    if (spec!=receipt["readback"]["spec"] or spec["pieces"]!=1
+            or any(r[1]=="blend" for r in spec["steps"])):
+        raise ValueError("This experiment only replays a single surface without access to support interiors")
+    return dict(spec=spec,source_trial=artifact,pair=pair)
+
+
+def run(pid, case, review=None, masked=False, transfer=None,artifact=None,pair=None):
+    extra=transfer_spec(transfer,artifact,pair) if transfer else {}
     path = Path("runs/p0-evaluation").resolve() / f"case-{case:02}.CATPart"
     info = json.loads(path.with_suffix(".json").read_text(encoding="utf-8-sig"))
     group = info["groups"][0]
@@ -107,10 +137,10 @@ def run(pid, case, review=None, masked=False):
     ws = Workspace(src, root, ("patch",))
     apply, _ = callbacks(ws, PerimeterTrial)
     receipt = apply(dict(operation_id=root.name+":0", session=str(pid), document=src.document,
-                         tool="masked" if masked else "cad.fill", args=dict(input_version=src.version, feature=role.feature)))
+                         tool="transfer" if transfer else "masked" if masked else "cad.fill", args=dict(input_version=src.version, feature=role.feature,**extra)))
     ws.lookup(receipt["artifact"])
     src.verify()
-    print(receipt["readback"])
+    print(receipt["status"],receipt["readback"]["deviations"])
     if not receipt["readback"]["passed"]:
         raise RuntimeError("Check sampled perimeter and isolated artifact")
 
@@ -121,5 +151,10 @@ if __name__ == "__main__":
     p.add_argument("--case", type=int, choices=(3, 4), required=True)
     p.add_argument("--review")
     p.add_argument("--masked",action="store_true")
+    p.add_argument("--transfer")
+    p.add_argument("--artifact")
+    p.add_argument("--pair",type=int,choices=(0,1))
     options = p.parse_args()
-    run(options.pid, options.case, options.review, options.masked)
+    if options.transfer and (options.review or options.masked):
+        p.error("Use a separate transfer trial")
+    run(options.pid, options.case, options.review, options.masked, options.transfer, options.artifact, options.pair)

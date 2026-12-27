@@ -97,6 +97,12 @@ def render(data, details):
             for diff in r["measurement"].get("differences",[]):
                 a,b=diff["pair"]
                 notes.append(f"候选 {a[:10]} 与 {b[:10]} 的面内双向采样差异最大 {diff['sampled_max_mm']:.6g} mm，共 {diff['samples']} 点。")
+                for direction,title in (("forward","前者到后者"),("reverse","后者到前者")):
+                    if direction in diff:
+                        sample = diff[direction]
+                        xyz = ", ".join(f"{v:.5g}" for v in sample["peak"]["xyz"])
+                        notes.append(f"{title}均方根距离 {sample['rms_mm']:.6g} mm，"
+                                     f"最大偏差位置 ({xyz}) mm。")
         key = r.get("artifact")
         if not key:
             continue
@@ -158,7 +164,9 @@ def render(data, details):
                          "参考边提取不代表已核定内侧或包覆厚度。")
         if r["operation"]=="cad.patch_trial":
             operation="曲面试算"
-            notes.append(f"{label} {key[:10]}　{result['spec']}。保护检查 {result['protected']}。"
+            spec=result['spec']
+            display = " → ".join(row[1] for row in spec["steps"]) if spec.get("method")=="plan" else str(spec)
+            notes.append(f"{label} {key[:10]}　{display}。保护检查 {result['protected']}。"
                          f"原生三点对应偏差 {result['correspondence_mm']} mm。")
             if result.get("quality"):
                 q=result["quality"]

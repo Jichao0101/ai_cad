@@ -13,7 +13,14 @@ from .adaptive import GOAL,propose
 from .quality import EXE,Source,Role,digest,Workspace,Planner,generate,investigate,summary,save
 
 
-def decisions(planner,budget):
+from ai_cad.agent.surface import propose_surface
+from ai_cad.workflow.dynamic.surface import local_samples
+
+OBJECTIVE = "仅生成连接两条完整空间曲线的开放曲面，保持原边，降低接缝法向角及曲率差。"
+STUDY = OBJECTIVE + "三轮试算，比较不同的构造步骤并进行一次参数优化。自主选择操作和参数。"
+
+
+def decisions(planner,budget,atomic=False):
     def decide(payload):
         observations=payload["observations"][payload.get("revision",{}).get("start",0):]
         if not observations:
@@ -35,6 +42,8 @@ def decisions(planner,budget):
             item=dict(id=str(i),settings=spec,estimate=estimates[row["args"]["preview"]],status=result["status"],
                       peak=checked.get("quality",{}).get("peak"),reason=checked.get("reason"))
             item["distance_to_edge_mm"]=checked.get("quality",{}).get("edge_residual_mm")
+            if atomic:
+                item["local"]=local_samples(checked.get("quality",{}))
             history.append(item)
             if result["status"]=="trial_ready":
                 eligible[str(i)]=result["artifact"]
@@ -44,8 +53,17 @@ def decisions(planner,budget):
                 return dict(clarify="没有可用预览")
             return dict(tool="cad.patch_trial",args=dict(spec=last["args"]["spec"],preview=last["result"]["preview"]))
         if len(history)<budget:
-            spec=propose(choices,planner,frames,history,pieces=(1,2),goal=payload["goal"])
-            return dict(tool="cad.patch_preview",args=dict(spec=spec))
+            if atomic:
+                goal=OBJECTIVE if not history else payload["goal"]
+                if history:
+                    goal+=f" 已完成{len(history)}次。请根据最近一次各站的实际数据改动，本轮只需提交一种改动。"
+                try:
+                    spec,citation=propose_surface(planner.ask,goal,frames,history)
+                except ValueError as exc:
+                    return dict(clarify=str(exc))
+            else:
+                spec=propose(choices,planner,frames,history,pieces=(1,2),goal=payload["goal"])
+            return dict(tool="cad.patch_preview",args=dict(spec=spec,focus=citation) if atomic else dict(spec=spec))
         if not eligible:
             return dict(finish="没有合格候选")
         if observations[-1]["tool"]!="cad.patch_compare":
@@ -59,8 +77,10 @@ def decisions(planner,budget):
     return decide
 
 
-def run(pid,env,case,diverse=False):
+def run(pid,env,case,diverse=False,atomic=False):
     goal = GOAL + ("本次试验需要在三次中比较至少两类不同工法，并对其中一类调整参数。工法和顺序由你决定。" if diverse else "")
+    if atomic:
+        goal=STUDY
     root=Path("runs/patch-runtime").resolve()/uuid4().hex
     root.mkdir(parents=True)
     print(root,flush=True)
@@ -72,10 +92,10 @@ def run(pid,env,case,diverse=False):
     edges,owners,pair,rails,refs,evidence,_=investigate(ws,planner,objective)
     save(root/"investigation.json",dict(objective=objective,pair=pair,evidence=evidence))
     rows=[edges[o][k] for o,k in zip(owners,pair["edges"])]
-    tools=patch_tools(ws,refs,rows,rails,transitions=[1,1],limit=.001)
+    tools=patch_tools(ws,refs,rows,rails,transitions=[1,1],limit=.001,atomic=atomic)
     version=fingerprint([planner.model,goal,"patch-study-v1"])
     model=Binding(Tool("model.decide","model","合成件曲面试算",version=version),
-                  decisions(planner,3))
+                  decisions(planner,3,atomic))
     catalog=Catalog((*tools,model))
     allowed=frozenset(catalog.entries)
     app=Controller(catalog,allowed,root/"state",version)
@@ -104,5 +124,6 @@ if __name__=="__main__":
     p.add_argument("--qwen-env",type=Path,required=True)
     p.add_argument("--case",choices=("warp","crown"),required=True)
     p.add_argument("--diverse",action="store_true")
+    p.add_argument("--atomic",action="store_true")
     args=p.parse_args()
-    run(args.pid,args.qwen_env,args.case,args.diverse)
+    run(args.pid,args.qwen_env,args.case,args.diverse,args.atomic)

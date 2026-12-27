@@ -1,4 +1,5 @@
 """Build one isolated patch. Preserve all protected input features on readback."""
+from ai_cad.workflow.dynamic.surface import construct
 from math import dist,isclose
 from ai_cad.operators.geometry.construction import same_surface
 from ai_cad.operators.geometry.protection import compare_protected
@@ -33,7 +34,9 @@ class Patch:
     def build(ops,command,prior):
         before = ops.protected()
         args = command["args"]
-        if command["tool"]=="loft":
+        if command["tool"]=="plan":
+            construct(ops,args,[args["a"],args["b"]],args["transitions"])
+        elif command["tool"]=="loft":
             ops.bridge(args["a"],args["b"],1)
         elif command["tool"]=="guided":
             guided(ops,args["a"],args["b"],args["ratio"],args["pieces"])
@@ -53,6 +56,11 @@ class Patch:
         kept = all(v["passed"] for v in compare_protected(initial["before"],ops.protected()).values())
         settings = {}
         verified = True
+        if command["tool"]=="plan" and command["args"]["steps"][-1][1]=="blend":
+            *_,a,b,order,tensions = command["args"]["steps"][-1]
+            sides = {k:int(t=="B") for k,op,t,*_ in command["args"]["steps"] if op=="extract"}
+            command = dict(tool="blend",args=dict(continuity=order,tensions=tensions,
+                transitions=[command["args"]["transitions"][sides[c]] for c in (a,b)]))
         if command["tool"]=="blend":
             settings = ops.blend_settings()
             verified = all(all(isclose(a,b,abs_tol=1e-8) for a,b in zip(values,command["args"][k],strict=True))

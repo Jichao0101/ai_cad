@@ -56,7 +56,7 @@ class Planner:
         params=answer.get("params",answer.get("parameters",{}))
         if ("params" in answer and "parameters" in answer) or not isinstance(params,dict) or set(params).intersection(answer):
             return {}
-        return {k:v for k,v in {**answer,**params}.items() if k in ('choice','axis','value','gap_mm','continuity','tensions','ratio','pieces')}
+        return {k:v for k,v in {**answer,**params}.items() if k in ('steps','reason','focus','keep','choice','axis','value','gap_mm','continuity','tensions','ratio','pieces')}
 
 
 def bound(shapes, edges, report=None):

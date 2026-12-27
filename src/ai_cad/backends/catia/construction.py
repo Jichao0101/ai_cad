@@ -50,6 +50,7 @@ class SurfaceOperations:
         self._factory = self._part.HybridShapeFactory
         self._group = None
         self.writes = []
+        self._local = {}
 
     def _object(self, role):
         if role is None:
@@ -208,6 +209,25 @@ class SurfaceOperations:
         return a,b,1 if dot>0 else -1
 
     @effect
+    def extract_local(self, role, edge, label):
+        ref = self._select(role,"Edge",edge)
+        self._guard()
+        curve = self._factory.AddNewExtract(ref)
+        curve.PropagationType = 3
+        curve.ComplementaryExtract = False
+        curve.IsFederated = False
+        self._named(curve,label)
+        spa = self._doc.GetWorkbench("SPAWorkbench")
+        points = _vector(spa.GetMeasurable(self._local[label]),"GetPointsOnCurve",9)
+        chord = [points[i+6]-points[i] for i in range(3)]
+        if not hasattr(self,"_chord"):
+            self._chord = chord
+        dot = sum(a*b for a,b in zip(chord,self._chord))
+        if abs(dot)<1e-10:
+            raise ValueError("Unresolved curve orientation")
+        return 1 if dot>0 else -1
+
+    @effect
     def rails(self, first, second):
         left,right,self._alignment = self._pair(first,second)
         self._local = {"left":left,"right":right}
@@ -319,12 +339,19 @@ class SurfaceOperations:
                 or any(type(t) not in (int,float) or not isfinite(t) or t<=0 for t in tensions)):
             raise ValueError("Invalid blend constraints")
         a,b,direction = self._pair(first,second)
+        self._blend([a,b],[first[0],second[0]],direction,continuity,tensions,transitions)
+
+    @effect
+    def local_blend(self, labels, roles, direction, continuity, tensions, transitions):
+        self._blend([self._local[k] for k in labels],roles,direction,continuity,tensions,transitions)
+
+    def _blend(self, curves, roles, direction, continuity, tensions, transitions):
         self._guard()
         shape = self._factory.AddNewBlend()
         shape.Coupling = 1
-        for i,(curve,source) in enumerate(((a,first),(b,second)),1):
+        for i,(curve,source) in enumerate(zip(curves,roles,strict=True),1):
             shape.SetCurve(i,curve)
-            shape.SetSupport(i,self._ref(self._object(source[0])))
+            shape.SetSupport(i,self._ref(self._object(source)))
             shape.SetOrientation(i,1 if i==1 else direction)
             shape.SetTransition(i,transitions[i-1])
             shape.SetContinuity(i,continuity[i-1])

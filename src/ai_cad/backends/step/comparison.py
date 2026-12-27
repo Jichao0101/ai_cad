@@ -73,8 +73,16 @@ def part_difference(first,second,n=5):
             builder.Add(compound,face)
         return [interior(f,compound,n) for f in src]
 
-    both = directed(first,second)+directed(second,first)
-    return dict(sampled_max_mm=max(r["max_mm"] for r in both),samples=sum(r["used"] for r in both))
+    def summary(parts):
+        samples = [s for row in parts for s in row["samples"]]
+        worst = max(samples,key=lambda s:s["distance_mm"])
+        return dict(count=len(samples),peak=worst,
+                    rms_mm=(sum(s["distance_mm"]**2 for s in samples)/len(samples))**.5)
+
+    forward = summary(directed(first,second))
+    reverse = summary(directed(second,first))
+    return dict(sampled_max_mm=max(r["peak"]["distance_mm"] for r in (forward,reverse)),
+                samples=forward["count"]+reverse["count"],forward=forward,reverse=reverse)
 
 
 
