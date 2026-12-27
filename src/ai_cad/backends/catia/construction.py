@@ -169,10 +169,7 @@ class SurfaceOperations:
             shape.SetBoundaryContinuity(1, i)
         self._add(shape)
 
-    @effect
-    def bridge(self, first, second, orientation):
-        if orientation not in (-1, 1):
-            raise ValueError("Invalid section orientation")
+    def _pair(self, first, second):
         a, b = [self._select(role, "Edge", edge) for role, edge in (first, second)]
         self._guard()
         def section(ref, suffix):
@@ -191,7 +188,98 @@ class SurfaceOperations:
         dot = sum((p[i+6]-p[i])*(q[i+6]-q[i]) for i in range(3))
         if abs(dot) < 1e-10:
             raise ValueError("Unresolved section alignment")
-        orientation *= 1 if dot > 0 else -1
+        return a,b,1 if dot>0 else -1
+
+    @effect
+    def rails(self, first, second):
+        left,right,self._alignment = self._pair(first,second)
+        self._local = {"left":left,"right":right}
+        return self._alignment
+
+    def _named(self, feature, label):
+        if not label or label in self._local:
+            raise ValueError("Duplicate or empty construction label")
+        self._add(feature,"_"+label)
+        self._local[label] = self._ref(feature)
+
+    @effect
+    def point_at(self, curve, fraction, reverse, label):
+        self._guard()
+        self._named(self._factory.AddNewPointOnCurveFromPercent(
+            self._local[curve],float(fraction),reverse),label)
+
+    @effect
+    def between(self, first, second, ratio, label):
+        self._guard()
+        self._named(self._factory.AddNewPointBetween(
+            self._local[first],self._local[second],float(ratio),1),label)
+
+    @effect
+    def spline(self, points, label):
+        self._guard()
+        curve = self._factory.AddNewSpline()
+        for point in points:
+            curve.AddPoint(self._local[point])
+        curve.SetClosing(0)
+        self._named(curve,label)
+
+    @effect
+    def loft(self, sections, guides, label=""):
+        self._guard()
+        shape = self._factory.AddNewLoft()
+        for section,orientation in sections:
+            shape.AddSectionToLoft(self._local[section],orientation,None)
+        for guide in guides:
+            shape.AddGuide(self._local[guide])
+        if label:
+            self._named(shape,label)
+        else:
+            self._add(shape)
+
+    @effect
+    def stitch(self, labels):
+        self._guard()
+        shape = self._factory.AddNewJoin(*[self._local[k] for k in labels[:2]])
+        for k in labels[2:]:
+            shape.AddElement(self._local[k])
+        shape.SetConnex(True)
+        shape.SetSimplify(False)
+        self._add(shape)
+
+    @effect
+    def blend(self, first, second, continuity, tensions, transitions):
+        from math import isfinite
+        if (len(continuity)!=2 or len(tensions)!=2 or len(transitions)!=2
+                or any(type(i) is not int or i not in (1,2) for i in continuity)
+                or any(type(i) is not int or i not in (-1,1) for i in transitions)
+                or any(type(t) not in (int,float) or not isfinite(t) or t<=0 for t in tensions)):
+            raise ValueError("Invalid blend constraints")
+        a,b,direction = self._pair(first,second)
+        self._guard()
+        shape = self._factory.AddNewBlend()
+        shape.Coupling = 1
+        for i,(curve,source) in enumerate(((a,first),(b,second)),1):
+            shape.SetCurve(i,curve)
+            shape.SetSupport(i,self._ref(self._object(source[0])))
+            shape.SetOrientation(i,1 if i==1 else direction)
+            shape.SetTransition(i,transitions[i-1])
+            shape.SetContinuity(i,continuity[i-1])
+            t = float(tensions[i-1])
+            shape.SetTensionInDouble(i,2,t,t)
+        self._add(shape)
+
+    def blend_settings(self):
+        obj = created(self._doc,self._key)
+        return dict(continuity=[obj.GetContinuity(i) for i in (1,2)],
+                    tensions=[obj.GetTensionInDouble(i,1).Value for i in (1,2)],
+                    transitions=[obj.GetTransition(i) for i in (1,2)])
+
+    @effect
+    def bridge(self, first, second, orientation):
+        if orientation not in (-1, 1):
+            raise ValueError("Invalid section orientation")
+        a,b,direction = self._pair(first,second)
+        orientation *= direction
         closing = None
         shape = self._factory.AddNewLoft()
         shape.AddSectionToLoft(a, 1, closing)

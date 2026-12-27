@@ -18,8 +18,7 @@ from ai_cad.backends.step.quality import profile, section
 from ai_cad.backends.step.comparison import compare, evaluate
 from ai_cad.bootstrap.surface import callbacks
 from ai_cad.operators.geometry.roles import Role
-from ai_cad.operators.geometry.construction import same_surface
-from ai_cad.operators.geometry.protection import compare_protected
+from ai_cad.workflow.nodes.patch import Patch
 from .freeform import generate, gauge
 from .model_cases import read_key
 from ai_cad.backends.model.chat import request_json, ModelFailure
@@ -90,29 +89,6 @@ def query(ws,edges,owners,axis,value):
             frames[k] = profile(face,c)
     save(ws.root/"measurements.json",dict(step=sha,frames=frames,sections=sections))
     return supports,sections,frames
-
-
-class Patch:
-    @staticmethod
-    def build(ops,command,prior):
-        before = ops.protected()
-        args = command["args"]
-        if command["tool"]=="loft":
-            ops.bridge(args["a"],args["b"],1)
-        elif command["tool"]=="translate":
-            d = args["delta"]
-            length = dist(d,[0,0,0])
-            ops.extrude_edge(*args["a"],[x/length for x in d],length)
-        else:
-            raise ValueError("Unsupported construction")
-        return dict(before=before,surface=ops.measure())
-
-    @staticmethod
-    def inspect(ops,command,initial):
-        actual = ops.result()
-        kept = all(v["passed"] for v in compare_protected(initial["before"],ops.protected()).values())
-        return dict(passed=kept and same_surface(initial["surface"],actual) and len(actual["faces"])==1,
-                    result=actual,protected=kept)
 
 
 def trial(ws,tool,args):
