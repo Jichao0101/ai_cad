@@ -58,7 +58,9 @@ def decisions(planner,budget,atomic=False):
                 if history:
                     goal+=f" 已完成{len(history)}次。请根据最近一次各站的实际数据改动，本轮只需提交一种改动。"
                 try:
-                    spec,citation=propose_surface(planner.ask,goal,frames,history)
+                    def record(row):
+                        save(planner.root/f"admission-{planner.calls}.json",dict(round=len(history)+1,**row))
+                    spec,citation=propose_surface(planner.ask,goal,frames,history,record=record)
                 except ValueError as exc:
                     return dict(clarify=str(exc))
             else:
@@ -104,7 +106,14 @@ def run(pid,env,case,diverse=False,atomic=False):
     state=app.advance(run_id)
     review=app.query(run_id)
     print(state["outcome"],state.get("reason"),flush=True)
-    if state["outcome"]!="review" or not review.get("wait_id") or state!=review:
+    if state!=review:
+        raise RuntimeError("Checkpoint differs from execution state")
+    if state["outcome"] in ("stopped","rejected"):
+        save(root/"stop.json",dict(run=run_id,outcome=state["outcome"],reason=state.get("reason"),
+             trials=[dict(artifact=o["result"].get("artifact"),status=o["result"]["status"])
+                     for o in state["observations"] if o["tool"]=="cad.patch_trial"]))
+        raise SystemExit(2)
+    if state["outcome"]!="review" or not review.get("wait_id"):
         raise RuntimeError("Review checkpoint not reached")
     selected=state["comparison"]["selected"]
     controls={}

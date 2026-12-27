@@ -7,8 +7,8 @@ from ai_cad.operators.geometry.patch_settings import settings
 
 def compile_surface(plan):
     """Resolve only earlier local outputs. Canonical names prevent alias-only retries."""
-    if type(plan) is not list or not 3 <= len(plan) <= 48:
-        raise ValueError("Expected 3..48 construction rows")
+    if type(plan) is not list or not 3 <= len(plan) <= 24:
+        raise ValueError("Expected 3..24 construction rows")
     names, kinds, ends, deps, origins = {}, {}, {}, {}, {}
     rows = []
     points_on = {}
@@ -36,7 +36,7 @@ def compile_surface(plan):
         require(type(row) is list and len(row)>=3, "expected [id,operation,...]")
         label, op, *args = row
         require(type(label) is str and re.fullmatch("[a-zA-Z][a-zA-Z0-9_]{0,30}",label)
-                and label not in names, "invalid or duplicate id")
+                and label not in ("A","B") and label not in names, "invalid or duplicate id")
         key = f"v{len(rows)}"
         used = set()
         kind = "curve"
@@ -51,6 +51,7 @@ def compile_surface(plan):
                 c = ref(curve,"curve")
                 t = fraction(t)
                 ends[key] = ends[c][int(t)] if t in (0,1) else (c,t)
+                points_on.setdefault(c,set()).add(ends[key])
                 values = [c,t]
             case ("between",[a,b,t]):
                 kind = "point"
@@ -175,3 +176,13 @@ def verify_focus(citation, local):
                     if station["id"]==identifier:
                         return [row["edge"],station["t"],metric,station[metric]]
     raise ValueError("focus must identify a station from the previous measurement")
+
+
+def revise(history,keep,rows):
+    """Resolve only explicit prior output IDs, with no repair of model-generated operands."""
+    prior = history[-1]["settings"]["steps"] if history else []
+    if type(keep) is not int or keep<0 or (keep and keep>=len(prior)):
+        raise ValueError("Invalid retained prefix length")
+    if not isinstance(rows,list) or not rows or not all(isinstance(row,list) for row in rows):
+        raise ValueError("steps must be a non-empty array of operation rows")
+    return compile_surface(prior[:keep]+rows)

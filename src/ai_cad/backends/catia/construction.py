@@ -1,5 +1,6 @@
 """Scoped surface primitives. Role and parent references resolve inside this document only."""
 from .operations import effect
+from ai_cad.operators.cad.surface_constraints import check_blend, check_loft, distinct, ratio as check_ratio
 from ai_cad.operators.geometry.roles import resolve
 from .geometry import _key, _search, matching_surfaces, signature, topology, _vector, _numbers
 from .inventory import describe
@@ -241,18 +242,24 @@ class SurfaceOperations:
 
     @effect
     def point_at(self, curve, fraction, reverse, label):
+        check_ratio(fraction)
+        if type(reverse) is not bool:
+            raise ValueError("Expected boolean reversal")
         self._guard()
         self._named(self._factory.AddNewPointOnCurveFromPercent(
             self._local[curve],float(fraction),reverse),label)
 
     @effect
     def between(self, first, second, ratio, label):
+        check_ratio(ratio,interior=True)
+        distinct([first,second],2)
         self._guard()
         self._named(self._factory.AddNewPointBetween(
             self._local[first],self._local[second],float(ratio),1),label)
 
     @effect
     def spline(self, points, label):
+        distinct(points,2)
         self._guard()
         curve = self._factory.AddNewSpline()
         for point in points:
@@ -262,6 +269,7 @@ class SurfaceOperations:
 
     @effect
     def loft(self, sections, guides, label=""):
+        check_loft(sections,guides)
         self._guard()
         shape = self._factory.AddNewLoft()
         for section,orientation in sections:
@@ -275,6 +283,7 @@ class SurfaceOperations:
 
     @effect
     def stitch(self, labels):
+        distinct(labels,2)
         self._guard()
         shape = self._factory.AddNewJoin(*[self._local[k] for k in labels[:2]])
         for k in labels[2:]:
@@ -298,6 +307,7 @@ class SurfaceOperations:
 
     @effect
     def fill_curves(self, labels):
+        distinct(labels,3)
         self._guard()
         shape = self._factory.AddNewFill()
         for label in labels:
@@ -332,17 +342,16 @@ class SurfaceOperations:
 
     @effect
     def blend(self, first, second, continuity, tensions, transitions):
-        from math import isfinite
-        if (len(continuity)!=2 or len(tensions)!=2 or len(transitions)!=2
-                or any(type(i) is not int or i not in (1,2) for i in continuity)
-                or any(type(i) is not int or i not in (-1,1) for i in transitions)
-                or any(type(t) not in (int,float) or not isfinite(t) or t<=0 for t in tensions)):
-            raise ValueError("Invalid blend constraints")
+        check_blend(continuity,tensions,transitions)
         a,b,direction = self._pair(first,second)
         self._blend([a,b],[first[0],second[0]],direction,continuity,tensions,transitions)
 
     @effect
     def local_blend(self, labels, roles, direction, continuity, tensions, transitions):
+        check_blend(continuity,tensions,transitions)
+        distinct(labels,2)
+        if len(labels)!=2 or len(roles)!=2 or type(direction) is not int or direction not in (-1,1):
+            raise ValueError("Invalid local blend inputs")
         self._blend([self._local[k] for k in labels],roles,direction,continuity,tensions,transitions)
 
     def _blend(self, curves, roles, direction, continuity, tensions, transitions):

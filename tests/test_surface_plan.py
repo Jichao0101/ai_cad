@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import Mock
-from ai_cad.agent.surface import propose_surface,revise
-from ai_cad.workflow.dynamic.surface import local_samples,verify_focus
+from ai_cad.agent.surface import propose_surface
+from ai_cad.workflow.dynamic.surface import local_samples,verify_focus,revise
 from ai_cad.workflow.dynamic.surface import compile_surface, construct
 
 
@@ -68,15 +68,50 @@ class Graph(TestCase):
         history=[dict(settings=compile_surface(BLEND),local=evidence)]
         ask=Mock(side_effect=[dict(reason="x",steps=LOFT),dict(reason="x",steps=BLEND,focus=good),
                               dict(reason="x",steps=LOFT,focus=good)])
-        self.assertEqual(propose_surface(ask,"goal",[[],[]],history),(compile_surface(LOFT),good))
+        attempts=[]
+        self.assertEqual(propose_surface(ask,"goal",[[],[]],history,record=attempts.append),(compile_surface(LOFT),good))
         self.assertEqual(ask.call_count,3)
+        self.assertEqual([a["accepted"] for a in attempts],[False,False,True])
+        self.assertEqual(attempts[-1]["measurement"],["A",.5,"normal_deg",.1234567891])
 
     def test_replace_only_tail_without_mutating_prior(self):
         history=[dict(settings=compile_surface(LOFT))]
         tail=[["end","blend","v0","v1",[2,1],[.8,1.2]]]
         self.assertEqual(revise(history,2,tail),compile_surface(BLEND))
-        self.assertEqual(revise(history,2,["end","blend","A","B",[2,1],[.8,1.2]]),compile_surface(BLEND))
+        for bad in [tail[0],[["end","blend","A","B",[2,1],[.8,1.2]]]]:
+            with self.assertRaises(ValueError):
+                revise(history,2,bad)
         self.assertEqual(history[0]["settings"],compile_surface(LOFT))
         for keep in (True,-1,3,100):
             with self.assertRaises(ValueError):
                 revise(history,keep,tail)
+
+
+    def test_direct_atomic_validation_precedes_native_calls(self):
+        from ai_cad.backends.catia.construction import SurfaceOperations
+        invalid = [
+            ("point_at",("a",float("nan"),False,"p")),
+            ("point_at",("a",.5,1,"p")),
+            ("between",("a","a",.2,"m")),
+            ("between",("a","b",1.,"m")),
+            ("spline",(["a","a"],"s")),
+            ("loft",([("a",1),("b",-1)],["b"])),
+            ("loft",([("a",True),("b",-1)],[])),
+            ("stitch",(["a","a"],)),
+            ("fill_curves",(["a","b"],)),
+            ("local_blend",(["a","b"],["left","right"],1,[1,1],[0.,1.],[1,1])),
+        ]
+        for name,args in invalid:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                getattr(SurfaceOperations,name)(None,*args)
+
+
+    def test_extracted_guide_contains_its_own_station(self):
+        rows=GUIDES+[
+            ["am","point","u",.5],["bm","point","v",.5],
+            ["m","spline",["am","bm"]],["out","loft",["g","m","h"],["u","v"]]]
+        self.assertEqual(compile_surface(rows)["pieces"],1)
+        with self.assertRaisesRegex(ValueError,"unused construction"):
+            compile_surface(rows[:-1]+[["extra","point","v",.8],rows[-1]])
+        with self.assertRaisesRegex(ValueError,"missing intermediate"):
+            compile_surface(rows[:-2]+[["m","spline",["am","a"]],rows[-1]])
