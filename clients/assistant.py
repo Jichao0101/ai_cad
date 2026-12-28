@@ -1,6 +1,7 @@
 """Shared client protocol for the conversational panel and CLI."""
 from pathlib import Path
 from http.client import HTTPConnection
+import os
 import subprocess
 import sys
 import json
@@ -8,7 +9,8 @@ import time
 
 from ai_cad.contracts.endpoint import identity, directory
 
-HOME = Path(__file__).resolve().parents[1]
+FROZEN = getattr(sys, "frozen", False)
+HOME = Path(sys.executable).parent if FROZEN else Path(__file__).resolve().parents[1]
 
 
 class Client:
@@ -21,8 +23,9 @@ class Client:
                 return
             except (OSError,ConnectionError):
                 pass
-            subprocess.Popen([sys.executable,"-E","-s","-B","-X","utf8","-m",
-                              "ai_cad.bootstrap.service",str(pid),self.key],
+            launch_args = ["service"] if FROZEN else ["-E","-s","-B","-X","utf8","-m","ai_cad.bootstrap.service"]
+            subprocess.Popen([sys.executable,*launch_args,str(pid),self.key],
+                             env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT":"1"} if FROZEN else None,
                              cwd=HOME,creationflags=subprocess.CREATE_NO_WINDOW,
                              stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             for _ in range(100):
@@ -58,7 +61,15 @@ class Client:
         while view["status"] == "running":
             notify(view)
             time.sleep(.45)
-            view = self.call("query",task=view["task"])
+            # A long V5 update can delay a poll. Repeat only the read for this task.
+            for attempt in range(3):
+                try:
+                    view = self.call("query",task=view["task"])
+                    break
+                except TimeoutError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1)
         return view
 
     def review(self, action, task, item, **args):

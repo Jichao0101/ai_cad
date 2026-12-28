@@ -213,7 +213,7 @@ class Panel:
         paths=filedialog.askopenfilenames(title="选择设计输入，可多选",filetypes=[("CATIA 零件","*.CATPart")])
         if not paths:return
         self.bind("design",list(paths),"、".join(Path(p).name for p in paths),
-                  "查看零件结构" if len(paths)==1 else "请检查方向盘设计输入并核对几何基准")
+                  "查看零件结构" if len(paths)==1 else "请构建方向盘骨架")
         self.title.config(text="设计输入")
 
     def choose_roles(self):

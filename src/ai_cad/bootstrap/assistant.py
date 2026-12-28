@@ -2,6 +2,8 @@
 from pathlib import Path
 from uuid import uuid4
 import json
+import os
+import sys
 from ai_cad.backends.catia.panel import Host
 from ai_cad.backends.catia.reader import digest
 from ai_cad.application.controller import Controller
@@ -9,8 +11,12 @@ from ai_cad.contracts import Task,Tool
 from ai_cad.core.catalog import Catalog,Binding
 from ai_cad.core.journal import fingerprint
 
-HOME=Path(__file__).resolve().parents[3]
-EXE=Path("D:/catia/win_b64/code/bin/CNEXT.exe")
+if getattr(sys, "frozen", False):
+    HOME=Path(os.environ["AICAD2_INSTALLATION"]).resolve().parent
+    EXE=Path(os.environ["AICAD2_CNEXT"]).resolve(strict=True)
+else:
+    HOME=Path(__file__).resolve().parents[3]
+    EXE=Path(os.environ.get("AICAD2_CNEXT","D:/catia/win_b64/code/bin/CNEXT.exe"))
 
 
 def candidates(view):

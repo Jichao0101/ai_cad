@@ -59,7 +59,7 @@ def serve(pid,key,folder):
     with cad_thread():
         from ai_cad.backends.catia.session import connect
         connect(pid,EXE)
-    study = os.environ.get("AICAD2_STUDY")=="1"
+    study = not getattr(sys,"frozen",False) and os.environ.get("AICAD2_STUDY")=="1"
     factory = Session
     if study:
         from tools.evaluation.assistant import StudySession
@@ -82,7 +82,7 @@ def serve(pid,key,folder):
             endpoint.unlink(missing_ok=True)
 
 
-if __name__=="__main__":
+def main():
     pid = int(sys.argv[1])
     key = identity(pid)
     folder = directory(key)
@@ -95,3 +95,6 @@ if __name__=="__main__":
         with (folder/"startup.log").open("a",encoding="utf8") as log:
             traceback.print_exc(file=log)
         raise
+
+if __name__=="__main__":
+    main()

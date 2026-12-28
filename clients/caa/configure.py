@@ -48,6 +48,7 @@ def main():
                         help="Resolved CATUserSettingPath of the working CATIA V5 session; copied to a new isolated profile")
     parser.add_argument("--catia", type=Path, required=True)
     parser.add_argument("--client", type=Path, required=True, help="Virtual environment pythonw executable")
+    parser.add_argument("--installation",type=Path)
     parser.add_argument("--study",action="store_true",help="Enable development-only synthetic Qwen trials")
     args = parser.parse_args()
     client = args.client.resolve(strict=True)
@@ -55,7 +56,7 @@ def main():
     if not client.is_file() or not catstart.is_file():
         raise ValueError("Client and CATSTART must be executable files")
     runtime = args.runtime.resolve(strict=True); output = args.output.resolve()
-    home = Path(__file__).resolve().parents[2]
+    home = client.parent if args.installation else Path(__file__).resolve().parents[2]
     output.mkdir(parents=True, exist_ok=True)
     additions = {"PATH": str(runtime / "code/bin"), "CATDLLPath": str(runtime / "code/bin"),
                  "CATDictionaryPath": str(runtime / "code/dictionary"),
@@ -66,7 +67,10 @@ def main():
     seed = seed_settings(args.settings_source, output / "settings")
     (output / "settings-seed.json").write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
     overrides = {"AICAD2_STUDY": "1" if args.study else "0", "CATUserSettingPath": str(output / "settings"),
-                 "AICAD2_PYTHON": str(client), "AICAD2_HOME": str(home),
+                 "AICAD2_PYTHON": "" if args.installation else str(client),
+                 "AICAD2_CLIENT": str(client) if args.installation else "",
+                 "AICAD2_INSTALLATION": str(args.installation.resolve()) if args.installation else "",
+                 "AICAD2_CNEXT": str(catstart.with_name("CNEXT.exe")), "AICAD2_HOME": str(home),
                  "AI_CAD_TRACE": str(output / "addin-trace.log")}
     lines = [line for line in body.splitlines() if line.partition("=")[0] not in set(overrides) | {"AI_CAD_PYTHON", "AI_CAD_PANEL", "AI_CAD_CONNECTION", "AI_CAD_CLIENT_JOURNALS", "AI_CAD_AUTO_CONFIRM"}]
     lines.extend(name + "=" + value for name, value in overrides.items())

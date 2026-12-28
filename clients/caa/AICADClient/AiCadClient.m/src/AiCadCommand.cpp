@@ -28,13 +28,15 @@ class AiCadCommand : public CATStateCommand
  virtual void BuildGraph()
  {
   AiCadTrace("callback");
-  std::wstring client=Environment(L"AICAD2_PYTHON"),installation=Environment(L"AICAD2_HOME");
+  std::wstring client=Environment(L"AICAD2_CLIENT"),installation=Environment(L"AICAD2_HOME");
+  bool installed=!client.empty();
+  if(!installed)client=Environment(L"AICAD2_PYTHON");
   if(client.empty()||installation.empty()) {
    MessageBoxW(NULL,L"AI CAD launch configuration is missing. Use the isolated CATEnv launcher.",L"AI CAD",MB_OK|MB_ICONERROR);
    AiCadTrace("missing_launch_configuration"); RequestDelayedDestruction(); return;
   }
   wchar_t pid[32];swprintf_s(pid,L"%lu",GetCurrentProcessId());
-  std::wstring line=Argument(client)+L" -E -s -B -X utf8 -m clients.panel --pid "+pid;
+  std::wstring line=Argument(client)+(installed?L" panel --pid ":L" -E -s -B -X utf8 -m clients.panel --pid ")+pid;
   std::vector<wchar_t> command(line.begin(),line.end());command.push_back(0);
   STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};
   if(CreateProcessW(client.c_str(),&command[0],NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,installation.c_str(),&startup,&process)) {

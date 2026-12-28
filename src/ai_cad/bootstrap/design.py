@@ -1,6 +1,5 @@
 """Bind local design intake tools to one immutable file set."""
 import json
-import os
 from copy import deepcopy
 from pathlib import Path
 import stat
@@ -15,7 +14,7 @@ from ai_cad.agent.design_request import intent
 from ai_cad.application import armature_report
 from ai_cad.application.controller import Controller
 from ai_cad.backends.catia.source_set import Sources
-from ai_cad.backends.model.chat import local_chat
+from ai_cad.bootstrap.model import design_model
 from ai_cad.contracts import Task, Tool
 from ai_cad.core.catalog import Binding, Catalog
 from ai_cad.core.journal import fingerprint
@@ -79,10 +78,8 @@ class Design:
             run, result = self.observe("cad.design_measure",fingerprint([self.version,self.bound]))
         except ValueError as exc:
             return self.prompt({r:i for r,i in choices.items() if r in ROLES and type(i) is int and 0<=i<len(self.rows)},str(exc))
-        url = os.environ.get("AICAD2_LOCAL_URL")
-        invoke = local_chat(url,os.environ.get("AICAD2_LOCAL_MODEL","")) if url else None
-        self.invoke = invoke
-        request = intent(self.goal,invoke)
+        self.invoke = design_model()
+        request = intent(self.goal,self.invoke)
         self.sources.verify()
         self.snapshot = dict(version=self.version,sources=self.sources.files,bindings=self.bound,
                              units="mm",frame="design_global",intent=request,run=run,

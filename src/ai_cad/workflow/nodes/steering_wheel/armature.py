@@ -1,14 +1,12 @@
 """Derive a single versioned armature plan from the current seven bound roles."""
-from importlib.resources import files
-import json
+from .catia.resources import data
 
 from ai_cad.domain.steering_wheel import auto_selection, flow, input_bindings
 from .catia import checks, design_parameters, input_catalog
 
 
 def template():
-    spec = files("ai_cad.domain.steering_wheel").joinpath("armature.json")
-    return json.loads(spec.read_text(encoding="utf8"))
+    return data("ai_cad.domain.steering_wheel", "armature.json")
 
 
 def plan(snapshot, sources, root, notify):
