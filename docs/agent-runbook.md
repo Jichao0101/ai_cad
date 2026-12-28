@@ -518,15 +518,23 @@ audit.json 记录候选身份、隐藏参照检查、原始指标和模型选择
 
 ## 对话面板联调
 
-从仓库根目录使用本机已验证的标准 V5、RADE 及独立虚拟环境。下面的输出目录仅供首次构建。复测已有版本可直接使用最后一行，更新 DLL 时先退出该宿主并换用空目录。面板校验本机标准 CNEXT 路径和宿主身份。
+从仓库根目录使用本机已验证的标准 V5、RADE 及独立虚拟环境。下面的输出目录仅供首次构建。复测已有版本可直接使用最后一行，更新 DLL 时先退出该宿主并换用空目录。服务校验本机标准 CNEXT 路径和宿主身份。
 
 ```powershell
 & .venv/Scripts/python.exe -m pip install -e '.[precision]'
 ./clients/caa/build.ps1 -Output runs/panel-v5/build2
-& .venv/Scripts/python.exe clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --runtime runs/panel-v5/build2/win_b64 --settings-source "$env:APPDATA/DassaultSystemes/CATSettings" --catia D:/catia/win_b64 --client .venv/Scripts/pythonw.exe --output runs/panel-v5/host
-& ./runs/panel-v5/host/launch.cmd
+& .venv/Scripts/python.exe clients/caa/configure.py --base-env D:/ProgramData/DassaultSystems/CATEnv/CATIA_P3.V5-6R2022.B32.txt --runtime runs/panel-v5/build2/win_b64 --settings-source "$env:APPDATA/DassaultSystemes/CATSettings" --catia D:/catia/win_b64 --client .venv/Scripts/pythonw.exe --output runs/panel-v5/host-service --study
+& ./runs/panel-v5/host-service/launch.cmd
 ```
 
-核对标准 V5 所加载的 AiCadClient.dll 和 host/addin-trace.log。点击方向盘按钮，从文件副本查看结构或引用当前选中曲面。公网联调只在空窗口选择合成曲面试算，runs/panel-v5/qwen.path 仅存获授权的本机配置文件路径。文字和合成几何摘要会发送到 Qwen。禁止输入客户数据。
+以上命令显式启用开发试算。本地只读配置请去掉 --study 并指定新的独立输出目录。核对标准 V5 所加载的 AiCadClient.dll 和 host-service/addin-trace.log。点击方向盘按钮，从文件副本查看结构或引用当前选中曲面。公网联调只在空窗口选择合成曲面试算，runs/panel-v5/qwen.path 仅存获授权的本机配置文件路径。文字和合成几何摘要会发送到 Qwen。禁止输入客户数据。
 
 点击候选可只读预览。直接发送意见会关闭未改动的预览并提交同任务修订。核对 runs/assistant 下对应目录的两份阶段报告、候选读回和报告标识。工程师自行决定是否采纳。异常时核对 errors.log 和 state 记录，避免重放不明写入。
+
+### 面板服务重连
+
+点击插件会启动或连接仅监听回环地址的服务。CLI 默认只连接已经启动的服务。在仓库根目录执行 `& .venv/Scripts/python.exe -X utf8 -m clients.cli --pid $hostPid query`，其中 $hostPid 是标准 CNEXT 的 PID。查询结果的 task 标识服务任务，消息中的 run 标识控制器运行。关闭面板再打开时，两者应保持一致。
+
+其他操作通过 --stdin 接收 JSON。create 使用 previous、mode、value 和 text，previous 是上一项 task，首次为 null。preview、revise、confirm、reject 都要带当前 task、run、wait 和 report_id。预览加 key，修改加 text。提交阶段确认须由工程师明确决定。
+
+本机记录位于 %LOCALAPPDATA%/AI-CAD2/sessions 下按进程及创建时间分隔的目录。latest.json 保存任务快照，endpoint.json 含本机连接凭据，禁止复制或提交。面板异常可重新打开。服务中断则核对快照、运行目录及 V5，未决任务隔离后只能查阅。宿主退出后旧服务停止，新宿主从空会话启动。
