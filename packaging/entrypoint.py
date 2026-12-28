@@ -13,6 +13,14 @@ def main():
     elif action=="service":
         from ai_cad.bootstrap.service import main as start
     elif action=="verify":
+        from clients.panel.__main__ import Panel, tk
+        root = tk.Tk()
+        root.withdraw()
+        try:
+            Panel(root, 0, connect_service=False)
+            root.update_idletasks()
+        finally:
+            root.destroy()
         from ai_cad import _assets
         from ai_cad.workflow.nodes.steering_wheel.armature import template
         from ai_cad.domain.steering_wheel.flow import ordered_steps

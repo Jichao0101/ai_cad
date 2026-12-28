@@ -39,7 +39,7 @@ def button(p,text,command,main=False,side="left",**kw):
 
 
 class Panel:
-    def __init__(self,w,pid):
+    def __init__(self,w,pid,*,connect_service=True):
         self.w=w
         self.pid=pid
         self.messages=[]
@@ -86,11 +86,12 @@ class Panel:
         self.canvas.bind("<Configure>",lambda e:self.canvas.itemconfigure(item,width=e.width))
         self.feed.bind("<Configure>",lambda e:self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         w.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
-        threading.Thread(target=self.worker,daemon=True).start()
-        self.draw()
         self.binding=None
         self.task=None
         self.study_enabled=False
+        self.draw()
+        if not connect_service:return
+        threading.Thread(target=self.worker,daemon=True).start()
         self.submit(self.connect,self.restore)
         w.after(90,self.poll)
         w.attributes("-topmost",True)
@@ -120,7 +121,8 @@ class Panel:
                 self.note.config(text="开发试算 · 发送的文字和合成几何摘要将提交至公网 Qwen")
             elif mode=="design":
                 self.title.config(text="方向盘设计")
-                self.file.config(text="多文件设计输入   /   本机处理")
+                self.file.config(text="方向盘设计输入   /   隔离副本")
+                self.note.config(text="阶段完成后可预览模型、查看报告或输入修改意见")
             elif view["status"]!="running":
                 self.input=None
                 self.file.config(text="本机只读检查已结束，请重新引用下一个输入")
@@ -215,6 +217,7 @@ class Panel:
         self.bind("design",list(paths),"、".join(Path(p).name for p in paths),
                   "查看零件结构" if len(paths)==1 else "请构建方向盘骨架")
         self.title.config(text="设计输入")
+        self.note.config(text="输入文件保留原样，组件与报告保存在独立目录")
 
     def choose_roles(self):
         if self.busy or not self.binding:return
@@ -287,7 +290,8 @@ class Panel:
 
     def decision(self,item,accept):
         if self.busy or item is not self.last:return
-        if messagebox.askyesno("阶段审阅","采纳报告中推荐的候选？" if accept else "结束本轮并保留已有记录？"):
+        question = "确认当前阶段的模型及报告？" if item.get("armature") else "采纳报告中推荐的候选？"
+        if messagebox.askyesno("阶段审阅",question if accept else "结束本轮并保留已有记录？"):
             self.submit(lambda:self.follow(self.client.review("confirm" if accept else "reject",self.task,item)),self.restore)
 
     def preview(self,item,key):
@@ -344,8 +348,8 @@ class Panel:
                 button(frame(area),"查看检查报告 ↗",lambda p=msg["report"]:os.startfile(p))
             if msg is self.last:
                 row=frame(area,pady=5)
-                button(row,"确认此阶段" if msg.get("armature") else "确认推荐方案",lambda:self.decision(msg,True),True)
-                button(row,"结束本轮",lambda:self.decision(msg,False),padx=8)
+                button(row,"确认此阶段" if msg.get("armature") else "确认推荐方案",lambda i=msg:self.decision(i,True),True)
+                button(row,"结束本轮",lambda i=msg:self.decision(i,False),padx=8)
         self.w.after(70,lambda:self.canvas.yview_moveto(1))
 
 
