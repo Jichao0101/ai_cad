@@ -13,4 +13,6 @@ if not "%_AICAD_BUILD_RESULT%"=="0" exit /b %_AICAD_BUILD_RESULT%
 findstr /C:"# make-ERROR:" /C:"# syst-ERROR:" /C:"error C" /C:"error LNK" mkmk.log >nul
 if not errorlevel 1 exit /b 1
 if not exist "win_b64\code\bin\AiCadClient.dll" exit /b 3
+if not exist "win_b64\code\bin\AiCadNativeRead.dll" exit /b 3
+if not exist "win_b64\code\bin\AiCadNativeCommands.dll" exit /b 3
 exit /b 0

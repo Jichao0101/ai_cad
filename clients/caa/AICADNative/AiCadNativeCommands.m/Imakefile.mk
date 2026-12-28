@@ -1,0 +1,2 @@
+BUILT_OBJECT_TYPE=SHARED LIBRARY
+LINK_WITH=AiCadNativeRead JS0GROUP JS0FM CATApplicationFrame CATDialogEngine CATObjectModelerBase
