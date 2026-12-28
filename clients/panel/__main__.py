@@ -240,15 +240,30 @@ class Panel:
         shared=tk.BooleanVar(dialog)
         ttk.Checkbutton(dialog,text="已核对所选文件使用毫米和同一设计坐标系",variable=shared).grid(
             row=len(fields),column=1,sticky="w",padx=12,pady=12)
+        output=tk.StringVar(dialog)
+        def select_output():
+            path=filedialog.askdirectory(parent=dialog,mustexist=True,title="选择输出目录")
+            if path:output.set(path)
+        options=ttk.Frame(dialog)
+        options.grid(row=len(fields)+1,column=1,sticky="ew",padx=12)
+        ttk.Button(options,text="另选输出目录",command=select_output).pack(side="left")
+        ttk.Button(options,text="恢复默认",command=lambda:output.set("")).pack(side="left",padx=8)
+        caption=ttk.Label(options,wraplength=385)
+        caption.pack(side="left")
+        def describe(*args):
+            caption.configure(text=output.get() or "默认保存在 A 面文件旁的 AI_CAD_Output")
+        output.trace_add("write",describe)
+        describe()
         def apply():
             choices={role:order[box.current()] for role,(box,order) in fields.items() if box.current()>=0}
             if not shared.get() or len(set(choices.values()))!=len(fields):
                 messagebox.showinfo("核对输入","请为每个角色选择不同对象并核对坐标。",parent=dialog)
                 return
+            target=output.get() or None
             dialog.destroy()
             self.submit(lambda:self.follow(self.client.call("bind",task=self.task,
-                binding=item["binding"],choices=choices,shared_mm=True)),self.restore)
-        ttk.Button(dialog,text="确认并继续",command=apply).grid(row=len(fields)+1,column=1,pady=10,sticky="e",padx=12)
+                binding=item["binding"],choices=choices,shared_mm=True,output_directory=target)),self.restore)
+        ttk.Button(dialog,text="确认并继续",command=apply).grid(row=len(fields)+2,column=1,pady=10,sticky="e",padx=12)
 
     def reference(self):
         if self.busy or self.last or self.binding:return

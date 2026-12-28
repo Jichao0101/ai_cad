@@ -83,6 +83,11 @@ class Tasks:
                         raise ValueError("选区版本已过期。")
                     if data.get("shared_mm") is not True or not isinstance(data.get("choices"),dict):
                         raise ValueError("请核对角色、毫米单位及共享坐标。")
+                    output = data.get("output_directory")
+                    if output is not None:
+                        if not isinstance(output,str) or not Path(output).is_absolute() or not Path(output).is_dir():
+                            raise ValueError("请选择已有的输出目录。")
+                        data["output_directory"] = Path(output).resolve(strict=True)
                 elif action == "abandon":
                     if v["status"]!="binding" or data.get("task")!=v["task"]:
                         raise ValueError("当前没有待选择输入。")
@@ -138,7 +143,7 @@ class Tasks:
                             execute = self.session.start if data["mode"] == "study" else self.session.read
                             result = execute(data["text"])
                     elif action=="bind":
-                        result = self.session.design.accept(data["choices"])
+                        result = self.session.design.accept(data["choices"], data.get("output_directory"))
                     else:
                         result = self.session.respond(
                             data["item"], opinion=data["text"] if action=="revise" else None,

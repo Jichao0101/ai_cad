@@ -30,6 +30,20 @@ class ServiceTests(TestCase):
             time.sleep(.01)
         self.fail("task timeout")
 
+    def test_design_output_is_optional_and_only_on_the_bound_task(self):
+        self.session.prepare_design.return_value=dict(binding="bind",text="roles")
+        self.session.design.accept.return_value=self.first
+        task=self.cli.call("create",mode="design",text="构建骨架",value=["A","B"])["task"]
+        self.assertEqual(self.finish()["status"],"binding")
+        request=dict(task=task,binding="bind",choices={},shared_mm=True)
+        for invalid in ("relative",str(self.root/"missing"),42):
+            with self.assertRaises(ValueError):
+                self.cli.call("bind",**request,output_directory=invalid)
+        self.session.design.accept.assert_not_called()
+        self.cli.call("bind",**request,output_directory=str(self.root))
+        self.assertEqual(self.finish()["status"],"review")
+        self.session.design.accept.assert_called_once_with({},self.root.resolve())
+
     def test_busy_stale_and_shared_decision(self):
         release=Event()
         self.addCleanup(release.set)

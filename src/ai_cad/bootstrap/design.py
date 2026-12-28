@@ -70,7 +70,7 @@ class Design:
         return dict(text=message,run=self.run,binding=self.token,roles=list(ROLES),
                     labels=[row["label"] for row in self.rows],choices=choices)
 
-    def accept(self, choices):
+    def accept(self, choices, output_directory=None):
         self.sources.verify()
         try:
             self.bound = bind(self.rows,choices,self.sources.files)
@@ -88,17 +88,18 @@ class Design:
         path.write_text(json.dumps(self.snapshot,ensure_ascii=False,indent=2),encoding="utf8")
         action = request["action"]
         if action in {"build","fill"}:
-            return self.build()
+            return self.build(output_directory)
         summary = {"inspect":"核对输入","build":"构建骨架","fill":"尽量填充",
                    "thin_baffle":"辐板减薄","clarify":"需要明确设计目标"}[action]
         return dict(run=run,report=str(path),intent=request,stopped=action!="inspect",
                     text=f"已核对 {len(self.sources.files)} 个文件、七个角色和对称基准。设计要求为{summary}。"
                          +("已完成输入检查。" if action=="inspect" else "开始新任务时请说明构建要求，减薄操作需要已有骨架。"))
 
-    def build(self):
+    def build(self, output_directory):
         src = self.sources.files[self.bound["A面"]["source"]]
-        self.root = Path(src["path"]).parent/"AI_CAD_Output"/("ai-cad-"+uuid4().hex)
-        self.root.mkdir(parents=True)
+        parent = output_directory or Path(src["path"]).parent/"AI_CAD_Output"
+        self.root = parent/("ai-cad-"+uuid4().hex)
+        self.root.mkdir(parents=output_directory is None)
         sources = Sources(self.session.host,self.root,[row["path"] for row in self.sources.files.values()])
         persist(self.root/"design-input.json", self.snapshot)
         with construction(FeatureAccess()):
