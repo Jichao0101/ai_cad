@@ -50,6 +50,11 @@ class Session:
         self.input=None
         self.run=None
 
+    def prepare_design(self,paths,text):
+        from ai_cad.bootstrap.design import Design
+        self.design = Design(self, paths, text)
+        return self.design.prepare()
+
     def read(self,text):
         mode,value=self.input
         expected="查看零件结构" if mode=="file" else ("测量曲面面积" if len(value["keys"])==1 else "测量最小距离")

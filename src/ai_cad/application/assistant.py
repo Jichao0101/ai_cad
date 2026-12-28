@@ -24,7 +24,7 @@ class Tasks:
             previous = json.loads(latest.read_text(encoding="utf8"))
             self.view = previous
             self.view["study"] = study
-            if previous["status"] in {"running", "review"}:
+            if previous["status"] in {"running", "review","binding"}:
                 # A new process has no live Controller or authorisation for old writes.
                 self.view["messages"].append(dict(
                     stopped=True, text="服务已重启。原任务已隔离，请核对报告和 V5 产物。未重新执行或确认。"))
@@ -54,19 +54,22 @@ class Tasks:
             if self.busy or not self.alive():
                 raise ValueError("任务进行中或宿主已变化。")
             if action == "selection":
-                if v["status"] == "review":
+                if v["status"] in {"review","binding"}:
                     raise ValueError("当前有待确认任务。")
                 reply = Queue()
                 self.busy = True
                 self.jobs.put((action, {}, reply))
             else:
                 if action == "create":
-                    if v["status"] == "review" or data.get("previous") != v["task"]:
+                    if v["status"] in {"review","binding"} or data.get("previous") != v["task"]:
                         raise ValueError("当前任务已变化，请刷新。")
                     mode, value = data["mode"], data.get("value")
                     if mode == "study":
                         if not self.study or value is not None or set(data)-{"mode","text","previous","value"}:
                             raise ValueError("仅开发环境支持合成试算。")
+                    elif mode == "design":
+                        if not isinstance(value,list) or not value:
+                            raise ValueError("请添加设计文件。")
                     elif mode == "file":
                         path = Path(value).resolve(strict=True)
                         if path.suffix.lower() != ".catpart" or not path.is_file():
@@ -74,6 +77,17 @@ class Tasks:
                         data["value"] = path
                     elif mode != "selection" or not isinstance(value, dict):
                         raise ValueError("无效的输入类型。")
+                elif action == "bind":
+                    if (v["status"]!="binding" or data.get("task")!=v["task"] or
+                            data.get("binding")!=v["messages"][-1]["binding"]):
+                        raise ValueError("选区版本已过期。")
+                    if data.get("shared_mm") is not True or not isinstance(data.get("choices"),dict):
+                        raise ValueError("请核对角色、毫米单位及共享坐标。")
+                elif action == "abandon":
+                    if v["status"]!="binding" or data.get("task")!=v["task"]:
+                        raise ValueError("当前没有待选择输入。")
+                    self._store(status="abandoned",progress="")
+                    return deepcopy(self.view)
                 elif action in {"preview","revise","confirm","reject"}:
                     if v["status"] != "review" or data.get("task") != v["task"]:
                         raise ValueError("当前任务未在等待确认。")
@@ -118,8 +132,13 @@ class Tasks:
                         self.session = self.factory(self._progress)
                         self._store(artifacts=str(self.session.root))
                         self.session.input = (data["mode"], data.get("value"))
-                        execute = self.session.start if data["mode"] == "study" else self.session.read
-                        result = execute(data["text"])
+                        if data["mode"]=="design":
+                            result = self.session.prepare_design(data["value"],data["text"])
+                        else:
+                            execute = self.session.start if data["mode"] == "study" else self.session.read
+                            result = execute(data["text"])
+                    elif action=="bind":
+                        result = self.session.design.accept(data["choices"])
                     else:
                         result = self.session.respond(
                             data["item"], opinion=data["text"] if action=="revise" else None,
@@ -133,6 +152,8 @@ class Tasks:
                                 self.view["messages"].append(result)
                             last = self.view["messages"][-1]
                             status = "review" if last.get("review") else ("stopped" if last.get("stopped") else "done")
+                            if last.get("binding"):
+                                status = "binding"
                             self._store(status=status, progress="")
                         self.busy = False
                 except Exception as exc:

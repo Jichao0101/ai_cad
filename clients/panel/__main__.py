@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,os,queue,threading,traceback
 import tkinter as tk
-from tkinter import filedialog,messagebox
+from tkinter import filedialog,messagebox,ttk
 
 from clients.assistant import Client,HOME
 
@@ -88,6 +88,7 @@ class Panel:
         w.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
         threading.Thread(target=self.worker,daemon=True).start()
         self.draw()
+        self.binding=None
         self.task=None
         self.study_enabled=False
         self.submit(self.connect,self.restore)
@@ -108,6 +109,7 @@ class Panel:
         self.messages=view["messages"]
         if view["status"]=="isolated":
             self.messages[-1]["text"]+=" 记录目录 "+view.get("artifacts","")
+        self.binding=self.messages[-1] if view["status"]=="binding" else None
         self.last=self.messages[-1] if view["status"]=="review" else None
         if view.get("mode"):
             mode=view["mode"]
@@ -116,6 +118,9 @@ class Panel:
             if mode=="study":
                 self.file.config(text="合成自由曲面   /   标准 V5   /   Qwen")
                 self.note.config(text="开发试算 · 发送的文字和合成几何摘要将提交至公网 Qwen")
+            elif mode=="design":
+                self.title.config(text="方向盘设计")
+                self.file.config(text="多文件设计输入   /   本机处理")
             elif view["status"]!="running":
                 self.input=None
                 self.file.config(text="本机只读检查已结束，请重新引用下一个输入")
@@ -163,6 +168,9 @@ class Panel:
 
     def new(self):
         if self.busy:return
+        if self.binding:
+            self.submit(lambda:self.client.call("abandon",task=self.task),self.restore)
+            return
         if self.last:
             messagebox.showinfo("等待审阅","当前结果尚未处理，请确认、修改或结束本轮。")
             return
@@ -188,7 +196,7 @@ class Panel:
         log.config(state="disabled")
 
     def bind(self,mode,value,name,example):
-        if self.busy or self.last:return
+        if self.busy or self.last or self.binding:return
         if self.messages or self.input:self.new()
         self.input=(mode,value)
         self.file.config(text=name)
@@ -201,12 +209,46 @@ class Panel:
         self.entry.focus_set()
 
     def attach(self):
-        if self.busy or self.last:return
-        path=filedialog.askopenfilename(filetypes=[("CATIA 零件","*.CATPart")])
-        if path:self.bind("file",Path(path).resolve(),Path(path).name,"查看零件结构")
+        if self.busy or self.last or self.binding:return
+        paths=filedialog.askopenfilenames(title="选择设计输入，可多选",filetypes=[("CATIA 零件","*.CATPart")])
+        if not paths:return
+        self.bind("design",list(paths),"、".join(Path(p).name for p in paths),
+                  "查看零件结构" if len(paths)==1 else "请检查方向盘设计输入并核对几何基准")
+        self.title.config(text="设计输入")
+
+    def choose_roles(self):
+        if self.busy or not self.binding:return
+        item=self.binding
+        dialog=tk.Toplevel(self.w)
+        dialog.title("选择设计对象")
+        dialog.transient(self.w)
+        dialog.grab_set()
+        dialog.columnconfigure(1,weight=1)
+        fields={}
+        for i,role in enumerate(item["roles"]):
+            ttk.Label(dialog,text=role).grid(row=i,column=0,padx=12,pady=7)
+            labels=item["labels"]
+            order=sorted(range(len(labels)),key=lambda j:role not in labels[j].split(" / ")[-1])
+            combo=ttk.Combobox(dialog,state="readonly",width=85,
+                               values=[labels[j] for j in order])
+            combo.grid(row=i,column=1,sticky="ew",padx=12)
+            if role in item["choices"]:combo.current(order.index(item["choices"][role]))
+            fields[role]=(combo,order)
+        shared=tk.BooleanVar(dialog)
+        ttk.Checkbutton(dialog,text="已核对所选文件使用毫米和同一设计坐标系",variable=shared).grid(
+            row=len(fields),column=1,sticky="w",padx=12,pady=12)
+        def apply():
+            choices={role:order[box.current()] for role,(box,order) in fields.items() if box.current()>=0}
+            if not shared.get() or len(set(choices.values()))!=len(fields):
+                messagebox.showinfo("核对输入","请为每个角色选择不同对象并核对坐标。",parent=dialog)
+                return
+            dialog.destroy()
+            self.submit(lambda:self.follow(self.client.call("bind",task=self.task,
+                binding=item["binding"],choices=choices,shared_mm=True)),self.restore)
+        ttk.Button(dialog,text="确认并继续",command=apply).grid(row=len(fields)+1,column=1,pady=10,sticky="e",padx=12)
 
     def reference(self):
-        if self.busy or self.last:return
+        if self.busy or self.last or self.binding:return
         self.submit(lambda:self.client.call("selection"),lambda sel:self.bind("selection",sel,
             Path(sel["path"]).name+" · 已选 "+str(len(sel["keys"]))+" 张曲面",
             "测量曲面面积" if len(sel["keys"])==1 else "测量最小距离"))
@@ -227,6 +269,11 @@ class Panel:
             self.status.config(text="● 请先添加设计输入")
             return
         mode,value=self.input
+        if self.binding:
+            self.choose_roles()
+            return
+        if mode=="design" and value and len(value)==1 and text=="查看零件结构":
+            mode,value="file",value[0]
         prior=self.last
         if prior:
             request=lambda:self.client.review("revise",self.task,prior,text=text)
@@ -251,19 +298,21 @@ class Panel:
         for child in self.feed.winfo_children():child.destroy()
         stopped=self.messages and self.messages[-1].get("stopped")
         self.status.config(text="● 等待确认" if self.last else ("● 已停止" if stopped else "● 就绪"),fg="#995e00" if self.last or stopped else TEAL)
+        if self.binding:
+            self.status.config(text="● 等待选择设计对象",fg="#995e00")
         if not self.messages:
             area=frame(self.feed,padx=20,pady=18)
             label(area,"◉   AI CAD",11,TEAL,True)
             if not self.input:
                 label(area,"想在当前零件上完成什么设计？",13,INK,True,pady=10)
-                label(area,"添加 CATPart 查看结构，或在 V5 选择一张曲面测面积、两张曲面测最小距离。",10,MUTE)
-                for name,fn in [("＋  添加本地零件",self.attach),("◎  引用选中几何",self.reference),
+                label(area,"多选 CATPart 核对设计输入，单选查看结构，或在 V5 选择一张曲面测面积、两张曲面测最小距离。",10,MUTE)
+                for name,fn in [("＋  添加设计文件（可多选）",self.attach),("◎  引用选中几何",self.reference),
                                 ("◇  合成曲面试算   ·   Qwen",self.study)]:
                     if fn==self.study and not getattr(self,"study_enabled",False):continue
                     button(frame(area,"#f2f7f7",pady=6),name,fn,pady=4,padx=5)
             else:
                 label(area,"请在下方输入设计目标。仅使用合成零件，请勿输入客户资料。" if self.input[0]=="study"
-                      else "已引用本地输入。发送下方只读指令即可查看实测结果。",pady=10)
+                      else "发送设计要求后读取文件并核对角色。文件及几何留在本机。",pady=10)
         for msg in self.messages:
             if "user" in msg:
                 label(frame(self.feed,"#edf2fa",padx=(65,17),pady=10),msg["user"],padx=12,pady=10)
@@ -271,6 +320,8 @@ class Panel:
             area=frame(self.feed,padx=18,pady=9)
             label(area,"◉   AI CAD",10,TEAL,True)
             label(area,msg["text"],pady=7)
+            if msg is self.binding:
+                button(frame(area),"选择设计对象",self.choose_roles,True)
             if msg.get("rows"):
                 label(area,"候选方案                         最大间隙          法向夹角",9,MUTE)
                 for j,row in enumerate(msg["rows"]):

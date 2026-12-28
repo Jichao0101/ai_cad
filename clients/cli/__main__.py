@@ -9,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pid",type=int,required=True)
     parser.add_argument("action",nargs="?",default="query",
-                        choices=["query","selection","create","preview","revise","confirm","reject"])
+                        choices=["query","selection","create","bind","abandon","preview","revise","confirm","reject"])
     parser.add_argument("--stdin",action="store_true",help="Read request fields as a JSON object")
     parser.add_argument("--wait",action="store_true")
     args = parser.parse_args()
