@@ -102,9 +102,9 @@ class RuntimeTests(TestCase):
         subprocess.run([sys.executable, "-B", __file__, str(self.fx.root), mode, run],
                        check=True, timeout=30, capture_output=True, text=True)
 
-    def test_cli_and_panel_share_wait(self):
-        from clients.cli.__main__ import start
-        from clients.panel.status import read_status
+    def test_controller_readback_shares_wait(self):
+        from tools.evaluation.offline_graph import start
+        from tools.evaluation.read_status import read_status
         review = start(self.app, TASK)
         run = review["run_id"]
         panel = read_status(self.fx.app(), run)

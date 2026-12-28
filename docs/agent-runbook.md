@@ -65,7 +65,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 $env:PYTHONPATH = (Resolve-Path .\src).Path
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -B -m clients.cli
+.\.venv\Scripts\python.exe -B -m tools.evaluation.offline_graph
 ```
 
 默认装配只读。离线回归包含使用文件替身的受控试算、中断核对和等待确认。运行 `.\.venv\Scripts\python.exe -B tests/replay_runtime.py` 可与 [三组回放](p1-evidence.json) 对照。标准 V5 已在受控折面副本执行原生构造，真实模型调用仍待验证。阶段记录见 [进度](progress.md)。正式环境纯本地，禁止自动读取其他目录的配置。参见 [开发约定](../AGENTS.md)。

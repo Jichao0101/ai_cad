@@ -53,6 +53,9 @@ class Session:
 
     def read(self,text):
         mode,value=self.input
+        expected="查看零件结构" if mode=="file" else ("测量曲面面积" if len(value["keys"])==1 else "测量最小距离")
+        if text!=expected:
+            raise ValueError("本地只读模式支持「"+expected+"」。请重新引用输入。")
         root=self.root/uuid4().hex
         root.mkdir()
         if mode=="file":
@@ -162,3 +165,7 @@ class Session:
             self.previous=next(r for r in candidates(view) if r["selected"] and r["ready"])
             return self.present(self.engine.revise(self.run,opinion=opinion,**params))
         return self.present(self.engine.confirm(self.run,accept=accept,**params))
+
+def local_tasks(pid):
+    from ai_cad.application.assistant import Tasks
+    return Tasks(lambda notify:Session(pid,notify),cad_thread,HOME/"runs"/"host"/str(pid),study=True)

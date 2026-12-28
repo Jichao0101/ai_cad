@@ -4,7 +4,7 @@ import argparse,os,queue,threading,traceback
 import tkinter as tk
 from tkinter import filedialog,messagebox
 
-from ai_cad.bootstrap.assistant import Session,HOME
+from clients.assistant import Client,HOME
 
 TEAL="#006e68"
 INK="#20313d"
@@ -48,7 +48,7 @@ class Panel:
         self.events=queue.Queue()
         self.work=queue.Queue()
         self.last=None
-        self.session=self.fresh()
+        self.input=None
         w.title(f"AI CAD  ·  设计助手  |  V5  {pid}")
         w.configure(bg=WHITE)
         width=min(525,w.winfo_screenwidth()//2)
@@ -88,30 +88,49 @@ class Panel:
         w.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
         threading.Thread(target=self.worker,daemon=True).start()
         self.draw()
+        self.task=None
+        self.study_enabled=False
+        self.submit(self.connect,self.restore)
         w.after(90,self.poll)
         w.attributes("-topmost",True)
         w.after(600,lambda:w.attributes("-topmost",False))
 
-    def fresh(self):
-        return Session(self.pid,lambda text:self.events.put(("status",text)))
+    def connect(self):
+        self.client=Client(self.pid)
+        return self.follow(self.client.call("query"))
+
+    def follow(self,view):
+        return self.client.wait(view,lambda v:self.events.put(("status",v)))
+
+    def restore(self,view):
+        self.task=view["task"]
+        self.study_enabled=view["study"]
+        self.messages=view["messages"]
+        self.last=self.messages[-1] if view["status"]=="review" else None
+        if view.get("mode"):
+            mode=view["mode"]
+            self.input=(mode,None)
+            self.title.config(text="曲面修复" if mode=="study" else "几何检查")
+            if mode=="study":
+                self.file.config(text="合成自由曲面   /   标准 V5   /   Qwen")
+                self.note.config(text="开发试算 · 发送的文字和合成几何摘要将提交至公网 Qwen")
+            elif view["status"]!="running":
+                self.input=None
+                self.file.config(text="本机只读检查已结束，请重新引用下一个输入")
+        self.draw()
+        if view.get("progress"):
+            self.status.config(text="● "+view["progress"])
 
     def close(self):
-        if self.busy or self.last:
-            self.w.iconify()
-        else:
-            self.w.destroy()
+        self.w.destroy()
 
     def worker(self):
-        with Session.thread_scope():
-            while True:
-                fn=self.work.get()
-                try:
-                    self.events.put(("ok",fn()))
-                except Exception as exc:
-                    with (self.session.root/"errors.log").open("a",encoding="utf8") as log:
-                        traceback.print_exc(file=log)
-                    msg=str(exc) if isinstance(exc,ValueError) else type(exc).__name__+" · 请核对 V5 及任务记录"
-                    self.events.put(("error",msg))
+        while True:
+            fn=self.work.get()
+            try:
+                self.events.put(("ok",fn()))
+            except Exception as exc:
+                self.events.put(("error",str(exc)))
 
     def submit(self,fn,done):
         if self.busy:return
@@ -125,7 +144,9 @@ class Panel:
         while not self.events.empty():
             kind,data=self.events.get()
             if kind=="status":
-                self.status.config(text="● "+data)
+                if data!=getattr(self,"displayed",None):
+                    self.displayed=data
+                    self.restore(data)
                 continue
             self.busy=False
             self.send_btn.config(state="normal")
@@ -143,7 +164,7 @@ class Panel:
             messagebox.showinfo("等待审阅","当前结果尚未处理，请确认、修改或结束本轮。")
             return
         if self.messages:self.history.append(self.messages[:])
-        self.session=self.fresh()
+        self.input=None
         self.messages=[]
         self.entry.delete("1.0","end")
         self.title.config(text="设计助手")
@@ -165,8 +186,8 @@ class Panel:
 
     def bind(self,mode,value,name,example):
         if self.busy or self.last:return
-        if self.messages or self.session.input:self.new()
-        self.session.input=(mode,value)
+        if self.messages or self.input:self.new()
+        self.input=(mode,value)
         self.file.config(text=name)
         self.title.config(text="曲面修复" if mode=="study" else "几何检查")
         self.entry.delete("1.0","end")
@@ -183,7 +204,7 @@ class Panel:
 
     def reference(self):
         if self.busy or self.last:return
-        self.submit(self.session.selection,lambda sel:self.bind("selection",sel,
+        self.submit(lambda:self.client.call("selection"),lambda sel:self.bind("selection",sel,
             Path(sel["path"]).name+" · 已选 "+str(len(sel["keys"]))+" 张曲面",
             "测量曲面面积" if len(sel["keys"])==1 else "测量最小距离"))
 
@@ -199,41 +220,29 @@ class Panel:
     def send(self):
         text=self.entry.get("1.0","end").strip()
         if not text or self.busy:return
-        session=self.session
-        if not session.input:
+        if not self.input:
             self.status.config(text="● 请先添加设计输入")
             return
-        mode,value=session.input
-        if mode!="study":
-            expected="查看零件结构" if mode=="file" else ("测量曲面面积" if len(value["keys"])==1 else "测量最小距离")
-            if text!=expected:
-                self.messages.append(dict(text="本地只读模式支持「"+expected+"」。当前没有接入客户件模型推理。"))
-                self.draw()
-                return
+        mode,value=self.input
         prior=self.last
-        if mode=="study" and not prior and session.run:
-            self.status.config(text="● 请新建对话")
-            return
-        if prior:self.last=None
-        self.messages.append(dict(user=text))
+        if prior:
+            request=lambda:self.client.review("revise",self.task,prior,text=text)
+        else:
+            if self.messages:
+                self.status.config(text="● 请新建对话")
+                return
+            request=lambda:self.client.call("create",mode=mode,value=value,text=text,previous=self.task)
         self.entry.delete("1.0","end")
-        self.draw()
-        self.submit(lambda:session.respond(prior,text) if prior else
-                    (session.start(text) if mode=="study" else session.read(text)),self.result)
-
-    def result(self,item):
-        self.last=item if item.get("review") else None
-        self.messages.append(item)
-        self.draw()
+        self.submit(lambda:self.follow(request()),self.restore)
 
     def decision(self,item,accept):
         if self.busy or item is not self.last:return
         if messagebox.askyesno("阶段审阅","采纳报告中推荐的候选？" if accept else "结束本轮并保留已有记录？"):
-            self.submit(lambda:self.session.respond(item,accept=accept),self.result)
+            self.submit(lambda:self.follow(self.client.review("confirm" if accept else "reject",self.task,item)),self.restore)
 
     def preview(self,item,key):
         if self.busy or item is not self.last:return
-        self.submit(lambda:self.session.respond(item,preview=key),lambda _:self.draw())
+        self.submit(lambda:self.follow(self.client.review("preview",self.task,item,key=key)),self.restore)
 
     def draw(self):
         for child in self.feed.winfo_children():child.destroy()
@@ -242,14 +251,15 @@ class Panel:
         if not self.messages:
             area=frame(self.feed,padx=20,pady=18)
             label(area,"◉   AI CAD",11,TEAL,True)
-            if not self.session.input:
+            if not self.input:
                 label(area,"想在当前零件上完成什么设计？",13,INK,True,pady=10)
                 label(area,"添加 CATPart 查看结构，或在 V5 选择一张曲面测面积、两张曲面测最小距离。",10,MUTE)
                 for name,fn in [("＋  添加本地零件",self.attach),("◎  引用选中几何",self.reference),
                                 ("◇  合成曲面试算   ·   Qwen",self.study)]:
+                    if fn==self.study and not getattr(self,"study_enabled",False):continue
                     button(frame(area,"#f2f7f7",pady=6),name,fn,pady=4,padx=5)
             else:
-                label(area,"请在下方输入设计目标。仅使用合成零件，请勿输入客户资料。" if self.session.input[0]=="study"
+                label(area,"请在下方输入设计目标。仅使用合成零件，请勿输入客户资料。" if self.input[0]=="study"
                       else "已引用本地输入。发送下方只读指令即可查看实测结果。",pady=10)
         for msg in self.messages:
             if "user" in msg:

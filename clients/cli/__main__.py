@@ -1,36 +1,25 @@
-"""Offline assembly check only. No model, network, credentials or CAD required."""
-from tempfile import TemporaryDirectory
-
-from ai_cad.bootstrap import assemble
-from ai_cad.core.catalog import Binding
-from ai_cad.contracts import Task, Tool
-
-
-def request(payload):
-    if payload["observations"]:
-        return {"finish": "offline check only"}
-    return {"tool": "fixture.read", "args": {}}
+"""Submit a JSON request. Query is the default and never acknowledges a stage."""
+import argparse
+import json
+import sys
+from clients.assistant import Client
 
 
-def start(controller, task):
-    run = controller.create(task)
-    print(f"Task {run}", flush=True)
-    return controller.advance(run)
-
-
-def check(root):
-    controller = assemble(
-        Binding(Tool("model.decide", "model", "Static test planner"), request),
-        Binding(Tool("fixture.read", "knowledge", "Static test record"),
-                lambda p: {"status": "observed", "value": "fixture"}),
-        root=root,
-    )
-    result = start(controller, Task("check graph", "offline", frozenset({"model.decide", "fixture.read"}), 2))
-    if result.get("outcome") != "review" or len(result["observations"]) != 1:
-        raise RuntimeError(result)
-    print("Offline graph OK. No CAD or model connected.")
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pid",type=int,required=True)
+    parser.add_argument("action",nargs="?",default="query",
+                        choices=["query","selection","create","preview","revise","confirm","reject"])
+    parser.add_argument("--stdin",action="store_true",help="Read request fields as a JSON object")
+    parser.add_argument("--wait",action="store_true")
+    args = parser.parse_args()
+    client = Client(args.pid)
+    payload = json.load(sys.stdin) if args.stdin else {}
+    view = client.call(args.action,**payload)
+    if args.wait and args.action!="selection":
+        view = client.wait(view,lambda _:None)
+    print(json.dumps(view,ensure_ascii=False,default=str))
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as work:
-        check(work)
+    main()
