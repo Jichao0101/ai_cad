@@ -34,6 +34,9 @@ class ArmatureTests(unittest.TestCase):
         plan = armature.revise(state, {"first_spline_start_tension":0.9})
         self.assertEqual(plan["invalidated"], ["spoke_bridges","spoke_assembly","switch_clearance"])
         self.assertEqual(len(state["outputs"]),20)
+        from ai_cad.workflow.nodes.steering_wheel.catia.design_parameters import missing_trial
+        self.assertIsNone(missing_trial(state, steps[20]))
+        self.assertEqual(state["parameter_sources"]["first_spline_start_tension"],"revision")
         self.assertRaises(ValueError,armature.revise,state,{"first_spline_start_tension":0.9})
 
     def build(self, root, fail=False):

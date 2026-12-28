@@ -322,7 +322,10 @@ class Panel:
             label(area,msg["text"],pady=7)
             if msg is self.binding:
                 button(frame(area),"选择设计对象",self.choose_roles,True)
-            if msg.get("rows"):
+            if msg.get("armature"):
+                if msg is self.last:
+                    button(frame(area),"在 V5 中预览"+msg["armature"],lambda i=msg:self.preview(i,i["rows"][0]["key"]))
+            elif msg.get("rows"):
                 label(area,"候选方案                         最大间隙          法向夹角",9,MUTE)
                 for j,row in enumerate(msg["rows"]):
                     m=row["metrics"]
@@ -341,7 +344,7 @@ class Panel:
                 button(frame(area),"查看检查报告 ↗",lambda p=msg["report"]:os.startfile(p))
             if msg is self.last:
                 row=frame(area,pady=5)
-                button(row,"确认推荐方案",lambda:self.decision(msg,True),True)
+                button(row,"确认此阶段" if msg.get("armature") else "确认推荐方案",lambda:self.decision(msg,True),True)
                 button(row,"结束本轮",lambda:self.decision(msg,False),padx=8)
         self.w.after(70,lambda:self.canvas.yview_moveto(1))
 

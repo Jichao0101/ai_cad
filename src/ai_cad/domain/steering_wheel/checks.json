@@ -1,0 +1,82 @@
+{
+  "source": {
+    "name": "Armature-Safety-step5-Package-R19_设计知识树-1124.xlsx",
+    "sha256": "d7462f683b0fcb1b48f4a542845619c8a413d1b10a65fb35511da81b6d232ce2",
+    "sheet": "步骤来源",
+    "expected_original_steps": 148
+  },
+  "engineering_checks": [
+    {
+      "id": "Q01",
+      "name": "偏心距",
+      "source_cells": "T13:W13",
+      "criterion": "DS30015；V13偏心距≤6 mm，W13另写X向距离",
+      "implementation_status": "not_implemented",
+      "reason": "轮毂/管柱中心身份及X向或三维距离冲突，用户确认暂无定义",
+      "next_action": "明确中心对象、设计轴系、距离定义和适用DS版本后实现测量"
+    },
+    {
+      "id": "Q02",
+      "name": "3/9 点区域辐条截面积",
+      "source_cells": "T14:W14",
+      "criterion": "DS30015；截面积≥140 mm²",
+      "implementation_status": "not_implemented",
+      "reason": "C07 第 2 项待回复。检查指定截面还是区域最小值、检查区域和截面方向均待确认。",
+      "next_action": "按确认的口径从辐条实体取截面。若要求区域最小值，再确认搜索与收敛方法。"
+    },
+    {
+      "id": "Q03",
+      "name": "区域拔模",
+      "source_cells": "T15:V15",
+      "criterion": "DS30015；非定位、非连接区域拔模≥3°",
+      "implementation_status": "not_implemented",
+      "reason": "脱模方向及排除区域未定义；Draft参数读回不是实际面拔模测量",
+      "next_action": "绑定脱模方向和区域，对实际面法向进行分析"
+    },
+    {
+      "id": "Q04",
+      "name": "12点包覆",
+      "source_cells": "H42、L42、T42:W42",
+      "criterion": "DS30014/30001/30012；样件皮革1.2＋垫子2＋发泡3＝6.2 mm",
+      "implementation_status": "not_implemented",
+      "reason": "已接入W42五条实际带符号偏置子检查；新增最终12点闭合轮廓到五条A面截线的无向最小距离实测，不证明向内包含、分层厚度或整轮包覆。最终距离的等值/下限判定口径未定义。",
+      "next_action": "保留实际距离及测量失败证据；明确最终距离与包覆判定的关系后接入判据，不能把偏置参数或正距离直接判作DS通过。"
+    },
+    {
+      "id": "Q05",
+      "name": "6点包覆",
+      "source_cells": "H44、L44、T44:W44",
+      "criterion": "样件包覆总厚6.2 mm；符号与对象存在冲突",
+      "implementation_status": "not_implemented",
+      "reason": "H/L为6点，T写12点；H/L与W偏置符号不一致",
+      "next_action": "先统一对象及偏置方向，再实施实际距离检查"
+    },
+    {
+      "id": "Q06",
+      "name": "辐板厚度与中性面",
+      "source_cells": "K45、L45、V45",
+      "criterion": "样件发泡3 mm、辐板8.4 mm；8.4不是跨平台固定验收阈值",
+      "implementation_status": "not_implemented",
+      "reason": "已实现V45辐板8.4 mm端面厚度子检查；发泡3 mm实际几何测量仍缺失，端面间距不代替区域最小壁厚或整件验收",
+      "next_action": "按知识树实施实际发泡厚度检查；保留表内8.4 mm固定目标，用户改参不自动改阈值"
+    },
+    {
+      "id": "Q07",
+      "name": "底罩偏置",
+      "source_cells": "H81、L81、S81:W81",
+      "criterion": "DS30001；样件偏置3 mm",
+      "implementation_status": "not_implemented",
+      "reason": "构造距离或最终厚度下限的用途、比较对象、方向和完整面域未定义",
+      "next_action": "先绑定选区与消费者，再测量完整面域距离；不以删面成功代替通过"
+    },
+    {
+      "id": "Q08",
+      "name": "桥接区域包覆偏置",
+      "source_cells": "H83、L83、S83:W83",
+      "criterion": "样件1.2＋2＋3＝6.2 mm，引用包覆DS",
+      "implementation_status": "not_implemented",
+      "reason": "S83=No与规则列冲突；完整面域和比较对象未定义",
+      "next_action": "保留派生约束，明确DS归属、选区、比较对象及干涉/距离判据"
+    }
+  ]
+}

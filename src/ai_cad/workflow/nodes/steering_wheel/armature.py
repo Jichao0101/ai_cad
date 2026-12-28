@@ -41,6 +41,8 @@ def plan(snapshot, sources, root, notify):
     picks = auto_selection.resolve(edges, curves["candidates"])
     definition, primary = input_bindings.compile_workflow(original, inputs, bindings, **picks)
     basis = {"wheel_limits_mm": {}} if request["action"] == "fill" else {}
+    basis.update({k: dict(basis="explicit_trial", value=value, unit=original["parameters"][k]["unit"])
+                  for k, value in request["parameters"].items()})
     design_parameters.configure_design(original, definition, basis)
     definition["design_policy"]["engineering_trial"] = True
     origins = design_parameters.initial_sources(definition, request["parameters"], values)
@@ -80,7 +82,7 @@ def revise(state, changes):
     for key in delta["affected_outputs"]:
         state["outputs"].pop(key, None)
     state["parameters"].update(changes)
-    state["parameter_sources"][name] = "submitted"
+    state["parameter_sources"][name] = "revision"
     state["attempts"].append(state["parameters"].copy())
     state["events"].append(dict(event="revision", changes=changes, **delta))
     return delta

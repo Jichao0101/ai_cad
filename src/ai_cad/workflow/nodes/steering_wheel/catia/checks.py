@@ -131,7 +131,7 @@ def review_details(state):
                             elapsed_s=record.get('elapsed_s'), trial=out.get('design_decision',{}).get('engineering_trial'),
                             parameters=record.get('parameters',{}), measurements=out.get('measurements',{})))
     latest=(state.get('executions') or [{}])[-1]
-    return dict(version='0.5.15', status=state.get('status'), steps=records,
+    return dict(version='2.0.0.dev0', status=state.get('status'), steps=records,
                 failed_trial=latest.get('wheel_progress') if state.get('status')=='execution_error' else None,
                 instructions=state.get('instructions', []), recovery=state.get('recovery'),
                 changes=[e for e in state.get('events',[]) if e.get('event') in
@@ -141,6 +141,185 @@ def review_details(state):
                                sha256=v.get('sha256'),unit=v.get('unit')) for k,v in
                         definition.get('external_objects',{}).items()},
                 roles=definition.get('input_roles',{}), issues=state.get('input_issues',[]))
+
+
+def engineering_report(state):
+    """逐项披露登记工程检查的缺口；技术检查、样件尺寸不提升为DS通过。"""
+    identities = state.get('flow', {}).get('engineering_checks', [])
+    if not identities:
+        return None
+    from .resources import data
+    catalog = data("ai_cad.domain.steering_wheel", "checks.json")
+    entries = {item['id']: item for item in catalog['engineering_checks']}
+    if not isinstance(identities, list) or len(set(identities)) != len(identities) or set(identities)-set(entries):
+        raise ValueError('Unknown or duplicate engineering check')
+    design=state.get('parameters') if 'design_policy' in state['flow'] else None
+    results = []
+    # 定位体阶段会在副本中调整圆角并重建拔模。早期结果保留在阶段报告中。
+    changed = [s for s in state['flow'].get('steps',[]) if s.get('operation')=='reference_spoke_locators'
+               and s['output'] in state.get('outputs',{})
+               and 'baffle_recheck' in state['outputs'].get(s.get('inputs',{}).get('source'),{}).get('design_decision',{})]
+    baffle_operation = 'reference_spoke_locators' if changed else 'reference_baffle_solid'
+    for identity in identities:
+        item = entries[identity]
+        # 当前尚无已批准的业务测量/判据组合；不能从技术checks推定结果。
+        if item['implementation_status'] != 'not_implemented':
+            raise ValueError('Engineering check requires an implemented measurement evaluator')
+        result = {**item, 'status': 'not_implemented', 'actual': None}
+        if identity == 'Q03':
+            result['planar_evidence'] = []
+            for step in state['flow'].get('steps', []):
+                if step.get('operation') != baffle_operation:
+                    continue
+                output = state.get('outputs', {}).get(step['output'], {})
+                observation = output.get('measurements', {}).get('q03_planar_observation')
+                if observation and output.get('sha256') and output.get('file'):
+                    result['planar_evidence'].append({'step': step['id'], 'file': output['file'],
+                        'sha256': output['sha256'], 'observation': observation})
+        if identity in ('Q04', 'Q06'):
+            evidence = []
+            operation, measurement_key = {
+                'Q04': ('section_pair_offsets', 'q04_measurement'),
+                'Q06': (baffle_operation, 'q06_measurement')}[identity]
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != operation: continue
+                output = state.get('outputs', {}).get(step['output'])
+                if output is None: continue
+                measurement = output.get('measurements', {}).get(measurement_key)
+                if measurement is not None:
+                    evidence.append({'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
+                                     'measurement': measurement})
+                    if identity == 'Q04':
+                        evidence[-1]['reopened_verified'] = output['measurements'].get('reopened_verified') is True
+            result['measurement_evidence'] = evidence
+            result['measurement_status'] = 'not_executed' if not evidence else (
+                'measured' if all(e['measurement']['status']=='measured' for e in evidence) else 'not_executed')
+        if identity == 'Q05':
+            result['offset_evidence'] = []
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != 'section_pair_offsets' or step.get('parameters', {}).get('clock') != '6':
+                    continue
+                output = state.get('outputs', {}).get(step['output'])
+                if not output:
+                    continue
+                curves = output.get('measurements', {}).get('curves', [])
+                by_source = {row.get('source'): row.get('readback_offset_mm') for row in curves}
+                ordered = [by_source.get(f'Section6Source{i}') for i in range(1, 6)]
+                valid = len(curves) == 5 and all(type(x) in (int, float) and math.isfinite(x) and x != 0
+                                                 for x in ordered)
+                result['offset_evidence'].append({
+                    'step': step['id'], 'file': output['file'], 'sha256': output['sha256'],
+                    'status': 'measured' if valid else 'not_executed',
+                    'reopened_verified': output['measurements'].get('reopened_verified') is True,
+                    'signed_offsets_mm': ordered if valid else None})
+        if identity in ('Q04', 'Q05'):
+            result['final_profile_evidence'] = []
+            for step in state['flow'].get('steps', []):
+                if step['operation'] != 'section_pair_profiles':
+                    continue
+                output = state.get('outputs', {}).get(step['output'], {})
+                measured_profile = output.get('measurements', {}).get(identity.lower() + '_profile_measurement')
+                if measured_profile is not None:
+                    result['final_profile_evidence'].append({'step': step['id'], 'file': output['file'],
+                        'sha256': output['sha256'], 'measurement': measured_profile})
+        if identity == 'Q04':
+            result['rule_results'] = []
+            measured = evidence[0]['measurement'] if len(evidence) == 1 else {}
+            targets = (_Q04_TARGETS_MM if design is None else
+                       offset_targets(design,measured) if measured.get('direction_search') else [None]*5)
+            for i, target in enumerate(targets):
+                actual = _signed_offset(measured, i)
+                rule = {'id': _Q04_RULES[i]['id'], 'name': f'12点偏置{i+1}', 'source_cells': 'H42,W42',
+                        'target_mm': target, 'actual_mm': None, 'deviation_mm': None,
+                        'numerical_tolerance_mm': _Q04_TOLERANCE_MM, 'status': 'not_executed',
+                        'scope': 'native signed offset parameter; not final profile clearance'}
+                if design is not None:
+                    rule.update(source_cells='本轮材料叠层及几何定向',reference_mm=_Q04_TARGETS_MM[i])
+                if target is not None and type(actual) in (int, float) and math.isfinite(actual):
+                    rule.update(actual_mm=actual, deviation_mm=actual-target,
+                                status='passed' if target-_Q04_TOLERANCE_MM<=actual<=target+_Q04_TOLERANCE_MM else 'failed')
+                result['rule_results'].append(rule)
+        if identity == 'Q06':
+            # 设计一致性和知识树参考尺寸分开记录。
+            rule = {'id': 'Q06.baffle_thickness', 'name': '辐板端面厚度', 'source_cells': 'V45',
+                    'target_mm': _Q06_TARGET_MM, 'actual_mm': None, 'deviation_mm': None,
+                    'numerical_tolerance_mm': _Q06_NUMERICAL_TOLERANCE_MM, 'status': 'not_executed',
+                    'scope': 'parallel cap separation only; not foam thickness or regional minimum wall'}
+            if design is not None:
+                rule.update(source_cells='本轮辐板厚度',target_mm=design['baffle_thickness_mm'],reference_mm=_Q06_TARGET_MM)
+            if len(evidence) == 1:
+                measurement = evidence[0]['measurement']
+                try:
+                    actual = _cap_separation(measurement, require_construction=True)
+                except ValueError as error:
+                    actual = None
+                    result['measurement_issue'] = str(error)
+                if actual is not None:
+                    deviation = actual - rule['target_mm']
+                    rule.update(actual_mm=actual, deviation_mm=deviation,
+                                status='passed' if rule['target_mm']-_Q06_NUMERICAL_TOLERANCE_MM<=actual<=rule['target_mm']+_Q06_NUMERICAL_TOLERANCE_MM else 'failed')
+            result['rule_results'] = [rule]
+            if len(evidence)==1 and measurement.get('status')=='measured':
+                result['construction_readback'] = {k:measurement[k] for k in (
+                    'neutral_to_base_mm','expected_neutral_offset_mm','cap_offsets_from_neutral_mm',
+                    'source','reference_direction','base_axis_offset_mm','bottom_reserve_mm','expected_bottom_reserve_mm',
+                    'technical_consistency') if k in measurement}
+        rules = result.get('rule_results', [])
+        if rules:
+            executed = [r for r in rules if r['status'] != 'not_executed']
+            result['coverage'] = 'partial' if executed else 'none'
+            result['status'] = 'failed' if any(r['status']=='failed' for r in executed) else (
+                'partial' if executed else 'not_executed')
+            if not executed:
+                if not evidence:
+                    result['next_action'] = ('等待本次运行生成 12 点偏置并读回参数。' if identity == 'Q04'
+                                             else '等待本次运行生成辐板实体并读回厚度。')
+                else:
+                    result['next_action'] = result.get('measurement_issue',
+                        '请核对本次测量记录是否唯一、数值是否有效，修复后重新测量。')
+        if changed and identity in ('Q03','Q06'):
+            result['evaluation_stage']='post_interface'
+            if identity=='Q06':
+                result['rule_results'][0]['name']='接口调整后辐板端面厚度'
+                if result['status']=='not_executed':
+                    result['next_action']='接口调整后需在定位体副本重测辐板端面，原阶段读数仅供回查。'
+        results.append(result)
+    rules = [rule for group in results for rule in group.get('rule_results', [])]
+    rule_counts = {status:sum(rule['status']==status for rule in rules)
+                   for status in ('passed','failed','not_executed')}
+    group_counts = {status:sum(group['status']==status for group in results)
+                    for status in ('passed','failed','partial','not_executed','not_implemented')}
+    from .clearance import RIM_STAGES, rim_observations
+    observations = []
+    for step in state['flow'].get('steps', []):
+        if step.get('operation') in RIM_STAGES:
+            observations.extend(rim_observations(step,state.get('outputs',{}).get(step['output'],{})))
+        if step.get('operation') in ('section_profile','section_pair_profiles','rim_end_sections'):
+            record = state.get('outputs', {}).get(step['output'], {})
+            observations.extend(_section_observations(step, record))
+        if step.get('operation')=='reference_spoke_locators':
+            from .clearance import middle_observations
+            observations.extend(middle_observations(step,state.get('outputs',{}).get(step['output'],{})))
+        if step.get('id') != 'switch_clearance':
+            continue
+        record = state.get('outputs',{}).get(step['output'],{})
+        from .clearance import switch_observation
+        observation = switch_observation(record.get('measurements',{}))
+        if observation:
+            observations.append({'step':step['id'],'sha256':record['sha256'],**observation})
+    from ai_cad.domain.steering_wheel.input_bindings import selection_evidence
+    from .design_parameters import current_records
+    from ai_cad.domain.steering_wheel.material_sections import audit
+    definition = state['flow']
+    tree = audit(results, cover_foam_mm=definition.get('design_policy',{}).get('cover_foam_mm'))
+    return {'review':review_details(state), 'design_scope':design_scope(state), 'tree_audit':tree, **selection_evidence(state['flow'].get('input_snapshot')), 'kind': 'engineering_checks', 'run_id': state['run_id'], 'revision': state['revision'],
+            'scope': 'registered knowledge-tree checks only; not full DS/Checklist coverage',
+            'scope_gaps': state['flow'].get('scope_gaps', []),
+            'source': catalog['source'], 'results': results, 'ds_status': 'not_evaluated',
+            'total': len(results), **group_counts, 'pass_rate': None,
+            'design_decisions': list(current_records(state)),
+            'pending_parameter': state.get('pending_parameter'),
+            'rule_counts': rule_counts, 'observations': observations, 'attempt_budget': state.get('attempt_budget')}
 
 
 def rules_for(step):

@@ -110,6 +110,8 @@ class Session:
 
     def respond(self,item,opinion=None,preview=None,accept=True):
         self.host.app()
+        if item.get("armature"):
+            return self.design.respond(item,opinion,preview,accept)
         view=self.engine.query(self.run)
         if (item["run"]!=self.run or not item["wait"] or view.get("wait_id")!=item["wait"]
                 or item["report_id"]!=view.get("report_id")):
