@@ -113,3 +113,10 @@ baffle_width_mm、reference_offset_mm、guide_extension_mm、section9_offset_mm�
 |measure_regional_draft|保留|0018|
 |tangent_spline|迁移|nested:tangent_spline:63、nested:tangent_spline:65|
 |sketch_offset_curve|迁移|nested:sketch_offset_curve:42、nested:sketch_offset_curve:44|
+
+
+## 主线切换与历史查证
+
+功能验收结果见[实施记录](progress.md)的 M1 至 M5。日常工作以本地 main 为基线，工程师使用 [2.0 开发包](../packaging/README.md)。研发验证保留独立工作树与各自的运行证据，产品功能只维护一套实现。
+
+旧主线版本由标签 `main-before-v2-20261228` 指向 8edcfba。切换前的本地指南、打包与测试修改单独保留在 `archive/main-local-guide-20261228`，该标签指向 Git stash 快照，其第三个父提交保存未跟踪的三张图片。查看旧版资料时从标签提取到独立目录，避免把旧版构建脚本混入产品。两个标签均为本地保存。
