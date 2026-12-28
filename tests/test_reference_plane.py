@@ -3,7 +3,19 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from ai_cad.bootstrap.reference_plane import validate
-from tools.transfer.associativity import check_shift
+from math import dist
+from ai_cad.operators.geometry.symmetry import MM, delta, sumprod
+
+
+def check_shift(before, after, shift):
+    a, b = before["symmetry"], after["symmetry"]
+    points = [dist(delta(q, p), [0, shift, 0]) for field in ("points_mm", "midpoints_mm")
+              for p, q in zip(a["basis"][field], b["basis"][field], strict=True)]
+    travel = sumprod(delta(after["point_mm"], before["point_mm"]), (0, 1, 0))
+    if (not before["passed"] or not after["passed"] or max(points) > MM or abs(travel-shift) > MM
+            or a["parents"] != b["parents"] or abs(after["signed_distance_mm"]-before["signed_distance_mm"]) > MM):
+        raise ValueError("Associative motion not verified")
+    return travel
 
 
 class Offset(unittest.TestCase):

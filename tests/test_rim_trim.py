@@ -1,8 +1,7 @@
 from unittest import TestCase
-from unittest.mock import patch
 
 from ai_cad.domain.steering_wheel.rim_trim import intervals, ratios
-from tools.transfer.associativity import ROUTE, plan
+from ai_cad.workflow.graphs.build_rim import steps as rim_steps
 
 
 class ContinuousTrim(TestCase):
@@ -24,8 +23,8 @@ class ContinuousTrim(TestCase):
                 intervals(100, 0, nine, 100)
 
     def test_trial_dependencies(self):
-        with patch("tools.transfer.associativity.decide", return_value={"plan": []}):
-            steps = plan({}, route=ROUTE)["plan"]
+        steps = list(rim_steps())
+        self.assertEqual(steps[0]["args"]["parent"]["from"], "offset")
         self.assertEqual(steps[-2]["tool"], "cad.rim_trim")
         self.assertEqual(steps[-1]["tool"], "cad.rim_sections")
         for prev, step in zip(steps, steps[1:]):

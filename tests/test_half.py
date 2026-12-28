@@ -3,7 +3,7 @@ from math import dist
 import unittest
 
 from ai_cad.domain.steering_wheel.half import infer, observe
-from tools.transfer.half import SCOPE, PATCHES, point, check
+from half_fixture import SCOPE, PATCHES, point, check
 
 
 def patch(role, a, b, v, width, split=False):

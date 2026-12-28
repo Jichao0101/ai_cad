@@ -6,7 +6,7 @@ import unittest
 from ai_cad.bootstrap.strip import validate
 from ai_cad.domain.steering_wheel.strip import Permit, Policy
 from ai_cad.domain.steering_wheel.retention import evaluate
-from tools.transfer.half import PATCHES, SCOPE, point
+from half_fixture import PATCHES, SCOPE, point
 
 
 def surface(key, a, b, v=-5, width=10):

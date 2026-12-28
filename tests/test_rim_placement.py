@@ -1,9 +1,8 @@
 from math import dist
 from unittest import TestCase
-from unittest.mock import patch
 
 from ai_cad.domain.steering_wheel.rim_placement import position
-from tools.transfer.associativity import COMPARISON, ROUTE, plan
+from ai_cad.workflow.graphs.build_rim import steps as rim_steps
 
 
 class TestPlacement(TestCase):
@@ -40,8 +39,7 @@ class TestPlacement(TestCase):
             position(self.data, self.explicit)
 
     def test_explicit_comparison_plan(self):
-        with patch("tools.transfer.associativity.decide", return_value={"plan": []}):
-            steps = plan({}, route=ROUTE, placement=True)["plan"]
+        steps = list(rim_steps(placement=True, explicit_center=True))
         self.assertEqual(steps[-1]["args"]["parent"]["from"], "sections")
-        for k in COMPARISON:
+        for k in ("twelve_u", "twelve_v", "nine_height", "six_height", "seam_drop"):
             self.assertEqual(steps[-1]["args"][k], {"parameter": k})

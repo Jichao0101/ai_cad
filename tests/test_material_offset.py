@@ -1,9 +1,8 @@
 from unittest import TestCase
-from unittest.mock import patch
 
 from ai_cad.operators.geometry.offset import invert
 from ai_cad.domain.steering_wheel.material_stack import side, thickness
-from tools.transfer.associativity import ROUTE, plan
+from ai_cad.workflow.graphs.build_rim import steps as rim_steps
 
 
 class TwelveOffsets(TestCase):
@@ -30,8 +29,7 @@ class TwelveOffsets(TestCase):
                 side(pair, target, total)
 
     def test_material_task_uses_only_parameter_references(self):
-        with patch("tools.transfer.associativity.decide", return_value={"plan": []}):
-            steps = plan({}, route=ROUTE, placement=True, sources=True, material=True)["plan"]
+        steps = list(rim_steps(placement=True, sources=True, material=True, explicit_center=True))
         self.assertEqual(steps[-1]["args"]["parent"]["from"], "sources")
         for k in ("leather", "mat", "foam"):
             self.assertEqual(steps[-1]["args"][k], {"parameter": k})
