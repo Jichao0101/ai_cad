@@ -1,6 +1,6 @@
 from unittest import TestCase
 from unittest.mock import Mock
-from clients.panel.session import Session, candidates, comparison_text
+from ai_cad.bootstrap.assistant import Session, candidates, comparison_text
 
 
 class PanelTests(TestCase):

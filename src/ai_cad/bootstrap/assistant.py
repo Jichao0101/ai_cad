@@ -2,14 +2,14 @@
 from pathlib import Path
 from uuid import uuid4
 import json
-from ai_cad.backends.catia.panel import Host
+from ai_cad.backends.catia.panel import Host, cad_thread
 from ai_cad.backends.catia.reader import digest
 from ai_cad.application.controller import Controller
 from ai_cad.contracts import Task,Tool
 from ai_cad.core.catalog import Catalog,Binding
 from ai_cad.core.journal import fingerprint
 
-HOME=Path(__file__).resolve().parents[2]
+HOME=Path(__file__).resolve().parents[3]
 EXE=Path("D:/catia/win_b64/code/bin/CNEXT.exe")
 
 
@@ -36,6 +36,11 @@ def comparison_text(current,previous):
 
 
 class Session:
+    thread_scope=staticmethod(cad_thread)
+
+    def selection(self):
+        return self.host.selected()
+
     def __init__(self,pid,notify):
         self.pid=pid
         self.host=Host(pid,EXE)

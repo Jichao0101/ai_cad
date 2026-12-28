@@ -4,8 +4,7 @@ import argparse,os,queue,threading,traceback
 import tkinter as tk
 from tkinter import filedialog,messagebox
 
-from ai_cad.backends.catia.panel import cad_thread
-from .session import Session,HOME
+from ai_cad.bootstrap.assistant import Session,HOME
 
 TEAL="#006e68"
 INK="#20313d"
@@ -103,7 +102,7 @@ class Panel:
             self.w.destroy()
 
     def worker(self):
-        with cad_thread():
+        with Session.thread_scope():
             while True:
                 fn=self.work.get()
                 try:
@@ -184,7 +183,7 @@ class Panel:
 
     def reference(self):
         if self.busy or self.last:return
-        self.submit(self.session.host.selected,lambda sel:self.bind("selection",sel,
+        self.submit(self.session.selection,lambda sel:self.bind("selection",sel,
             Path(sel["path"]).name+" · 已选 "+str(len(sel["keys"]))+" 张曲面",
             "测量曲面面积" if len(sel["keys"])==1 else "测量最小距离"))
 
