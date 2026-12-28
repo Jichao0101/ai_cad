@@ -47,7 +47,8 @@ def main():
     parser.add_argument("--settings-source", type=Path, required=True,
                         help="Resolved CATUserSettingPath of the working CATIA V5 session; copied to a new isolated profile")
     parser.add_argument("--catia", type=Path, required=True)
-    parser.add_argument("--client", type=Path, required=True, help="Built AI CAD executable supporting the panel subcommand")
+    parser.add_argument("--client", type=Path, required=True, help="Virtual environment pythonw executable")
+    parser.add_argument("--study",action="store_true",help="Enable development-only synthetic Qwen trials")
     args = parser.parse_args()
     client = args.client.resolve(strict=True)
     catstart = (args.catia / "code/bin/CATSTART.exe").resolve(strict=True)
@@ -64,7 +65,7 @@ def main():
     # 独立设置必须继承正常会话配置；空目录会丢失许可选择等启动条件。
     seed = seed_settings(args.settings_source, output / "settings")
     (output / "settings-seed.json").write_text(json.dumps(seed, ensure_ascii=False, indent=2), encoding="utf-8")
-    overrides = {"CATUserSettingPath": str(output / "settings"),
+    overrides = {"AICAD2_STUDY": "1" if args.study else "0", "CATUserSettingPath": str(output / "settings"),
                  "AICAD2_PYTHON": str(client), "AICAD2_HOME": str(home),
                  "AI_CAD_TRACE": str(output / "addin-trace.log")}
     lines = [line for line in body.splitlines() if line.partition("=")[0] not in set(overrides) | {"AI_CAD_PYTHON", "AI_CAD_PANEL", "AI_CAD_CONNECTION", "AI_CAD_CLIENT_JOURNALS", "AI_CAD_AUTO_CONFIRM"}]
