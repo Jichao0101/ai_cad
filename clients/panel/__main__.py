@@ -106,6 +106,8 @@ class Panel:
         self.task=view["task"]
         self.study_enabled=view["study"]
         self.messages=view["messages"]
+        if view["status"]=="isolated":
+            self.messages[-1]["text"]+=" 记录目录 "+view.get("artifacts","")
         self.last=self.messages[-1] if view["status"]=="review" else None
         if view.get("mode"):
             mode=view["mode"]
@@ -130,7 +132,7 @@ class Panel:
             try:
                 self.events.put(("ok",fn()))
             except Exception as exc:
-                self.events.put(("error",str(exc)))
+                self.events.put(("error","服务已断开，请重开面板查看记录。" if isinstance(exc,OSError) else str(exc)))
 
     def submit(self,fn,done):
         if self.busy:return
@@ -153,7 +155,8 @@ class Panel:
             if kind=="ok":
                 self.done(data)
             else:
-                self.messages.append(dict(text=data))
+                self.last=None
+                self.messages.append(dict(text=data,stopped=True))
                 self.draw()
                 self.status.config(text="● 操作未完成",fg="#aa421f")
         self.w.after(120,self.poll)

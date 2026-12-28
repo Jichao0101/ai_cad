@@ -9,7 +9,10 @@ def identity(pid):
         raise ValueError("无效的宿主进程。")
     handle = win32api.OpenProcess(0x1000, False, pid)
     try:
-        created = win32process.GetProcessTimes(handle)["CreationTime"]
+        times = win32process.GetProcessTimes(handle)
+        if win32process.GetExitCodeProcess(handle) != 259 or times["ExitTime"].year != 1601:
+            raise ConnectionError("标准 V5 已退出，请从新宿主打开面板。")
+        created = times["CreationTime"]
     finally:
         handle.Close()
     return f"{pid}-{int(created.timestamp()*1000)}"

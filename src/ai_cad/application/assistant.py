@@ -19,6 +19,16 @@ class Tasks:
         self.jobs = Queue()
         self.session = None
         self.view = dict(task=None, status="idle", messages=[], study=study)
+        latest = folder / "latest.json"
+        if latest.exists():
+            previous = json.loads(latest.read_text(encoding="utf8"))
+            self.view = previous
+            self.view["study"] = study
+            if previous["status"] in {"running", "review"}:
+                # A new process has no live Controller or authorisation for old writes.
+                self.view["messages"].append(dict(
+                    stopped=True, text="服务已重启。原任务已隔离，请核对报告和 V5 产物。未重新执行或确认。"))
+                self._store(status="isolated", progress="")
         self.busy = False
         Thread(target=self._worker, args=(thread_scope,), daemon=True).start()
 
@@ -55,7 +65,7 @@ class Tasks:
                         raise ValueError("当前任务已变化，请刷新。")
                     mode, value = data["mode"], data.get("value")
                     if mode == "study":
-                        if not self.study or value is not None:
+                        if not self.study or value is not None or set(data)-{"mode","text","previous","value"}:
                             raise ValueError("仅开发环境支持合成试算。")
                     elif mode == "file":
                         path = Path(value).resolve(strict=True)
@@ -81,6 +91,9 @@ class Tasks:
                     if not isinstance(data.get("text"),str) or not data["text"].strip():
                         raise ValueError("请输入要求。")
                     if action == "create":
+                        if v["task"]:
+                            (self.folder/(v["task"]+".json")).write_text(
+                                json.dumps(v, default=str, ensure_ascii=False), encoding="utf8")
                         self.view = dict(task=uuid4().hex, mode=mode, study=self.study, messages=[])
                     self.view["messages"].append(dict(user=data["text"]))
                 self._store(status="running", progress="正在处理", action=action)
@@ -103,6 +116,7 @@ class Tasks:
                         result = self.factory(self._progress).selection()
                     elif action == "create":
                         self.session = self.factory(self._progress)
+                        self._store(artifacts=str(self.session.root))
                         self.session.input = (data["mode"], data.get("value"))
                         execute = self.session.start if data["mode"] == "study" else self.session.read
                         result = execute(data["text"])
