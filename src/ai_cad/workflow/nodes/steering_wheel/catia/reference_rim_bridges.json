@@ -1,0 +1,34 @@
+{
+  "source_sha256": "885a78b8f22fa3f9f84bdbbc0579b1bb7796587d4e39c675c97cc8b6c8617a11",
+  "scope": "Anchor the maximum-V edge at high U on the 12 or 6 section. Pair the 9 end using guide proximity and edge alignment.",
+  "bridges": [
+    {
+      "name": "Bridge12To9",
+      "ends": [
+        {
+          "name": "Rim12_end",
+          "orientation": 1,
+          "closing_side": "high_u"
+        },
+        {
+          "name": "Rim9_start",
+          "orientation": -1
+        }
+      ]
+    },
+    {
+      "name": "Bridge9To6",
+      "ends": [
+        {
+          "name": "Rim9_end",
+          "orientation": -1
+        },
+        {
+          "name": "Rim6_start",
+          "orientation": 1,
+          "closing_side": "high_u"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+"""Typed construction and measurement access for an owned CAD session."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Protocol
+
+
+class Construction(Protocol):
+    def groups(self, owner): ...
+    def wireframe(self, part): ...
+    def solid(self, part): ...
+    def references(self, part): ...
+    def metrology(self, document): ...
+    def coordinates(self, target, method, count, reference=None): ...
+    def direction_vector(self, direction): ...
+    def kind(self, feature): ...
+    def loft(self, feature): ...
+    def loft_section(self, loft, rank): ...
+
+
+_active: ContextVar[Construction] = ContextVar("construction")
+
+
+def ops() -> Construction:
+    return _active.get()
+
+
+@contextmanager
+def construction(port: Construction):
+    token = _active.set(port)
+    try:
+        yield
+    finally:
+        _active.reset(token)
