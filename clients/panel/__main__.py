@@ -96,7 +96,7 @@ class Panel:
         w.after(600,lambda:w.attributes("-topmost",False))
 
     def connect(self):
-        self.client=Client(self.pid)
+        self.client=Client(self.pid,launch=True)
         return self.follow(self.client.call("query"))
 
     def follow(self,view):
